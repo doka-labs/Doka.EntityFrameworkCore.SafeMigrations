@@ -1,10 +1,24 @@
 # Changelog
 
-All notable changes are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Package versions follow
-the shared release identity described in [Release process](docs/release-process.md).
+All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow the rules in [Versioning](VERSIONING.md).
 
 ## [Unreleased]
+
+### Changed
+
+- `Doka.EntityFrameworkCore.SafeMigrations.MySql` requires
+  `Doka.EntityFrameworkCore.MySql` `[10.7.1,10.8.0)` instead of
+  `[10.7.0,10.8.0)`. Version 10.7.1 fixes an `Include` of several sibling
+  collections under split queries; an application that also references
+  `Doka.EntityFrameworkCore.MySql.NetTopologySuite` updates it to the same
+  version.
+- `Doka.EntityFrameworkCore.SafeMigrations.PostgreSql` requires
+  `Npgsql.EntityFrameworkCore.PostgreSQL` `[10.0.4,11.0.0)` instead of
+  `[10.0.3,11.0.0)`.
+- Each package shows its own README on nuget.org, with its features, its
+  compatibility, installation, a first migration and examples.
+- The supported MariaDB lines are tested against 10.11.20, 11.4.14, 11.8.10
+  and 12.3.4.
 
 ## [10.7.3] - 2026-11-20
 

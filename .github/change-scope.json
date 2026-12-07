@@ -4,6 +4,7 @@
     "docs/**",
     "README.md",
     "CHANGELOG.md",
+    "CITATION.cff",
     "CONTRIBUTING.md",
     "ROADMAP.md",
     "SECURITY.md",
