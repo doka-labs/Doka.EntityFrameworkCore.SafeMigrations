@@ -125,7 +125,12 @@ public sealed class TestProcessTests
     public async Task RunAsync_WhenTheProgramDoesNotExist_Throws()
     {
         // Arrange
-        var missing = Path.Combine(Path.GetTempPath(), "safemigrations-no-such-program-" + Guid.NewGuid().ToString("N"));
+        var missing = Path.Combine(
+            Path.GetTempPath(),
+            "safemigrations-no-such-program-"
+            + Guid
+                .NewGuid()
+                .ToString("N"));
 
         // Act
         var failure = await Record.ExceptionAsync(() => TestProcess.RunAsync(
@@ -145,7 +150,13 @@ public sealed class TestProcessTests
     public async Task RunAsync_WhenCanceled_EndsTheProgram()
     {
         // Arrange
-        var marker = Path.Combine(Path.GetTempPath(), "safemigrations-process-" + Guid.NewGuid().ToString("N"));
+        var marker = Path.Combine(
+            Path.GetTempPath(),
+            "safemigrations-process-"
+            + Guid
+                .NewGuid()
+                .ToString("N"));
+
         string[] arguments = ["-c", $"printf '%s' \"$$\" > '{marker}.tmp'; mv '{marker}.tmp' '{marker}'; exec cat"];
         using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
 

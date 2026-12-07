@@ -95,6 +95,12 @@ public sealed class MySqlEngineContainerFixture : IAsyncDisposable, IDisposable
     private MySqlContainer StartedContainer => _container
         ?? throw new InvalidOperationException("The MySQL fixture was used before a test started it.");
 
+    /// <summary>Gets the engine the fixture was configured with, <c>mysql</c> or <c>mariadb</c>.</summary>
+    internal string Engine => _engine;
+
+    /// <summary>Gets the server version the fixture was configured with.</summary>
+    internal string EngineVersion => _version;
+
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
@@ -271,12 +277,6 @@ public sealed class MySqlEngineContainerFixture : IAsyncDisposable, IDisposable
             _databaseLifecycleLock.Release();
         }
     }
-
-    /// <summary>Gets the engine the fixture was configured with, <c>mysql</c> or <c>mariadb</c>.</summary>
-    internal string Engine => _engine;
-
-    /// <summary>Gets the server version the fixture was configured with.</summary>
-    internal string EngineVersion => _version;
 
     /// <summary>Drops and creates a database of a lease this fixture issued; the lease stays valid.</summary>
     /// <remarks>

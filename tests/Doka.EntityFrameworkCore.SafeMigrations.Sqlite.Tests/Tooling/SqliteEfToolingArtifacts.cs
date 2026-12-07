@@ -23,6 +23,18 @@ public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
         _startup = new SharedContainerStartup(RunAsync);
     }
 
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        await _startup.SettleAsync(CancellationToken.None);
+        _startup.Dispose();
+
+        if (_workspace is { } workspace)
+        {
+            await workspace.DisposeAsync();
+        }
+    }
+
     /// <summary>Returns the context type of a scaffolding mode.</summary>
     /// <param name="mode">The mode, <c>Strict</c> or <c>Legacy</c>.</param>
     /// <returns>The name of the tooling context.</returns>
@@ -42,18 +54,6 @@ public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
         await _startup.EnsureStartedAsync(cancellationToken);
 
         return _run ?? throw new InvalidOperationException("The SQLite tooling run did not produce its products.");
-    }
-
-    /// <inheritdoc />
-    public async ValueTask DisposeAsync()
-    {
-        await _startup.SettleAsync(CancellationToken.None);
-        _startup.Dispose();
-
-        if (_workspace is { } workspace)
-        {
-            await workspace.DisposeAsync();
-        }
     }
 
     private static string ConnectionString(
@@ -97,7 +97,9 @@ public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
             run.CliDatabases[mode] = Path.Combine(databases, mode.ToLowerInvariant() + "-cli.db");
             run.BundleDatabases[mode] = Path.Combine(databases, mode.ToLowerInvariant() + "-bundle.db");
             await AddMigrationAsync(workspace, mode, $"Sqlite{mode}ToolingProbe", state: null, cancellationToken);
-            run.InitialMigrations[mode] = workspace.FindGenerated(OutputDirectory(mode), $"_Sqlite{mode}ToolingProbe.cs");
+            run.InitialMigrations[mode] = workspace.FindGenerated(
+                OutputDirectory(mode),
+                $"_Sqlite{mode}ToolingProbe.cs");
         }
 
         // WHY: The transition is a difference against the model snapshot of the initial migration, so that
@@ -130,7 +132,10 @@ public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
             var bundle = Path.Combine(workspace.Root, $"sqlite-{mode.ToLowerInvariant()}-migration-bundle");
             run.Bundles[mode] = bundle;
             run.BundleBuilds[mode] = await workspace.RunEfAsync(
-                ["migrations", "bundle", "--project", Project, "--context", ContextOf(mode), "--verbose", "--output", bundle],
+                [
+                    "migrations", "bundle", "--project", Project, "--context", ContextOf(mode), "--verbose", "--output",
+                    bundle,
+                ],
                 ToolEnvironment(run.CliDatabases[mode], "target"),
                 cancellationToken);
 
@@ -211,7 +216,11 @@ public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
     {
         var output = Path.Combine(
             workspace.Root,
-            mode.ToLowerInvariant() + (idempotent ? "-idempotent" : string.Empty) + "-unsupported.sql");
+            mode.ToLowerInvariant()
+            + (idempotent
+                ? "-idempotent"
+                : string.Empty)
+            + "-unsupported.sql");
 
         List<string> arguments = ["migrations", "script", "--project", Project, "--context", ContextOf(mode)];
 

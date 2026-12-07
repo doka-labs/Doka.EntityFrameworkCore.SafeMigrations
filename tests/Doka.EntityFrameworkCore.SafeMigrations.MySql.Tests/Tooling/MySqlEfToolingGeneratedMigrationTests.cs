@@ -21,12 +21,15 @@ public sealed class MySqlEfToolingGeneratedMigrationTests : MySqlIntegrationTest
     public static TheoryData<string> Modes => [.. EfToolingRun.Modes];
 
     /// <summary>Supplies both scaffolding modes with each form of a migration script.</summary>
-    public static TheoryData<string, string> ModesAndVariants =>
-        new(EfToolingRun.Modes.SelectMany(static mode => EfToolingRun.ScriptVariants.Select(variant => (mode, variant))));
+    public static TheoryData<string, string> ModesAndVariants => new(
+        EfToolingRun.Modes.SelectMany(static mode => EfToolingRun.ScriptVariants.Select(variant => (mode, variant))));
 
     /// <summary>Supplies both scaffolding modes with each script form that may run twice.</summary>
-    public static TheoryData<string, string> ModesAndReplayableVariants =>
-        new(EfToolingRun.Modes.SelectMany(static mode => EfToolingRun.ScriptVariants.Skip(1).Select(variant => (mode, variant))));
+    public static TheoryData<string, string> ModesAndReplayableVariants => new(
+        EfToolingRun.Modes.SelectMany(static mode => EfToolingRun
+            .ScriptVariants
+            .Skip(1)
+            .Select(variant => (mode, variant))));
 
     /// <summary><c>dotnet ef database update</c> applies the migration, and a second call changes nothing.</summary>
     /// <param name="mode">The scaffolding mode.</param>
@@ -45,7 +48,13 @@ public sealed class MySqlEfToolingGeneratedMigrationTests : MySqlIntegrationTest
         // Act
         var apply = await run.RunEfAsync(update, generated.Database, null, null, TestContext.Current.CancellationToken);
         var afterApply = await FindViolationsAsync(generated, TestContext.Current.CancellationToken);
-        var replay = await run.RunEfAsync(update, generated.Database, null, null, TestContext.Current.CancellationToken);
+        var replay = await run.RunEfAsync(
+            update,
+            generated.Database,
+            null,
+            null,
+            TestContext.Current.CancellationToken);
+
         var afterReplay = await FindViolationsAsync(generated, TestContext.Current.CancellationToken);
 
         // Assert
@@ -69,7 +78,9 @@ public sealed class MySqlEfToolingGeneratedMigrationTests : MySqlIntegrationTest
         var run = await _artifacts.GetRunAsync(Fixture, TestContext.Current.CancellationToken);
 
         // Act
-        var script = run.Generated[mode].Scripts[variant];
+        var script = run
+            .Generated[mode]
+            .Scripts[variant];
 
         // Assert
         Assert.True(script.Generation.ExitCode == 0, script.Generation.Output);

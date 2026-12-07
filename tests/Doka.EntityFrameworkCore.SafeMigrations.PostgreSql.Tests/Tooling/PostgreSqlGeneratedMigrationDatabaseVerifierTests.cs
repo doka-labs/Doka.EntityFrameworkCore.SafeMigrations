@@ -50,10 +50,7 @@ public sealed class PostgreSqlGeneratedMigrationDatabaseVerifierTests : PostgreS
     public static TheoryData<string, string> Damages => new()
     {
         { "DELETE FROM scaffolding_users;", "seed_row" },
-        {
-            """INSERT INTO "__EFMigrationsHistory" VALUES ('20990101000001_Second', '10.0.0');""",
-            "migration_history"
-        },
+        { """INSERT INTO "__EFMigrationsHistory" VALUES ('20990101000001_Second', '10.0.0');""", "migration_history" },
         { """UPDATE "__EFMigrationsHistory" SET "MigrationId" = '20990101000000_Other';""", "migration_history" },
         {
             $"""

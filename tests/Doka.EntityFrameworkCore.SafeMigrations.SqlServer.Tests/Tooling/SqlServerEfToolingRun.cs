@@ -3,12 +3,6 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// <summary>Holds what one run of the EF Core tools produced and runs further tools calls in its workspace.</summary>
 internal sealed class SqlServerEfToolingRun
 {
-    /// <summary>The two scaffolding modes of the tooling contexts.</summary>
-    internal static readonly string[] Modes = ["strict", "legacy"];
-
-    /// <summary>The two forms of a migration script.</summary>
-    internal static readonly string[] ScriptVariants = ["normal", "idempotent"];
-
     /// <summary>The name of the test project the tools scaffold for.</summary>
     internal const string ProjectName = "Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests";
 
@@ -16,6 +10,13 @@ internal sealed class SqlServerEfToolingRun
     internal const string Project = $"tests/{ProjectName}/{ProjectName}.csproj";
 
     private const string ConnectionVariable = "SAFE_MIGRATIONS_CONNECTION_STRING";
+
+    /// <summary>The two scaffolding modes of the tooling contexts.</summary>
+    internal static readonly string[] Modes = ["strict", "legacy"];
+
+    /// <summary>The two forms of a migration script.</summary>
+    internal static readonly string[] ScriptVariants = ["normal", "idempotent"];
+
     private readonly EfToolingWorkspace _workspace;
 
     /// <summary>Creates the holder for a run in a workspace.</summary>

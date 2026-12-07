@@ -43,8 +43,8 @@ public sealed class SqlServerEfToolingScaffoldingTests
 
     /// <summary>Supplies both scaffolding modes with each form of a migration script.</summary>
     public static TheoryData<string, string> ModesAndVariants => new(
-        SqlServerEfToolingRun.Modes.SelectMany(
-            static mode => SqlServerEfToolingRun.ScriptVariants.Select(variant => (mode, variant))));
+        SqlServerEfToolingRun.Modes.SelectMany(static mode
+            => SqlServerEfToolingRun.ScriptVariants.Select(variant => (mode, variant))));
 
     /// <summary>The tools scaffold the strict and the legacy migration.</summary>
     [Fact]
@@ -60,7 +60,12 @@ public sealed class SqlServerEfToolingScaffoldingTests
             .ToArray();
 
         // Assert
-        Assert.Equal(2, files.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(
+            2,
+            files
+                .Distinct(StringComparer.Ordinal)
+                .Count());
+
         Assert.All(files, static file => Assert.True(File.Exists(file), file));
     }
 
@@ -155,7 +160,9 @@ public sealed class SqlServerEfToolingScaffoldingTests
     {
         // Arrange
         var run = await _artifacts.GetRunAsync(TestContext.Current.CancellationToken);
-        var script = run.Generated[mode].Scripts[variant];
+        var script = run
+            .Generated[mode]
+            .Scripts[variant];
 
         // Act
         var sql = File.Exists(script.File)

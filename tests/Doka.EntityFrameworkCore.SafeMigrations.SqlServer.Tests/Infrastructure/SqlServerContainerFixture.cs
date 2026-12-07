@@ -12,8 +12,8 @@ public sealed class SqlServerContainerFixture : IAsyncDisposable, IDisposable
 
     private readonly List<string> _databases = [];
     private readonly Func<Task>? _disposeContainerAsync;
-    private readonly string? _image;
     private readonly Func<string, CancellationToken, Task>? _dropDatabaseAsync;
+    private readonly string? _image;
 
     // WHY: The optional server override stays separate from the computed non-null string it only feeds.
     // ReSharper disable once ReplaceWithFieldKeyword
@@ -82,6 +82,11 @@ public sealed class SqlServerContainerFixture : IAsyncDisposable, IDisposable
         Pooling = false,
         TrustServerCertificate = true,
     }.ConnectionString;
+
+    /// <summary>Gets the major version the server of the fixture's image reports.</summary>
+    /// <exception cref="InvalidOperationException">The fixture has no image, or its tag names no known release.</exception>
+    internal int ExpectedMajorVersion => ExpectedMajorVersionOf(
+        _image ?? throw new InvalidOperationException("This fixture has no native image."));
 
     /// <summary>
     /// Drops all test databases and then disposes the container.
@@ -279,11 +284,6 @@ public sealed class SqlServerContainerFixture : IAsyncDisposable, IDisposable
         }
     }
 
-    /// <summary>Gets the major version the server of the fixture's image reports.</summary>
-    /// <exception cref="InvalidOperationException">The fixture has no image, or its tag names no known release.</exception>
-    internal int ExpectedMajorVersion => ExpectedMajorVersionOf(
-        _image ?? throw new InvalidOperationException("This fixture has no native image."));
-
     /// <summary>Maps a SQL Server image reference to the major version its server reports.</summary>
     /// <param name="image">The image reference with a release tag such as <c>2022-latest</c>.</param>
     /// <returns>15 for SQL Server 2019, 16 for 2022 and 17 for 2025.</returns>
@@ -292,7 +292,9 @@ public sealed class SqlServerContainerFixture : IAsyncDisposable, IDisposable
         string image
     )
     {
-        var reference = image.Split('@')[0];
+        var reference = image
+            .Split('@')[0];
+
         var tag = reference[(reference.LastIndexOf(':') + 1)..];
 
         return tag switch

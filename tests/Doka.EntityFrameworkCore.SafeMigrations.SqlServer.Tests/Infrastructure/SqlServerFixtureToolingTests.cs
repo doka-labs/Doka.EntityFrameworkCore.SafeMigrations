@@ -121,8 +121,17 @@ public sealed class SqlServerFixtureToolingTests
         var events = new List<string>();
         await using var fixture = CreateFixture(events);
 
+        Exception? failure = null;
+
         // Act
-        var failure = Record.Exception(() => fixture.ExpectedMajorVersion);
+        try
+        {
+            _ = fixture.ExpectedMajorVersion;
+        }
+        catch (InvalidOperationException exception)
+        {
+            failure = exception;
+        }
 
         // Assert
         Assert.IsType<InvalidOperationException>(failure);

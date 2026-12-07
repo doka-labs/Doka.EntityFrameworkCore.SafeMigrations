@@ -4,6 +4,10 @@
     <!-- WHY: The shared token contract inspects the product assemblies a test application references. This one
          references none, see below, so the contract has nothing to inspect here. -->
     <Compile Remove="..\Shared\CancellationTokenContractTests.cs" />
+
+    <!-- WHY: The shared imports name namespaces that no source of this project uses, and an unused import
+         fails the code style check. This project imports the namespaces it uses in its own Imports.cs. -->
+    <Compile Remove="..\Shared\SharedContainerImports.cs" />
   </ItemGroup>
 
   <!-- WHY: The tests pack these projects and consume the packages from an isolated feed. The references only

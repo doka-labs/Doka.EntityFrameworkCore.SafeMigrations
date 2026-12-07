@@ -39,7 +39,9 @@ public sealed class EfToolingWorkspaceTests
 
             var copied = Directory
                 .EnumerateFiles(workspace.Root, "*", SearchOption.AllDirectories)
-                .Select(file => Path.GetRelativePath(workspace.Root, file).Replace('\\', '/'))
+                .Select(file => Path
+                    .GetRelativePath(workspace.Root, file)
+                    .Replace('\\', '/'))
                 .Order(StringComparer.Ordinal)
                 .ToArray();
 
@@ -70,7 +72,10 @@ public sealed class EfToolingWorkspaceTests
 
         try
         {
-            var workspace = await EfToolingWorkspace.CreateAsync(source.FullName, TestContext.Current.CancellationToken);
+            var workspace = await EfToolingWorkspace.CreateAsync(
+                source.FullName,
+                TestContext.Current.CancellationToken);
+
             var root = workspace.Root;
             var existedBefore = Directory.Exists(root);
 
@@ -186,8 +191,17 @@ public sealed class EfToolingWorkspaceTests
                 source.FullName,
                 TestContext.Current.CancellationToken);
 
+            Exception? failure = null;
+
             // Act
-            var failure = Record.Exception(() => workspace.FindGenerated(directory, suffix));
+            try
+            {
+                _ = workspace.FindGenerated(directory, suffix);
+            }
+            catch (InvalidOperationException exception)
+            {
+                failure = exception;
+            }
 
             // Assert
             Assert.IsType<InvalidOperationException>(failure);

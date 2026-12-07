@@ -12,19 +12,17 @@ internal static partial class ScaffoldedSourceContract
         ScaffoldedSourceExpectation expectation
     )
     {
-        List<string> violations = [];
-
-        violations.AddRange(
-            expectation
+        List<string> violations =
+        [
+            .. expectation
                 .Required
                 .Where(text => !source.Contains(text, StringComparison.Ordinal))
-                .Select(static text => "missing: " + text));
-
-        violations.AddRange(
-            expectation
+                .Select(static text => "missing: " + text),
+            .. expectation
                 .Forbidden
                 .Where(text => source.Contains(text, StringComparison.Ordinal))
-                .Select(static text => "forbidden: " + text));
+                .Select(static text => "forbidden: " + text),
+        ];
 
         var lines = source.Split('\n');
 
@@ -35,7 +33,8 @@ internal static partial class ScaffoldedSourceContract
             select $"expected on one line, found on {count}: {text}");
 
         if (expectation.FileScopedNamespace
-            && !FileScopedNamespaceDeclaration().IsMatch(source))
+            && !FileScopedNamespaceDeclaration()
+                .IsMatch(source))
         {
             violations.Add("missing: file-scoped namespace");
         }

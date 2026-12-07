@@ -42,7 +42,10 @@ public sealed class ScaffoldedSourceContractTests
         "CreateTableIfNotExists(",
         "CreateTableSafely(",
         "missing: migrationBuilder.CreateTableIfNotExists(")]
-    [InlineData("void Up()", "void Down() => migrationBuilder.CreateTable(x); void Up()", "forbidden: migrationBuilder.CreateTable(")]
+    [InlineData(
+        "void Up()",
+        "void Down() => migrationBuilder.CreateTable(x); void Up()",
+        "forbidden: migrationBuilder.CreateTable(")]
     [InlineData(
         "namespace Probes;",
         "namespace Probes;\nusing Doka.EntityFrameworkCore.SafeMigrations;",

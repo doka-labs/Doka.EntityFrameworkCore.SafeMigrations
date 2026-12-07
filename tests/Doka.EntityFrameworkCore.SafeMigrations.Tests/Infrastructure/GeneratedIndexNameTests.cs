@@ -16,7 +16,8 @@ public sealed class GeneratedIndexNameTests
     {
         // Arrange
         var name = ConventionName[..(limit - 1)] + "~";
-        var source = $"            migrationBuilder.CreateIndex(\n                name: \"{name}\",\n                table: \"t\");\n";
+        var source =
+            $"            migrationBuilder.CreateIndex(\n                name: \"{name}\",\n                table: \"t\");\n";
 
         // Act
         var read = GeneratedIndexName.Read(source);

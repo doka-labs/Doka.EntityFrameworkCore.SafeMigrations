@@ -23,18 +23,6 @@ public sealed class SqlServerEfToolingArtifacts : IAsyncDisposable
         _startup = new SharedContainerStartup(RunAsync);
     }
 
-    /// <summary>Runs the tools on the first call and returns their products to every caller.</summary>
-    /// <param name="cancellationToken">Cancels the wait of this caller; the shared run keeps going.</param>
-    /// <returns>The products of the run.</returns>
-    internal async Task<SqlServerEfToolingRun> GetRunAsync(
-        CancellationToken cancellationToken
-    )
-    {
-        await _startup.EnsureStartedAsync(cancellationToken);
-
-        return _run ?? throw new InvalidOperationException("The SQL Server tooling run did not produce its products.");
-    }
-
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
@@ -45,6 +33,18 @@ public sealed class SqlServerEfToolingArtifacts : IAsyncDisposable
         {
             await workspace.DisposeAsync();
         }
+    }
+
+    /// <summary>Runs the tools on the first call and returns their products to every caller.</summary>
+    /// <param name="cancellationToken">Cancels the wait of this caller; the shared run keeps going.</param>
+    /// <returns>The products of the run.</returns>
+    internal async Task<SqlServerEfToolingRun> GetRunAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        await _startup.EnsureStartedAsync(cancellationToken);
+
+        return _run ?? throw new InvalidOperationException("The SQL Server tooling run did not produce its products.");
     }
 
     private async Task RunAsync(

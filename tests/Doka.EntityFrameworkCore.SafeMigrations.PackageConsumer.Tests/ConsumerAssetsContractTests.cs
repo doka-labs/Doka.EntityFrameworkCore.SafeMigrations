@@ -18,59 +18,35 @@ public sealed class ConsumerAssetsContractTests
         { "SqlServer", "Design", Core + "/1.0.0", Core + "/1.0.0=project", "not a package: " + Core + "/1.0.0" },
         { "SqlServer", "Design", Core + "/1.0.0", null, "missing: " + Core },
         {
-            "SqlServer",
-            "Design",
-            "",
-            "Npgsql.EntityFrameworkCore.PostgreSQL/10.0.4=package",
+            "SqlServer", "Design", "", "Npgsql.EntityFrameworkCore.PostgreSQL/10.0.4=package",
             "foreign adapter package: Npgsql.EntityFrameworkCore.PostgreSQL"
         },
         {
-            "SqlServer",
-            "Design",
-            "Microsoft.Data.SqlClient/6.1.8",
-            "Microsoft.Data.SqlClient/6.1.7=package",
+            "SqlServer", "Design", "Microsoft.Data.SqlClient/6.1.8", "Microsoft.Data.SqlClient/6.1.7=package",
             "not at the reviewed version: Microsoft.Data.SqlClient/6.1.8"
         },
         {
-            "SqlServer",
-            "Design",
-            "System.Security.Cryptography.Pkcs/10.0.15",
-            null,
+            "SqlServer", "Design", "System.Security.Cryptography.Pkcs/10.0.15", null,
             "not at the reviewed version: System.Security.Cryptography.Pkcs/10.0.15"
         },
         {
-            "MySql",
-            "Design",
-            "MySqlConnector/2.6.2",
-            "MySqlConnector/2.6.1=package",
+            "MySql", "Design", "MySqlConnector/2.6.2", "MySqlConnector/2.6.1=package",
             "not at the reviewed version: MySqlConnector/2.6.2"
         },
         {
-            "SqlServer",
-            "Design",
-            "",
-            "Microsoft.EntityFrameworkCore.Tools/10.0.15=package",
+            "SqlServer", "Design", "", "Microsoft.EntityFrameworkCore.Tools/10.0.15=package",
             "Microsoft.EntityFrameworkCore.Tools: expected absent"
         },
         {
-            "SqlServer",
-            "None",
-            "",
-            "Microsoft.EntityFrameworkCore.Design/10.0.15=package",
+            "SqlServer", "None", "", "Microsoft.EntityFrameworkCore.Design/10.0.15=package",
             "Microsoft.EntityFrameworkCore.Design: expected absent"
         },
         {
-            "SqlServer",
-            "DesignWithoutSafeBuildAssets",
-            "Microsoft.EntityFrameworkCore.Design/10.0.15",
-            null,
+            "SqlServer", "DesignWithoutSafeBuildAssets", "Microsoft.EntityFrameworkCore.Design/10.0.15", null,
             "Microsoft.EntityFrameworkCore.Design: expected present"
         },
         {
-            "SqlServer",
-            "Tools",
-            "Microsoft.EntityFrameworkCore.Tools/10.0.15",
-            null,
+            "SqlServer", "Tools", "Microsoft.EntityFrameworkCore.Tools/10.0.15", null,
             "Microsoft.EntityFrameworkCore.Tools: expected present"
         },
     };
@@ -162,25 +138,24 @@ public sealed class ConsumerAssetsContractTests
         string profile
     )
     {
-        List<string> keys = [Core + "/1.0.0", Core + "." + provider + "/1.0.0"];
+        string[] providerKeys = provider switch
+        {
+            "MySql" => ["Doka.EntityFrameworkCore.MySql/10.7.1", "MySqlConnector/2.6.2"],
+            "PostgreSql" => ["Npgsql.EntityFrameworkCore.PostgreSQL/10.0.4"],
+            "Sqlite" =>
+            [
+                "Microsoft.EntityFrameworkCore.Sqlite/10.0.15",
+                "Microsoft.EntityFrameworkCore.Sqlite.Core/10.0.15",
+            ],
+            _ =>
+            [
+                "Microsoft.EntityFrameworkCore.SqlServer/10.0.15",
+                "Microsoft.Data.SqlClient/6.1.8",
+                "System.Security.Cryptography.Pkcs/10.0.15",
+            ],
+        };
 
-        keys.AddRange(
-            provider switch
-            {
-                "MySql" => ["Doka.EntityFrameworkCore.MySql/10.7.1", "MySqlConnector/2.6.2"],
-                "PostgreSql" => ["Npgsql.EntityFrameworkCore.PostgreSQL/10.0.4"],
-                "Sqlite" =>
-                [
-                    "Microsoft.EntityFrameworkCore.Sqlite/10.0.15",
-                    "Microsoft.EntityFrameworkCore.Sqlite.Core/10.0.15",
-                ],
-                _ =>
-                [
-                    "Microsoft.EntityFrameworkCore.SqlServer/10.0.15",
-                    "Microsoft.Data.SqlClient/6.1.8",
-                    "System.Security.Cryptography.Pkcs/10.0.15",
-                ],
-            });
+        List<string> keys = [Core + "/1.0.0", Core + "." + provider + "/1.0.0", .. providerKeys];
 
         if (profile != PackageConsumerProfile.None)
         {

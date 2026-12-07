@@ -33,11 +33,16 @@ internal static partial class ServerIdentity
         var fields = answer.Split('\t');
         var match = engine switch
         {
-            "postgres" when fields.Length == 1 => PostgreSqlBanner().Match(fields[0]),
+            "postgres" when fields.Length == 1 => PostgreSqlBanner()
+                .Match(fields[0]),
             "mysql" when fields.Length == 2
-                && fields[1].StartsWith("MySQL ", StringComparison.Ordinal) => MySqlVersion().Match(fields[0]),
-            "mariadb" when fields.Length == 2 => MariaDbVersion().Match(fields[0]),
-            "sqlserver" when fields.Length == 1 => SqlServerVersion().Match(fields[0]),
+                && fields[1]
+                    .StartsWith("MySQL ", StringComparison.Ordinal) => MySqlVersion()
+                    .Match(fields[0]),
+            "mariadb" when fields.Length == 2 => MariaDbVersion()
+                .Match(fields[0]),
+            "sqlserver" when fields.Length == 1 => SqlServerVersion()
+                .Match(fields[0]),
             "postgres" or "mysql" or "mariadb" or "sqlserver" => Match.Empty,
             _ => throw new ArgumentOutOfRangeException(nameof(engine), engine, "Unknown database engine."),
         };

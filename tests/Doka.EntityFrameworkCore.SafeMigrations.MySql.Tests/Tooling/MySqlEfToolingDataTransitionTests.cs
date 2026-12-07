@@ -33,7 +33,9 @@ public sealed class MySqlEfToolingDataTransitionTests : MySqlIntegrationTestBase
             var update = await UpdateAsync(run, generated, database, target, TestContext.Current.CancellationToken);
             states.Add(
                 update.ExitCode == 0
-                    ? await MySqlToolingDatabaseState.ReadTransitionAsync(database, TestContext.Current.CancellationToken)
+                    ? await MySqlToolingDatabaseState.ReadTransitionAsync(
+                        database,
+                        TestContext.Current.CancellationToken)
                     : update.Output);
         }
 
@@ -64,7 +66,9 @@ public sealed class MySqlEfToolingDataTransitionTests : MySqlIntegrationTestBase
             var update = await UpdateAsync(run, generated, database, target, TestContext.Current.CancellationToken);
             states.Add(
                 update.ExitCode == 0
-                    ? await MySqlToolingDatabaseState.ReadTransitionAsync(database, TestContext.Current.CancellationToken)
+                    ? await MySqlToolingDatabaseState.ReadTransitionAsync(
+                        database,
+                        TestContext.Current.CancellationToken)
                     : update.Output);
         }
 
@@ -94,7 +98,9 @@ public sealed class MySqlEfToolingDataTransitionTests : MySqlIntegrationTestBase
             generated.TransitionBaselineName,
             TestContext.Current.CancellationToken);
 
-        var state = await MySqlToolingDatabaseState.ReadTransitionAsync(database, TestContext.Current.CancellationToken);
+        var state = await MySqlToolingDatabaseState.ReadTransitionAsync(
+            database,
+            TestContext.Current.CancellationToken);
 
         // Assert
         Assert.NotEqual(0, rollback.ExitCode);

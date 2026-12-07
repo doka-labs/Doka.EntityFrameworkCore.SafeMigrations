@@ -5,6 +5,7 @@ public sealed class ServerIdentityTests
 {
     private const string MySqlAnswer = "9.7.4\tMySQL Community Server - GPL";
     private const string MariaDbAnswer = "12.3.3-MariaDB-ubu2404\tUbuntu 24.04";
+
     private const string PostgreSqlAnswer =
         "PostgreSQL 18.4 (Debian 18.4-1.pgdg13+1) on aarch64-unknown-linux-gnu, 64-bit";
 

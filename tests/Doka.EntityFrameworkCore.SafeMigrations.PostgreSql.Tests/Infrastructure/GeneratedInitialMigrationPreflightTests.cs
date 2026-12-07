@@ -179,6 +179,7 @@ public sealed class GeneratedInitialMigrationPreflightTests : PostgreSqlIntegrat
             Fixture,
             legacy,
             cancellationToken);
+
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         // Act
@@ -232,6 +233,7 @@ public sealed class GeneratedInitialMigrationPreflightTests : PostgreSqlIntegrat
             Fixture,
             legacy,
             cancellationToken);
+
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         // Act
@@ -310,5 +312,3 @@ public sealed class GeneratedInitialMigrationPreflightTests : PostgreSqlIntegrat
             CultureInfo.InvariantCulture);
     }
 }
-
-/// <summary>Runs freshly generated migration contracts only inside the dedicated EF tooling gate.</summary>

@@ -176,6 +176,7 @@ public sealed class GeneratedInitialMigrationPreflightTests : MySqlIntegrationTe
             Fixture,
             legacy,
             cancellationToken);
+
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         // Act.
@@ -228,6 +229,7 @@ public sealed class GeneratedInitialMigrationPreflightTests : MySqlIntegrationTe
             Fixture,
             legacy,
             cancellationToken);
+
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         // Act.

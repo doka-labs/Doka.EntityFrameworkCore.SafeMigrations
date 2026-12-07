@@ -99,18 +99,18 @@ internal static class MySqlGeneratedMigrationDatabaseVerifier
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         if (!await HoldsAsync(
-                connection,
-                transaction,
-                """
-                INSERT INTO `scaffolding_generated_nodes` (`Id`, `LeftBound`, `RightBound`)
-                VALUES (100, 1, 2), (101, 1, 4), (102, 9223372036854775806, 9223372036854775807);
-                SELECT GROUP_CONCAT(CONCAT(`Id`, ':', `HasDescendants`) ORDER BY `Id` SEPARATOR ',')
-                    = '100:0,101:1,102:0'
-                FROM `scaffolding_generated_nodes` WHERE `Id` IN (100, 101, 102);
-                """,
-                migrationId,
-                indexName,
-                cancellationToken))
+            connection,
+            transaction,
+            """
+            INSERT INTO `scaffolding_generated_nodes` (`Id`, `LeftBound`, `RightBound`)
+            VALUES (100, 1, 2), (101, 1, 4), (102, 9223372036854775806, 9223372036854775807);
+            SELECT GROUP_CONCAT(CONCAT(`Id`, ':', `HasDescendants`) ORDER BY `Id` SEPARATOR ',')
+                = '100:0,101:1,102:0'
+            FROM `scaffolding_generated_nodes` WHERE `Id` IN (100, 101, 102);
+            """,
+            migrationId,
+            indexName,
+            cancellationToken))
         {
             violations.Add("generated_values");
         }
@@ -142,8 +142,7 @@ internal static class MySqlGeneratedMigrationDatabaseVerifier
 
         try
         {
-            return await command.ExecuteScalarAsync(cancellationToken) is { } value
-                && value is not DBNull
+            return await command.ExecuteScalarAsync(cancellationToken) is { } value and not DBNull
                 && Convert.ToInt64(value, CultureInfo.InvariantCulture) == 1;
         }
         catch (MySqlException)

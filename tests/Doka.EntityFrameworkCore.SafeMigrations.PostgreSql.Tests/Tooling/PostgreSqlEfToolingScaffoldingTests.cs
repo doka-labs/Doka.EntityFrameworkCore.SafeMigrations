@@ -52,12 +52,19 @@ public sealed class PostgreSqlEfToolingScaffoldingTests : PostgreSqlIntegrationT
         var ownershipMigrations = Directory
             .EnumerateFiles(run.WorkspaceRoot, "*_C*Ownership*.cs", SearchOption.AllDirectories)
             .Where(static file => !file.EndsWith(".Designer.cs", StringComparison.Ordinal))
-            .Select(file => Path.GetRelativePath(run.WorkspaceRoot, file).Replace('\\', '/'))
+            .Select(file => Path
+                .GetRelativePath(run.WorkspaceRoot, file)
+                .Replace('\\', '/'))
             .Order(StringComparer.Ordinal)
             .ToArray();
 
         // Assert
-        Assert.Equal(14, expected.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(
+            14,
+            expected
+                .Distinct(StringComparer.Ordinal)
+                .Count());
+
         Assert.All(expected, static file => Assert.True(File.Exists(file), file));
         Assert.Equal(4, ownershipMigrations.Length);
         Assert.All(
@@ -65,7 +72,9 @@ public sealed class PostgreSqlEfToolingScaffoldingTests : PostgreSqlIntegrationT
             file =>
             {
                 // WHY: The target project decides where a migration goes, not the startup project.
-                var lineage = Path.GetFileName(file).Contains("_Core", StringComparison.Ordinal)
+                var lineage = Path
+                    .GetFileName(file)
+                    .Contains("_Core", StringComparison.Ordinal)
                     ? "Core"
                     : "Custom";
 

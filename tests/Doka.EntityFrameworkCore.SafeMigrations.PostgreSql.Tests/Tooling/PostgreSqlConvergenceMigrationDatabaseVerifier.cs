@@ -17,31 +17,31 @@ internal static class PostgreSqlConvergenceMigrationDatabaseVerifier
         List<string> violations = [];
 
         if (!await HoldsAsync(
-                connection,
-                transaction: null,
-                $"""
-                SELECT COUNT(*) = 1 AND MIN("MigrationId") = '{CoreConvergenceMigration.MigrationIdentifier}'
-                FROM "__ApplicationDbContextMigrationsHistory";
-                """,
-                cancellationToken))
+            connection,
+            transaction: null,
+            $"""
+            SELECT COUNT(*) = 1 AND MIN("MigrationId") = '{CoreConvergenceMigration.MigrationIdentifier}'
+            FROM "__ApplicationDbContextMigrationsHistory";
+            """,
+            cancellationToken))
         {
             violations.Add("migration_history");
         }
 
         if (!await HoldsAsync(
-                connection,
-                transaction: null,
-                """
-                SELECT
-                    (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'public'
-                        AND table_name = 'pipeline_probe' AND column_name = 'Id' AND data_type = 'integer'
-                        AND is_nullable = 'NO') = 1
-                    AND (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'public'
-                        AND table_name = 'pipeline_state' AND column_name = 'payload'
-                        AND data_type = 'character varying' AND character_maximum_length = 80
-                        AND is_nullable = 'NO') = 1;
-                """,
-                cancellationToken))
+            connection,
+            transaction: null,
+            """
+            SELECT
+                (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'public'
+                    AND table_name = 'pipeline_probe' AND column_name = 'Id' AND data_type = 'integer'
+                    AND is_nullable = 'NO') = 1
+                AND (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'public'
+                    AND table_name = 'pipeline_state' AND column_name = 'payload'
+                    AND data_type = 'character varying' AND character_maximum_length = 80
+                    AND is_nullable = 'NO') = 1;
+            """,
+            cancellationToken))
         {
             violations.Add("columns");
         }
@@ -51,14 +51,14 @@ internal static class PostgreSqlConvergenceMigrationDatabaseVerifier
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         if (!await HoldsAsync(
-                connection,
-                transaction,
-                """
-                WITH probe AS (INSERT INTO pipeline_probe ("Id") VALUES (1) RETURNING "Id"),
-                    state AS (INSERT INTO pipeline_state ("Id", payload) VALUES (1, 'tooling') RETURNING "Id", payload)
-                SELECT s."Id"::text || ':' || s.payload = '1:tooling' FROM state s JOIN probe p ON p."Id" = s."Id";
-                """,
-                cancellationToken))
+            connection,
+            transaction,
+            """
+            WITH probe AS (INSERT INTO pipeline_probe ("Id") VALUES (1) RETURNING "Id"),
+                state AS (INSERT INTO pipeline_state ("Id", payload) VALUES (1, 'tooling') RETURNING "Id", payload)
+            SELECT s."Id"::text || ':' || s.payload = '1:tooling' FROM state s JOIN probe p ON p."Id" = s."Id";
+            """,
+            cancellationToken))
         {
             violations.Add("stored_values");
         }

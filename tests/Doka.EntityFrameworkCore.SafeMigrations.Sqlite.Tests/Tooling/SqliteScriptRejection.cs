@@ -28,13 +28,15 @@ internal static partial class SqliteScriptRejection
         // WHY: EF Core's SQLite history repository refuses an idempotent script before SafeMigrations sees the
         // operations. A normal script must still reach the SafeMigrations guard, so that message never counts
         // for it.
-        var guarded = SafeMigrationsGuard().IsMatch(output)
+        var guarded = SafeMigrationsGuard()
+                .IsMatch(output)
             || (idempotent
                 && output
                     .Split('\n')
                     .Select(static line => line.TrimEnd('\r'))
                     .Contains(IdempotentMessage, StringComparer.Ordinal)
-                && HistoryRepositoryFrame().IsMatch(output));
+                && HistoryRepositoryFrame()
+                    .IsMatch(output));
 
         if (!guarded)
         {

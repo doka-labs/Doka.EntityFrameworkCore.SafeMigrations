@@ -26,7 +26,11 @@ public sealed class PostgreSqlClientScriptIntegrationTests : PostgreSqlIntegrati
             """;
 
         // Act
-        var result = await Fixture.RunClientScriptAsync(connectionString, script, TestContext.Current.CancellationToken);
+        var result = await Fixture.RunClientScriptAsync(
+            connectionString,
+            script,
+            TestContext.Current.CancellationToken);
+
         var rows = await ScalarIntAsync(
             connectionString,
             "SELECT COUNT(*) FROM client_script;",
@@ -50,7 +54,11 @@ public sealed class PostgreSqlClientScriptIntegrationTests : PostgreSqlIntegrati
             """;
 
         // Act
-        var result = await Fixture.RunClientScriptAsync(connectionString, script, TestContext.Current.CancellationToken);
+        var result = await Fixture.RunClientScriptAsync(
+            connectionString,
+            script,
+            TestContext.Current.CancellationToken);
+
         var created = await ScalarIntAsync(
             connectionString,
             """

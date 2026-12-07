@@ -32,7 +32,12 @@ public sealed partial class SqliteEfToolingScaffoldingTests
             .ToArray();
 
         // Assert
-        Assert.Equal(4, files.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(
+            4,
+            files
+                .Distinct(StringComparer.Ordinal)
+                .Count());
+
         Assert.All(files, static file => Assert.True(File.Exists(file), file));
     }
 
@@ -65,7 +70,9 @@ public sealed partial class SqliteEfToolingScaffoldingTests
         var run = await _artifacts.GetRunAsync(TestContext.Current.CancellationToken);
 
         // Act
-        var source = await File.ReadAllTextAsync(run.InitialMigrations["Strict"], TestContext.Current.CancellationToken);
+        var source = await File.ReadAllTextAsync(
+            run.InitialMigrations["Strict"],
+            TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains("migrationBuilder.CreateTableIfNotExists(", source, StringComparison.Ordinal);
@@ -82,7 +89,9 @@ public sealed partial class SqliteEfToolingScaffoldingTests
         var run = await _artifacts.GetRunAsync(TestContext.Current.CancellationToken);
 
         // Act
-        var source = await File.ReadAllTextAsync(run.InitialMigrations["Legacy"], TestContext.Current.CancellationToken);
+        var source = await File.ReadAllTextAsync(
+            run.InitialMigrations["Legacy"],
+            TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Contains("migrationBuilder.ConvergeTableFromModel(", source, StringComparison.Ordinal);
@@ -145,6 +154,8 @@ public sealed partial class SqliteEfToolingScaffoldingTests
         Assert.Equal(run.SourceTreeBefore, after);
     }
 
-    [GeneratedRegex(@"^        migrationBuilder\.DropColumnIfExists\(", RegexOptions.CultureInvariant | RegexOptions.Multiline)]
+    [GeneratedRegex(
+        @"^        migrationBuilder\.DropColumnIfExists\(",
+        RegexOptions.CultureInvariant | RegexOptions.Multiline)]
     private static partial Regex FirstOperationWithCanonicalIndentation();
 }

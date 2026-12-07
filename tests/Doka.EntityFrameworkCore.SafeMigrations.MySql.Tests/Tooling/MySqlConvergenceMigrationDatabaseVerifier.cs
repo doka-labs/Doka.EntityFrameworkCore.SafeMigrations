@@ -17,30 +17,30 @@ internal static class MySqlConvergenceMigrationDatabaseVerifier
         List<string> violations = [];
 
         if (!await HoldsAsync(
-                connection,
-                transaction: null,
-                """
-                SELECT IF(COUNT(*) = 1 AND MIN(`MigrationId`) = @migrationId, 1, 0)
-                FROM `__ApplicationDbContextMigrationsHistory`;
-                """,
-                cancellationToken))
+            connection,
+            transaction: null,
+            """
+            SELECT IF(COUNT(*) = 1 AND MIN(`MigrationId`) = @migrationId, 1, 0)
+            FROM `__ApplicationDbContextMigrationsHistory`;
+            """,
+            cancellationToken))
         {
             violations.Add("migration_history");
         }
 
         if (!await HoldsAsync(
-                connection,
-                transaction: null,
-                """
-                SELECT IF(
-                    (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
-                        AND table_name = 'pipeline_probe' AND column_name = 'Id' AND data_type = 'int'
-                        AND is_nullable = 'NO') = 1
-                    AND (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
-                        AND table_name = 'pipeline_state' AND column_name = 'payload' AND data_type = 'varchar'
-                        AND character_maximum_length = 80 AND is_nullable = 'NO') = 1, 1, 0);
-                """,
-                cancellationToken))
+            connection,
+            transaction: null,
+            """
+            SELECT IF(
+                (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                    AND table_name = 'pipeline_probe' AND column_name = 'Id' AND data_type = 'int'
+                    AND is_nullable = 'NO') = 1
+                AND (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                    AND table_name = 'pipeline_state' AND column_name = 'payload' AND data_type = 'varchar'
+                    AND character_maximum_length = 80 AND is_nullable = 'NO') = 1, 1, 0);
+            """,
+            cancellationToken))
         {
             violations.Add("columns");
         }
@@ -50,15 +50,15 @@ internal static class MySqlConvergenceMigrationDatabaseVerifier
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         if (!await HoldsAsync(
-                connection,
-                transaction,
-                """
-                INSERT INTO `pipeline_probe` (`Id`) VALUES (1);
-                INSERT INTO `pipeline_state` (`Id`, `payload`) VALUES (1, 'tooling');
-                SELECT CONCAT(s.`Id`, ':', s.`payload`) = '1:tooling'
-                FROM `pipeline_state` s JOIN `pipeline_probe` p ON p.`Id` = s.`Id`;
-                """,
-                cancellationToken))
+            connection,
+            transaction,
+            """
+            INSERT INTO `pipeline_probe` (`Id`) VALUES (1);
+            INSERT INTO `pipeline_state` (`Id`, `payload`) VALUES (1, 'tooling');
+            SELECT CONCAT(s.`Id`, ':', s.`payload`) = '1:tooling'
+            FROM `pipeline_state` s JOIN `pipeline_probe` p ON p.`Id` = s.`Id`;
+            """,
+            cancellationToken))
         {
             violations.Add("stored_values");
         }
@@ -82,8 +82,7 @@ internal static class MySqlConvergenceMigrationDatabaseVerifier
 
         try
         {
-            return await command.ExecuteScalarAsync(cancellationToken) is { } value
-                && value is not DBNull
+            return await command.ExecuteScalarAsync(cancellationToken) is { } value and not DBNull
                 && Convert.ToInt64(value, CultureInfo.InvariantCulture) == 1;
         }
         catch (MySqlException)

@@ -28,7 +28,11 @@ public sealed class MySqlClientScriptIntegrationTests : MySqlIntegrationTestBase
             """;
 
         // Act
-        var result = await Fixture.RunClientScriptAsync(connectionString, script, TestContext.Current.CancellationToken);
+        var result = await Fixture.RunClientScriptAsync(
+            connectionString,
+            script,
+            TestContext.Current.CancellationToken);
+
         var rows = await ScalarIntAsync(
             connectionString,
             "SELECT COUNT(*) FROM client_script;",
@@ -52,7 +56,11 @@ public sealed class MySqlClientScriptIntegrationTests : MySqlIntegrationTestBase
             """;
 
         // Act
-        var result = await Fixture.RunClientScriptAsync(connectionString, script, TestContext.Current.CancellationToken);
+        var result = await Fixture.RunClientScriptAsync(
+            connectionString,
+            script,
+            TestContext.Current.CancellationToken);
+
         var created = await ScalarIntAsync(
             connectionString,
             """
@@ -126,7 +134,12 @@ public sealed class MySqlClientScriptIntegrationTests : MySqlIntegrationTestBase
             TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Equal(Fixture.IsMariaDb ? "mariadb" : "mysql", Fixture.Engine);
+        Assert.Equal(
+            Fixture.IsMariaDb
+                ? "mariadb"
+                : "mysql",
+            Fixture.Engine);
+
         Assert.StartsWith(Fixture.EngineVersion, serverVersion, StringComparison.Ordinal);
         Assert.Equal(Fixture.IsMariaDb, serverVersion.Contains("MariaDB", StringComparison.OrdinalIgnoreCase));
     }

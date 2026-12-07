@@ -96,6 +96,9 @@ public sealed class PostgreSqlContainerFixture : IAsyncDisposable, IDisposable
         }
     }
 
+    /// <summary>Gets the server version the fixture was configured with.</summary>
+    internal string EngineVersion => _version;
+
     /// <summary>Attempts remaining database and container cleanup while retaining every failure.</summary>
     /// <returns>A task completing after assembly-owned resources have been released.</returns>
     /// <exception cref="InvalidOperationException">Database or container cleanup failed.</exception>
@@ -270,9 +273,6 @@ public sealed class PostgreSqlContainerFixture : IAsyncDisposable, IDisposable
         }
     }
 
-    /// <summary>Gets the server version the fixture was configured with.</summary>
-    internal string EngineVersion => _version;
-
     /// <summary>Drops and creates a database of a lease this fixture issued; the lease stays valid.</summary>
     /// <param name="connectionString">The original connection string returned during database creation.</param>
     /// <param name="cancellationToken">Cancels lifecycle admission or the native statements.</param>
@@ -365,8 +365,8 @@ public sealed class PostgreSqlContainerFixture : IAsyncDisposable, IDisposable
         return database is not null
             && _createdDatabases.TryGetValue(database, out var ownedConnectionString)
             && string.Equals(connectionString, ownedConnectionString, StringComparison.Ordinal)
-            ? database
-            : throw new InvalidOperationException("The database is not owned by this PostgreSQL fixture.");
+                ? database
+                : throw new InvalidOperationException("The database is not owned by this PostgreSQL fixture.");
     }
 
     private async Task CreateNativeDatabaseAsync(

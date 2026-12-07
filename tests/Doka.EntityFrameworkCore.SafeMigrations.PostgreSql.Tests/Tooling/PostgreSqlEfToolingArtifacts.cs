@@ -4,7 +4,10 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests;
 public sealed class PostgreSqlEfToolingArtifacts : IAsyncDisposable
 {
     private const string ProjectName = "Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests";
-    private static readonly Dictionary<string, string?> s_engineEnvironment = new(StringComparer.Ordinal);
+
+    private static readonly IReadOnlyDictionary<string, string?> s_engineEnvironment =
+        new Dictionary<string, string?>(StringComparer.Ordinal);
+
     private readonly GeneratedInitialMigrationFixture _generatedLifecycle;
     private readonly EfToolingSession _session = new();
     private PostgreSqlContainerFixture? _fixture;
@@ -14,6 +17,9 @@ public sealed class PostgreSqlEfToolingArtifacts : IAsyncDisposable
     {
         _generatedLifecycle = new GeneratedInitialMigrationFixture(ObserveGeneratedLifecycleAsync);
     }
+
+    /// <inheritdoc />
+    public ValueTask DisposeAsync() => _session.DisposeAsync();
 
     /// <summary>Runs the tools on the first call and returns their products to every caller.</summary>
     /// <param name="fixture">The started database server the tools work against.</param>
@@ -74,9 +80,6 @@ public sealed class PostgreSqlEfToolingArtifacts : IAsyncDisposable
 
         return context;
     }
-
-    /// <inheritdoc />
-    public ValueTask DisposeAsync() => _session.DisposeAsync();
 
     private static string ModeOf(
         bool legacy

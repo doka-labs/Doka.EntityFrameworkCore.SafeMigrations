@@ -28,7 +28,8 @@ internal static partial class EfCoreDependencyRange
             .ToArray();
 
         var match = versions is [var version]
-            ? BoundedRange().Match(version)
+            ? BoundedRange()
+                .Match(version)
             : Match.Empty;
 
         lowerBound = match.Groups["lower"].Value;

@@ -55,8 +55,7 @@ public sealed class EfCoreDependencyRangeTests
 
     private static string Nuspec(
         string dependencies
-    ) =>
-        $"""
+    ) => $"""
         <?xml version="1.0" encoding="utf-8"?>
         <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
           <metadata>

@@ -14,6 +14,9 @@ public sealed class MySqlEfToolingArtifacts : IAsyncDisposable
         _generatedLifecycle = new GeneratedInitialMigrationFixture(ObserveGeneratedLifecycleAsync);
     }
 
+    /// <inheritdoc />
+    public ValueTask DisposeAsync() => _session.DisposeAsync();
+
     /// <summary>Runs the tools on the first call and returns their products to every caller.</summary>
     /// <param name="fixture">The started database server the tools work against.</param>
     /// <param name="cancellationToken">Cancels the wait of this caller; the shared run keeps going.</param>
@@ -73,9 +76,6 @@ public sealed class MySqlEfToolingArtifacts : IAsyncDisposable
 
         return context;
     }
-
-    /// <inheritdoc />
-    public ValueTask DisposeAsync() => _session.DisposeAsync();
 
     private static Dictionary<string, string?> EngineEnvironment(
         MySqlEngineContainerFixture fixture

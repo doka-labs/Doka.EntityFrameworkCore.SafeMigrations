@@ -87,7 +87,9 @@ public sealed class PostgreSqlEfToolingOwnershipTests : PostgreSqlIntegrationTes
         // Act
         var core = await UpdateAsync(run, "Core", database, target: null, TestContext.Current.CancellationToken);
         var custom = await UpdateAsync(run, "Custom", database, target: null, TestContext.Current.CancellationToken);
-        var state = await PostgreSqlToolingDatabaseState.ReadOwnershipAsync(database, TestContext.Current.CancellationToken);
+        var state = await PostgreSqlToolingDatabaseState.ReadOwnershipAsync(
+            database,
+            TestContext.Current.CancellationToken);
 
         // Assert
         Assert.True(core.ExitCode == 0, core.Output);
@@ -102,8 +104,13 @@ public sealed class PostgreSqlEfToolingOwnershipTests : PostgreSqlIntegrationTes
         // Arrange
         var run = await _artifacts.GetRunAsync(Fixture, TestContext.Current.CancellationToken);
         var database = await CreateDatabaseAsync(TestContext.Current.CancellationToken);
-        EfToolingWorkspace.RequireSuccess(await UpdateAsync(run, "Core", database, target: null, TestContext.Current.CancellationToken), "update Core");
-        EfToolingWorkspace.RequireSuccess(await UpdateAsync(run, "Custom", database, target: null, TestContext.Current.CancellationToken), "update Custom");
+        EfToolingWorkspace.RequireSuccess(
+            await UpdateAsync(run, "Core", database, target: null, TestContext.Current.CancellationToken),
+            "update Core");
+
+        EfToolingWorkspace.RequireSuccess(
+            await UpdateAsync(run, "Custom", database, target: null, TestContext.Current.CancellationToken),
+            "update Custom");
 
         // Act
         var rollback = await UpdateAsync(run, "Custom", database, "0", TestContext.Current.CancellationToken);
@@ -149,11 +156,15 @@ public sealed class PostgreSqlEfToolingOwnershipTests : PostgreSqlIntegrationTes
         var script = Assert.IsType<EfToolingScript>(run.CustomOwnershipScript);
         var sql = await File.ReadAllTextAsync(script.File, TestContext.Current.CancellationToken);
         var database = await CreateDatabaseAsync(TestContext.Current.CancellationToken);
-        EfToolingWorkspace.RequireSuccess(await UpdateAsync(run, "Core", database, target: null, TestContext.Current.CancellationToken), "update Core");
+        EfToolingWorkspace.RequireSuccess(
+            await UpdateAsync(run, "Core", database, target: null, TestContext.Current.CancellationToken),
+            "update Core");
 
         // Act
         var client = await Fixture.RunClientScriptAsync(database, sql, TestContext.Current.CancellationToken);
-        var state = await PostgreSqlToolingDatabaseState.ReadOwnershipAsync(database, TestContext.Current.CancellationToken);
+        var state = await PostgreSqlToolingDatabaseState.ReadOwnershipAsync(
+            database,
+            TestContext.Current.CancellationToken);
 
         // Assert
         Assert.True(client.ExitCode == 0, client.Output);

@@ -102,8 +102,13 @@ public sealed class MySqlEfToolingOwnershipTests : MySqlIntegrationTestBase
         // Arrange
         var run = await _artifacts.GetRunAsync(Fixture, TestContext.Current.CancellationToken);
         var database = await CreateDatabaseAsync(TestContext.Current.CancellationToken);
-        EfToolingWorkspace.RequireSuccess(await UpdateAsync(run, "Core", database, target: null, TestContext.Current.CancellationToken), "update Core");
-        EfToolingWorkspace.RequireSuccess(await UpdateAsync(run, "Custom", database, target: null, TestContext.Current.CancellationToken), "update Custom");
+        EfToolingWorkspace.RequireSuccess(
+            await UpdateAsync(run, "Core", database, target: null, TestContext.Current.CancellationToken),
+            "update Core");
+
+        EfToolingWorkspace.RequireSuccess(
+            await UpdateAsync(run, "Custom", database, target: null, TestContext.Current.CancellationToken),
+            "update Custom");
 
         // Act
         var rollback = await UpdateAsync(run, "Custom", database, "0", TestContext.Current.CancellationToken);
@@ -149,7 +154,9 @@ public sealed class MySqlEfToolingOwnershipTests : MySqlIntegrationTestBase
         var script = Assert.IsType<EfToolingScript>(run.CustomOwnershipScript);
         var sql = await File.ReadAllTextAsync(script.File, TestContext.Current.CancellationToken);
         var database = await CreateDatabaseAsync(TestContext.Current.CancellationToken);
-        EfToolingWorkspace.RequireSuccess(await UpdateAsync(run, "Core", database, target: null, TestContext.Current.CancellationToken), "update Core");
+        EfToolingWorkspace.RequireSuccess(
+            await UpdateAsync(run, "Core", database, target: null, TestContext.Current.CancellationToken),
+            "update Core");
 
         // Act
         var client = await Fixture.RunClientScriptAsync(database, sql, TestContext.Current.CancellationToken);

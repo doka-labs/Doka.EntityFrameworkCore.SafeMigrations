@@ -127,7 +127,8 @@ internal sealed class EfToolingWorkspace : IAsyncDisposable
             standardInput: null,
             cancellationToken);
 
-        return RequireSuccess(result, "git status").Output;
+        return RequireSuccess(result, "git status")
+            .Output;
     }
 
     /// <summary>Restores and builds a project of the copy and restores the tools of its manifest.</summary>

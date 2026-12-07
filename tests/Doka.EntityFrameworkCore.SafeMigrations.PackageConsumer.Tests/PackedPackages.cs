@@ -37,6 +37,7 @@ public sealed class PackedPackages : IAsyncDisposable
     ];
 
     private readonly ConcurrentDictionary<(string Provider, string Profile), Lazy<Task<ConsumerCell>>> _cells = new();
+
     private readonly ConcurrentDictionary<(string Provider, string Profile), Lazy<Task<IncrementalConsumer>>>
         _incremental = new();
 
@@ -51,6 +52,39 @@ public sealed class PackedPackages : IAsyncDisposable
         // stops waiting, and the next test finds the work complete instead of half done.
         _staging = new Lazy<Task<PackedPackagesStaging>>(() => StageAsync(CancellationToken.None));
         _split = new Lazy<Task<SplitConsumer>>(() => BuildSplitAsync(CancellationToken.None));
+    }
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        if (!_staging.IsValueCreated)
+        {
+            return;
+        }
+
+        // WHY: The directory is removed after the shared work ended, whether it succeeded or not; a consumer
+        // still restoring into it would otherwise recreate it.
+        var pending = _cells
+            .Values
+            .Select(static cell => (Task)cell.Value)
+            .Concat(_incremental.Values.Select(static cell => (Task)cell.Value))
+            .Concat(
+                _split.IsValueCreated
+                    ? [_split.Value]
+                    : [])
+            .Append(_staging.Value);
+
+        await Task.WhenAll(
+            pending.Select(static task => task.ContinueWith(
+                static _ => { },
+                CancellationToken.None,
+                TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default)));
+
+        if (_staging.Value.IsCompletedSuccessfully)
+        {
+            Directory.Delete((await _staging.Value).Root, recursive: true);
+        }
     }
 
     /// <summary>Packs the packages and stages the configuration on the first call.</summary>
@@ -72,8 +106,10 @@ public sealed class PackedPackages : IAsyncDisposable
     ) => _cells
         .GetOrAdd(
             (provider, profile),
-            key => new Lazy<Task<ConsumerCell>>(
-                () => BuildCellAsync(key.Provider, key.Profile, CancellationToken.None)))
+            key => new Lazy<Task<ConsumerCell>>(() => BuildCellAsync(
+                key.Provider,
+                key.Profile,
+                CancellationToken.None)))
         .Value
         .WaitAsync(cancellationToken);
 
@@ -89,8 +125,10 @@ public sealed class PackedPackages : IAsyncDisposable
     ) => _incremental
         .GetOrAdd(
             (provider, profile),
-            key => new Lazy<Task<IncrementalConsumer>>(
-                () => BuildIncrementalAsync(key.Provider, key.Profile, CancellationToken.None)))
+            key => new Lazy<Task<IncrementalConsumer>>(() => BuildIncrementalAsync(
+                key.Provider,
+                key.Profile,
+                CancellationToken.None)))
         .Value
         .WaitAsync(cancellationToken);
 
@@ -100,35 +138,6 @@ public sealed class PackedPackages : IAsyncDisposable
     internal Task<SplitConsumer> GetSplitAsync(
         CancellationToken cancellationToken
     ) => _split.Value.WaitAsync(cancellationToken);
-
-    /// <inheritdoc />
-    public async ValueTask DisposeAsync()
-    {
-        if (!_staging.IsValueCreated)
-        {
-            return;
-        }
-
-        // WHY: The directory is removed after the shared work ended, whether it succeeded or not; a consumer
-        // still restoring into it would otherwise recreate it.
-        var pending = _cells
-            .Values
-            .Select(static cell => (Task)cell.Value)
-            .Concat(_incremental.Values.Select(static cell => (Task)cell.Value))
-            .Concat(_split.IsValueCreated ? [_split.Value] : [])
-            .Append(_staging.Value);
-
-        await Task.WhenAll(pending.Select(static task => task.ContinueWith(
-            static _ => { },
-            CancellationToken.None,
-            TaskContinuationOptions.ExecuteSynchronously,
-            TaskScheduler.Default)));
-
-        if (_staging.Value.IsCompletedSuccessfully)
-        {
-            Directory.Delete((await _staging.Value).Root, recursive: true);
-        }
-    }
 
     private static string[] Properties(
         PackedPackagesStaging staging,
@@ -263,7 +272,13 @@ public sealed class PackedPackages : IAsyncDisposable
         CancellationToken cancellationToken
     )
     {
-        var file = await ReadPropertyAsync(staging, project, "GeneratedAssemblyInfoFile", properties, cancellationToken);
+        var file = await ReadPropertyAsync(
+            staging,
+            project,
+            "GeneratedAssemblyInfoFile",
+            properties,
+            cancellationToken);
+
         var lines = await File.ReadAllLinesAsync(file, cancellationToken);
 
         // WHY: MSBuild may split a long attribute argument over several string literals, so only the attribute
@@ -357,7 +372,10 @@ public sealed class PackedPackages : IAsyncDisposable
             EfToolingWorkspace.RequireSuccess(
                 await RunDotNetAsync(
                     root,
-                    ["tool", "restore", "--tool-manifest", Path.Combine(root, "dotnet-tools.json"), "--disable-parallel"],
+                    [
+                        "tool", "restore", "--tool-manifest", Path.Combine(root, "dotnet-tools.json"),
+                        "--disable-parallel",
+                    ],
                     environment: null,
                     cancellationToken),
                 "dotnet tool restore");
@@ -449,9 +467,10 @@ public sealed class PackedPackages : IAsyncDisposable
         var properties = Properties(staging, profile);
         var restore = RestoreArguments(staging, project, properties);
         var designTime = PackageConsumerProfile.RegistersDesignTimeServices(profile);
-        var cell = new ConsumerCell(provider, profile);
-
-        cell.Restore = await RunDotNetAsync(staging, restore, environment: null, cancellationToken);
+        var cell = new ConsumerCell(provider, profile)
+        {
+            Restore = await RunDotNetAsync(staging, restore, environment: null, cancellationToken),
+        };
 
         if (cell.Restore.ExitCode != 0)
         {
@@ -542,7 +561,8 @@ public sealed class PackedPackages : IAsyncDisposable
 
             if (restore.ExitCode != 0)
             {
-                consumer.Steps.Add(new IncrementalStep(reference, restore, Build: null, DesignReferenceCount: null, Run: null));
+                consumer.Steps.Add(
+                    new IncrementalStep(reference, restore, Build: null, DesignReferenceCount: null, Run: null));
 
                 break;
             }
@@ -555,7 +575,8 @@ public sealed class PackedPackages : IAsyncDisposable
 
             if (build.ExitCode != 0)
             {
-                consumer.Steps.Add(new IncrementalStep(reference, restore, build, DesignReferenceCount: null, Run: null));
+                consumer.Steps.Add(
+                    new IncrementalStep(reference, restore, build, DesignReferenceCount: null, Run: null));
 
                 break;
             }
@@ -618,8 +639,16 @@ public sealed class PackedPackages : IAsyncDisposable
         var staging = await _staging.Value;
         var root = Path.Combine(staging.Root, ConsumerRoot, "MySqlSplit");
         CopyDirectory(Path.Combine(_repositoryRoot, ConsumerRoot, "MySqlSplit"), root);
-        var target = Path.Combine(root, "MigrationsTarget", "Doka.EntityFrameworkCore.SafeMigrations.MySql.SplitTarget.csproj");
-        var startup = Path.Combine(root, "Generator", "Doka.EntityFrameworkCore.SafeMigrations.MySql.SplitGenerator.csproj");
+        var target = Path.Combine(
+            root,
+            "MigrationsTarget",
+            "Doka.EntityFrameworkCore.SafeMigrations.MySql.SplitTarget.csproj");
+
+        var startup = Path.Combine(
+            root,
+            "Generator",
+            "Doka.EntityFrameworkCore.SafeMigrations.MySql.SplitGenerator.csproj");
+
         string[] properties =
         [
             "-p:SafeMigrationsPackageVersion=" + staging.Version,

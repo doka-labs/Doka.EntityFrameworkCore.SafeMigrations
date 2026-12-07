@@ -3,12 +3,6 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.Testing;
 /// <summary>Holds what one run of the EF Core tools produced and runs further tools calls in its workspace.</summary>
 internal sealed class EfToolingRun
 {
-    /// <summary>The two scaffolding modes of the tooling contexts.</summary>
-    internal static readonly string[] Modes = ["Strict", "Legacy"];
-
-    /// <summary>The three forms of a migration script.</summary>
-    internal static readonly string[] ScriptVariants = ["normal", "idempotent", "no-transactions"];
-
     /// <summary>The context with the hand-written convergence migration.</summary>
     internal const string FixedContext = "SafeMigrationDbContext";
 
@@ -17,6 +11,13 @@ internal sealed class EfToolingRun
     private const string OwnershipStateVariable = "SAFE_MIGRATIONS_OWNERSHIP_STATE";
     private const string OwnershipRoot = "eng/ef-ownership/";
     private const string OwnershipPrefix = "Doka.EntityFrameworkCore.SafeMigrations.EfOwnership.";
+
+    /// <summary>The two scaffolding modes of the tooling contexts.</summary>
+    internal static readonly string[] Modes = ["Strict", "Legacy"];
+
+    /// <summary>The three forms of a migration script.</summary>
+    internal static readonly string[] ScriptVariants = ["normal", "idempotent", "no-transactions"];
+
     private readonly EfToolingInputs _inputs;
     private readonly EfToolingWorkspace _workspace;
 
@@ -124,7 +125,10 @@ internal sealed class EfToolingRun
         string? dataState,
         string? ownershipState,
         CancellationToken cancellationToken
-    ) => _workspace.RunEfAsync(arguments, ToolEnvironment(connectionString, dataState, ownershipState), cancellationToken);
+    ) => _workspace.RunEfAsync(
+        arguments,
+        ToolEnvironment(connectionString, dataState, ownershipState),
+        cancellationToken);
 
     /// <summary>Runs a migration bundle against a database.</summary>
     /// <param name="bundle">The bundle file.</param>

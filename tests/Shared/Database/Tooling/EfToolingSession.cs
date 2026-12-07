@@ -19,6 +19,18 @@ internal sealed class EfToolingSession : IAsyncDisposable
         _startup = new SharedContainerStartup(RunAsync);
     }
 
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        _ = await _startup.SettleAsync(CancellationToken.None);
+        _startup.Dispose();
+
+        if (_workspace is { } workspace)
+        {
+            await workspace.DisposeAsync();
+        }
+    }
+
     /// <summary>Runs the tools on the first call and returns their products to every caller.</summary>
     /// <param name="inputs">The project and the server of the run; the first caller decides.</param>
     /// <param name="cancellationToken">Cancels the wait of this caller; the shared run keeps going.</param>
@@ -32,18 +44,6 @@ internal sealed class EfToolingSession : IAsyncDisposable
         await _startup.EnsureStartedAsync(cancellationToken);
 
         return _run ?? throw new InvalidOperationException("The tooling run did not produce its products.");
-    }
-
-    /// <inheritdoc />
-    public async ValueTask DisposeAsync()
-    {
-        _ = await _startup.SettleAsync(CancellationToken.None);
-        _startup.Dispose();
-
-        if (_workspace is { } workspace)
-        {
-            await workspace.DisposeAsync();
-        }
     }
 
     private async Task RunAsync(
@@ -174,7 +174,10 @@ internal sealed class EfToolingSession : IAsyncDisposable
         foreach (var mode in EfToolingRun.Modes)
         {
             var generated = run.Generated[mode];
-            generated.InitialMigration = workspace.FindGenerated(probes + mode, $"_{generated.InitialMigrationName}.cs");
+            generated.InitialMigration = workspace.FindGenerated(
+                probes + mode,
+                $"_{generated.InitialMigrationName}.cs");
+
             generated.Snapshot = workspace.FindGenerated(probes + mode, "ModelSnapshot.cs");
             generated.TransitionBaseline = workspace.FindGenerated(
                 probes + mode + "DataTransition",
@@ -191,7 +194,9 @@ internal sealed class EfToolingSession : IAsyncDisposable
         foreach (var lineage in (string[])["Core", "Custom"])
         {
             var directory = EfToolingRun.OwnershipDirectory(lineage) + "Migrations/" + run.Engine;
-            run.Ownership[(lineage, "Baseline")] = workspace.FindGenerated(directory, $"_{lineage}OwnershipBaseline.cs");
+            run.Ownership[(lineage, "Baseline")] =
+                workspace.FindGenerated(directory, $"_{lineage}OwnershipBaseline.cs");
+
             run.Ownership[(lineage, "Transition")] = workspace.FindGenerated(
                 directory,
                 $"_{lineage}OwnershipTransition.cs");

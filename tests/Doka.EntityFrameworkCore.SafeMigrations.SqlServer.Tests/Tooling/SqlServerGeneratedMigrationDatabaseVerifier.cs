@@ -96,14 +96,14 @@ internal static class SqlServerGeneratedMigrationDatabaseVerifier
         var history = "dbo.[" + historyTable.Replace("]", "]]", StringComparison.Ordinal) + "]";
 
         if (!await HoldsAsync(
-                connection,
-                transaction: null,
-                $"""
-                (SELECT COUNT_BIG(*) FROM {history}) = 1
-                AND (SELECT COUNT_BIG(*) FROM {history} WHERE MigrationId = @migrationId) = 1
-                """,
-                migrationId,
-                cancellationToken))
+            connection,
+            transaction: null,
+            $"""
+            (SELECT COUNT_BIG(*) FROM {history}) = 1
+            AND (SELECT COUNT_BIG(*) FROM {history} WHERE MigrationId = @migrationId) = 1
+            """,
+            migrationId,
+            cancellationToken))
         {
             violations.Add("migration_history");
         }

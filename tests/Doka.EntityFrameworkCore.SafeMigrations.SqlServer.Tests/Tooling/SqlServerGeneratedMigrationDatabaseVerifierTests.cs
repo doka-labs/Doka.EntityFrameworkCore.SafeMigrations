@@ -7,6 +7,7 @@ public sealed class SqlServerGeneratedMigrationDatabaseVerifierTests : SqlServer
     private const string MigrationId = "20990101000000_Initial";
     private const string Nodes = "dbo.scaffolding_generated_nodes";
     private const string NodesIndex = "IX_scaffolding_generated_nodes_HasDescendants_LeftBound_RightBound";
+
     private const string Computed =
         "CONVERT(bit, CASE WHEN [RightBound] > CASE WHEN [LeftBound] = 9223372036854775807 "
         + "THEN [LeftBound] ELSE [LeftBound] + 1 END THEN 1 ELSE 0 END)";

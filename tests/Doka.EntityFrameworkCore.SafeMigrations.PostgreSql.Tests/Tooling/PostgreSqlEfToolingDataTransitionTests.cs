@@ -33,7 +33,9 @@ public sealed class PostgreSqlEfToolingDataTransitionTests : PostgreSqlIntegrati
             var update = await UpdateAsync(run, generated, database, target, TestContext.Current.CancellationToken);
             states.Add(
                 update.ExitCode == 0
-                    ? await PostgreSqlToolingDatabaseState.ReadTransitionAsync(database, TestContext.Current.CancellationToken)
+                    ? await PostgreSqlToolingDatabaseState.ReadTransitionAsync(
+                        database,
+                        TestContext.Current.CancellationToken)
                     : update.Output);
         }
 
@@ -64,7 +66,9 @@ public sealed class PostgreSqlEfToolingDataTransitionTests : PostgreSqlIntegrati
             var update = await UpdateAsync(run, generated, database, target, TestContext.Current.CancellationToken);
             states.Add(
                 update.ExitCode == 0
-                    ? await PostgreSqlToolingDatabaseState.ReadTransitionAsync(database, TestContext.Current.CancellationToken)
+                    ? await PostgreSqlToolingDatabaseState.ReadTransitionAsync(
+                        database,
+                        TestContext.Current.CancellationToken)
                     : update.Output);
         }
 
@@ -94,7 +98,9 @@ public sealed class PostgreSqlEfToolingDataTransitionTests : PostgreSqlIntegrati
             generated.TransitionBaselineName,
             TestContext.Current.CancellationToken);
 
-        var state = await PostgreSqlToolingDatabaseState.ReadTransitionAsync(database, TestContext.Current.CancellationToken);
+        var state = await PostgreSqlToolingDatabaseState.ReadTransitionAsync(
+            database,
+            TestContext.Current.CancellationToken);
 
         // Assert
         Assert.NotEqual(0, rollback.ExitCode);
