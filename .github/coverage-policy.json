@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "evidenceMaxAgeSeconds": null,
+  "assemblies": [
+    {
+      "name": "Doka.EntityFrameworkCore.SafeMigrations",
+      "minimumLinePercent": 92,
+      "minimumBranchPercent": 80
+    },
+    {
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.MySql",
+      "minimumLinePercent": 92,
+      "minimumBranchPercent": 75
+    },
+    {
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.PostgreSql",
+      "minimumLinePercent": 94,
+      "minimumBranchPercent": 84
+    },
+    {
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.Sqlite",
+      "minimumLinePercent": 90,
+      "minimumBranchPercent": 75
+    },
+    {
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.SqlServer",
+      "minimumLinePercent": 90,
+      "minimumBranchPercent": 75
+    }
+  ],
+  "criticalClasses": [],
+  "patch": null,
+  "regression": null
+}

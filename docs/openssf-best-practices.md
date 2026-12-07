@@ -128,7 +128,7 @@ override the externally reported Passing result.
 | `build_floss_tools` | SHOULD | Prepared | SDK and repository-owned scripts | Verify tool licensing; Rider is not required to build | C |
 | `test` | MUST | Prepared | [Qualification](support-and-qualification.md) five suites | Complete results for the assessed commit/engine matrix | R |
 | `test_invocation` | SHOULD | Prepared | [Contributing](../CONTRIBUTING.md) test commands | New contributor reproduces documented invocation with Docker | C |
-| `test_most` | SUGGESTED | Evidence | [Coverage](support-and-qualification.md#coverage-gate), behavioral matrix, and [assessed run](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/actions/runs/33079411038) | Preserve scoped coverage and boundary-test evidence for the assessed revision | R |
+| `test_most` | SUGGESTED | Evidence | [Coverage](support-and-qualification.md#required-behavioral-coverage), behavioral matrix, and [assessed run](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/actions/runs/33079411038) | Preserve scoped coverage and boundary-test evidence for the assessed revision | R |
 | `test_continuous_integration` | SUGGESTED | External | Enabled [CI](../.github/workflows/ci.yml), protected pull requests, and public hosted run history | Preserve successful execution for every proposed change before merge | M |
 | `test_policy` | MUST | Prepared | [Contributing](../CONTRIBUTING.md) positive/negative tests | Review enforces test additions | C |
 | `tests_are_added` | MUST | Evidence | [Development](security/secure-development.md) regression process | Recent changes demonstrate tests were added in practice | C |
@@ -205,7 +205,7 @@ automatically.
 | `interfaces_current` | SHOULD | Evidence | PublicAPI baselines and public provider boundaries | Review deprecations/support for current released dependencies | C |
 | `automated_integration_testing` | MUST | External | [CI](../.github/workflows/ci.yml) runs the automated suite on every pull-request update | Preserve public success/failure reporting and required acceptance for every shared pull request | R |
 | `regression_tests_added50` | MUST | Evidence | Regression policy and test corpus | Demonstrate regression tests for at least 50% of bugs fixed in the last six months | M |
-| `test_statement_coverage80` | MUST | Evidence | [Coverage](support-and-qualification.md#coverage-gate) | Actual statement coverage or justified line-to-statement measure, not only configured floors | R |
+| `test_statement_coverage80` | MUST | Evidence | [Coverage](support-and-qualification.md#required-behavioral-coverage) | Actual statement coverage or justified line-to-statement measure, not only configured floors | R |
 | `test_policy_mandated` | MUST | Prepared | [Contributing](../CONTRIBUTING.md) acceptance requirements | Review enforcement | M |
 | `tests_documented_added` | MUST | Prepared | [Contributing](../CONTRIBUTING.md#change-requirements) requires tests for major new functionality | Verify the documented change-proposal policy, not merely individual PR test descriptions | C |
 | `warnings_strict` | MUST | Prepared | Strict build and analyzer settings | Successful release analysis output | R |

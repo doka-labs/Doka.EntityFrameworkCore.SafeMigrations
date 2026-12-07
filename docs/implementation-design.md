@@ -1410,7 +1410,7 @@ Numeric results cannot fail qualification;
 invalid configuration, generated-build/execution errors, missing/failed selected
 cases and missing/invalid evidence still fail. Full measurement runs and old
 thread-local reports have different methodologies; see
-[performance and memory](support-and-qualification.md#performance-and-memory).
+[performance and memory](../benchmarks/README.md).
 
 Provider integration tests verify the clean/noisy pooled-runner contract once
 per state against 100 expected tables and 1,000 foreign tables with columns and

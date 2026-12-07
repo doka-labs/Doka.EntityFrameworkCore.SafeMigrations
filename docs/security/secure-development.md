@@ -267,7 +267,7 @@ normalization, and fail-closed rejection of foreign provider fragments. These
 properties run as part of the ordinary test assemblies and do not claim
 coverage-guided or continuous fuzzing. Fixed-seed generated state cases remain
 separate deterministic matrix tests. Read the
-[coverage policy](../support-and-qualification.md#coverage-gate) and preserve
+[coverage policy](../support-and-qualification.md#required-behavioral-coverage) and preserve
 per-release results; a percentage alone does not prove the security boundary.
 
 OpenSSF's ordinary-test-suite alternative for dynamic analysis needs at least

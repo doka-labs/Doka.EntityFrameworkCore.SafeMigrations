@@ -12,7 +12,7 @@ completion/Quick Documentation for the selected package version. The
 and [SQL Server](../src/Doka.EntityFrameworkCore.SafeMigrations.SqlServer/PublicAPI.Shipped.txt)
 API baselines are review inventories, not substitutes for this guide or XML.
 This guide describes the current contract, not release history. Review the
-[upgrade notes](support-and-qualification.md#upgrade-to-1072) for caller changes,
+[upgrade notes](guides/upgrading.md#upgrade-to-1072) for caller changes,
 source-frozen migrations and approval renewal; the [changelog](../CHANGELOG.md)
 owns the chronological API and behavior history. All installed SafeMigrations
 packages must use matching versions because the adapters share Core's private ABI.
@@ -542,7 +542,7 @@ bit. See [generated columns](migration-authoring.md#generated-columns).
 proves catalog equivalence. They can produce an unsupported classification;
 they are not an escape hatch around strict comparison. See
 [expression examples](../README.md#supported-operations) and engine boundaries
-in [support](support-and-qualification.md#qualified-capability-boundaries).
+in [limitations](limitations.md).
 
 `SafeMigrationDecisionPlanner.Plan` maps kind, observed state, policy, and
 proven repair capability to a `SafeMigrationDecision` without I/O. The public

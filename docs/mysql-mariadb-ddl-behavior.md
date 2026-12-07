@@ -4,11 +4,11 @@ Version 10.7.3 preserves the native nested Boolean, temporal and expression-inde
 corrections from 10.7.2 and fixes owned asynchronous work/cleanup lifetimes.
 Explicit InnoDB contracts, certified generated/CHECK boundaries and native
 independent DROP proofs remain. Review the
-[current upgrade notes](support-and-qualification.md#upgrade-to-1073) for
+[current upgrade notes](guides/upgrading.md#upgrade-to-1073) for
 ownership, cleanup and dependency floors, the
-[10.7.2 upgrade](support-and-qualification.md#upgrade-to-1072) for affected
+[10.7.2 upgrade](guides/upgrading.md#upgrade-to-1072) for affected
 captured numeric-default approvals, and the earlier
-[10.6.0 contract changes](support-and-qualification.md#upgrade-to-1060) for
+[10.6.0 contract changes](guides/upgrading.md#upgrade-to-1060) for
 conditional fingerprint approvals and conservative boundaries.
 
 Owned runtime diagnostics introduced in 10.5.0 identify the authored owner

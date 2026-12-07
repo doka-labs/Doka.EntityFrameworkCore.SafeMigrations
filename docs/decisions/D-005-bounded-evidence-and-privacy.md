@@ -327,7 +327,7 @@ stamps therefore gate proof reuse; they are neither report fields nor log payloa
 - [Run-contract tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.Tests/Unit/Features/Lifecycle/SafeMigrationRunContractTests.cs)
 - [Telemetry implementation](../../src/Doka.EntityFrameworkCore.SafeMigrations/Diagnostics/SafeMigrationTelemetry.cs)
 - [Native benchmark commands](../../benchmarks/README.md#providers-and-resource-ownership)
-- [Benchmark workloads and evidence](../support-and-qualification.md#performance-and-memory)
+- [Benchmark workloads and evidence](../../benchmarks/README.md)
 - [Observability and measurement boundaries](../runbooks/observability.md)
 
 ### Sources

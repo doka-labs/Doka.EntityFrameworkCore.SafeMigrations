@@ -4,11 +4,11 @@ Version 10.7.3 preserves the quoted/depth-sensitive catalog corrections from
 10.7.2 and fixes owned asynchronous work/cleanup lifetimes. Atomic retiring-table
 FK removal, safe rebuild column order and generated-column/DROP proofs remain.
 Review the
-[current upgrade notes](support-and-qualification.md#upgrade-to-1073) for
+[current upgrade notes](guides/upgrading.md#upgrade-to-1073) for
 ownership, cleanup and dependency floors, the
-[10.7.2 upgrade](support-and-qualification.md#upgrade-to-1072) for catalog and
+[10.7.2 upgrade](guides/upgrading.md#upgrade-to-1072) for catalog and
 literal-ownership corrections, and the earlier
-[10.6.0 contract changes](support-and-qualification.md#upgrade-to-1060) for
+[10.6.0 contract changes](guides/upgrading.md#upgrade-to-1060) for
 conditional computed/CHECK fingerprint approvals and conservative boundaries.
 
 Managed diagnostics introduced in 10.5.0 identify the affected owner and

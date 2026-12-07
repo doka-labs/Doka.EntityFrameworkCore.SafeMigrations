@@ -58,9 +58,9 @@ Install one provider package. The core package is included transitively. The
 examples target version 10.7.3 and select that version exactly, so
 restore does not move to another version implicitly. Release changes and
 compatibility notes belong in the [10.7.3 changelog](CHANGELOG.md#1073---2026-11-20)
-and [upgrade notes](docs/support-and-qualification.md#upgrade-to-1073).
+and [upgrade notes](docs/guides/upgrading.md#upgrade-to-1073).
 Applications upgrading from before 10.7.0 must also review its
-[explicit cancellation-token requirement](docs/support-and-qualification.md#upgrade-to-1070).
+[explicit cancellation-token requirement](docs/guides/upgrading.md#upgrade-to-1070).
 
 ```bash
 package_version='10.7.3'
@@ -1057,7 +1057,7 @@ BenchmarkDotNet runs only when explicitly requested, including `Dry` execution.
 Normal build/test/cleanup and default CI do not start measurement processes.
 Deterministic workload, result, SQL/transport and ownership checks remain blocking;
 duration and managed-allocation values remain informational. See the canonical
-[measurement guide](docs/support-and-qualification.md#performance-and-memory)
+[measurement guide](benchmarks/README.md)
 for commands, opt-in workflow inputs and evidence limits.
 
 Release candidates and stable releases use the same manually dispatched path.

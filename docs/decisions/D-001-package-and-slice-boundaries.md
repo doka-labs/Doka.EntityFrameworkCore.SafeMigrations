@@ -205,7 +205,7 @@ the folder layout itself is not performance evidence.
 - [SQLite provider](../../src/Doka.EntityFrameworkCore.SafeMigrations.Sqlite)
 - [SQL Server provider](../../src/Doka.EntityFrameworkCore.SafeMigrations.SqlServer)
 - [Package consumer tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.PackageConsumer.Tests/PackageConsumerTests.cs)
-- [Benchmark workloads and evidence](../support-and-qualification.md#performance-and-memory)
+- [Benchmark workloads and evidence](../../benchmarks/README.md)
 
 ### Sources
 

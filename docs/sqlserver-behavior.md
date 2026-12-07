@@ -5,11 +5,11 @@ without taking ownership of caller transactions or hiding primary failures.
 The scalar-predicate and CHECK parsing corrections from 10.7.2, UNKNOWN,
 certified computed/CHECK contracts and ordered native DROP blockers remain.
 Review the
-[current upgrade notes](support-and-qualification.md#upgrade-to-1073) for
+[current upgrade notes](guides/upgrading.md#upgrade-to-1073) for
 ownership, cleanup and SQL Server dependency floors, the
-[10.7.2 upgrade](support-and-qualification.md#upgrade-to-1072) for expression
+[10.7.2 upgrade](guides/upgrading.md#upgrade-to-1072) for expression
 corrections, and the earlier
-[10.6.0 contract changes](support-and-qualification.md#upgrade-to-1060) for
+[10.6.0 contract changes](guides/upgrading.md#upgrade-to-1060) for
 conditional fingerprint approvals and conservative boundaries.
 
 Runtime diagnostics introduced in 10.5.0 retain the native guard error

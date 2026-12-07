@@ -12,6 +12,7 @@ describes every public type and member.
 
 | Document | Purpose |
 | --- | --- |
+| [Upgrade between versions](guides/upgrading.md) | Review what an application must change when it moves to a newer version. |
 | [Migration authoring paths](migration-authoring.md) | Choose between generated strict, generated legacy-convergence and hand-written migrations and review their source. |
 | [Model-managed data ownership](model-managed-data-ownership.md) | Share one database between independent migration lineages. |
 | [Deployment and recovery](runbooks/deployment-and-recovery.md) | Prepare a deployment and recover from failures during operation. |
@@ -28,6 +29,7 @@ describes every public type and member.
 | [Public API guide](api-reference.md) | Inputs, outputs and failure boundaries of the public API. |
 | [Errors and readable migration reports](diagnostics.md) | The diagnostic contract of errors, summaries and report schemas. |
 | [Support and qualification](support-and-qualification.md) | Supported platforms, release lines, maintenance and what the tests cover. |
+| [Limitations](limitations.md) | What the packages reject, per database, and what stays with the application. |
 | [MySQL and MariaDB behavior](mysql-mariadb-ddl-behavior.md) | How the adapter classifies and changes MySQL and MariaDB objects. |
 | [PostgreSQL behavior](postgresql-behavior.md) | How the adapter classifies and changes PostgreSQL objects. |
 | [SQLite behavior](sqlite-behavior.md) | How the adapter classifies and changes SQLite objects. |

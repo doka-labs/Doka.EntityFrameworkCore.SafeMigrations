@@ -7,11 +7,11 @@ Stable 10.5.0 introduced this diagnostic contract relative to 10.4.11.
 Version 10.7.3 retains its report schemas and exception transport. Owned
 work or cancellation remains the primary failure when cleanup also fails;
 cleanup-only errors and secondary cleanup evidence remain observable. See the
-[10.7.3 upgrade](support-and-qualification.md#upgrade-to-1073) for ownership
+[10.7.3 upgrade](guides/upgrading.md#upgrade-to-1073) for ownership
 and dependency requirements. The earlier
-[10.6.0 expression upgrade](support-and-qualification.md#upgrade-to-1060)
+[10.6.0 expression upgrade](guides/upgrading.md#upgrade-to-1060)
 did not advance them again; this release does not either. The earlier
-[explicit-token API change](support-and-qualification.md#upgrade-to-1070)
+[explicit-token API change](guides/upgrading.md#upgrade-to-1070)
 does not change diagnostic codes or report formats.
 
 ## Read a rejected operation
