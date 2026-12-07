@@ -35,10 +35,9 @@ annotations](../.scorecard.yml) document why library dependency patch ranges
 are not applicable to the pinned-dependency check. An annotation adds visible
 maintainer context and can suppress the annotated check's code-scanning alert;
 it does not change the published numeric score. Central Package Management,
-publishable-package lock files, locked restore for those package projects,
-SHA-pinned Actions, and digest-pinned container images remain the enforceable
-build controls. Engineering projects resolve the same central declarations in
-the complete CI matrix without committed lockfiles.
+a committed lock file for every project, locked restore in CI, SHA-pinned
+Actions, and digest-pinned container images remain the enforceable build
+controls.
 
 The README exposes live links for both external systems. Best Practices project
 14265 was verified as Passing on 2026-08-28. The Scorecard workflow has produced
@@ -73,14 +72,15 @@ contracts:
 
 - [Guide](README.md), [API](api-reference.md), [Contributing](../CONTRIBUTING.md),
   [Support](../SUPPORT.md), [Conduct](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md).
-- [Security intake](../SECURITY.md#reporting-a-vulnerability), [Design](security/security-design.md),
+- [Security intake](https://github.com/doka-labs/.github/blob/main/SECURITY.md), [Design](security/security-design.md),
   [Development](security/secure-development.md), [Verification](security/release-verification.md).
 - [Qualification](support-and-qualification.md), [Release](release-process.md),
   [Settings](operations/repository-settings.md), [Governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md),
   [Roadmap](../ROADMAP.md), [Changelog](../CHANGELOG.md).
 
-The repository-root [security policy](../SECURITY.md) is the canonical policy
-and private intake procedure. Its presence does not establish that hosted
+The [Doka Labs security policy](https://github.com/doka-labs/.github/blob/main/SECURITY.md)
+is the canonical private intake procedure; the repository-root
+[security policy](../SECURITY.md) adds the scope of this product. Its presence does not establish that hosted
 reporting is enabled, the contact has been tested, or response targets have
 been met; those operational facts still need assessment evidence.
 
@@ -99,7 +99,7 @@ override the externally reported Passing result.
 | `contribution_requirements` | SHOULD | Prepared | [Contributing](../CONTRIBUTING.md) tests/style/API rules | Public URL and review use | C |
 | `floss_license` | MUST | External | [MIT license](../LICENSE), package metadata | Actual public release under stated license | R |
 | `floss_license_osi` | SUGGESTED | Prepared | [MIT license](../LICENSE) | Check code license separately from attributed documentation | M |
-| `license_location` | MUST | Prepared | [LICENSE](../LICENSE), [Conduct attribution](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md), [MADR reuse](decisions/MADR-PROFILE.md#primary-sources-and-reuse) | Confirm public license locations and scope | M |
+| `license_location` | MUST | Prepared | [LICENSE](../LICENSE), [Conduct attribution](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md), [MADR reuse](decisions/MADR-PROFILE.md) | Confirm public license locations and scope | M |
 | `documentation_basics` | MUST | Prepared | [README](../README.md), [deployment](runbooks/deployment-and-recovery.md) | Verify installation and safe-use examples on published packages | R |
 | `documentation_interface` | MUST | Prepared | [API](api-reference.md), packaged XML, JSON Schema | Confirm exact-version IDE docs/package contents; comments alone are insufficient | R |
 | `sites_https` | MUST | External | HTTPS repository/NuGet URLs | Read back public sites and download routes | M |
@@ -120,8 +120,8 @@ override the externally reported Passing result.
 | `report_responses` | MUST | Evidence | [Support](../SUPPORT.md) handling process | Acknowledge a majority of bug reports in the inclusive 2-12-month window; no invented N/A | M |
 | `enhancement_responses` | SHOULD | Evidence | [Support](../SUPPORT.md) enhancement routing | Respond to more than half of qualifying requests in the inclusive 2-12-month window; no invented N/A | M |
 | `report_archive` | MUST | External | Issue/PR archive design | Public URL and accessible historical reports | M |
-| `vulnerability_report_process` | MUST | External | Public [Security intake](../SECURITY.md#reporting-a-vulnerability) | Record the policy URL and review it against the official criterion | M |
-| `vulnerability_report_private` | MUST | External | Enabled GitHub private vulnerability reporting, [security intake](../SECURITY.md#reporting-a-vulnerability), and [settings](operations/repository-settings.md) | Test only through an approved non-disruptive exercise and retain private evidence | M |
+| `vulnerability_report_process` | MUST | External | Public [Security intake](https://github.com/doka-labs/.github/blob/main/SECURITY.md) | Record the policy URL and review it against the official criterion | M |
+| `vulnerability_report_private` | MUST | External | Enabled GitHub private vulnerability reporting, [security intake](https://github.com/doka-labs/.github/blob/main/SECURITY.md), and [settings](operations/repository-settings.md) | Test only through an approved non-disruptive exercise and retain private evidence | M |
 | `vulnerability_report_response` | MUST | Evidence | [Development](security/secure-development.md) private response record | Every report in the last six months receives an initial response within 14 days; upstream permits N/A if none were received | M |
 | `build` | MUST | Prepared | [Contributing](../CONTRIBUTING.md) locked SDK/build | Successful reproducible invocation from reviewed source | C |
 | `build_common_tools` | SUGGESTED | Prepared | .NET SDK/MSBuild, shell, Python | Document required tools and execute build | C |
@@ -132,7 +132,7 @@ override the externally reported Passing result.
 | `test_continuous_integration` | SUGGESTED | External | Enabled [CI](../.github/workflows/ci.yml), protected pull requests, and public hosted run history | Preserve successful execution for every proposed change before merge | M |
 | `test_policy` | MUST | Prepared | [Contributing](../CONTRIBUTING.md) positive/negative tests | Review enforces test additions | C |
 | `tests_are_added` | MUST | Evidence | [Development](security/secure-development.md) regression process | Recent changes demonstrate tests were added in practice | C |
-| `tests_documented_added` | SUGGESTED | Prepared | [Contributing](../CONTRIBUTING.md#change-requirements) requires tests for major new functionality | Publish the change-proposal test policy and verify its use | C |
+| `tests_documented_added` | SUGGESTED | Prepared | [Contributing](../CONTRIBUTING.md#product-rules) requires tests for major new functionality | Publish the change-proposal test policy and verify its use | C |
 | `warnings` | MUST | Prepared | [Build props](../Directory.Build.props) | Warning-enabled build output | C |
 | `warnings_fixed` | MUST | Evidence | Warnings-as-errors in build props | Clean assessed build and reviewed warning remediation | C |
 | `warnings_strict` | SUGGESTED | Prepared | Recommended .NET analysis and strict build | Actual enabled rule set/build evidence | C |
@@ -156,7 +156,7 @@ override the externally reported Passing result.
 | `static_analysis_common_vulnerabilities` | SUGGESTED | Evidence | CodeQL C#/Python/Actions analysis and [Development](security/secure-development.md) analysis review | Preserve actual language/query coverage and results; do not infer complete weakness coverage | C |
 | `static_analysis_fixed` | MUST | Evidence | Analysis findings and review records | Close applicable medium/high findings before release | C |
 | `static_analysis_often` | SUGGESTED | External | Hosted CI and CodeQL default setup | Record actual run frequency, triggers, and retained results | M |
-| `dynamic_analysis` | SUGGESTED | Evidence | [Dynamic evidence](security/secure-development.md#dynamic-and-coverage-evidence) measured 84.29% Core, 85.34% MySQL/MariaDB, and 86.88% PostgreSQL branch coverage | Preserve the exact qualifying run; configured floors alone are insufficient | R |
+| `dynamic_analysis` | SUGGESTED | Evidence | [Dynamic evidence](security/secure-development.md#dynamic-analysis-evidence) measured 84.29% Core, 85.34% MySQL/MariaDB, and 86.88% PostgreSQL branch coverage | Preserve the exact qualifying run; configured floors alone are insufficient | R |
 | `dynamic_analysis_unsafe` | SUGGESTED | Assess | Managed product source; provider/runtime boundaries | Inspect memory-unsafe/native scope and applicable analysis tools | C |
 | `dynamic_analysis_enable_assertions` | SUGGESTED | Evidence | Release-mode tests and explicit runtime guards | Check required assertions/guards remain active during analysis | C |
 | `dynamic_analysis_fixed` | MUST | Evidence | [Development](security/secure-development.md) regression discipline | Resolve relevant dynamic-analysis findings with tests | C |
@@ -181,7 +181,7 @@ automatically.
 | `documentation_architecture` | MUST | Prepared | [Implementation](implementation-design.md), [ADRs](decisions/README.md) | Reconcile accepted decisions and implemented behavior | C |
 | `documentation_security` | MUST | Prepared | [Design](security/security-design.md) | Complete policy review and publish supported security requirements | M |
 | `documentation_quick_start` | MUST | Prepared | [README](../README.md), [sample](../samples/Doka.EntityFrameworkCore.SafeMigrations.Sample/README.md) | Reproduce with published package graph | C |
-| `documentation_current` | MUST | Prepared | [Guide ownership and review](README.md#ownership-and-evidence-discipline) | Per-change semantic review and local-link validation | C |
+| `documentation_current` | MUST | Prepared | [Guide ownership and review](README.md) | Per-change semantic review and local-link validation | C |
 | `documentation_achievements` | MUST | External | No achievement link is invented | Link actual achievements within 48 hours of public recognition; do not show an unearned badge | M |
 | `accessibility_best_practices` | SHOULD | Evidence | Text-first docs, headings and named links | Review rendered public documentation accessibility | C |
 | `internationalization` | SHOULD | Assess | English diagnostic codes/docs, Unicode identifier tests | Assess relevant user-facing localization requirements | M |
@@ -207,7 +207,7 @@ automatically.
 | `regression_tests_added50` | MUST | Evidence | Regression policy and test corpus | Demonstrate regression tests for at least 50% of bugs fixed in the last six months | M |
 | `test_statement_coverage80` | MUST | Evidence | [Coverage](support-and-qualification.md#required-behavioral-coverage) | Actual statement coverage or justified line-to-statement measure, not only configured floors | R |
 | `test_policy_mandated` | MUST | Prepared | [Contributing](../CONTRIBUTING.md) acceptance requirements | Review enforcement | M |
-| `tests_documented_added` | MUST | Prepared | [Contributing](../CONTRIBUTING.md#change-requirements) requires tests for major new functionality | Verify the documented change-proposal policy, not merely individual PR test descriptions | C |
+| `tests_documented_added` | MUST | Prepared | [Contributing](../CONTRIBUTING.md#product-rules) requires tests for major new functionality | Verify the documented change-proposal policy, not merely individual PR test descriptions | C |
 | `warnings_strict` | MUST | Prepared | Strict build and analyzer settings | Successful release analysis output | R |
 | `implement_secure_design` | MUST | Evidence | [Design assurance cases](security/security-design.md#assurance-cases) | Human trace of principles to controls and results | C |
 | `crypto_weaknesses` | MUST | Evidence | Dependency/algorithm review process | Current weakness/advisory assessment | M |
@@ -252,9 +252,9 @@ or two-person review history.
 | `crypto_used_network` | MUST | Assess | Hosting/connector transport boundaries | Actual required production transport evidence | M |
 | `crypto_tls12` | MUST | Assess | Delegated TLS configuration | Verify applicable protocol/cipher settings | M |
 | `hardened_site` | MUST | External | GitHub/NuGet hosted sites | Check applicable site headers/host controls; no project site is invented | M |
-| `security_review` | MUST | People | [Design review record requirements](security/security-design.md#review-triggers-and-record) | Dated human security review within five years with scope/findings/resolution | M |
+| `security_review` | MUST | People | [Design review record requirements](security/security-design.md#review-triggers) | Dated human security review within five years with scope/findings/resolution | M |
 | `hardening` | MUST | Evidence | [Design](security/security-design.md) controls | Relevant platform/dependency/runtime hardening evidence | C |
-| `dynamic_analysis` | MUST | Evidence | [Dynamic evidence](security/secure-development.md#dynamic-and-coverage-evidence) | Qualifying major-release analysis with measured scope/results | R |
+| `dynamic_analysis` | MUST | Evidence | [Dynamic evidence](security/secure-development.md#dynamic-analysis-evidence) | Qualifying major-release analysis with measured scope/results | R |
 | `dynamic_analysis_enable_assertions` | SHOULD | Evidence | Explicit runtime guards and tests | Assertion-enabled analysis configuration verified | C |
 
 ## Assessment handoff and maintenance
