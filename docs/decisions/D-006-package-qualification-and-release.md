@@ -1,7 +1,7 @@
 ---
 id: D-006
 status: implemented
-date: 2026-11-20
+date: 2026-12-07
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -9,7 +9,7 @@ scope: "Candidate qualification, signed release identity, and protected publicat
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: [D-013, D-018]
+amended-by: [D-013, D-018, D-021]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -393,21 +393,20 @@ owns independent consumer readback.
   status. Existing protected publication, hosted matrix, x64 SQL Server,
   coverage, SBOM and readback gates remain. No tag, package upload, additional
   release line or .NET 11 support is authorized by preparation.
+- 2026-12-07: Amended by D-021: what is verified stays decided, its
+  implementation moved to the shared workflows and to test projects.
 
 ### Implementation References
 
 - [Release-line decision](D-018-release-lines-and-monotonic-publication.md)
-- [Release-line policy](../../eng/release/lines-policy.json)
+- [Release policy](../../.github/release-policy.json)
 - [Release-line operations](../operations/release-lines.md)
 
 - [Release candidate workflow](../../.github/workflows/release-candidate.yml)
-- [Shared quality workflow](../../.github/workflows/quality-gates.yml)
-- [Version validation](../../eng/validate-release-version.sh)
-- [Package qualification](../../eng/qualify-packages.sh)
-- [NuGet readback](../../eng/readback-nuget.sh)
-- [Portable provenance](../../eng/release-provenance.sh)
-- [GitHub Release reconciliation](../../eng/reconcile-github-release.sh)
-- [Allowed signers](../../eng/release/allowed-signers)
+- [Continuous integration workflow](../../.github/workflows/ci.yml)
+- [Package consumer tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.PackageConsumer.Tests/PackageConsumerTests.cs)
+- [Pre-tag check](../../eng/pre-tag-check.sh)
+- [Allowed signers](../../.github/allowed_signers)
 - [Publication operations](../operations/release-publication.md)
 
 ### Sources

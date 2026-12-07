@@ -271,8 +271,10 @@ installations.
 - 2026-08-26: Existing analysis and execution ownership documented retrospectively without inventing earlier approval dates.
 - 2026-08-26: Doka-format revision makes partial commits, caller ownership, and the limits of analysis locks explicit.
 - 2026-08-26: Maintainer designated @doka-labs/core-maintainers as the informed audience.
-- 2026-08-26: Status changed from proposed to accepted. Dominic Kalkbrenner confirmed the recorded decision and its existing implementation.
-- 2026-08-26: Status changed from accepted to implemented. Analysis, guarded execution, model validation, and connection ownership are implemented and verified by the referenced provider lifecycle tests.
+- 2026-08-26: Status changed from proposed to accepted.
+- 2026-08-26: Dominic Kalkbrenner confirmed the recorded decision and its existing implementation.
+- 2026-08-26: Status changed from accepted to implemented.
+- 2026-08-26: Analysis, guarded execution, model validation, and connection ownership are implemented and verified by the referenced provider lifecycle tests.
 - 2026-08-29: Preflight retained the provider-operation boundary while adding
   ordered conditional projection for deterministic ordinary table and column
   postconditions required by later safe operations.
@@ -349,6 +351,3 @@ installations.
 - [Doka 10.2.0 scoped-command cleanup contract](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/v10.2.0/docs/migration-operation-handlers.md) (primary source; retrieved 2026-08-31)
 - [Doka 10.3.0 AlterDatabase generator](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/blob/v10.3.0/src/Doka.EntityFrameworkCore.MySql/Internal/Migrations/MySqlMigrationsSqlGenerator.Tables.cs) (primary source; retrieved 2026-09-05)
 - [Npgsql 10.0.3 migrations generator](https://github.com/npgsql/efcore.pg/blob/v10.0.3/src/EFCore.PG/Migrations/NpgsqlMigrationsSqlGenerator.cs) (primary source; retrieved 2026-09-05)
-
-[ef-core-ordered-generation]:
-  https://github.com/dotnet/efcore/blob/v10.0.11/src/EFCore.Relational/Migrations/MigrationsSqlGenerator.cs

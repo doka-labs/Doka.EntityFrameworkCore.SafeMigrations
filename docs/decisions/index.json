@@ -1,0 +1,330 @@
+{
+  "schema_version": 1,
+  "decisions": [
+    {
+      "id": "D-001",
+      "title": "Separate provider packages and use hybrid vertical slices",
+      "status": "implemented",
+      "date": "2026-12-07",
+      "path": "D-001-package-and-slice-boundaries.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [
+        "D-013"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "D-002",
+      "title": "Converge explicit owned objects to one canonical application model",
+      "status": "implemented",
+      "date": "2026-11-19",
+      "path": "D-002-explicit-convergence-contract.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [
+        "D-008",
+        "D-011",
+        "D-013"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "D-003",
+      "title": "Integrate through the public Doka SPI and explicit Npgsql composition",
+      "status": "implemented",
+      "date": "2026-12-07",
+      "path": "D-003-public-provider-integration.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [
+        "D-013"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "D-004",
+      "title": "Separate read-only analysis from guarded execution and recovery",
+      "status": "implemented",
+      "date": "2026-11-19",
+      "path": "D-004-analysis-and-execution-lifecycle.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [
+        "D-009",
+        "D-011",
+        "D-012",
+        "D-013"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "D-005",
+      "title": "Bound catalog work and separate deployment evidence from telemetry",
+      "status": "implemented",
+      "date": "2026-11-19",
+      "path": "D-005-bounded-evidence-and-privacy.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [
+        "D-009",
+        "D-010",
+        "D-011",
+        "D-012",
+        "D-013"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "D-006",
+      "title": "Qualify untagged source before protected publication",
+      "status": "implemented",
+      "date": "2026-12-07",
+      "path": "D-006-package-qualification-and-release.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [
+        "D-013",
+        "D-018",
+        "D-021"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "D-007",
+      "title": "Adopt Doka's MADR document standard without duplicating its toolchain",
+      "status": "implemented",
+      "date": "2026-12-07",
+      "path": "D-007-documentation-and-madr.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [
+        "D-021"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "D-008",
+      "title": "Scaffold source-frozen safe table migrations through EF design services",
+      "status": "implemented",
+      "date": "2026-12-07",
+      "path": "D-008-automatic-safe-migration-scaffolding.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [
+        "D-002"
+      ],
+      "amended_by": [
+        "D-009",
+        "D-010",
+        "D-013"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "D-009",
+      "title": "Converge model-managed data through guarded source transitions",
+      "status": "implemented",
+      "date": "2026-12-07",
+      "path": "D-009-model-managed-data-convergence.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [
+        "D-004",
+        "D-005",
+        "D-008"
+      ],
+      "amended_by": [
+        "D-010",
+        "D-013"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "D-010",
+      "title": "Extend excluded-table ownership to model-managed data explicitly",
+      "status": "implemented",
+      "date": "2026-12-07",
+      "path": "D-010-excluded-table-model-managed-data-ownership.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [
+        "D-005",
+        "D-008",
+        "D-009"
+      ],
+      "amended_by": [],
+      "depends_on": []
+    },
+    {
+      "id": "D-011",
+      "title": "Repair only proven lossless column transitions",
+      "status": "implemented",
+      "date": "2026-11-19",
+      "path": "D-011-lossless-column-repair-and-actionable-diagnostics.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [
+        "D-002",
+        "D-004",
+        "D-005"
+      ],
+      "amended_by": [
+        "D-012"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "D-012",
+      "title": "Serialize selected report entries as an explicit view",
+      "status": "implemented",
+      "date": "2026-11-19",
+      "path": "D-012-self-describing-report-views.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [
+        "D-004",
+        "D-005",
+        "D-011"
+      ],
+      "amended_by": [],
+      "depends_on": []
+    },
+    {
+      "id": "D-013",
+      "title": "Add SQLite through official-provider composition and atomic rebuilds",
+      "status": "implemented",
+      "date": "2026-11-19",
+      "path": "D-013-sqlite-provider-and-atomic-rebuilds.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [
+        "D-001",
+        "D-002",
+        "D-003",
+        "D-004",
+        "D-005",
+        "D-006",
+        "D-008",
+        "D-009"
+      ],
+      "amended_by": [
+        "D-020"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "D-014",
+      "title": "Snapshot the scoped catalog for batched classification on MariaDB",
+      "status": "implemented",
+      "date": "2026-11-19",
+      "path": "D-014-mariadb-catalog-snapshot-for-batched-classification.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [],
+      "depends_on": []
+    },
+    {
+      "id": "D-015",
+      "title": "Own atomic required-column additions and forward recovery",
+      "status": "proposed",
+      "date": "2026-12-07",
+      "path": "D-015-owned-atomic-required-column-additions.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [],
+      "depends_on": []
+    },
+    {
+      "id": "D-016",
+      "title": "Share actionable diagnostics and operation identity",
+      "status": "proposed",
+      "date": "2026-11-19",
+      "path": "D-016-actionable-diagnostics-and-operation-identity.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [],
+      "depends_on": []
+    },
+    {
+      "id": "D-017",
+      "title": "Generated-expression and dependency contracts",
+      "status": "proposed",
+      "date": "2026-11-19",
+      "path": "D-017-generated-expression-and-dependency-contracts.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [],
+      "depends_on": []
+    },
+    {
+      "id": "D-018",
+      "title": "Separate release-line qualification from publication authority",
+      "status": "implemented",
+      "date": "2026-12-07",
+      "path": "D-018-release-lines-and-monotonic-publication.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [
+        "D-006"
+      ],
+      "amended_by": [
+        "D-021"
+      ],
+      "depends_on": []
+    },
+    {
+      "id": "D-019",
+      "title": "Preserve explicit table storage contracts",
+      "status": "proposed",
+      "date": "2026-11-19",
+      "path": "D-019-explicit-table-storage-contracts.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [],
+      "depends_on": []
+    },
+    {
+      "id": "D-020",
+      "title": "Certify foreign keys on atomically retiring tables",
+      "status": "proposed",
+      "date": "2026-11-19",
+      "path": "D-020-atomic-retiring-table-foreign-keys.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [
+        "D-013"
+      ],
+      "amended_by": [],
+      "depends_on": []
+    },
+    {
+      "id": "D-021",
+      "title": "Run verification and releases through the shared workflows",
+      "status": "proposed",
+      "date": "2026-12-07",
+      "path": "D-021-shared-workflows-replace-repository-tooling.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [
+        "D-006",
+        "D-007",
+        "D-018"
+      ],
+      "amended_by": [],
+      "depends_on": []
+    }
+  ]
+}

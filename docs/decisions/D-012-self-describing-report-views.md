@@ -158,5 +158,3 @@ recovery policy.
 - [JSON Schema Core 2020-12](https://json-schema.org/draft/2020-12/json-schema-core) (primary source; retrieved 2026-09-10)
 - [.NET 10 Utf8JsonWriter](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.utf8jsonwriter?view=net-10.0) (primary source; retrieved 2026-09-10)
 - [.NET 10 ArrayBufferWriter](https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraybufferwriter-1?view=net-10.0) (primary source; retrieved 2026-09-10)
-
-[array-buffer-writer]: https://learn.microsoft.com/en-us/dotnet/api/system.buffers.arraybufferwriter-1?view=net-10.0
