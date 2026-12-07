@@ -20,8 +20,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # WHY: Every row states coverage. A row without the key would compare null with false, and both are
+          # coerced to 0, so "matrix.coverage != false" would be false and the report would not be uploaded.
+          # https://docs.github.com/en/actions/reference/workflows-and-actions/expressions#operators
           - name: Core
             suite: core
+            coverage: true
+          # WHY: The package consumer tests build consumers in other processes and load no product assembly, so
+          # they write no coverage report.
           - name: Package consumers
             suite: package-consumer
             coverage: false
@@ -37,4 +43,4 @@ jobs:
         with:
           suite: ${{ matrix.suite }}
           artifact: ${{ matrix.suite }}
-          coverage: ${{ matrix.coverage != false }}
+          coverage: ${{ matrix.coverage }}
