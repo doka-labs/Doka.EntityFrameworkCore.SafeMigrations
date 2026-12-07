@@ -64,6 +64,9 @@ public sealed class PostgreSqlModelManagedDataOwnershipTests
             SafeMigrationModelManagedDataOwnershipFilter.Filter(
                 [operation],
                 source: null,
+
+                // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+                // ReSharper disable once AccessToDisposedClosure
                 RelationalModel(context)));
 
         // Assert

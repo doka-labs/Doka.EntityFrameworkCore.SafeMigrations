@@ -24,7 +24,8 @@ public sealed class PostgreSqlCapturedDefaultIdentityIntegrationTests : PostgreS
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             """
             CREATE FUNCTION "ABS"(integer) RETURNS integer LANGUAGE SQL IMMUTABLE AS
             'SELECT 99'; CREATE TABLE captured_default_identity(id integer);
@@ -33,7 +34,9 @@ public sealed class PostgreSqlCapturedDefaultIdentityIntegrationTests : PostgreS
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddColumnIfNotExistsFromModel(operation => operation.AddColumn<int>(name: "v",
+        builder.AddColumnIfNotExistsFromModel(
+            operation => operation.AddColumn<int>(
+                name: "v",
                 table: "captured_default_identity",
                 type: "integer",
                 nullable: false,
@@ -45,7 +48,8 @@ public sealed class PostgreSqlCapturedDefaultIdentityIntegrationTests : PostgreS
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 builder.Operations,
                 new SafeMigrationRunOptions("captured-default-callable-identity"),
                 CancellationToken.None);
@@ -56,11 +60,13 @@ public sealed class PostgreSqlCapturedDefaultIdentityIntegrationTests : PostgreS
             {
                 var commands = context
                     .GetService<IMigrationsSqlGenerator>()
-                    .Generate(builder.Operations,
+                    .Generate(
+                        builder.Operations,
                         context.Model,
                         MigrationsSqlGenerationOptions.Script);
 
-                await ExecuteSqlAsync(connectionString,
+                await ExecuteSqlAsync(
+                    connectionString,
                     string.Join(Environment.NewLine, commands.Select(static command => command.CommandText)),
                     CancellationToken.None);
             }
@@ -70,7 +76,8 @@ public sealed class PostgreSqlCapturedDefaultIdentityIntegrationTests : PostgreS
             }
         });
 
-        var columns = await ScalarIntAsync(connectionString,
+        var columns = await ScalarIntAsync(
+            connectionString,
             """
             SELECT COUNT(*) FROM information_schema.columns
             WHERE table_schema=current_schema()
@@ -84,34 +91,40 @@ public sealed class PostgreSqlCapturedDefaultIdentityIntegrationTests : PostgreS
         if (!quoted
             && failure is null)
         {
-            await ExecuteSqlAsync(connectionString,
+            await ExecuteSqlAsync(
+                connectionString,
                 "INSERT INTO captured_default_identity(id) VALUES (42);",
                 CancellationToken.None);
 
-            persisted = await ScalarIntAsync(connectionString,
+            persisted = await ScalarIntAsync(
+                connectionString,
                 "SELECT v FROM captured_default_identity WHERE id=42;",
                 CancellationToken.None);
         }
 
         // Assert
         Assert.Equal(99, quotedValue);
-        Assert.Equal(quoted
+        Assert.Equal(
+            quoted
                 ? SafeMigrationReportStatus.Blocked
                 : SafeMigrationReportStatus.Ready,
             report.Status);
 
-        Assert.Equal(quoted
+        Assert.Equal(
+            quoted
                 ? SafeMigrationObservedState.Unsupported
                 : SafeMigrationObservedState.Missing,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
-        Assert.Equal(quoted
+        Assert.Equal(
+            quoted
                 ? 0
                 : 1,
             columns);
 
-        Assert.Equal(quoted
+        Assert.Equal(
+            quoted
                 ? null
                 : 1,
             persisted);

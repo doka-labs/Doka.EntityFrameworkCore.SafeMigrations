@@ -68,7 +68,8 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(expectedAnalysisCode,
+        Assert.Equal(
+            expectedAnalysisCode,
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
@@ -147,7 +148,8 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
-        AssertConstraintAssessmentSequence(preflight.Assessments,
+        AssertConstraintAssessmentSequence(
+            preflight.Assessments,
             [
                 (SafeMigrationOperationKind.EnsureIndex, "ix_constraint_children_parent_id"),
                 (SafeMigrationOperationKind.EnsureForeignKey, "fk_constraint_children_parent"),
@@ -155,7 +157,8 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
             SafeMigrationAction.Apply);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
-        AssertConstraintAssessmentSequence(replay.Assessments,
+        AssertConstraintAssessmentSequence(
+            replay.Assessments,
             [
                 (SafeMigrationOperationKind.EnsureIndex, "ix_constraint_children_parent_id"),
                 (SafeMigrationOperationKind.EnsureForeignKey, "fk_constraint_children_parent"),
@@ -261,7 +264,8 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Contains("table_rebuild_unmanaged_foreign_key",
+        Assert.Contains(
+            "table_rebuild_unmanaged_foreign_key",
             Assert.IsType<InvalidOperationException>(failure)
                 .Message,
             StringComparison.Ordinal);
@@ -333,7 +337,8 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
-        AssertConstraintAssessmentSequence(replay.Assessments,
+        AssertConstraintAssessmentSequence(
+            replay.Assessments,
             [
                 (SafeMigrationOperationKind.DropUniqueConstraint, "uq_drop_entities_code"),
                 (SafeMigrationOperationKind.DropCheckConstraint, "ck_drop_entities_code"),
@@ -393,7 +398,8 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
     }
@@ -869,7 +875,8 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Contains("foreign-key validation failed",
+        Assert.Contains(
+            "foreign-key validation failed",
             Assert.IsType<InvalidOperationException>(failure)
                 .Message,
             StringComparison.Ordinal);

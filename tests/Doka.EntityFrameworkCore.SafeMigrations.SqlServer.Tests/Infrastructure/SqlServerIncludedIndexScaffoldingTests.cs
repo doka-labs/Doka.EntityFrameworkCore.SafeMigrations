@@ -37,6 +37,7 @@ public sealed class SqlServerIncludedIndexScaffoldingTests
             index.Name,
             index.Table,
             index.Columns[0],
+
             // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
             // ReSharper disable once UseCollectionExpression
             projection.IncludedColumns!.ToArray());

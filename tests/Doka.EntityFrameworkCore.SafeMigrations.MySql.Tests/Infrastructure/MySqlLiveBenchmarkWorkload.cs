@@ -151,14 +151,16 @@ internal static class MySqlLiveBenchmarkWorkload
 
         if (initialState == "matching")
         {
-            sql.Append(CultureInfo.InvariantCulture,
+            sql.Append(
+                CultureInfo.InvariantCulture,
                 $", PRIMARY KEY (`Id`), CONSTRAINT `UQ_{table}_Code` UNIQUE (`Code`), ");
 
             sql.Append(CultureInfo.InvariantCulture, $"KEY `IX_{table}_ParentId` (`ParentId`)");
             if (ordinal > 0)
             {
                 var parent = MySqlRuntimeConvergenceMigration.TableName(ordinal - 1);
-                sql.Append(CultureInfo.InvariantCulture,
+                sql.Append(
+                    CultureInfo.InvariantCulture,
                     $", CONSTRAINT `FK_{table}_Parent` FOREIGN KEY (`ParentId`) ");
 
                 sql.Append(CultureInfo.InvariantCulture, $"REFERENCES `{parent}` (`Id`) ON DELETE RESTRICT");
@@ -167,7 +169,8 @@ internal static class MySqlLiveBenchmarkWorkload
 
         sql.Append("); ");
         sql.Append(CultureInfo.InvariantCulture, $"INSERT INTO `{table}` (`Id`, `Code`, `ParentId`, `Value01`) ");
-        sql.Append(CultureInfo.InvariantCulture,
+        sql.Append(
+            CultureInfo.InvariantCulture,
             $"VALUES (1, 'preserved', {(ordinal == 0 ? "NULL" : "1")}, 'original');");
 
         return sql.ToString();
@@ -233,7 +236,8 @@ internal static class MySqlLiveBenchmarkWorkload
         {
             if (current is MySqlException native)
             {
-                return new InvalidOperationException("The live MySQL benchmark failed with native error "
+                return new InvalidOperationException(
+                    "The live MySQL benchmark failed with native error "
                     + native.Number.ToString(CultureInfo.InvariantCulture)
                     + ".");
             }

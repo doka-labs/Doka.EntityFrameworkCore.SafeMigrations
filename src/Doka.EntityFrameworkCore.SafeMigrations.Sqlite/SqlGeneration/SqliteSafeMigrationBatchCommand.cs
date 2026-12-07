@@ -394,7 +394,8 @@ internal sealed class SqliteSafeMigrationBatchCommand : MigrationCommand
             _executionState.Invalidate();
         }
 
-        var commands = _baselineGenerator.Generate(window,
+        var commands = _baselineGenerator.Generate(
+            window,
             _model,
             _options,
             guardedOperations: _operations,

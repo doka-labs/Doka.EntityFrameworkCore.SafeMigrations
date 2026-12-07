@@ -47,7 +47,8 @@ public sealed class MySqlAlterCollationCaptureTests
         var result = await Capture(connection, operations, cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal("latin1",
+        Assert.Equal(
+            "latin1",
             Assert.Single(result)
                 .Value);
 

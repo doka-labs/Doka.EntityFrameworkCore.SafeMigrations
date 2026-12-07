@@ -59,10 +59,12 @@ public sealed class SafeMigrationDecisionPlannerTests
     /// <param name="expected">The exact planner action.</param>
     [Theory]
     [InlineData(SafeMigrationPolicy.RepairIfSafe, SafeMigrationRepairCapability.Safe, SafeMigrationAction.Repair)]
-    [InlineData(SafeMigrationPolicy.RepairIfSafe,
+    [InlineData(
+        SafeMigrationPolicy.RepairIfSafe,
         SafeMigrationRepairCapability.None,
         SafeMigrationAction.RejectDifferent)]
-    [InlineData(SafeMigrationPolicy.ThrowIfDifferent,
+    [InlineData(
+        SafeMigrationPolicy.ThrowIfDifferent,
         SafeMigrationRepairCapability.Safe,
         SafeMigrationAction.RejectDifferent)]
     public void RepairRequiresExplicitPolicyAndProvenCapability(
@@ -143,7 +145,8 @@ public sealed class SafeMigrationDecisionPlannerTests
             SafeMigrationPolicy.ExistenceOnly));
 
         // Assert
-        Assert.Equal("operationKind",
+        Assert.Equal(
+            "operationKind",
             Assert.IsType<ArgumentOutOfRangeException>(exception)
                 .ParamName);
     }
@@ -161,7 +164,8 @@ public sealed class SafeMigrationDecisionPlannerTests
             SafeMigrationPolicy.ExistenceOnly));
 
         // Assert
-        Assert.Equal("observedState",
+        Assert.Equal(
+            "observedState",
             Assert.IsType<ArgumentOutOfRangeException>(exception)
                 .ParamName);
     }
@@ -179,7 +183,8 @@ public sealed class SafeMigrationDecisionPlannerTests
             (SafeMigrationPolicy)(-1)));
 
         // Assert
-        Assert.Equal("policy",
+        Assert.Equal(
+            "policy",
             Assert.IsType<ArgumentOutOfRangeException>(exception)
                 .ParamName);
     }
@@ -198,7 +203,8 @@ public sealed class SafeMigrationDecisionPlannerTests
             (SafeMigrationRepairCapability)(-1)));
 
         // Assert
-        Assert.Equal("repairCapability",
+        Assert.Equal(
+            "repairCapability",
             Assert.IsType<ArgumentOutOfRangeException>(exception)
                 .ParamName);
     }

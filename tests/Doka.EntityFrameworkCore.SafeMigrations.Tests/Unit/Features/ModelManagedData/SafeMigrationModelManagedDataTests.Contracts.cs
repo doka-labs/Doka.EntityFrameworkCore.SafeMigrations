@@ -43,7 +43,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
         Assert.Equal(["int"], intent.KeyColumnTypes);
         Assert.Equal(["id", "payload"], intent.Columns);
         Assert.Equal(["int", "varbinary(32)"], intent.ColumnTypes);
-        Assert.Equal(["payload"],
+        Assert.Equal(
+            ["payload"],
             Assert.Single(intent.UniqueKeys)
                 .Columns);
 
@@ -229,7 +230,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
             .ToArray();
 
         // Assert
-        Assert.Equal(fingerprints.Length,
+        Assert.Equal(
+            fingerprints.Length,
             fingerprints
                 .Distinct(StringComparer.Ordinal)
                 .Count());
@@ -257,7 +259,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
         const string secret = "private-role-value";
         Func<SafeMigrationIntent> construct = boundary switch
         {
-            0 => static () => new EnsureModelManagedDataIntent("roles",
+            0 => static () => new EnsureModelManagedDataIntent(
+                "roles",
                 [],
                 [],
                 ["id"],
@@ -265,7 +268,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
                 new object?[,] { { 1 } },
                 schema: null,
                 uniqueKeys: null),
-            1 => static () => new EnsureModelManagedDataIntent("roles",
+            1 => static () => new EnsureModelManagedDataIntent(
+                "roles",
                 ["id"],
                 ["bigint"],
                 ["id", "name"],
@@ -273,7 +277,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
                 new object?[,] { { 1, secret } },
                 schema: null,
                 uniqueKeys: null),
-            2 => static () => new UpdateModelManagedDataIntent("roles",
+            2 => static () => new UpdateModelManagedDataIntent(
+                "roles",
                 ["id"],
                 ["int"],
                 new object?[,] { { 1 }, { 2 } },
@@ -290,7 +295,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
         var exception = Record.Exception(() => { _ = construct(); });
 
         // Assert
-        Assert.DoesNotContain(secret,
+        Assert.DoesNotContain(
+            secret,
             Assert.IsType<ArgumentException>(exception)
                 .Message,
             StringComparison.Ordinal);

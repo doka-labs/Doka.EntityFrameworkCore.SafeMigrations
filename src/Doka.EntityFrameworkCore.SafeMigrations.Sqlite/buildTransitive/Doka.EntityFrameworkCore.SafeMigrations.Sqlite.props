@@ -1,8 +1,10 @@
 <Project>
+
   <Target Name="AddDokaSqliteSafeMigrationsDesignTimeServicesReference"
           BeforeTargets="GetAssemblyAttributes"
           Condition="'@(PackageReference->WithMetadataValue('Identity', 'Microsoft.EntityFrameworkCore.Design'))' != ''
                      Or '@(PackageReference->WithMetadataValue('Identity', 'Microsoft.EntityFrameworkCore.Tools'))' != ''">
+
     <!-- Add the registration before the SDK hashes assembly attributes for incremental generation. -->
     <ItemGroup>
       <AssemblyAttribute Include="Microsoft.EntityFrameworkCore.Design.DesignTimeServicesReferenceAttribute">
@@ -11,4 +13,5 @@
       </AssemblyAttribute>
     </ItemGroup>
   </Target>
+
 </Project>

@@ -98,7 +98,8 @@ public sealed class MySqlMultiValuedIndexLifetimesIntegrationTests : MySqlSafeMi
         Assert.Equal(SafeMigrationReportStatus.Blocked, preflight.Status);
         Assert.Equal(SafeMigrationAction.NoOp, preflight.Assessments[0].Action);
         Assert.Equal(SafeMigrationAction.RejectDifferent, preflight.Assessments[^1].Action);
-        Assert.Contains("doka_sm_different",
+        Assert.Contains(
+            "doka_sm_different",
             AssertOwnedGuardFailure(failure)
                 .Message,
             StringComparison.Ordinal);
@@ -1503,86 +1504,77 @@ public sealed class MySqlMultiValuedIndexLifetimesIntegrationTests : MySqlSafeMi
     public async Task ForeignKeySparseLiveLifetimeUsesVerifiedCaseInsensitiveOwnerIdentity()
     {
         // Arrange
-        // WHY: The finally owns asynchronous teardown; await using would invoke it a second time.
-        // ReSharper disable once UseAwaitUsing
-        using var dedicated = new MySqlEngineContainerFixture(lowerCaseTableNames: 1);
-        await dedicated.InitializeAsync();
-        try
-        {
-            var connectionString = await dedicated.CreateDatabaseAsync(CancellationToken.None);
-            await ExecuteSqlAsync(
-                connectionString,
+        await using var dedicated = new MySqlEngineContainerFixture(lowerCaseTableNames: 1);
+        await dedicated.StartAsync(TestContext.Current.CancellationToken);
+        var connectionString = await dedicated.CreateDatabaseAsync(CancellationToken.None);
+        await ExecuteSqlAsync(
+            connectionString,
+            """
+            CREATE TABLE `live_parent` (`id` int NOT NULL PRIMARY KEY) ENGINE=InnoDB;
+            CREATE TABLE `live_child` (`id` int NOT NULL PRIMARY KEY,
+            `old_id` int NULL, `values_json` JSON NOT NULL) ENGINE=InnoDB;
+            """,
+            cancellationToken: CancellationToken.None);
+
+        await ExecuteSqlAsync(
+            connectionString,
+            dedicated.IsMariaDb
+                ? """
+                ALTER TABLE `live_child` ADD `derived_id` int GENERATED ALWAYS AS (ABS(`id`))
+                STORED; CREATE INDEX `ix_multi` ON `live_child` (`old_id`,
+                `derived_id`);
                 """
-                CREATE TABLE `live_parent` (`id` int NOT NULL PRIMARY KEY) ENGINE=InnoDB;
-                CREATE TABLE `live_child` (`id` int NOT NULL PRIMARY KEY,
-                `old_id` int NULL, `values_json` JSON NOT NULL) ENGINE=InnoDB;
-                """,
-                cancellationToken: CancellationToken.None);
+                : "CREATE INDEX `ix_multi` ON `live_child` (`old_id`, "
+                + "(CAST(`values_json` AS UNSIGNED ARRAY)));",
+            cancellationToken: CancellationToken.None);
 
-            await ExecuteSqlAsync(
+        await ExecuteSqlAsync(
+            connectionString,
+            $"""
+            ALTER TABLE `live_child` ADD CONSTRAINT `fk_native` FOREIGN KEY (`old_id`)
+            REFERENCES `live_parent` (`id`); INSERT INTO `live_child` VALUES {(dedicated.IsMariaDb
+                ? "(1, NULL, '[]', DEFAULT);"
+                : "(1, NULL, '[]');")}
+            """,
+            cancellationToken: CancellationToken.None);
+
+        await using var context = new SafeMigrationDbContext(connectionString, dedicated.ServerVersion);
+        var builder = new MigrationBuilder(context.Database.ProviderName!);
+        builder.DropForeignKeyIfExists("fk_native", "Live_Child");
+        builder.DropIndexIfExists("ix_multi", "live_CHILD");
+        builder.AddColumnIfNotExistsFromModel(static operation => operation.AddColumn<int>(
+            "parent_id",
+            "LIVE_CHILD",
+            type: "int",
+            nullable: true));
+
+        builder.CreateIndexIfNotExistsFromModel("ix_new", "Live_Child", "parent_id");
+        builder.AddForeignKeyIfNotExists("fk_native", "live_CHILD", ["parent_id"], "LIVE_PARENT", ["id"]);
+        var runner = context.GetService<ISafeMigrationRunner>();
+
+        // Act
+        var preflight = await runner.AnalyzeAsync(
+            context,
+            builder.Operations,
+            new SafeMigrationRunOptions("native-case-insensitive-lifetime"),
+            CancellationToken.None);
+
+        preflight.ThrowIfBlocked();
+        await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
+        var final = await runner.VerifyAsync(
+            context,
+            builder.Operations,
+            new SafeMigrationRunOptions("native-case-insensitive-lifetime-final"),
+            CancellationToken.None);
+
+        // Assert
+        Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
+        Assert.Equal(SafeMigrationReportStatus.Ready, final.Status);
+        Assert.Equal(
+            1,
+            await ScalarIntAsync(
                 connectionString,
-                dedicated.IsMariaDb
-                    ? """
-                    ALTER TABLE `live_child` ADD `derived_id` int GENERATED ALWAYS AS (ABS(`id`))
-                    STORED; CREATE INDEX `ix_multi` ON `live_child` (`old_id`,
-                    `derived_id`);
-                    """
-                    : "CREATE INDEX `ix_multi` ON `live_child` (`old_id`, "
-                    + "(CAST(`values_json` AS UNSIGNED ARRAY)));",
-                cancellationToken: CancellationToken.None);
-
-            await ExecuteSqlAsync(
-                connectionString,
-                $"""
-                ALTER TABLE `live_child` ADD CONSTRAINT `fk_native` FOREIGN KEY (`old_id`)
-                REFERENCES `live_parent` (`id`); INSERT INTO `live_child` VALUES {(dedicated.IsMariaDb
-                    ? "(1, NULL, '[]', DEFAULT);"
-                    : "(1, NULL, '[]');")}
-                """,
-                cancellationToken: CancellationToken.None);
-
-            await using var context = new SafeMigrationDbContext(connectionString, dedicated.ServerVersion);
-            var builder = new MigrationBuilder(context.Database.ProviderName!);
-            builder.DropForeignKeyIfExists("fk_native", "Live_Child");
-            builder.DropIndexIfExists("ix_multi", "live_CHILD");
-            builder.AddColumnIfNotExistsFromModel(static operation => operation.AddColumn<int>(
-                "parent_id",
-                "LIVE_CHILD",
-                type: "int",
-                nullable: true));
-
-            builder.CreateIndexIfNotExistsFromModel("ix_new", "Live_Child", "parent_id");
-            builder.AddForeignKeyIfNotExists("fk_native", "live_CHILD", ["parent_id"], "LIVE_PARENT", ["id"]);
-            var runner = context.GetService<ISafeMigrationRunner>();
-
-            // Act
-            var preflight = await runner.AnalyzeAsync(
-                context,
-                builder.Operations,
-                new SafeMigrationRunOptions("native-case-insensitive-lifetime"),
-                CancellationToken.None);
-
-            preflight.ThrowIfBlocked();
-            await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
-            var final = await runner.VerifyAsync(
-                context,
-                builder.Operations,
-                new SafeMigrationRunOptions("native-case-insensitive-lifetime-final"),
-                CancellationToken.None);
-
-            // Assert
-            Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
-            Assert.Equal(SafeMigrationReportStatus.Ready, final.Status);
-            Assert.Equal(
-                1,
-                await ScalarIntAsync(
-                    connectionString,
-                    "SELECT COUNT(*) FROM `live_child` WHERE `parent_id` IS NULL;",
-                    cancellationToken: CancellationToken.None));
-        }
-        finally
-        {
-            await dedicated.DisposeAsync();
-        }
+                "SELECT COUNT(*) FROM `live_child` WHERE `parent_id` IS NULL;",
+                cancellationToken: CancellationToken.None));
     }
 }

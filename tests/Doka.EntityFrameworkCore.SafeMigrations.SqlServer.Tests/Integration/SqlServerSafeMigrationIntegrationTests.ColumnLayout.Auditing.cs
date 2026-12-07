@@ -236,7 +236,8 @@ public sealed class SqlServerSafeMigrationColumnLayoutAuditingIntegrationTests :
             preflightColumns);
 
         Assert.Equal(0, preflightEvents);
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(failure)
                 .Number);
 

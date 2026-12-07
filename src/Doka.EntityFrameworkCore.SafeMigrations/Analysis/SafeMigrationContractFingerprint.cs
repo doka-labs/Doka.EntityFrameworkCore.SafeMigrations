@@ -50,7 +50,8 @@ public static partial class SafeMigrationContractFingerprint
             else
             {
                 writer.Add("provider-owned");
-                writer.Add(operation.GetType()
+                writer.Add(
+                    operation.GetType()
                         .FullName
                     ?? operation.GetType()
                         .Name);

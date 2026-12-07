@@ -76,7 +76,8 @@ public sealed class SqlServerProjectedColumnLayoutTests
         // Assert
         Assert.Equal(SafeMigrationObservedState.Unsupported, result.ObservedState);
         Assert.Equal("column_layout_unproven", result.Code);
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Decision(column, result)
                 .Action);
 
@@ -114,7 +115,8 @@ public sealed class SqlServerProjectedColumnLayoutTests
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Matching, result.ObservedState);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Decision(column, result)
                 .Action);
     }
@@ -216,7 +218,8 @@ public sealed class SqlServerProjectedColumnLayoutTests
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, result.ObservedState);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Decision(column, result)
                 .Action);
     }
@@ -253,7 +256,8 @@ public sealed class SqlServerProjectedColumnLayoutTests
         if (invariant)
         {
             Assert.Same(live, result);
-            Assert.Equal(SafeMigrationAction.RejectUnsupported,
+            Assert.Equal(
+                SafeMigrationAction.RejectUnsupported,
                 Decision(column, result)
                     .Action);
         }
@@ -430,7 +434,8 @@ public sealed class SqlServerProjectedColumnLayoutTests
         // Assert
         Assert.False(reusesLiveMatch);
         Assert.Equal(SafeMigrationObservedState.Different, result.ObservedState);
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Decision(column, result)
                 .Action);
     }

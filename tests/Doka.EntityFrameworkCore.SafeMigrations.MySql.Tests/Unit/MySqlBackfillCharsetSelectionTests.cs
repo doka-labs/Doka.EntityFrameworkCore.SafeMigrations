@@ -75,6 +75,9 @@ public sealed class MySqlBackfillCharsetSelectionTests
         var rendered = MySqlCatalogSqlTemplate.Render(
             invariant,
             plan.ParameterValues,
+
+            // WHY: Render applies this value callback synchronously before it returns the SQL text.
+            // ReSharper disable once AccessToDisposedClosure
             value => RenderValue(context, value));
 
         // Assert

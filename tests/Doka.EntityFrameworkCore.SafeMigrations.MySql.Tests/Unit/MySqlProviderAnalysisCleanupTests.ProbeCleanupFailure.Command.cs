@@ -77,12 +77,13 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
             _state.CleanupAttempts++;
             _state.CleanupToken = cancellationToken;
 
-            return Task.FromException<int>(_state.CleanupQueryFailure
+            return Task.FromException<int>(
+                _state.CleanupQueryFailure
                 ?? new InvalidOperationException("No proof-release command is expected."));
         }
 
         /// <inheritdoc />
-        public override object? ExecuteScalar() => throw new InvalidOperationException("Use actual asynchronous work.");
+        public override object ExecuteScalar() => throw new InvalidOperationException("Use actual asynchronous work.");
 
         /// <inheritdoc />
         protected override DbDataReader ExecuteDbDataReader(

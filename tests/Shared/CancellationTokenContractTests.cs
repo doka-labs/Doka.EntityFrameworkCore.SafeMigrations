@@ -367,9 +367,10 @@ internal static class CancellationTokenContract
             && method
                 .GetParameters()
                 .Select(static parameter => parameter.ParameterType)
-                .SequenceEqual(entryPoint
-                    .GetParameters()
-                    .Select(static parameter => parameter.ParameterType));
+                .SequenceEqual(
+                    entryPoint
+                        .GetParameters()
+                        .Select(static parameter => parameter.ParameterType));
     }
 
     /// <summary>Excludes compiler callback/base-call adapters, but not owned local functions.</summary>
@@ -385,6 +386,7 @@ internal static class CancellationTokenContract
         MethodInfo method
     ) => typeof(Delegate).IsAssignableFrom(method.DeclaringType)
         && method.Name is "BeginInvoke" or "EndInvoke"
+
         // WHY: The CLR convention masks code-type bits; this framework enum is not owned here and cannot be annotated.
         // ReSharper disable once BitwiseOperatorOnEnumWithoutFlags
         && (method.GetMethodImplementationFlags() & MethodImplAttributes.CodeTypeMask) == MethodImplAttributes.Runtime;
@@ -402,7 +404,8 @@ internal static class CancellationTokenContract
         var identity = owner.FullName ?? string.Empty;
         if (parameter.Position != 3
             || parameter.ParameterType != typeof(Func<Task>)
-            || !IsCleanupOwnerAssembly(identity,
+            || !IsCleanupOwnerAssembly(
+                identity,
                 owner.Assembly.GetName()
                     .Name))
         {

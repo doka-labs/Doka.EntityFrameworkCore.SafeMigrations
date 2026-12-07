@@ -156,7 +156,8 @@ public sealed class SqlServerSafeMigrationUniqueKeySemanticsIntegrationTests : S
 
         if (ignoreDuplicateKey)
         {
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(exception)
                     .Number);
         }

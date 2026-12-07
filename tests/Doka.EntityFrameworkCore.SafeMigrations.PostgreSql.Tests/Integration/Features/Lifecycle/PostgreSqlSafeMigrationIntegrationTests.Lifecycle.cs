@@ -51,6 +51,8 @@ public sealed partial class PostgreSqlLifecycleIntegrationTests : PostgreSqlSafe
         var generator = context.GetService<IMigrationsSqlGenerator>();
 
         // Act
+        // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+        // ReSharper disable once AccessToDisposedClosure
         var failure = Record.Exception(() => generator.Generate(builder.Operations, context.Model));
 
         // Assert

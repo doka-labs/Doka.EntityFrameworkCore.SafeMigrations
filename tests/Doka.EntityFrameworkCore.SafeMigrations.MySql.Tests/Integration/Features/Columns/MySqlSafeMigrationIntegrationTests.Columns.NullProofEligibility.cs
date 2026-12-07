@@ -112,7 +112,8 @@ public sealed partial class MySqlColumnsNullProofEligibilityIntegrationTests : M
             inlineState);
 
         Assert.Null(runtimeException);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(replay)
                 .ObservedState);
 
@@ -199,7 +200,8 @@ public sealed partial class MySqlColumnsNullProofEligibilityIntegrationTests : M
             analysis.ObservedState);
 
         Assert.True(analysis.RequiresLiveDataProof);
-        Assert.Equal(1242,
+        Assert.Equal(
+            1242,
             Assert.IsType<MySqlException>(sentinelException)
                 .Number);
 
@@ -275,7 +277,8 @@ public sealed partial class MySqlColumnsNullProofEligibilityIntegrationTests : M
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(preflight)
                 .ObservedState);
 
@@ -285,7 +288,8 @@ public sealed partial class MySqlColumnsNullProofEligibilityIntegrationTests : M
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(repeatedAnalysis)
                 .ObservedState);
 

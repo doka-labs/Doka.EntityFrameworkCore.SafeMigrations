@@ -1,15 +1,15 @@
 # Build outputs
 **/bin/
 **/obj/
+artifacts/
 **/BenchmarkDotNet.Artifacts/
 
 # NuGet packages and local pack output
 **/*.nupkg
 **/*.snupkg
 **/packages/
-artifacts/
 
-# .NET / Rider / VS local state
+# .NET / Rider / Visual Studio local state
 .vs/
 .idea/
 *.user
@@ -23,11 +23,7 @@ coverage*/
 *.trx
 *.coveragexml
 
-# Python tooling caches
-__pycache__/
-*.py[cod]
-
-# Local environment / secrets
+# Local environment and secrets
 .env
 *.local
 appsettings.Local.json

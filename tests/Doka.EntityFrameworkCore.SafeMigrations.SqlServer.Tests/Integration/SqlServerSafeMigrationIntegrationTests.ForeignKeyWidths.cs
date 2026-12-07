@@ -92,11 +92,13 @@ public sealed class SqlServerSafeMigrationForeignKeyWidthsIntegrationTests : Sql
         Assert.Equal(originalId, remainingId);
         if (!supported)
         {
-            Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing,
+            Assert.Equal(
+                SafeMigrationObservedState.PrerequisiteMissing,
                 Assert.Single(before)
                     .ObservedState);
 
-            Assert.Equal(51004,
+            Assert.Equal(
+                51004,
                 Assert.IsType<SqlException>(failure)
                     .Number);
 
@@ -106,7 +108,8 @@ public sealed class SqlServerSafeMigrationForeignKeyWidthsIntegrationTests : Sql
             return;
         }
 
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(before)
                 .ObservedState);
 
@@ -208,7 +211,8 @@ public sealed class SqlServerSafeMigrationForeignKeyWidthsIntegrationTests : Sql
             return;
         }
 
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(before)
                 .ObservedState);
 
@@ -315,7 +319,8 @@ public sealed class SqlServerSafeMigrationForeignKeyWidthsIntegrationTests : Sql
             return;
         }
 
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(before)
                 .ObservedState);
 
@@ -334,6 +339,7 @@ public sealed class SqlServerSafeMigrationForeignKeyWidthsIntegrationTests : Sql
     ) => Enumerable
         .Range(0, count)
         .Select(static ordinal => "K" + ordinal.ToString(CultureInfo.InvariantCulture))
+
         // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
         // ReSharper disable once UseCollectionExpression
         .ToArray();

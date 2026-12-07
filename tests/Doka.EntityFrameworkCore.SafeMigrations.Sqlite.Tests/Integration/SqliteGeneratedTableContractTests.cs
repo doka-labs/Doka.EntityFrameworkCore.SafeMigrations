@@ -189,7 +189,8 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
 
         // Assert
         Assert.Equal(1, nativeCount);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
                 .ObservedState);
     }
@@ -342,7 +343,9 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         // Act
         foreach (var command in commands)
         {
-            _ = await command.ExecuteNonQueryAsync(context.GetService<IRelationalConnection>());
+            _ = await command.ExecuteNonQueryAsync(
+                context.GetService<IRelationalConnection>(),
+                cancellationToken: TestContext.Current.CancellationToken);
         }
 
         var safeColumns = await ScalarIntAsync(
@@ -482,8 +485,9 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.True(Assert.Single(report.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(report.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Equal(1, matchingRows);
     }
@@ -535,7 +539,8 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         // Assert
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.Different, assessment.ObservedState);
-        Assert.Equal("column_collation",
+        Assert.Equal(
+            "column_collation",
             Assert.Single(assessment.Differences)
                 .Facet);
 
@@ -632,8 +637,9 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         Assert.IsType<SqliteException>(exception);
         Assert.Equal(1, remainingRows);
         Assert.Equal(0, generatedColumns);
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>Nullable generated ADD permits NULL without weakening the required-column counterpart.</summary>
@@ -851,7 +857,9 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         {
             foreach (var command in commands)
             {
-                _ = await command.ExecuteNonQueryAsync(context.GetService<IRelationalConnection>());
+                _ = await command.ExecuteNonQueryAsync(
+                    context.GetService<IRelationalConnection>(),
+                    cancellationToken: TestContext.Current.CancellationToken);
             }
         });
 
@@ -882,8 +890,9 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
                 StringComparison.Ordinal);
         }
 
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>Completes the real EF migration lifecycle and records history only after verified creation.</summary>
@@ -896,9 +905,17 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         var migrator = context.GetService<IMigrator>();
 
         // Act
-        await migrator.MigrateAsync(SqliteGeneratedTableContractMigration.MigrationIdentifier);
-        await migrator.MigrateAsync(SqliteGeneratedTableContractMigration.MigrationIdentifier);
-        var history = await context.Database.GetAppliedMigrationsAsync();
+        await migrator.MigrateAsync(
+            SqliteGeneratedTableContractMigration.MigrationIdentifier,
+            TestContext.Current.CancellationToken);
+
+        await migrator.MigrateAsync(
+            SqliteGeneratedTableContractMigration.MigrationIdentifier,
+            TestContext.Current.CancellationToken);
+
+        var history =
+            await context.Database.GetAppliedMigrationsAsync(cancellationToken: TestContext.Current.CancellationToken);
+
         var generatedColumns = await ScalarIntAsync(
             connection,
             """
@@ -922,13 +939,19 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         await using var connection = await OpenConnectionAsync(cancellationToken: CancellationToken.None);
         await using var context = new SqliteGeneratedTableContractContext(connection, _internalServices);
         var migrator = context.GetService<IMigrator>();
-        await migrator.MigrateAsync(SqliteGeneratedTableContractMigration.MigrationIdentifier);
+        await migrator.MigrateAsync(
+            SqliteGeneratedTableContractMigration.MigrationIdentifier,
+            TestContext.Current.CancellationToken);
 
         // Act
         var exception = await Record.ExceptionAsync(() =>
-            migrator.MigrateAsync(SqliteGeneratedNullRejectionMigration.MigrationIdentifier));
+            migrator.MigrateAsync(
+                SqliteGeneratedNullRejectionMigration.MigrationIdentifier,
+                TestContext.Current.CancellationToken));
 
-        var history = await context.Database.GetAppliedMigrationsAsync();
+        var history =
+            await context.Database.GetAppliedMigrationsAsync(cancellationToken: TestContext.Current.CancellationToken);
+
         var rejectedTables = await ScalarIntAsync(
             connection,
             "SELECT COUNT(*) FROM main.sqlite_schema WHERE type = 'table' AND name = 'generated_nulls';",
@@ -938,8 +961,9 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         Assert.IsType<SqliteException>(exception);
         Assert.Equal(SqliteGeneratedTableContractMigration.MigrationIdentifier, Assert.Single(history));
         Assert.Equal(0, rejectedTables);
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>Native temporary rebuild columns retain generated physical facets without annotations.</summary>
@@ -1001,7 +1025,9 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         await using var context = new SqliteGeneratedTableContractContext(connection, _internalServices);
         await context
             .GetService<IMigrator>()
-            .MigrateAsync(SqliteGeneratedTableContractMigration.MigrationIdentifier);
+            .MigrateAsync(
+                SqliteGeneratedTableContractMigration.MigrationIdentifier,
+                TestContext.Current.CancellationToken);
 
         await ExecuteSqlAsync(
             connection,
@@ -1059,7 +1085,9 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         await using var context = new SqliteGeneratedTableContractContext(connection, _internalServices);
         await context
             .GetService<IMigrator>()
-            .MigrateAsync(SqliteGeneratedTableContractMigration.MigrationIdentifier);
+            .MigrateAsync(
+                SqliteGeneratedTableContractMigration.MigrationIdentifier,
+                TestContext.Current.CancellationToken);
 
         await ExecuteSqlAsync(
             connection,
@@ -1168,7 +1196,9 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         await using var context = new SqliteGeneratedTableContractContext(connection, _internalServices);
         await context
             .GetService<IMigrator>()
-            .MigrateAsync(SqliteGeneratedTableContractMigration.MigrationIdentifier);
+            .MigrateAsync(
+                SqliteGeneratedTableContractMigration.MigrationIdentifier,
+                TestContext.Current.CancellationToken);
 
         await ExecuteSqlAsync(
             connection,
@@ -1227,7 +1257,9 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         await using var context = new SqliteGeneratedTableContractContext(connection, _internalServices);
         await context
             .GetService<IMigrator>()
-            .MigrateAsync(SqliteGeneratedTableContractMigration.MigrationIdentifier);
+            .MigrateAsync(
+                SqliteGeneratedTableContractMigration.MigrationIdentifier,
+                TestContext.Current.CancellationToken);
 
         await ExecuteSqlAsync(
             connection,
@@ -1385,12 +1417,14 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         // Assert
         Assert.NotSame(oldModel, newModel);
         Assert.NotNull(probes);
-        Assert.Equal(0,
+        Assert.Equal(
+            0,
             Assert.Single(probes)
                 .OperationOrdinal);
 
-        Assert.True(Assert.Single(results)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(results)
+                .PostconditionSatisfied);
 
         Assert.Equal(1, rows);
     }
@@ -1417,6 +1451,7 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         // Act
         var exception = Record.Exception(() => native.GenerateSafe(
             [new CreateSequenceOperation { Name = "unsupported_sequence" }],
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             context.Model,
@@ -1541,7 +1576,8 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(extendedCode,
+        Assert.Equal(
+            extendedCode,
             Assert.IsType<SqliteException>(exception)
                 .SqliteExtendedErrorCode);
 

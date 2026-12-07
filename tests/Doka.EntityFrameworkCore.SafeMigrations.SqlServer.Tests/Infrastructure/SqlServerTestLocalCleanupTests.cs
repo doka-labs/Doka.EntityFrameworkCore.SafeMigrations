@@ -49,7 +49,7 @@ public sealed class SqlServerTestLocalCleanupTests
         failures.Add(created[2], lastFailure);
 
         // Act
-        var observed = await Record.ExceptionAsync(owner.DisposeAsync);
+        var observed = await Record.ExceptionAsync(async () => await owner.DisposeAsync());
 
         // Assert
         var aggregate = Assert.IsType<AggregateException>(observed);
@@ -103,7 +103,7 @@ public sealed class SqlServerTestLocalCleanupTests
         await owner.CreateAsync(cancellationToken: CancellationToken.None);
 
         // Act
-        var observed = await Record.ExceptionAsync(owner.DisposeAsync);
+        var observed = await Record.ExceptionAsync(async () => await owner.DisposeAsync());
         await owner.DisposeAsync();
 
         // Assert
@@ -153,7 +153,10 @@ public sealed class SqlServerTestLocalCleanupTests
         await owner.CreateAsync(cancellationToken: CancellationToken.None);
 
         // Act
-        var observed = await Record.ExceptionAsync(owner.DisposeAsync);
+        var observed = await Record.ExceptionAsync(async () => await owner.DisposeAsync());
+
+        // WHY: Act owns the awaited fixture teardown; the using above only covers an early exit.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert

@@ -353,7 +353,8 @@ internal sealed class SafeMigrationMigrationsModelDiffer : IMigrationsModelDiffe
                 continue;
             }
 
-            AddUniqueKey(keys,
+            AddUniqueKey(
+                keys,
                 constraint
                     .Columns
                     .Select(static column => column.Name)
@@ -367,7 +368,8 @@ internal sealed class SafeMigrationMigrationsModelDiffer : IMigrationsModelDiffe
 
         foreach (var index in table.Indexes.Where(static index => index.IsUnique))
         {
-            AddUniqueKey(keys,
+            AddUniqueKey(
+                keys,
                 index
                     .Columns
                     .Select(static column => column.Name)

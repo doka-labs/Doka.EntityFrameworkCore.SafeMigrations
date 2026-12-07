@@ -183,7 +183,8 @@ public sealed class SqlServerSafeMigrationDefaultsAndChecksIntegrationTests : Sq
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
                 .ObservedState);
     }
@@ -225,7 +226,8 @@ public sealed class SqlServerSafeMigrationDefaultsAndChecksIntegrationTests : Sq
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
                 .ObservedState);
     }

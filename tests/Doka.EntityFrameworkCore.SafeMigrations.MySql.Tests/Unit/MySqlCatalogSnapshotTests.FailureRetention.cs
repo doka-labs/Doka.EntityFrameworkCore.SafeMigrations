@@ -14,11 +14,9 @@ public sealed partial class MySqlCatalogSnapshotTests
         // Arrange
         var primary = new MySqlCleanupEvidenceException(throwing);
         var secondary = new InvalidOperationException("Native snapshot command disposal failed.");
-        await using var connection = new SnapshotConnection
-        {
-            Failure = (_, _) => primary,
-            DisposalFailure = _ => secondary,
-        };
+        await using var connection = new SnapshotConnection();
+        connection.Failure = (_, _) => primary;
+        connection.DisposalFailure = _ => secondary;
 
         // Act
         var failure = await Record.ExceptionAsync(() =>
@@ -66,7 +64,8 @@ public sealed partial class MySqlCatalogSnapshotTests
         Assert.Equal(1, primary.DataAccesses);
         Assert.Equal(ConnectionState.Closed, connection.State);
         Assert.Empty(connection.Tables);
-        Assert.Single(connection.Commands,
+        Assert.Single(
+            connection.Commands,
             static command =>
                 command.Sql.StartsWith("DROP TEMPORARY TABLE", StringComparison.Ordinal));
     }
@@ -94,6 +93,8 @@ public sealed partial class MySqlCatalogSnapshotTests
             : null;
 
         // Act
+        // WHY: This explicit disposal is the tested act; the using fallback only covers earlier failures.
+        // ReSharper disable once DisposeOnUsingVariable
         var failure = await Record.ExceptionAsync(async () => await snapshot.DisposeAsync());
 
         // Assert

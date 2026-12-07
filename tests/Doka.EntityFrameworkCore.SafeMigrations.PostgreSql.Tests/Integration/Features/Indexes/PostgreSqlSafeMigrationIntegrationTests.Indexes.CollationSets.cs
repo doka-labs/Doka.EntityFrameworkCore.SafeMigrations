@@ -589,8 +589,9 @@ public sealed class PostgreSqlIndexesCollationSetsIntegrationTests : PostgreSqlS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.True(Assert.Single(report.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(report.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Equal(
             1,

@@ -32,9 +32,10 @@ public sealed class MySqlNullabilityDataProofTests
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         var payloads = DecodePayloads(command.CommandText);
 
@@ -97,9 +98,10 @@ public sealed class MySqlNullabilityDataProofTests
             policy);
 
         // Act
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         // Assert
         Assert.False(MySqlSafeMigrationCatalogSqlBuilder.CanUseRequiredColumnAddProtocol(definition));
@@ -128,9 +130,10 @@ public sealed class MySqlNullabilityDataProofTests
         var operation = new SafeMigrationOperation(new EnsureColumnIntent("proof_rows", definition), policy);
 
         // Act
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         var payloads = DecodePayloads(command.CommandText);
 
@@ -346,10 +349,10 @@ public sealed class MySqlNullabilityDataProofTests
             NullabilityDataProbe = new MySqlSafeMigrationNullabilityDataProbe("nullable", "eligible", "proof"),
         };
 
-        var render = () => plan.RenderPreparedStateExpression([]);
+        string Render() => plan.RenderPreparedStateExpression([]);
 
         // Act
-        var capturedException = Record.Exception(render);
+        var capturedException = Record.Exception(Render);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(capturedException);

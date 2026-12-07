@@ -33,7 +33,7 @@ public sealed class SqlServerOperationCoverageTests
 
         // Assert
         Assert.Equal(Enum.GetValues<SafeMigrationOperationKind>(), actualKinds);
-        Assert.All(generated, commands => Assert.NotEmpty(commands));
+        Assert.All(generated, Assert.NotEmpty);
         Assert.All(
             generated,
             commands => Assert.All(

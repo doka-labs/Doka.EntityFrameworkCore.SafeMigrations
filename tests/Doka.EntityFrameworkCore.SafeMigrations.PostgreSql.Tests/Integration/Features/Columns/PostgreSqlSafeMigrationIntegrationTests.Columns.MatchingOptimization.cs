@@ -106,7 +106,8 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
         // Assert
         Assert.Null(failure);
         Assert.Null(replayFailure);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(analysis)
                 .ObservedState);
 
@@ -154,7 +155,8 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(failure)
                 .SqlState);
 
@@ -218,7 +220,8 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
         var assessment = Assert.Single(analysis);
         Assert.Equal(SafeMigrationObservedState.Different, assessment.ObservedState);
         Assert.Contains(assessment.Differences, difference => difference.Facet == "column_collation");
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(failure)
                 .SqlState);
 
@@ -359,11 +362,13 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal("P1901",
+        Assert.Equal(
+            "P1901",
             Assert.IsType<PostgresException>(sentinelFailure)
                 .SqlState);
 
-        Assert.Equal("P1003",
+        Assert.Equal(
+            "P1003",
             Assert.IsType<PostgresException>(realFailure)
                 .SqlState);
 
@@ -447,7 +452,8 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
             ? SafeMigrationObservedState.Different
             : SafeMigrationObservedState.DataBlocked;
 
-        Assert.Equal(expectedState,
+        Assert.Equal(
+            expectedState,
             Assert.Single(analysis)
                 .ObservedState);
 
@@ -528,12 +534,14 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
                 CancellationToken.None);
 
         // Assert
-        Assert.Equal("P1003",
+        Assert.Equal(
+            "P1003",
             Assert.IsType<PostgresException>(failure)
                 .SqlState);
 
         Assert.Equal(1, nullRows);
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(analysis)
                 .ObservedState);
     }

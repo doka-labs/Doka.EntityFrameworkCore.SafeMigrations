@@ -70,7 +70,8 @@ public sealed class MySqlGeneratedColumnDependencyContractCatalogTests
         Assert.NotNull(contract);
         Assert.True(contract.HasOnlyParsedExpressions);
         Assert.Equal(identifierReference, contract.ReferencesSource);
-        Assert.Equal("derived",
+        Assert.Equal(
+            "derived",
             Assert.Single(contract.GeneratedColumns)
                 .Name);
     }
@@ -320,11 +321,13 @@ public sealed class MySqlGeneratedColumnDependencyContractCatalogTests
         var catalog = MySqlGeneratedColumnDependencyContractCatalog.Create([first, source]);
 
         // Assert
-        Assert.Empty(Assert.IsType<MySqlGeneratedColumnDependencyContract>(catalog.Get(first))
-            .GeneratedColumns);
+        Assert.Empty(
+            Assert.IsType<MySqlGeneratedColumnDependencyContract>(catalog.Get(first))
+                .GeneratedColumns);
 
-        Assert.Empty(Assert.IsType<MySqlGeneratedColumnDependencyContract>(catalog.Get(source))
-            .GeneratedColumns);
+        Assert.Empty(
+            Assert.IsType<MySqlGeneratedColumnDependencyContract>(catalog.Get(source))
+                .GeneratedColumns);
     }
 
     /// <summary>Model bytes need fresh native proof and cannot become an authored prefix across raw SQL.</summary>
@@ -649,8 +652,9 @@ public sealed class MySqlGeneratedColumnDependencyContractCatalogTests
         var catalog = MySqlGeneratedColumnDependencyContractCatalog.Create(operations);
 
         // Assert
-        Assert.True(Assert.IsType<MySqlGeneratedColumnDependencyContract>(catalog.Get(first))
-            .ReferencesSource);
+        Assert.True(
+            Assert.IsType<MySqlGeneratedColumnDependencyContract>(catalog.Get(first))
+                .ReferencesSource);
 
         Assert.Null(catalog.Get(later));
     }
@@ -711,7 +715,8 @@ public sealed class MySqlGeneratedColumnDependencyContractCatalogTests
 
         // Assert
         Assert.Same(generated, Assert.Single(original.GeneratedColumns));
-        Assert.Equal("renamed_derived",
+        Assert.Equal(
+            "renamed_derived",
             Assert.Single(final.GeneratedColumns)
                 .Name);
 

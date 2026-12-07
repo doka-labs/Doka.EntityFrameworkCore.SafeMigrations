@@ -114,6 +114,9 @@ public sealed class SafeMigrationCancellationContractTests
 
                     return Task.FromResult(42);
                 },
+
+                // WHY: Record.ExceptionAsync awaits this delegate before the using scope of cancellation ends.
+                // ReSharper disable once AccessToDisposedClosure
                 cancellation.Token)
             : () => ModelManagedDataLargeExecutionEvidence.MeasureAsync(
                 _ =>
@@ -122,6 +125,9 @@ public sealed class SafeMigrationCancellationContractTests
 
                     return Task.CompletedTask;
                 },
+
+                // WHY: Record.ExceptionAsync awaits this delegate before the using scope of cancellation ends.
+                // ReSharper disable once AccessToDisposedClosure
                 cancellation.Token);
 
         // Act
@@ -244,7 +250,7 @@ public sealed class SafeMigrationCancellationContractTests
 
         // Act
         var errors = Compile(source)
-            .GetDiagnostics()
+            .GetDiagnostics(TestContext.Current.CancellationToken)
             .Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
             .ToArray();
 
@@ -285,7 +291,7 @@ public sealed class SafeMigrationCancellationContractTests
 
         // Act
         var errors = Compile(source)
-            .GetDiagnostics()
+            .GetDiagnostics(TestContext.Current.CancellationToken)
             .Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
             .ToArray();
 
@@ -316,7 +322,7 @@ public sealed class SafeMigrationCancellationContractTests
 
         var compilation = Compile($"{ownedInterface} public class Fixture{implementation} {{ {declarations} }}");
         using var image = new MemoryStream();
-        var emitted = compilation.Emit(image);
+        var emitted = compilation.Emit(image, cancellationToken: TestContext.Current.CancellationToken);
         Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
         image.Position = 0;
         var context = new AssemblyLoadContext("cancellation-contract-negative-control", isCollectible: true);
@@ -503,7 +509,7 @@ public sealed class SafeMigrationCancellationContractTests
         // Arrange
         using var image = new MemoryStream();
         var emitted = Compile(source)
-            .Emit(image);
+            .Emit(image, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
         image.Position = 0;
@@ -600,7 +606,7 @@ public sealed class SafeMigrationCancellationContractTests
         using var image = new MemoryStream();
         var emitted = Compile(source)
             .WithAssemblyName(assemblyName)
-            .Emit(image);
+            .Emit(image, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
         image.Position = 0;
@@ -615,7 +621,8 @@ public sealed class SafeMigrationCancellationContractTests
 
             // Assert
             Assert.Equal(expectedViolations, violations.Count);
-            Assert.All(violations,
+            Assert.All(
+                violations,
                 static violation =>
                     Assert.EndsWith("callback cancellation", violation, StringComparison.Ordinal));
         }
@@ -642,7 +649,8 @@ public sealed class SafeMigrationCancellationContractTests
     [InlineData("void set_Initialize(System.Func<System.Threading.Tasks.Task> execute) {}", 1)]
     [InlineData("void Run(System.Reflection.MethodBase member) {}", 0)]
     [InlineData("void Run(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task> execute) {}", 0)]
-    [InlineData("void Run(System.Func<System.Threading.CancellationToken, int, "
+    [InlineData(
+        "void Run(System.Func<System.Threading.CancellationToken, int, "
         + "System.Threading.Tasks.Task> execute) {}",
         1)]
     public void SignatureGuardChecksOwnedTokensAndAsynchronousCallbackContracts(
@@ -653,7 +661,7 @@ public sealed class SafeMigrationCancellationContractTests
         // Arrange
         using var image = new MemoryStream();
         var emitted = Compile($"public class Fixture {{ public {declaration} }}")
-            .Emit(image);
+            .Emit(image, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
         image.Position = 0;
@@ -700,7 +708,7 @@ public sealed class SafeMigrationCancellationContractTests
         var emitted = Compile(source)
             .WithOptions(
                 new CSharpCompilationOptions(OutputKind.ConsoleApplication))
-            .Emit(image);
+            .Emit(image, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
         image.Position = 0;

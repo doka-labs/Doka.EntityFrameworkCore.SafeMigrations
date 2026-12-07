@@ -42,7 +42,10 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
         var observer = new RuntimeMatchingProbeInterceptor();
         await using var context = CreateRuntimeMatchingContext(connectionString, observer);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync(RuntimeMatchingResetSql);
+        await context.Database.ExecuteSqlRawAsync(
+            RuntimeMatchingResetSql,
+            cancellationToken: TestContext.Current.CancellationToken);
+
         await using var analysisContext = CreateContext(connectionString);
         await using var connection = new CatalogClassificationCountingConnection(new MySqlConnection(connectionString));
         analysisContext.Database.SetDbConnection(connection);
@@ -52,7 +55,10 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
         var beforeResults = await analyzer.AnalyzeAsync(analysisContext, [operation], CancellationToken.None);
         await ExecuteOperationsAsync(context, [operation], CancellationToken.None);
         var firstVisits = await ReadRuntimeMatchingVisitsAsync(context, cancellationToken: CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync(RuntimeMatchingResetSql);
+        await context.Database.ExecuteSqlRawAsync(
+            RuntimeMatchingResetSql,
+            cancellationToken: TestContext.Current.CancellationToken);
+
         await ExecuteOperationsAsync(context, [operation], CancellationToken.None);
         var replayVisits = await ReadRuntimeMatchingVisitsAsync(context, cancellationToken: CancellationToken.None);
         var afterResults = await analyzer.AnalyzeAsync(analysisContext, [operation], CancellationToken.None);
@@ -306,7 +312,9 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
         var observer = new RuntimeMatchingProbeInterceptor();
         await using var context = CreateRuntimeMatchingContext(connectionString, observer);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync(RuntimeMatchingResetSql);
+        await context.Database.ExecuteSqlRawAsync(
+            RuntimeMatchingResetSql,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
         var analysisResults = await context
@@ -536,7 +544,10 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
         var observer = new RuntimeMatchingProbeInterceptor();
         await using var context = CreateRuntimeMatchingContext(connectionString, observer);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync(RuntimeMatchingResetSql);
+        await context.Database.ExecuteSqlRawAsync(
+            RuntimeMatchingResetSql,
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var operation = new SafeMigrationOperation(
             new AlterColumnIntent(
                 "alter_rows",
@@ -642,7 +653,8 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
         await context.Database.ExecuteSqlRawAsync(
             disableStrictMode
                 ? "SET SESSION sql_mode = '';"
-                : "INSERT INTO `alter_rows` VALUES ('too-long');");
+                : "INSERT INTO `alter_rows` VALUES ('too-long');",
+            cancellationToken: TestContext.Current.CancellationToken);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -720,7 +732,9 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
         await context.Database.OpenConnectionAsync(CancellationToken.None);
         if (permissiveMode)
         {
-            await context.Database.ExecuteSqlRawAsync("SET SESSION sql_mode = '';");
+            await context.Database.ExecuteSqlRawAsync(
+                "SET SESSION sql_mode = '';",
+                cancellationToken: TestContext.Current.CancellationToken);
         }
 
         var defaultValue = castLiteral
@@ -1443,7 +1457,8 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
         if (noBackslashEscapes)
         {
             await context.Database.ExecuteSqlRawAsync(
-                "SET SESSION sql_mode = CONCAT_WS(',', @@SESSION.sql_mode, 'NO_BACKSLASH_ESCAPES');");
+                "SET SESSION sql_mode = CONCAT_WS(',', @@SESSION.sql_mode, 'NO_BACKSLASH_ESCAPES');",
+                cancellationToken: TestContext.Current.CancellationToken);
         }
 
         var operation = new SafeMigrationOperation(
@@ -1582,7 +1597,8 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
         await using var context = CreateContext(configuredConnection.ConnectionString);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
         await context.Database.ExecuteSqlRawAsync(
-            "SET SESSION sql_mode = CONCAT_WS(',', @@SESSION.sql_mode, 'NO_BACKSLASH_ESCAPES');");
+            "SET SESSION sql_mode = CONCAT_WS(',', @@SESSION.sql_mode, 'NO_BACKSLASH_ESCAPES');",
+            cancellationToken: TestContext.Current.CancellationToken);
 
         var operation = new SafeMigrationOperation(
             new AlterColumnIntent(

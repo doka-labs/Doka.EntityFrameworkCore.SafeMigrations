@@ -108,16 +108,17 @@ public sealed class SqlServerTableProviderMetadataTests
 
         if (normalizeExpression)
         {
-            columns.Add(new ExpectedColumnDefinition(
-                "derived",
-                typeof(int),
-                true,
-                "int",
-                isStored: true,
-                computedExpression: SafeMigrationSql.Identifier("SOURCE"))
-            {
-                CapturedComputedSql = "SOURCE",
-            });
+            columns.Add(
+                new ExpectedColumnDefinition(
+                    "derived",
+                    typeof(int),
+                    true,
+                    "int",
+                    isStored: true,
+                    computedExpression: SafeMigrationSql.Identifier("SOURCE"))
+                {
+                    CapturedComputedSql = "SOURCE",
+                });
         }
 
         var definition = new ExpectedTableDefinition("table_metadata", columns)

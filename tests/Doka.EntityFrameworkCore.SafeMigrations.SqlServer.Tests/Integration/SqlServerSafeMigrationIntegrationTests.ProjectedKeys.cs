@@ -28,7 +28,8 @@ public sealed class SqlServerSafeMigrationProjectedKeysIntegrationTests : SqlSer
         var inserts = rowCount == 0
             ? string.Empty
             : "INSERT dbo.projected_null_keys (Id) VALUES "
-            + string.Join(", ",
+            + string.Join(
+                ", ",
                 Enumerable
                     .Range(1, rowCount)
                     .Select(static id => $"({id})"))
@@ -287,7 +288,8 @@ public sealed class SqlServerSafeMigrationProjectedKeysIntegrationTests : SqlSer
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
     }

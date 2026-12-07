@@ -1,8 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
+
+  <ItemGroup Label="Assembly metadata">
+    <AssemblyMetadata Include="BenchmarkProjectPath" Value="$(MSBuildProjectFullPath)" />
+  </ItemGroup>
+
+  <ItemGroup Label="Linked sources">
     <!-- WHY: Metadata negatives exercise the exact guard used by isolated package consumers. -->
     <Compile Include="..\..\eng\package-consumer\GeneratedExpressionConsumerContract.cs"
              Link="Infrastructure\GeneratedExpressionConsumerContract.cs" />
+
     <Compile Include="..\..\benchmarks\Doka.EntityFrameworkCore.SafeMigrations.Benchmarks\Features\Columns\PreparedColumnProjectionWorkload.cs"
              Link="Infrastructure\PreparedColumnProjectionWorkload.cs" />
     <Compile Include="..\..\benchmarks\Doka.EntityFrameworkCore.SafeMigrations.Benchmarks\CoreDeepEqualityBenchmarks.cs"
@@ -12,16 +18,17 @@
              Link="Infrastructure\MaintenanceAttribution.cs" />
     <Compile Include="..\..\benchmarks\Shared\SourceBoundToolchain.cs"
              Link="Infrastructure\SourceBoundToolchain.cs" />
-    <AssemblyMetadata Include="BenchmarkProjectPath" Value="$(MSBuildProjectFullPath)" />
-    <PackageReference Include="BenchmarkDotNet" PrivateAssets="all" />
-    <Compile Include="..\Shared\SafeMigrationLiteralContract.cs"
+    <Compile Include="..\Shared\Database\SafeMigrationLiteralContract.cs"
              Link="Infrastructure\SafeMigrationLiteralContract.cs" />
-    <Compile Include="..\Shared\SafeMigrationStateSpaceGenerator.cs"
+    <Compile Include="..\Shared\Database\SafeMigrationStateSpaceGenerator.cs"
              Link="Infrastructure\SafeMigrationStateSpaceGenerator.cs" />
-    <Compile Include="..\Shared\LargeMigrationStressContract.cs"
+    <Compile Include="..\Shared\Database\LargeMigrationStressContract.cs"
              Link="Infrastructure\LargeMigrationStressContract.cs" />
-    <Compile Include="..\Shared\ModelManagedDataLargeExecutionContract.cs"
+    <Compile Include="..\Shared\Database\ModelManagedDataLargeExecutionContract.cs"
              Link="Infrastructure\ModelManagedDataLargeExecutionContract.cs" />
+  </ItemGroup>
+
+  <ItemGroup Label="Linked files">
     <None Include="..\..\schemas\safe-migration-report-view-v1.schema.json"
           Link="schemas\safe-migration-report-view-v1.schema.json"
           CopyToOutputDirectory="PreserveNewest" />
@@ -43,17 +50,18 @@
     <None Include="..\..\schemas\safe-migration-run-report-v4.schema.json"
           Link="schemas\safe-migration-run-report-v4.schema.json"
           CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup Label="Project references">
     <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations\Doka.EntityFrameworkCore.SafeMigrations.csproj" />
-    <PackageReference Include="FsCheck.Xunit" />
+  </ItemGroup>
+
+  <ItemGroup Label="Package references">
+    <PackageReference Include="BenchmarkDotNet" PrivateAssets="all" />
+    <PackageReference Include="FsCheck.Xunit.v3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design"
                       PrivateAssets="all"
                       IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive; compile" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="xunit" />
-    <PackageReference Include="xunit.runner.visualstudio">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
   </ItemGroup>
 
   <!-- WHY: Update-only navigation preserves SDK Compile ownership. Every parent
@@ -68,10 +76,12 @@
     <Compile Update="Unit\Features\Lifecycle\SafeMigrationPostflightComputedRenameTests.*.cs">
       <DependentUpon>SafeMigrationPostflightComputedRenameTests.cs</DependentUpon>
     </Compile>
+
     <!-- A matching legacy filename declares a distinct runnable class, not this partial family. -->
     <Compile Update="Unit\Features\Lifecycle\SafeMigrationPreflightProjectionTests.*.cs">
       <DependentUpon Condition="'%(Filename)' != 'SafeMigrationPreflightProjectionTests.Lifecycle' and '%(Filename)' != 'SafeMigrationPreflightProjectionTests.Allocations'">SafeMigrationPreflightProjectionTests.Lifecycle.cs</DependentUpon>
     </Compile>
+
     <Compile Update="Unit\Features\Lifecycle\SafeMigrationRunContractTests.*.cs">
       <DependentUpon>SafeMigrationRunContractTests.cs</DependentUpon>
     </Compile>
@@ -82,4 +92,5 @@
       <DependentUpon>SafeMigrationScaffoldingTests.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

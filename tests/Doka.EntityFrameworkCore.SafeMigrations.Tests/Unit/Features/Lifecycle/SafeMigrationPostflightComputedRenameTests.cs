@@ -21,12 +21,14 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
         // Assert
         Assert.All(report.Assessments, static assessment => Assert.True(assessment.PostconditionSatisfied));
         Assert.Equal([3, 1], analyzer.Batches.Select(static batch => batch.Length));
-        var rewritten = Assert.IsType<EnsureTableIntent>(Assert.Single(analyzer.Batches[1])
-                .Intent)
+        var rewritten = Assert.IsType<EnsureTableIntent>(
+                Assert.Single(analyzer.Batches[1])
+                    .Intent)
             .Definition;
 
         Assert.True(SafeMigrationDefinitionEquivalence.Table(final, rewritten));
-        Assert.Equal("preserved",
+        Assert.Equal(
+            "preserved",
             analyzer
                 .Batches[1][0]["Test:CapturedMetadata"]);
 
@@ -78,8 +80,9 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
         var report = await VerifyAsync(operations, analyzer, cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.True(Assert.Single(report.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(report.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Single(analyzer.Batches);
         Assert.Same(operations[0], Assert.Single(analyzer.Batches[0]));
@@ -376,8 +379,9 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
             report.Status);
 
         Assert.Equal([5, 1], analyzer.Batches.Select(static batch => batch.Length));
-        var probe = Assert.IsType<EnsureTableIntent>(Assert.Single(analyzer.Batches[1])
-                .Intent)
+        var probe = Assert.IsType<EnsureTableIntent>(
+                Assert.Single(analyzer.Batches[1])
+                    .Intent)
             .Definition;
 
         Assert.True(SafeMigrationDefinitionEquivalence.Table(expected, probe));
@@ -469,8 +473,9 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
             report.Status);
 
         Assert.Equal([4, 1], analyzer.Batches.Select(static batch => batch.Length));
-        var probe = Assert.IsType<EnsureTableIntent>(Assert.Single(analyzer.Batches[1])
-                .Intent)
+        var probe = Assert.IsType<EnsureTableIntent>(
+                Assert.Single(analyzer.Batches[1])
+                    .Intent)
             .Definition;
 
         Assert.True(SafeMigrationDefinitionEquivalence.Table(expected, probe));
@@ -694,7 +699,8 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
 
                         var matching = operation.Intent switch
                         {
-                            EnsureTableIntent table => SafeMigrationDefinitionEquivalence.Table(table.Definition,
+                            EnsureTableIntent table => SafeMigrationDefinitionEquivalence.Table(
+                                table.Definition,
                                 _finalTable),
                             RenameColumnIntent => RenameSatisfied,
                             EnsureColumnIntent column => _finalTable.Columns.Any(actual =>
@@ -763,7 +769,8 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
         {
             ModelBatches.Add(targetModels?.ToArray());
 
-            return AnalyzeAsync(context,
+            return AnalyzeAsync(
+                context,
                 operations
                     .OfType<SafeMigrationOperation>()
                     .ToArray(),

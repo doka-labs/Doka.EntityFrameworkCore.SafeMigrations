@@ -91,15 +91,18 @@ public sealed class PostgreSqlIntegerWideningRoleIntegrationTests : PostgreSqlIn
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(failure)
                 .SqlState);
 
-        Assert.Equal("0A000",
+        Assert.Equal(
+            "0A000",
             Assert.IsType<PostgresException>(nativeFailure)
                 .SqlState);
 
@@ -185,7 +188,8 @@ public sealed class PostgreSqlIntegerWideningRoleIntegrationTests : PostgreSqlIn
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -291,11 +295,13 @@ public sealed class PostgreSqlIntegerWideningRoleIntegrationTests : PostgreSqlIn
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(failure)
                 .SqlState);
 
@@ -382,7 +388,8 @@ public sealed class PostgreSqlIntegerWideningRoleIntegrationTests : PostgreSqlIn
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -437,7 +444,8 @@ public sealed class PostgreSqlIntegerWideningRoleIntegrationTests : PostgreSqlIn
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -506,22 +514,24 @@ public sealed class PostgreSqlIntegerWideningRoleIntegrationTests : PostgreSqlIn
         if (!partial)
         {
             command.CommandText = "SELECT indexed_size(indexed_integer_rows.*) FROM indexed_integer_rows;";
-            command.Parameters.AddWithValue("expected", (int)(await command.ExecuteScalarAsync())!);
+            command.Parameters.AddWithValue(
+                "expected",
+                (int)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!);
         }
 
         command.CommandText = "SET enable_indexscan=off; SET enable_indexonlyscan=off; "
             + "SET enable_bitmapscan=off; SET enable_seqscan=on;";
 
-        await command.ExecuteNonQueryAsync();
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
         command.CommandText = "SELECT count(*) FROM indexed_integer_rows WHERE " + predicate;
-        var sequentialCount = (long)(await command.ExecuteScalarAsync())!;
+        var sequentialCount = (long)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
         command.CommandText = "SET enable_indexscan=on; SET enable_indexonlyscan=on; SET enable_seqscan=off;";
-        await command.ExecuteNonQueryAsync();
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
         command.CommandText = "EXPLAIN SELECT count(*) FROM indexed_integer_rows WHERE " + predicate;
         var usesIndex = false;
-        await using (var reader = await command.ExecuteReaderAsync())
+        await using (var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken))
         {
-            while (await reader.ReadAsync())
+            while (await reader.ReadAsync(TestContext.Current.CancellationToken))
             {
                 usesIndex |= reader
                     .GetString(0)
@@ -530,7 +540,7 @@ public sealed class PostgreSqlIntegerWideningRoleIntegrationTests : PostgreSqlIn
         }
 
         command.CommandText = "SELECT count(*) FROM indexed_integer_rows WHERE " + predicate;
-        var indexedCount = (long)(await command.ExecuteScalarAsync())!;
+        var indexedCount = (long)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
 
         var storedValues = await ScalarStringAsync(
             connectionString,
@@ -538,7 +548,8 @@ public sealed class PostgreSqlIntegerWideningRoleIntegrationTests : PostgreSqlIn
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -608,7 +619,8 @@ public sealed class PostgreSqlIntegerWideningRoleIntegrationTests : PostgreSqlIn
 
         if (filtered)
         {
-            Assert.Equal("P1001",
+            Assert.Equal(
+                "P1001",
                 Assert.IsType<PostgresException>(failure)
                     .SqlState);
         }

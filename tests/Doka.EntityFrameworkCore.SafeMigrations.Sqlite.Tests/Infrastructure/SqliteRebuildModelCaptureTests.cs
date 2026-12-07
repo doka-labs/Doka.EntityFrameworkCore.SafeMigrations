@@ -10,8 +10,9 @@ public sealed class SqliteRebuildModelCaptureTests : SqliteIntegrationTestBase
         // Arrange
         using var connection = new SqliteConnection("Data Source=:memory:");
         using var context = CreateContext(connection);
-        var capture = SqliteRebuildArtifactContract.FromModel(context.GetService<IDesignTimeModel>()
-            .Model);
+        var capture = SqliteRebuildArtifactContract.FromModel(
+            context.GetService<IDesignTimeModel>()
+                .Model);
 
         var builder = CandidateHistory();
 
@@ -124,8 +125,9 @@ public sealed class SqliteRebuildModelCaptureTests : SqliteIntegrationTestBase
         // Arrange
         using var connection = new SqliteConnection("Data Source=:memory:");
         using var context = CreateContext(connection);
-        var capture = SqliteRebuildArtifactContract.FromModel(context.GetService<IDesignTimeModel>()
-            .Model);
+        var capture = SqliteRebuildArtifactContract.FromModel(
+            context.GetService<IDesignTimeModel>()
+                .Model);
 
         var builder = CandidateHistory();
         var drop = (SafeMigrationOperation)builder.Operations[^1];
@@ -145,15 +147,21 @@ public sealed class SqliteRebuildModelCaptureTests : SqliteIntegrationTestBase
         Assert.False(candidateBeforeDrop);
         Assert.True(candidateWithDrop);
         Assert.False(candidateAfterClear);
-        Assert.Single(Assert.IsType<IReadOnlyList<MigrationOperation>>(
-            Field(beforeDrop, "_operations"), exactMatch: false));
+        Assert.Single(
+            Assert.IsType<IReadOnlyList<MigrationOperation>>(
+                Field(beforeDrop, "_operations"),
+                exactMatch: false));
+
         Assert.Equal(
             2,
             Assert.IsType<IReadOnlyList<MigrationOperation>>(Field(withDrop, "_operations"), exactMatch: false)
                 .Count);
 
-        Assert.Empty(Assert.IsType<IReadOnlyList<MigrationOperation>>(
-            Field(afterClear, "_operations"), exactMatch: false));
+        Assert.Empty(
+            Assert.IsType<IReadOnlyList<MigrationOperation>>(
+                Field(afterClear, "_operations"),
+                exactMatch: false));
+
         Assert.Same(Field(beforeDrop, "_tables"), Field(afterClear, "_tables"));
     }
 
@@ -164,8 +172,9 @@ public sealed class SqliteRebuildModelCaptureTests : SqliteIntegrationTestBase
         // Arrange
         using var connection = new SqliteConnection("Data Source=:memory:");
         using var context = CreateContext(connection);
-        var capture = SqliteRebuildArtifactContract.FromModel(context.GetService<IDesignTimeModel>()
-            .Model);
+        var capture = SqliteRebuildArtifactContract.FromModel(
+            context.GetService<IDesignTimeModel>()
+                .Model);
 
         var builder = CandidateHistory();
         var source = builder.Operations[0];
@@ -194,8 +203,9 @@ public sealed class SqliteRebuildModelCaptureTests : SqliteIntegrationTestBase
         // Arrange
         using var connection = new SqliteConnection("Data Source=:memory:");
         using var context = CreateContext(connection);
-        var capture = SqliteRebuildArtifactContract.FromModel(context.GetService<IDesignTimeModel>()
-            .Model);
+        var capture = SqliteRebuildArtifactContract.FromModel(
+            context.GetService<IDesignTimeModel>()
+                .Model);
 
         var builder = new MigrationBuilder("Microsoft.EntityFrameworkCore.Sqlite");
         builder.CreateTableIfNotExists(
@@ -222,7 +232,8 @@ public sealed class SqliteRebuildModelCaptureTests : SqliteIntegrationTestBase
         var second = Assert.IsType<SafeMigrationExpectedTableConstraints>(withKeyContract);
 
         Assert.Empty(first.AllowedPrimaryKeys);
-        Assert.Equal("pk_window_constraints",
+        Assert.Equal(
+            "pk_window_constraints",
             Assert.Single(second.AllowedPrimaryKeys)
                 .Name);
 
@@ -236,14 +247,16 @@ public sealed class SqliteRebuildModelCaptureTests : SqliteIntegrationTestBase
         // Arrange
         using var connection = new SqliteConnection("Data Source=:memory:");
         using var context = CreateContext(connection);
-        var capture = SqliteRebuildArtifactContract.FromModel(context.GetService<IDesignTimeModel>()
-            .Model);
+        var capture = SqliteRebuildArtifactContract.FromModel(
+            context.GetService<IDesignTimeModel>()
+                .Model);
 
         // Act
         var exception = Record.Exception(() => capture.WithOperationHistory(null!));
 
         // Assert
-        Assert.Equal("operations",
+        Assert.Equal(
+            "operations",
             Assert.IsType<ArgumentNullException>(exception)
                 .ParamName);
     }
@@ -329,11 +342,13 @@ public sealed class SqliteRebuildModelCaptureTests : SqliteIntegrationTestBase
         var after = await analyzer.AnalyzeAsync(context, builder.Operations, [model], CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(before)
                 .ObservedState);
 
-        Assert.Equal("table_rebuild_unmanaged_column",
+        Assert.Equal(
+            "table_rebuild_unmanaged_column",
             Assert.Single(after)
                 .Code);
 
@@ -556,6 +571,7 @@ public sealed class SqliteRebuildModelCaptureTests : SqliteIntegrationTestBase
     }
 
     /// <summary>Selects the target model owning only the retained primary key.</summary>
+
     // WHY: The generic EF context uses this type as an independent model-cache identity.
     // ReSharper disable once ClassNeverInstantiated.Local
     private sealed class BasicModel;

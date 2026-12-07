@@ -30,9 +30,10 @@ internal static class MySqlGeneratedExpressionDisplay
             // omitting per-predicate parentheses. Keep this finite AST-derived
             // spelling alongside the existing minimal native candidate.
             candidates = candidates
-                .Concat(MySqlExpressionCanonicalizer.BuildComparisonCandidates(
-                    Render(expression, renderer, isMariaDb, groupBooleanChains: true),
-                    includeMySqlEncodedDisplay: false))
+                .Concat(
+                    MySqlExpressionCanonicalizer.BuildComparisonCandidates(
+                        Render(expression, renderer, isMariaDb, groupBooleanChains: true),
+                        includeMySqlEncodedDisplay: false))
 
                 // WHY: Retain fluent materialization and its existing snapshot
                 // ownership rather than replacing this boundary with a spread.
@@ -60,13 +61,15 @@ internal static class MySqlGeneratedExpressionDisplay
             if (groupedBooleanChains)
             {
                 candidates = candidates
-                    .Concat(MySqlExpressionCanonicalizer.BuildComparisonCandidates(
-                        Render(expression,
-                            renderer,
-                            isMariaDb,
-                            preserveCapturedStringLiterals: true,
-                            groupBooleanChains: true),
-                        includeMySqlEncodedDisplay: false))
+                    .Concat(
+                        MySqlExpressionCanonicalizer.BuildComparisonCandidates(
+                            Render(
+                                expression,
+                                renderer,
+                                isMariaDb,
+                                preserveCapturedStringLiterals: true,
+                                groupBooleanChains: true),
+                            includeMySqlEncodedDisplay: false))
 
                     // WHY: Retain fluent materialization and its existing snapshot
                     // ownership rather than replacing this boundary with a spread.

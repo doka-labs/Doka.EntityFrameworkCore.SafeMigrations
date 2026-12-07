@@ -224,12 +224,14 @@ public sealed class PostgreSqlMemberRenameEvidenceIntegrationTests : PostgreSqlS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.True(Assert.Single(analyses)
-            .RenameTargetExists);
+        Assert.True(
+            Assert.Single(analyses)
+                .RenameTargetExists);
 
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationAction.RejectDifferent, report.Assessments[^1].Action);
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(failure)
                 .SqlState);
 
@@ -284,7 +286,8 @@ public sealed class PostgreSqlMemberRenameEvidenceIntegrationTests : PostgreSqlS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -358,8 +361,9 @@ public sealed class PostgreSqlMemberRenameEvidenceIntegrationTests : PostgreSqlS
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
 
         // Assert
-        Assert.False(Assert.Single(analyses)
-            .RenameTargetExists);
+        Assert.False(
+            Assert.Single(analyses)
+                .RenameTargetExists);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
         Assert.Equal(SafeMigrationAction.Apply, report.Assessments[^1].Action);
@@ -460,7 +464,8 @@ public sealed class PostgreSqlMemberRenameEvidenceIntegrationTests : PostgreSqlS
         }
         else
         {
-            Assert.Equal("P1001",
+            Assert.Equal(
+                "P1001",
                 Assert.IsType<PostgresException>(failure)
                     .SqlState);
         }

@@ -76,9 +76,10 @@ public sealed class PostgreSqlEventTriggersIntegrationTests : PostgreSqlSafeMigr
             await using var context = CreateContext(connectionString);
             if (role is not null)
             {
-                await context.Database.OpenConnectionAsync();
+                await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
                 await context.Database.ExecuteSqlAsync(
-                    $"SELECT pg_catalog.set_config('role', {role}, false);");
+                    $"SELECT pg_catalog.set_config('role', {role}, false);",
+                    cancellationToken: TestContext.Current.CancellationToken);
             }
 
             var builder = new MigrationBuilder(context.Database.ProviderName!);
@@ -178,11 +179,13 @@ public sealed class PostgreSqlEventTriggersIntegrationTests : PostgreSqlSafeMigr
         var assessment = report.Assessments[1];
         Assert.Equal(SafeMigrationAction.ValidateAtRuntime, assessment.Action);
         Assert.Equal("projected_event_trigger_state_unknown", assessment.AnalysisCode);
-        Assert.Equal(0,
+        Assert.Equal(
+            0,
             Assert.IsType<SafeMigrationDeferredOrigin>(assessment.DeferredOrigin)
                 .OperationOrdinal);
 
-        Assert.Equal("P1003",
+        Assert.Equal(
+            "P1003",
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
 
@@ -283,7 +286,8 @@ public sealed class PostgreSqlEventTriggersIntegrationTests : PostgreSqlSafeMigr
         Assert.Equal(SafeMigrationReportStatus.RuntimeValidationRequired, report.Status);
         Assert.Equal(SafeMigrationAction.ValidateAtRuntime, report.Assessments[1].Action);
         Assert.Equal("projected_event_trigger_state_unknown", report.Assessments[1].AnalysisCode);
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
 
@@ -440,9 +444,10 @@ public sealed class PostgreSqlEventTriggersIntegrationTests : PostgreSqlSafeMigr
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
         await context.Database.ExecuteSqlAsync(
-            $"SELECT pg_catalog.set_config('session_replication_role', {replicationRole}, false);");
+            $"SELECT pg_catalog.set_config('session_replication_role', {replicationRole}, false);",
+            cancellationToken: TestContext.Current.CancellationToken);
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         AppendEventTriggerCreate(builder, typedCreate: false);
@@ -502,10 +507,12 @@ public sealed class PostgreSqlEventTriggersIntegrationTests : PostgreSqlSafeMigr
             != 0;
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
         if (hasOption)
         {
-            await context.Database.ExecuteSqlRawAsync("SET event_triggers=off;");
+            await context.Database.ExecuteSqlRawAsync(
+                "SET event_triggers=off;",
+                cancellationToken: TestContext.Current.CancellationToken);
         }
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
@@ -688,12 +695,14 @@ public sealed class PostgreSqlEventTriggersIntegrationTests : PostgreSqlSafeMigr
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectDataBlocked,
+        Assert.Equal(
+            SafeMigrationAction.RejectDataBlocked,
             Assert.Single(report.Assessments)
                 .Action);
 
         Assert.Null(report.Assessments[0].DeferredOrigin);
-        Assert.Equal("P1003",
+        Assert.Equal(
+            "P1003",
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
     }
@@ -751,7 +760,8 @@ public sealed class PostgreSqlEventTriggersIntegrationTests : PostgreSqlSafeMigr
         Assert.Equal(0, origin.OperationOrdinal);
         Assert.Equal(typeof(DropTableOperation).FullName, origin.OperationType);
         Assert.Equal(SafeMigrationReportStatus.Ready, actual.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(actual.Assessments)
                 .Action);
     }

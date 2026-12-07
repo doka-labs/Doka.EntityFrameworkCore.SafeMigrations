@@ -55,7 +55,7 @@ public sealed class MySqlSharedEngineIsolationTests : MySqlIntegrationTestBase
                 CancellationToken.None));
 
             using var cancelledCleanup = new CancellationTokenSource();
-            cancelledCleanup.Cancel();
+            await cancelledCleanup.CancelAsync();
             var cancelledRelease = await Record.ExceptionAsync(() => Fixture.ReleaseDatabaseAsync(
                 results[0].ConnectionString,
                 cancelledCleanup.Token));
@@ -93,7 +93,8 @@ public sealed class MySqlSharedEngineIsolationTests : MySqlIntegrationTestBase
                 new MySqlConnectionStringBuilder(firstLogin).UserID,
                 new MySqlConnectionStringBuilder(secondLogin).UserID);
 
-            Assert.Equal(1044,
+            Assert.Equal(
+                1044,
                 Assert.IsType<MySqlException>(denied)
                     .Number);
 
@@ -117,7 +118,7 @@ public sealed class MySqlSharedEngineIsolationTests : MySqlIntegrationTestBase
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
         var owner = new FirstDatabaseOwner(Fixture);
         var rendezvous = new DatabaseRendezvous();
         Exception? failure;

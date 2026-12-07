@@ -134,9 +134,10 @@ public sealed class PostgreSqlColumnMatchingOptimizationTests
             .Build(operation, includeTransitionEvidence: true);
 
         // Act
-        var sql = Assert.Single(context
-                .GetService<IMigrationsSqlGenerator>()
-                .Generate([operation], context.Model))
+        var sql = Assert.Single(
+                context
+                    .GetService<IMigrationsSqlGenerator>()
+                    .Generate([operation], context.Model))
             .CommandText;
 
         var targetEvaluation = "doka_target_matches := COALESCE((" + plan.Postcondition + "), FALSE);";
@@ -189,9 +190,10 @@ public sealed class PostgreSqlColumnMatchingOptimizationTests
 
         // Act
         var inline = plan.RenderStateExpression();
-        var sql = Assert.Single(context
-                .GetService<IMigrationsSqlGenerator>()
-                .Generate([operation], context.Model))
+        var sql = Assert.Single(
+                context
+                    .GetService<IMigrationsSqlGenerator>()
+                    .Generate([operation], context.Model))
             .CommandText;
 
         // Assert
@@ -223,9 +225,10 @@ public sealed class PostgreSqlColumnMatchingOptimizationTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var sql = Assert.Single(context
-                .GetService<IMigrationsSqlGenerator>()
-                .Generate([operation], context.Model))
+        var sql = Assert.Single(
+                context
+                    .GetService<IMigrationsSqlGenerator>()
+                    .Generate([operation], context.Model))
             .CommandText;
 
         // Assert

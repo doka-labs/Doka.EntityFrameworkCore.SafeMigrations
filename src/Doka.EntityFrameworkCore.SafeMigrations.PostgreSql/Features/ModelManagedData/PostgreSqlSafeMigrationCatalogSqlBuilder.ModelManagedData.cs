@@ -395,15 +395,17 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             "r",
         };
 
-        aliases.AddRange(Enumerable
-            .Range(0, intent.KeyColumns.Count)
-            .Select(static ordinal => $"k{ordinal}"));
+        aliases.AddRange(
+            Enumerable
+                .Range(0, intent.KeyColumns.Count)
+                .Select(static ordinal => $"k{ordinal}"));
 
         foreach (var matrix in matrices)
         {
-            aliases.AddRange(Enumerable
-                .Range(0, matrix.Columns.Count)
-                .Select(ordinal => $"{matrix.Prefix}{ordinal}"));
+            aliases.AddRange(
+                Enumerable
+                    .Range(0, matrix.Columns.Count)
+                    .Select(ordinal => $"{matrix.Prefix}{ordinal}"));
         }
 
         var rows = new string[intent.RowCount];

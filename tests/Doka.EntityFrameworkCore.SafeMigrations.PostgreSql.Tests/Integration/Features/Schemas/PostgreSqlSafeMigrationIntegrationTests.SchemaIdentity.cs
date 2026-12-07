@@ -306,7 +306,10 @@ public sealed class PostgreSqlSchemaIdentityIntegrationTests : PostgreSqlSafeMig
 
         context.Database.SetDbConnection(connection);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync("CREATE TEMPORARY TABLE identity_target (id integer NULL);");
+        await context.Database.ExecuteSqlRawAsync(
+            "CREATE TEMPORARY TABLE identity_target (id integer NULL);",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureTable(
             new ExpectedTableDefinition(
@@ -487,7 +490,10 @@ public sealed class PostgreSqlSchemaIdentityIntegrationTests : PostgreSqlSafeMig
 
         await using var context = CreateContext(connectionString);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync("CREATE TEMPORARY TABLE identity_target (id integer NULL);");
+        await context.Database.ExecuteSqlRawAsync(
+            "CREATE TEMPORARY TABLE identity_target (id integer NULL);",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.DropTableIfExists("identity_target");
 
@@ -663,7 +669,10 @@ public sealed class PostgreSqlSchemaIdentityIntegrationTests : PostgreSqlSafeMig
             new SafeMigrationRunOptions("first-current-schema"),
             CancellationToken.None);
 
-        await context.Database.ExecuteSqlRawAsync("SET search_path TO identity_second;");
+        await context.Database.ExecuteSqlRawAsync(
+            "SET search_path TO identity_second;",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var secondReport = await runner.AnalyzeAsync(
             context,
             second.Operations,

@@ -65,7 +65,8 @@ public sealed class SqlServerCheckDropRoleTests
         var result = analyzer.ValidateCapturedProjection(drop, missing, new EmptyColumns());
 
         // Assert
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
 

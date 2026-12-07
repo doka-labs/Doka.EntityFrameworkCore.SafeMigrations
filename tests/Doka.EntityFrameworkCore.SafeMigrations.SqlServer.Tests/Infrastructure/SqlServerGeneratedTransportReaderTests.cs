@@ -37,7 +37,8 @@ public sealed class SqlServerGeneratedTransportReaderTests
     [InlineData("NCHAR(13)", "arbitrary_function()")]
     [InlineData("EXEC sys.sp_executesql @doka_script_payload;", "EXEC other_procedure @doka_script_payload;")]
     [InlineData("EXEC sys.sp_executesql @doka_script_payload;", "")]
-    [InlineData("EXEC sys.sp_executesql @doka_script_payload;",
+    [InlineData(
+        "EXEC sys.sp_executesql @doka_script_payload;",
         "EXEC sys.sp_executesql @doka_script_payload; SELECT 1;")]
     public void AlteredProtectedTransportCannotBeCertified(
         string original,

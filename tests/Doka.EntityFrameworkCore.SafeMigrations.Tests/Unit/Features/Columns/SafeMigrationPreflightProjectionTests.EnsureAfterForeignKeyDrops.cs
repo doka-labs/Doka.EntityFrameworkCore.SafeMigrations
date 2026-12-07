@@ -130,7 +130,8 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 [new ExpectedIndexKeyDefinition("reference")]));
 
         ObserveAccepted(projection, new EnsureColumnIntent("items", source), SafeMigrationObservedState.Matching);
-        ObserveAccepted(projection,
+        ObserveAccepted(
+            projection,
             new EnsureColumnIntent("items", siblingSource),
             SafeMigrationObservedState.Matching);
 

@@ -44,9 +44,17 @@ public sealed class SqlServerIdentityCleanupOwnershipTests
         Exception? observed;
 
         // Act
-        var execution = Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(
-            context.GetService<IRelationalConnection>(),
-            cancellationToken: cancellation.Token));
+        var execution = Record
+            .ExceptionAsync(() => command.ExecuteNonQueryAsync(
+
+                // WHY: The finally block below awaits this stored execution before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
+                context.GetService<IRelationalConnection>(),
+
+                // WHY: The finally block below awaits this execution before the using scope of cancellation ends.
+                // ReSharper disable once AccessToDisposedClosure
+                cancellationToken: cancellation.Token))
+            .AsTask();
 
         try
         {
@@ -79,6 +87,8 @@ public sealed class SqlServerIdentityCleanupOwnershipTests
                     : "session_disposed",
                 original.Data[SqlServerSafeMigrationIdentityInsertCommand.RecoveryFailureDataKey]);
 
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             Assert.IsType<InvalidOperationException>(Record.Exception(() => analyzer.ValidateContext(context)));
         }
     }
@@ -93,9 +103,10 @@ public sealed class SqlServerIdentityCleanupOwnershipTests
         await using var session = new SqlServerCleanupOwnershipConnection
         {
             BootstrapFailure = original,
-            CommandDisposeFailure = secondary,
             FailBootstrapDisposal = true,
         };
+
+        session.CommandDisposeFailure = secondary;
 
         await using var context = SqlServerCleanupOwnershipTests.CreateContext(session);
         var analyzer = SqlServerCleanupOwnershipTests.CreateAnalyzer(context);

@@ -39,17 +39,20 @@ public sealed class SqlServerAnalysisLockOwnershipTests
         Assert.Null(quarantine);
         Assert.Equal(1, connection.LockAcquisitionCount);
         Assert.Equal(0, connection.IdentityReadAfterAcquisitionCount);
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? 1
                 : 0,
             connection.LockReleaseCount);
 
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? 0
                 : 1,
             connection.Transaction.DisposeCount);
 
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? 0
                 : 1,
             connection.TransactionBeginCount);
@@ -133,17 +136,20 @@ public sealed class SqlServerAnalysisLockOwnershipTests
 
         // Assert
         Assert.Equal(1, connection.LockAcquisitionCount);
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? 1
                 : 0,
             connection.LockReleaseCount);
 
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? 0
                 : 1,
             connection.Transaction.DisposeCount);
 
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? 0
                 : 1,
             connection.TransactionBeginCount);
@@ -198,7 +204,8 @@ public sealed class SqlServerAnalysisLockOwnershipTests
         Assert.Same(original, observed);
         Assert.Equal(1, connection.LockAcquisitionCount);
         Assert.Equal(0, connection.LockReleaseCount);
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? 0
                 : 1,
             connection.Transaction.DisposeCount);
@@ -253,7 +260,8 @@ public sealed class SqlServerAnalysisLockOwnershipTests
         Assert.Null(quarantine);
         Assert.Equal(0, connection.LockAcquisitionCount);
         Assert.Equal(0, connection.LockReleaseCount);
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? 0
                 : 1,
             connection.Transaction.DisposeCount);

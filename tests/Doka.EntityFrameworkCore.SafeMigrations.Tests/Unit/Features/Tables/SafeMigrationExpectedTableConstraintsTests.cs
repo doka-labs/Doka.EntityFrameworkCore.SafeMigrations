@@ -61,11 +61,13 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
             .Value;
 
         Assert.Equal("pk_records", constraints.PrimaryKey?.Name);
-        Assert.Equal("uq_records_code",
+        Assert.Equal(
+            "uq_records_code",
             Assert.Single(constraints.UniqueConstraints)
                 .Name);
 
-        Assert.Equal("ck_records_code",
+        Assert.Equal(
+            "ck_records_code",
             Assert.Single(constraints.CheckConstraints)
                 .Name);
 
@@ -139,20 +141,24 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
             .Value;
 
         Assert.False(constraints.PrimaryKeyMayBeAbsent);
-        Assert.Equal("pk_records",
+        Assert.Equal(
+            "pk_records",
             Assert.Single(constraints.AllowedPrimaryKeys)
                 .Name);
 
-        Assert.Equal("uq_records_code",
+        Assert.Equal(
+            "uq_records_code",
             Assert.Single(constraints.RequiredUniqueConstraints)
                 .Name);
 
-        Assert.Equal("ck_records_code",
+        Assert.Equal(
+            "ck_records_code",
             Assert.Single(constraints.RequiredCheckConstraints)
                 .Name);
 
         Assert.Empty(constraints.RequiredForeignKeys);
-        Assert.Equal("fk_records_parent",
+        Assert.Equal(
+            "fk_records_parent",
             Assert.Single(constraints.AllowedForeignKeys)
                 .Name);
     }
@@ -223,22 +229,26 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
             .Value;
 
         Assert.True(constraints.PrimaryKeyMayBeAbsent);
-        Assert.Equal(primaryKey.Name,
+        Assert.Equal(
+            primaryKey.Name,
             Assert.Single(constraints.AllowedPrimaryKeys)
                 .Name);
 
         Assert.Empty(constraints.RequiredUniqueConstraints);
-        Assert.Equal(uniqueConstraint.Name,
+        Assert.Equal(
+            uniqueConstraint.Name,
             Assert.Single(constraints.AllowedUniqueConstraints)
                 .Name);
 
         Assert.Empty(constraints.RequiredCheckConstraints);
-        Assert.Equal(checkConstraint.Name,
+        Assert.Equal(
+            checkConstraint.Name,
             Assert.Single(constraints.AllowedCheckConstraints)
                 .Name);
 
         Assert.Empty(constraints.RequiredForeignKeys);
-        Assert.Equal(foreignKey.Name,
+        Assert.Equal(
+            foreignKey.Name,
             Assert.Single(constraints.AllowedForeignKeys)
                 .Name);
     }
@@ -320,7 +330,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         // Assert
         var parent = projected[(null, "renamed_parents")];
         Assert.Equal(["parent_key"], parent.PrimaryKey?.Columns);
-        Assert.Equal("renamed_parents",
+        Assert.Equal(
+            "renamed_parents",
             Assert.Single(parent.UniqueConstraints)
                 .Table);
 
@@ -357,7 +368,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
 
         // Assert
         var invalidOperation = Assert.IsType<InvalidOperationException>(exception);
-        Assert.Contains("Drop and recreate owned check constraints",
+        Assert.Contains(
+            "Drop and recreate owned check constraints",
             invalidOperation.Message,
             StringComparison.Ordinal);
     }
@@ -434,9 +446,11 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         var binary = Assert.IsType<SafeMigrationSqlBinaryExpression>(check.Expression);
         var cast = Assert.IsType<SafeMigrationSqlCastExpression>(binary.Left);
         Assert.Equal("bigint", cast.StoreType);
-        Assert.Equal("score",
-            Assert.Single(Assert.IsType<SafeMigrationSqlIdentifierExpression>(cast.Operand)
-                .Parts));
+        Assert.Equal(
+            "score",
+            Assert.Single(
+                Assert.IsType<SafeMigrationSqlIdentifierExpression>(cast.Operand)
+                    .Parts));
 
         Assert.Null(check.CapturedSql);
     }
@@ -706,7 +720,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
             ? source
             : "ABS([score]) + CAST([score] AS bigint) > 0 AND 'L' <> ''";
 
-        Assert.Equal(expected,
+        Assert.Equal(
+            expected,
             Assert.Single(constraints.CheckConstraints)
                 .CapturedSql);
     }
@@ -746,7 +761,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         var constraints = Assert.Single(projected)
             .Value;
 
-        Assert.Equal("[l] >= 0",
+        Assert.Equal(
+            "[l] >= 0",
             Assert.Single(constraints.CheckConstraints)
                 .CapturedSql);
     }
@@ -1060,7 +1076,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
 
         // Assert
         Assert.Equal("pk_records", constraints.PrimaryKey?.Name);
-        Assert.Equal("ck_records_id",
+        Assert.Equal(
+            "ck_records_id",
             Assert.Single(constraints.CheckConstraints)
                 .Name);
     }
@@ -1087,7 +1104,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         var projected = SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations);
 
         // Assert
-        Assert.Equal("pk_records",
+        Assert.Equal(
+            "pk_records",
             Assert.Single(projected)
                 .Value.PrimaryKey?.Name);
     }

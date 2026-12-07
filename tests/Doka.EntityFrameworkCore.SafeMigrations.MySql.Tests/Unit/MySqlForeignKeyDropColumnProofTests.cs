@@ -883,7 +883,8 @@ public sealed class MySqlForeignKeyDropColumnProofTests
         }
 
         // Assert
-        Assert.All(results,
+        Assert.All(
+            results,
             result =>
             {
                 Assert.Same(live, result);

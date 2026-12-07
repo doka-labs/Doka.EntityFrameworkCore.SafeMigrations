@@ -62,7 +62,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         if (IsMySqlEngine())
         {
-            Assert.Equal("generated_column_identity_dependency",
+            Assert.Equal(
+                "generated_column_identity_dependency",
                 Assert.Single(report.Assessments)
                     .AnalysisCode);
         }
@@ -132,11 +133,13 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         // Assert
         Assert.IsType<MySqlException>(nativeFailure);
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
-        Assert.Equal("generated_column_function_unverified",
+        Assert.Equal(
+            "generated_column_function_unverified",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
     }
@@ -288,11 +291,13 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         Assert.Equal(IsMySqlEngine() || stored, nativeFailure is not null);
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
-        Assert.Equal("generated_column_nondeterministic_expression",
+        Assert.Equal(
+            "generated_column_nondeterministic_expression",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
     }

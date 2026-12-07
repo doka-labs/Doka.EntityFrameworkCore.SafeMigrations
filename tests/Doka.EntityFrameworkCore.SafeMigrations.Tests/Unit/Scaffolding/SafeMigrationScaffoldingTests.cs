@@ -47,7 +47,8 @@ public sealed partial class SafeMigrationScaffoldingTests
         generator.Generate("migrationBuilder", [operation], builder);
 
         // Assert
-        Assert.Equal(expectedIntentType,
+        Assert.Equal(
+            expectedIntentType,
             Assert
                 .IsType<SafeMigrationOperation>(normalized.Operation)
                 .Intent
@@ -224,7 +225,8 @@ public sealed partial class SafeMigrationScaffoldingTests
         // Assert
         var unsupported = Assert.IsType<NotSupportedException>(exception);
 
-        Assert.Contains(operation.GetType()
+        Assert.Contains(
+            operation.GetType()
                 .FullName!,
             unsupported.Message,
             StringComparison.Ordinal);
@@ -331,12 +333,15 @@ public sealed partial class SafeMigrationScaffoldingTests
                 Assert.Equal(SafeMigrationTableMode.ConvergenceContainer, intent.Mode);
                 Assert.Equal(SafeMigrationPolicy.ExistenceOnly, safe.Policy);
             },
-            operation => Assert.IsType<EnsureColumnIntent>(Assert.IsType<SafeMigrationOperation>(operation)
-                .Intent),
-            operation => Assert.IsType<EnsureColumnIntent>(Assert.IsType<SafeMigrationOperation>(operation)
-                .Intent),
-            operation => Assert.IsType<EnsurePrimaryKeyIntent>(Assert.IsType<SafeMigrationOperation>(operation)
-                .Intent),
+            operation => Assert.IsType<EnsureColumnIntent>(
+                Assert.IsType<SafeMigrationOperation>(operation)
+                    .Intent),
+            operation => Assert.IsType<EnsureColumnIntent>(
+                Assert.IsType<SafeMigrationOperation>(operation)
+                    .Intent),
+            operation => Assert.IsType<EnsurePrimaryKeyIntent>(
+                Assert.IsType<SafeMigrationOperation>(operation)
+                    .Intent),
             operation => Assert.IsType<EnsureUniqueConstraintIntent>(
                 Assert.IsType<SafeMigrationOperation>(operation)
                     .Intent));

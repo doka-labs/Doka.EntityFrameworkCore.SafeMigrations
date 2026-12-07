@@ -155,7 +155,8 @@ public sealed class PostgreSqlColumnsIntegrationTests : PostgreSqlSafeMigrationI
         // Assert
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.Different, assessment.ObservedState);
-        Assert.Equal(actualWidth,
+        Assert.Equal(
+            actualWidth,
             await ScalarIntAsync(
                 connectionString,
                 """
@@ -169,7 +170,8 @@ public sealed class PostgreSqlColumnsIntegrationTests : PostgreSqlSafeMigrationI
             Assert.Null(failure);
             Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
             Assert.Equal(SafeMigrationAction.Repair, assessment.Action);
-            Assert.Equal("approved repair",
+            Assert.Equal(
+                "approved repair",
                 await ScalarStringAsync(
                     connectionString,
                     """
@@ -184,7 +186,8 @@ public sealed class PostgreSqlColumnsIntegrationTests : PostgreSqlSafeMigrationI
         {
             Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
             Assert.Equal(SafeMigrationAction.RejectDifferent, assessment.Action);
-            Assert.Equal("P1001",
+            Assert.Equal(
+                "P1001",
                 Assert.IsType<PostgresException>(failure)
                     .SqlState);
         }
@@ -690,11 +693,13 @@ public sealed class PostgreSqlColumnsIntegrationTests : PostgreSqlSafeMigrationI
 
         // Assert
         Assert.Equal(columnName, definition.Name);
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(preflight.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -959,8 +964,14 @@ public sealed class PostgreSqlColumnsIntegrationTests : PostgreSqlSafeMigrationI
             " | ",
             Enumerable
                 .Range(0, reader.FieldCount)
+
+                // WHY: string.Join consumes this projection before the method returns and disposes the reader.
+                // ReSharper disable once AccessToDisposedClosure
                 .Select(index => reader.IsDBNull(index)
                     ? "<null>"
+
+                    // WHY: string.Join consumes this projection before the method returns and disposes the reader.
+                    // ReSharper disable once AccessToDisposedClosure
                     : reader
                         .GetValue(index)
                         .ToString()));

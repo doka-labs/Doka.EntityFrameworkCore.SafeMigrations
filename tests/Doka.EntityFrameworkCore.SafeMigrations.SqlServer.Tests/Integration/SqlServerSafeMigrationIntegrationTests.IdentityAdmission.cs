@@ -61,7 +61,8 @@ public sealed class SqlServerSafeMigrationIdentityAdmissionIntegrationTests : Sq
         Assert.Equal(SafeMigrationObservedState.Unsupported, analysis.ObservedState);
         Assert.Equal("column_row_layout_unproven", analysis.Code);
         Assert.True(analysis.IsInvariantUnsupported);
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -101,16 +102,19 @@ public sealed class SqlServerSafeMigrationIdentityAdmissionIntegrationTests : Sq
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(before)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(after)
                 .ObservedState);
 
-        Assert.True(Assert.Single(after)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(after)
+                .PostconditionSatisfied);
 
         Assert.Equal(1, count);
     }
@@ -170,7 +174,8 @@ public sealed class SqlServerSafeMigrationIdentityAdmissionIntegrationTests : Sq
         var analysis = Assert.Single(analyses);
         Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing, analysis.ObservedState);
         Assert.Equal("identity_slot_occupied", analysis.Code);
-        Assert.Equal(51004,
+        Assert.Equal(
+            51004,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -251,7 +256,8 @@ public sealed class SqlServerSafeMigrationIdentityAdmissionIntegrationTests : Sq
 
         if (notForReplication)
         {
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }
@@ -323,11 +329,13 @@ public sealed class SqlServerSafeMigrationIdentityAdmissionIntegrationTests : Sq
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(analyses)
                 .ObservedState);
 
-        Assert.Equal(51001,
+        Assert.Equal(
+            51001,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -428,8 +436,7 @@ public sealed class SqlServerSafeMigrationIdentityAdmissionIntegrationTests : Sq
         string identity
     )
     {
-        var source = new AddColumnOperation();
-        source["SqlServer:Identity"] = identity;
+        var source = new AddColumnOperation { ["SqlServer:Identity"] = identity };
         var clr = storeType.StartsWith("decimal", StringComparison.Ordinal)
             ? typeof(decimal)
             : storeType == "tinyint"

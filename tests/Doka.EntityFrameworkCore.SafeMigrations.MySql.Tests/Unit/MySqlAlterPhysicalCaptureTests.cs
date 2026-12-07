@@ -172,6 +172,8 @@ public sealed class MySqlAlterPhysicalCaptureTests
             {
                 if (++reads == 2)
                 {
+                    // WHY: BeforeRead runs only inside the awaited read below, before the token source is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     cancellation.Cancel();
                 }
             },

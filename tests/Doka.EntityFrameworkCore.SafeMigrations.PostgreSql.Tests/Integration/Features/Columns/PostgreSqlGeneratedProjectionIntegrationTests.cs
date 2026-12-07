@@ -479,8 +479,11 @@ public sealed class PostgreSqlGeneratedProjectionIntegrationTests : PostgreSqlIn
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
-        await context.Database.ExecuteSqlRawAsync("SET search_path = custom, public;");
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await context.Database.ExecuteSqlRawAsync(
+            "SET search_path = custom, public;",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.CreateTableIfNotExists(
             "a",
@@ -583,13 +586,15 @@ public sealed class PostgreSqlGeneratedProjectionIntegrationTests : PostgreSqlIn
             CancellationToken.None);
 
         var violation = await Record.ExceptionAsync(() => context.Database.ExecuteSqlRawAsync(
-            "INSERT INTO check_lineage(score) VALUES(-1);"));
+            "INSERT INTO check_lineage(score) VALUES(-1);",
+            cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
         Assert.All(postflight.Assessments, static assessment => Assert.True(assessment.PostconditionSatisfied));
-        Assert.Equal("23514",
+        Assert.Equal(
+            "23514",
             Assert.IsType<PostgresException>(violation)
                 .SqlState);
 

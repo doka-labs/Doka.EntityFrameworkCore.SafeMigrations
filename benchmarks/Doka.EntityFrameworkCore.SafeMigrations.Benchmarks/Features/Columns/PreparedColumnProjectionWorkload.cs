@@ -17,7 +17,8 @@ internal sealed class PreparedColumnProjectionWorkload
         _operations = Enumerable
             .Range(0, count)
             .Select(index => new SafeMigrationOperation(
-                new EnsureColumnIntent("items",
+                new EnsureColumnIntent(
+                    "items",
                     new ExpectedColumnDefinition($"value_{index}", typeof(int), true, "int")),
                 SafeMigrationPolicy.ThrowIfDifferent))
 

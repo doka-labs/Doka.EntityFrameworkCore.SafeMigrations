@@ -29,70 +29,63 @@ public sealed class MySqlNativeOwnerCaseIntegrationTests : MySqlSafeMigrationInt
     )
     {
         // Arrange
-        using var dedicated = new MySqlEngineContainerFixture(lowerCaseTableNames: 1);
-        await dedicated.InitializeAsync();
-        try
+        await using var dedicated = new MySqlEngineContainerFixture(lowerCaseTableNames: 1);
+        await dedicated.StartAsync(TestContext.Current.CancellationToken);
+        var connectionString = await dedicated.CreateDatabaseAsync(CancellationToken.None);
+        await ExecuteSqlAsync(
+            connectionString,
+            """
+            CREATE TABLE `mixed_owner` (`id` int NOT NULL PRIMARY KEY, `value` int NULL,
+            UNIQUE KEY `uq_slot` (`value`)) ENGINE=InnoDB;
+            """,
+            cancellationToken: CancellationToken.None);
+
+        await using var context = new SafeMigrationDbContext(connectionString, dedicated.ServerVersion);
+        var operations = NativeMixedOwnerContract(context, kind, mixedOwner);
+        var runner = context.GetService<ISafeMigrationRunner>();
+
+        // WHY: The live unique object was authored by the standalone
+        // operation. A model-only fallback would hide the split owner.
+        // Act
+        var report = analyze
+            ? await runner.AnalyzeAsync(
+                context,
+                operations,
+                new SafeMigrationRunOptions("native-mode-one-contract"),
+                CancellationToken.None)
+            : null;
+
+        var failure = analyze
+            ? null
+            : await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+                context,
+                operations,
+                CancellationToken.None));
+
+        // Assert
+        if (analyze)
         {
-            var connectionString = await dedicated.CreateDatabaseAsync(CancellationToken.None);
-            await ExecuteSqlAsync(
-                connectionString,
-                """
-                CREATE TABLE `mixed_owner` (`id` int NOT NULL PRIMARY KEY, `value` int NULL,
-                UNIQUE KEY `uq_slot` (`value`)) ENGINE=InnoDB;
-                """,
-                cancellationToken: CancellationToken.None);
-
-            await using var context = new SafeMigrationDbContext(connectionString, dedicated.ServerVersion);
-            var operations = NativeMixedOwnerContract(context, kind, mixedOwner);
-            var runner = context.GetService<ISafeMigrationRunner>();
-
-            // WHY: The live unique object was authored by the standalone
-            // operation. A model-only fallback would hide the split owner.
-            // Act
-            var report = analyze
-                ? await runner.AnalyzeAsync(
-                    context,
-                    operations,
-                    new SafeMigrationRunOptions("native-mode-one-contract"),
-                    CancellationToken.None)
-                : null;
-
-            var failure = analyze
-                ? null
-                : await Record.ExceptionAsync(() => ExecuteOperationsAsync(
-                    context,
-                    operations,
-                    CancellationToken.None));
-
-            // Assert
-            if (analyze)
-            {
-                var actual = Assert.IsType<SafeMigrationRunReport>(report);
-                Assert.Equal(SafeMigrationReportStatus.Ready, actual.Status);
-                Assert.All(
-                    actual.Assessments,
-                    static assessment => Assert.Equal(
-                        SafeMigrationAction.NoOp,
-                        assessment.Action));
-            }
-            else
-            {
-                Assert.Null(failure);
-                Assert.Equal(
-                    1,
-                    await ScalarIntAsync(
-                        connectionString,
-                        """
-                        SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS
-                        WHERE TABLE_SCHEMA=DATABASE()
-                        AND TABLE_NAME='mixed_owner' AND INDEX_NAME='uq_slot';
-                        """,
-                        cancellationToken: CancellationToken.None));
-            }
+            var actual = Assert.IsType<SafeMigrationRunReport>(report);
+            Assert.Equal(SafeMigrationReportStatus.Ready, actual.Status);
+            Assert.All(
+                actual.Assessments,
+                static assessment => Assert.Equal(
+                    SafeMigrationAction.NoOp,
+                    assessment.Action));
         }
-        finally
+        else
         {
-            await dedicated.DisposeAsync();
+            Assert.Null(failure);
+            Assert.Equal(
+                1,
+                await ScalarIntAsync(
+                    connectionString,
+                    """
+                    SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS
+                    WHERE TABLE_SCHEMA=DATABASE()
+                    AND TABLE_NAME='mixed_owner' AND INDEX_NAME='uq_slot';
+                    """,
+                    cancellationToken: CancellationToken.None));
         }
     }
 
@@ -168,85 +161,78 @@ public sealed class MySqlNativeOwnerCaseIntegrationTests : MySqlSafeMigrationInt
     )
     {
         // Arrange
-        using var dedicated = new MySqlEngineContainerFixture(lowerCaseTableNames: 1);
-        await dedicated.InitializeAsync();
-        try
+        await using var dedicated = new MySqlEngineContainerFixture(lowerCaseTableNames: 1);
+        await dedicated.StartAsync(TestContext.Current.CancellationToken);
+        var connectionString = await dedicated.CreateDatabaseAsync(CancellationToken.None);
+        await ExecuteSqlAsync(
+            connectionString,
+            """
+            CREATE TABLE `backfill_owner` (`id` int NOT NULL PRIMARY KEY, `value` varchar(10)
+            NULL) ENGINE=InnoDB; INSERT INTO `backfill_owner` VALUES (1,NULL),(2,NULL);
+            """,
+            cancellationToken: CancellationToken.None);
+
+        await using var context = new SafeMigrationDbContext(connectionString, dedicated.ServerVersion);
+        var builder = new MigrationBuilder(context.Database.ProviderName!);
+        builder.Operations.Add(
+            new SafeMigrationOperation(
+                new AlterColumnIntent(
+                    "backfill_owner",
+                    new ExpectedColumnDefinition(
+                        "value",
+                        typeof(string),
+                        false,
+                        "varchar(20)",
+                        defaultValue: SafeMigrationDefaultValue.Literal("x")),
+                    new ExpectedColumnDefinition("value", typeof(string), true, "varchar(10)")),
+                SafeMigrationPolicy.RepairIfSafe));
+
+        builder.CreateIndexIfNotExists(
+            "uq_future",
+            mixedOwner
+                ? "BACKFILL_OWNER"
+                : "backfill_owner",
+            ["value"],
+            unique: true);
+
+        var runner = context.GetService<ISafeMigrationRunner>();
+
+        // Act
+        var report = analyze
+            ? await runner.AnalyzeAsync(
+                context,
+                builder.Operations,
+                new SafeMigrationRunOptions("native-mode-one-backfill"),
+                CancellationToken.None)
+            : null;
+
+        var failure = analyze
+            ? null
+            : await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+                context,
+                builder.Operations,
+                CancellationToken.None));
+
+        var nullRows = await ScalarIntAsync(
+            connectionString,
+            "SELECT COUNT(*) FROM `backfill_owner` WHERE `value` IS NULL;",
+            cancellationToken: CancellationToken.None);
+
+        // Assert
+        Assert.Equal(2, nullRows);
+        if (analyze)
         {
-            var connectionString = await dedicated.CreateDatabaseAsync(CancellationToken.None);
-            await ExecuteSqlAsync(
-                connectionString,
-                """
-                CREATE TABLE `backfill_owner` (`id` int NOT NULL PRIMARY KEY, `value` varchar(10)
-                NULL) ENGINE=InnoDB; INSERT INTO `backfill_owner` VALUES (1,NULL),(2,NULL);
-                """,
-                cancellationToken: CancellationToken.None);
-
-            await using var context = new SafeMigrationDbContext(connectionString, dedicated.ServerVersion);
-            var builder = new MigrationBuilder(context.Database.ProviderName!);
-            builder.Operations.Add(
-                new SafeMigrationOperation(
-                    new AlterColumnIntent(
-                        "backfill_owner",
-                        new ExpectedColumnDefinition(
-                            "value",
-                            typeof(string),
-                            false,
-                            "varchar(20)",
-                            defaultValue: SafeMigrationDefaultValue.Literal("x")),
-                        new ExpectedColumnDefinition("value", typeof(string), true, "varchar(10)")),
-                    SafeMigrationPolicy.RepairIfSafe));
-
-            builder.CreateIndexIfNotExists(
-                "uq_future",
-                mixedOwner
-                    ? "BACKFILL_OWNER"
-                    : "backfill_owner",
-                ["value"],
-                unique: true);
-
-            var runner = context.GetService<ISafeMigrationRunner>();
-
-            // Act
-            var report = analyze
-                ? await runner.AnalyzeAsync(
-                    context,
-                    builder.Operations,
-                    new SafeMigrationRunOptions("native-mode-one-backfill"),
-                    CancellationToken.None)
-                : null;
-
-            var failure = analyze
-                ? null
-                : await Record.ExceptionAsync(() => ExecuteOperationsAsync(
-                    context,
-                    builder.Operations,
-                    CancellationToken.None));
-
-            var nullRows = await ScalarIntAsync(
-                connectionString,
-                "SELECT COUNT(*) FROM `backfill_owner` WHERE `value` IS NULL;",
-                cancellationToken: CancellationToken.None);
-
-            // Assert
-            Assert.Equal(2, nullRows);
-            if (analyze)
-            {
-                var actual = Assert.IsType<SafeMigrationRunReport>(report);
-                Assert.Equal(SafeMigrationReportStatus.Blocked, actual.Status);
-                Assert.Equal(SafeMigrationAction.RejectDataBlocked, actual.Assessments[0].Action);
-            }
-            else
-            {
-                Assert.Contains(
-                    "doka_sm_data_blocked",
-                    AssertOwnedGuardFailure(failure)
-                        .Message,
-                    StringComparison.Ordinal);
-            }
+            var actual = Assert.IsType<SafeMigrationRunReport>(report);
+            Assert.Equal(SafeMigrationReportStatus.Blocked, actual.Status);
+            Assert.Equal(SafeMigrationAction.RejectDataBlocked, actual.Assessments[0].Action);
         }
-        finally
+        else
         {
-            await dedicated.DisposeAsync();
+            Assert.Contains(
+                "doka_sm_data_blocked",
+                AssertOwnedGuardFailure(failure)
+                    .Message,
+                StringComparison.Ordinal);
         }
     }
 
@@ -260,57 +246,50 @@ public sealed class MySqlNativeOwnerCaseIntegrationTests : MySqlSafeMigrationInt
     )
     {
         // Arrange
-        using var dedicated = new MySqlEngineContainerFixture(lowerCaseTableNames: 1);
-        await dedicated.InitializeAsync();
-        try
-        {
-            var connectionString = await dedicated.CreateDatabaseAsync(CancellationToken.None);
-            await using var context = new SafeMigrationDbContext(connectionString, dedicated.ServerVersion);
-            var operations = NativeMixedOwnerContract(context, kind);
-            var runner = context.GetService<ISafeMigrationRunner>();
+        await using var dedicated = new MySqlEngineContainerFixture(lowerCaseTableNames: 1);
+        await dedicated.StartAsync(TestContext.Current.CancellationToken);
+        var connectionString = await dedicated.CreateDatabaseAsync(CancellationToken.None);
+        await using var context = new SafeMigrationDbContext(connectionString, dedicated.ServerVersion);
+        var operations = NativeMixedOwnerContract(context, kind);
+        var runner = context.GetService<ISafeMigrationRunner>();
 
-            // Act
-            var initial = await runner.AnalyzeAsync(
-                context,
-                operations,
-                new SafeMigrationRunOptions("native-mode-one-cold"),
-                CancellationToken.None);
+        // Act
+        var initial = await runner.AnalyzeAsync(
+            context,
+            operations,
+            new SafeMigrationRunOptions("native-mode-one-cold"),
+            CancellationToken.None);
 
-            initial.ThrowIfBlocked();
-            await ExecuteOperationsAsync(context, operations, CancellationToken.None);
-            var final = await runner.VerifyAsync(
-                context,
-                operations,
-                new SafeMigrationRunOptions("native-mode-one-cold-final"),
-                CancellationToken.None);
+        initial.ThrowIfBlocked();
+        await ExecuteOperationsAsync(context, operations, CancellationToken.None);
+        var final = await runner.VerifyAsync(
+            context,
+            operations,
+            new SafeMigrationRunOptions("native-mode-one-cold-final"),
+            CancellationToken.None);
 
-            var replay = await runner.AnalyzeAsync(
-                context,
-                operations,
-                new SafeMigrationRunOptions("native-mode-one-cold-replay"),
-                CancellationToken.None);
+        var replay = await runner.AnalyzeAsync(
+            context,
+            operations,
+            new SafeMigrationRunOptions("native-mode-one-cold-replay"),
+            CancellationToken.None);
 
-            // Assert
-            Assert.Equal(SafeMigrationReportStatus.Ready, initial.Status);
-            Assert.All(
-                initial.Assessments,
-                static assessment => Assert.Equal(
-                    SafeMigrationAction.Apply,
-                    assessment.Action));
+        // Assert
+        Assert.Equal(SafeMigrationReportStatus.Ready, initial.Status);
+        Assert.All(
+            initial.Assessments,
+            static assessment => Assert.Equal(
+                SafeMigrationAction.Apply,
+                assessment.Action));
 
-            Assert.Equal(SafeMigrationReportStatus.Ready, final.Status);
-            Assert.All(final.Assessments, static assessment => Assert.True(assessment.PostconditionSatisfied));
-            Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
-            Assert.All(
-                replay.Assessments,
-                static assessment => Assert.Equal(
-                    SafeMigrationAction.NoOp,
-                    assessment.Action));
-        }
-        finally
-        {
-            await dedicated.DisposeAsync();
-        }
+        Assert.Equal(SafeMigrationReportStatus.Ready, final.Status);
+        Assert.All(final.Assessments, static assessment => Assert.True(assessment.PostconditionSatisfied));
+        Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
+        Assert.All(
+            replay.Assessments,
+            static assessment => Assert.Equal(
+                SafeMigrationAction.NoOp,
+                assessment.Action));
     }
 
     /// <summary>Constant catalog predicates do not borrow a differently spelled native mode-zero owner.</summary>
@@ -456,75 +435,68 @@ public sealed class MySqlNativeOwnerCaseIntegrationTests : MySqlSafeMigrationInt
     )
     {
         // Arrange
-        using var dedicated = new MySqlEngineContainerFixture(
+        await using var dedicated = new MySqlEngineContainerFixture(
             lowerCaseTableNames: fold
                 ? 1
                 : 0);
 
-        await dedicated.InitializeAsync();
-        try
+        await dedicated.StartAsync(TestContext.Current.CancellationToken);
+        var connectionString = await dedicated.CreateDatabaseAsync(CancellationToken.None);
+        await using var context = new SafeMigrationDbContext(connectionString, dedicated.ServerVersion);
+        var builder = new MigrationBuilder(context.Database.ProviderName!);
+        foreach (var table in new[] { "rows", "ROWS" })
         {
-            var connectionString = await dedicated.CreateDatabaseAsync(CancellationToken.None);
-            await using var context = new SafeMigrationDbContext(connectionString, dedicated.ServerVersion);
-            var builder = new MigrationBuilder(context.Database.ProviderName!);
-            foreach (var table in new[] { "rows", "ROWS" })
-            {
-                builder.EnsureTable(
-                    new ExpectedTableDefinition(
-                        table,
-                        [
-                            new ExpectedColumnDefinition("id", typeof(int), false, "int"),
-                            new ExpectedColumnDefinition("value", typeof(int), true, "int"),
-                        ]),
-                    SafeMigrationTableMode.StrictDefinition,
-                    SafeMigrationPolicy.ThrowIfDifferent);
-            }
-
-            builder.CreateIndexIfNotExists("ix_value", "ROWS", ["value"]);
-            builder.DropColumnIfExists("value", "rows");
-
-            // Act
-            var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
-                context,
-                builder.Operations,
-                CancellationToken.None));
-
-            var tables = await ScalarIntAsync(
-                connectionString,
-                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE();",
-                cancellationToken: CancellationToken.None);
-
-            // Assert
-            if (fold)
-            {
-                Assert.Contains(
-                    "doka_sm_different",
-                    AssertOwnedGuardFailure(failure)
-                        .Message,
-                    StringComparison.Ordinal);
-
-                Assert.Equal(0, tables);
-            }
-            else
-            {
-                Assert.Null(failure);
-                Assert.Equal(2, tables);
-                Assert.Equal(
-                    0,
-                    await ScalarIntAsync(
-                        connectionString,
-                        """
-                        SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
-                        WHERE TABLE_SCHEMA=DATABASE()
-                        AND BINARY TABLE_NAME=BINARY 'rows'
-                        AND COLUMN_NAME='value';
-                        """,
-                        cancellationToken: CancellationToken.None));
-            }
+            builder.EnsureTable(
+                new ExpectedTableDefinition(
+                    table,
+                    [
+                        new ExpectedColumnDefinition("id", typeof(int), false, "int"),
+                        new ExpectedColumnDefinition("value", typeof(int), true, "int"),
+                    ]),
+                SafeMigrationTableMode.StrictDefinition,
+                SafeMigrationPolicy.ThrowIfDifferent);
         }
-        finally
+
+        builder.CreateIndexIfNotExists("ix_value", "ROWS", ["value"]);
+        builder.DropColumnIfExists("value", "rows");
+
+        // Act
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
+
+        var tables = await ScalarIntAsync(
+            connectionString,
+            "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE();",
+            cancellationToken: CancellationToken.None);
+
+        // Assert
+        if (fold)
         {
-            await dedicated.DisposeAsync();
+            Assert.Contains(
+                "doka_sm_different",
+                AssertOwnedGuardFailure(failure)
+                    .Message,
+                StringComparison.Ordinal);
+
+            Assert.Equal(0, tables);
+        }
+        else
+        {
+            Assert.Null(failure);
+            Assert.Equal(2, tables);
+            Assert.Equal(
+                0,
+                await ScalarIntAsync(
+                    connectionString,
+                    """
+                    SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+                    WHERE TABLE_SCHEMA=DATABASE()
+                    AND BINARY TABLE_NAME=BINARY 'rows'
+                    AND COLUMN_NAME='value';
+                    """,
+                    cancellationToken: CancellationToken.None));
         }
     }
 

@@ -69,7 +69,8 @@ public sealed class SafeMigrationExpressionInspectorStackTests
         Assert.False(SafeMigrationSqlExpressionInspector.ReferencesIdentifier(renamed, "source"));
         Assert.True(SafeMigrationSqlExpressionInspector.ReferencesIdentifier(expression, "source"));
         var leaf = Terminal(shape, renamed);
-        Assert.Equal(["Source", "target"],
+        Assert.Equal(
+            ["Source", "target"],
             Assert.IsType<SafeMigrationSqlIdentifierExpression>(leaf)
                 .Parts);
     }
@@ -129,7 +130,8 @@ public sealed class SafeMigrationExpressionInspectorStackTests
         // Arrange
         var expression = new SafeMigrationSqlCaseExpression(
             [
-                new SafeMigrationSqlCaseWhenClause(SafeMigrationSql.Identifier("condition"),
+                new SafeMigrationSqlCaseWhenClause(
+                    SafeMigrationSql.Identifier("condition"),
                     SafeMigrationSql.Identifier("result")),
             ],
             SafeMigrationSql.Identifier("fallback"));
@@ -313,7 +315,8 @@ public sealed class SafeMigrationExpressionInspectorStackTests
                 "between" => new SafeMigrationSqlBetweenExpression(literal, expression, literal),
                 "in" => new SafeMigrationSqlInExpression(literal, [expression, literal]),
                 "function" => SafeMigrationSql.Function("ABS", expression),
-                "case" => new SafeMigrationSqlCaseExpression([new SafeMigrationSqlCaseWhenClause(literal, expression)],
+                "case" => new SafeMigrationSqlCaseExpression(
+                    [new SafeMigrationSqlCaseWhenClause(literal, expression)],
                     literal),
                 "cast" => SafeMigrationSql.Cast(expression, "int"),
                 "collate" => SafeMigrationSql.Collate(expression, "binary"),

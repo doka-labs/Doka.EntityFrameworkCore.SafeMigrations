@@ -28,7 +28,8 @@ internal sealed class SqliteRetirementMigrationContext : DbContext
             optionsBuilder.UseSqliteSafeMigrations();
         }
 
-        optionsBuilder.UseSqlite(_connection,
+        optionsBuilder.UseSqlite(
+            _connection,
             options => options.MigrationsAssembly(typeof(SqliteRetirementMigrationContext).Assembly.FullName));
 
         if (!_safeFirst)
@@ -51,7 +52,8 @@ internal sealed class SqliteRetirementMigrationContext : DbContext
         bool includeRetiring
     )
     {
-        modelBuilder.Entity("RetainedHost",
+        modelBuilder.Entity(
+            "RetainedHost",
             entity =>
             {
                 entity.ToTable("retained_host");
@@ -79,7 +81,8 @@ internal sealed class SqliteRetirementMigrationContext : DbContext
             return;
         }
 
-        modelBuilder.Entity("RetiringParent",
+        modelBuilder.Entity(
+            "RetiringParent",
             entity =>
             {
                 entity.ToTable("retiring_parent");
@@ -97,7 +100,8 @@ internal sealed class SqliteRetirementMigrationContext : DbContext
                     .HasName("pk_retiring_parent");
             });
 
-        modelBuilder.Entity("RetiringChild",
+        modelBuilder.Entity(
+            "RetiringChild",
             entity =>
             {
                 entity.ToTable("retiring_child");
@@ -136,6 +140,7 @@ internal sealed class SqliteRetirementMigrationContext : DbContext
 /// <summary>Creates retained application schema before the independent feature upgrade.</summary>
 [DbContext(typeof(SqliteRetirementMigrationContext))]
 [Migration(MigrationIdentifier)]
+
 // WHY: EF migration discovery constructs this fixture from its attributed migration identity.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public sealed class SqliteRetirementBaselineMigration : Migration
@@ -148,7 +153,8 @@ public sealed class SqliteRetirementBaselineMigration : Migration
         MigrationBuilder migrationBuilder
     )
     {
-        migrationBuilder.CreateTableIfNotExists("retained_host",
+        migrationBuilder.CreateTableIfNotExists(
+            "retained_host",
             table => new
             {
                 id = table.Column<int>(type: "INTEGER", nullable: false),
@@ -173,6 +179,7 @@ public sealed class SqliteRetirementBaselineMigration : Migration
 /// <summary>Creates and retires the real cycle through safe migration operations and ordinary EF history.</summary>
 [DbContext(typeof(SqliteRetirementMigrationContext))]
 [Migration(MigrationIdentifier)]
+
 // WHY: EF migration discovery constructs this fixture from its attributed migration identity.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public sealed class SqliteRetirementCycleMigration : Migration
@@ -185,7 +192,8 @@ public sealed class SqliteRetirementCycleMigration : Migration
         MigrationBuilder migrationBuilder
     )
     {
-        migrationBuilder.CreateTableIfNotExists("retiring_parent",
+        migrationBuilder.CreateTableIfNotExists(
+            "retiring_parent",
             table => new
             {
                 id = table.Column<int>(type: "INTEGER", nullable: false),
@@ -193,7 +201,8 @@ public sealed class SqliteRetirementCycleMigration : Migration
             },
             constraints: table => table.PrimaryKey("pk_retiring_parent", value => value.id));
 
-        migrationBuilder.CreateTableIfNotExists("retiring_child",
+        migrationBuilder.CreateTableIfNotExists(
+            "retiring_child",
             table => new
             {
                 id = table.Column<int>(type: "INTEGER", nullable: false),
@@ -201,13 +210,15 @@ public sealed class SqliteRetirementCycleMigration : Migration
             },
             constraints: table => table.PrimaryKey("pk_retiring_child", value => value.id));
 
-        migrationBuilder.AddForeignKeyIfNotExists("fk_retiring_parent_child",
+        migrationBuilder.AddForeignKeyIfNotExists(
+            "fk_retiring_parent_child",
             "retiring_parent",
             ["child_id"],
             "retiring_child",
             ["id"]);
 
-        migrationBuilder.AddForeignKeyIfNotExists("fk_retiring_child_parent",
+        migrationBuilder.AddForeignKeyIfNotExists(
+            "fk_retiring_child_parent",
             "retiring_child",
             ["parent_id"],
             "retiring_parent",

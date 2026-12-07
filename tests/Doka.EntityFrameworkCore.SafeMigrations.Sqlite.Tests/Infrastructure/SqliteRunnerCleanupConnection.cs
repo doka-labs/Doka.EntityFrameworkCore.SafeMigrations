@@ -46,6 +46,7 @@ internal sealed class SqliteRunnerCleanupConnection : DbConnection
     public override string ServerVersion => "3.46.0";
 
     /// <inheritdoc />
+
     // WHY: Keep this fake connection's getter-only state observation distinct from its explicit Open/Close mutations.
     // ReSharper disable once ConvertToAutoPropertyWithPrivateSetter
     public override ConnectionState State => _state;

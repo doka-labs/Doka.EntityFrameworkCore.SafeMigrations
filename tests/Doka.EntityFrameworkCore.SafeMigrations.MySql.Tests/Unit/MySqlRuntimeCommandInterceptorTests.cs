@@ -309,6 +309,8 @@ public sealed class MySqlRuntimeCommandInterceptorTests
                 {
                     // WHY: Both dedicated owners reach every dispatch boundary; no timer or
                     // thread-pool admission guess supplies the overlap. Failure releases the peer.
+                    // Task.WhenAll drains both dedicated owners before the barrier is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     rendezvous.SignalAndWait();
                     using var command = new MySqlCommand(commandText);
                     _ = interceptor.NonQueryExecuting(command, null!, default);
@@ -316,6 +318,8 @@ public sealed class MySqlRuntimeCommandInterceptorTests
             }
             finally
             {
+                // WHY: Task.WhenAll drains both dedicated owners before the barrier is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 rendezvous.RemoveParticipant();
             }
         }
@@ -342,37 +346,44 @@ public sealed class MySqlRuntimeCommandInterceptorTests
             .GetProperty("categories")
             .GetProperty("guarded_body");
 
-        Assert.Equal(expectedCount,
+        Assert.Equal(
+            expectedCount,
             snapshot
                 .GetProperty("CommandCount")
                 .GetInt32());
 
-        Assert.Equal(expectedCount,
+        Assert.Equal(
+            expectedCount,
             snapshot
                 .GetProperty("GuardedBodyCount")
                 .GetInt32());
 
-        Assert.Equal(expectedCount,
+        Assert.Equal(
+            expectedCount,
             category
                 .GetProperty("Started")
                 .GetInt32());
 
-        Assert.Equal(0,
+        Assert.Equal(
+            0,
             category
                 .GetProperty("Completed")
                 .GetInt32());
 
-        Assert.Equal(0,
+        Assert.Equal(
+            0,
             category
                 .GetProperty("Failed")
                 .GetInt32());
 
-        Assert.Equal(Encoding.UTF8.GetByteCount(commandText) * (long)expectedCount,
+        Assert.Equal(
+            Encoding.UTF8.GetByteCount(commandText) * (long)expectedCount,
             category
                 .GetProperty("PayloadBytes")
                 .GetInt64());
 
-        Assert.Equal(Encoding.UTF8.GetByteCount(commandText),
+        Assert.Equal(
+            Encoding.UTF8.GetByteCount(commandText),
             category
                 .GetProperty("MaximumPayloadBytes")
                 .GetInt32());

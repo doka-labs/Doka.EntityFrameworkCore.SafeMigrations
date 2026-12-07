@@ -136,7 +136,8 @@ public sealed partial class
             Assert.Null(failure);
             Assert.NotNull(replay);
             Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
-            Assert.Equal(SafeMigrationAction.NoOp,
+            Assert.Equal(
+                SafeMigrationAction.NoOp,
                 Assert.Single(replay.Assessments)
                     .Action);
 
@@ -150,7 +151,7 @@ public sealed partial class
                 physicalType);
 
             Assert.Equal(Convert.ToHexString(Encoding.UTF8.GetBytes(EnumCommentTargetComment)), commentHex);
-            Assert.Equal(Convert.ToHexString(Encoding.UTF8.GetBytes(@"slash\\tail")), storedHex);
+            Assert.Equal(Convert.ToHexString(@"slash\\tail"u8), storedHex);
         }
         else
         {
@@ -228,7 +229,8 @@ public sealed partial class
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -241,7 +243,7 @@ public sealed partial class
             physicalType);
 
         Assert.Equal(Convert.ToHexString(Encoding.UTF8.GetBytes(EnumCommentTargetComment)), commentHex);
-        Assert.Equal(Convert.ToHexString(Encoding.UTF8.GetBytes(@"slash\tail")), storedHex);
+        Assert.Equal(Convert.ToHexString(@"slash\tail"u8), storedHex);
         Assert.Equal(new AtomicRequiredAddState(1, 0, 0, 1), state);
         Assert.Equal(originalMode, finalMode);
         Assert.Equal(originalFingerprint, SafeMigrationContractFingerprint.Create([operation]));
@@ -307,11 +309,13 @@ public sealed partial class
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal("column_native_enum_mode_conflict",
+        Assert.Equal(
+            "column_native_enum_mode_conflict",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
@@ -328,8 +332,8 @@ public sealed partial class
             + @"('slash\\tail')",
             physicalType);
 
-        Assert.Equal(Convert.ToHexString(Encoding.UTF8.GetBytes("legacy")), commentHex);
-        Assert.Equal(Convert.ToHexString(Encoding.UTF8.GetBytes(@"slash\tail")), storedHex);
+        Assert.Equal(Convert.ToHexString("legacy"u8), commentHex);
+        Assert.Equal(Convert.ToHexString(@"slash\tail"u8), storedHex);
         Assert.Equal(new AtomicRequiredAddState(1, 0, 0, 1), state);
         Assert.Equal(originalMode, finalMode);
         Assert.Equal(originalFingerprint, SafeMigrationContractFingerprint.Create([operation]));
@@ -401,7 +405,8 @@ public sealed partial class
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(preflight.Assessments)
                 .Action);
 
@@ -415,7 +420,7 @@ public sealed partial class
             physicalType);
 
         Assert.Equal(Convert.ToHexString(Encoding.UTF8.GetBytes(EnumCommentTargetComment)), commentHex);
-        Assert.Equal(Convert.ToHexString(Encoding.UTF8.GetBytes("quo'te")), storedHex);
+        Assert.Equal(Convert.ToHexString("quo'te"u8), storedHex);
         Assert.Equal(new AtomicRequiredAddState(1, 0, 0, 1), state);
         Assert.Equal(originalMode, finalMode);
         Assert.Equal(originalFingerprint, SafeMigrationContractFingerprint.Create([operation]));
@@ -472,7 +477,8 @@ public sealed partial class
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -519,6 +525,7 @@ public sealed partial class
         // standard mode. Matching emits no target DDL and must not validate an
         // unused native scope as though a new member were being created.
         // Constant-only interpolation chunks retain every native escape and whitespace byte while wrapping C#.
+        // ReSharper disable once StringLiteralAsInterpolationArgument
         return $"""
             CREATE TABLE `enum_comment_items` (`key` int NOT NULL PRIMARY KEY, `value` {(useSetStorage
                 ? "set"
@@ -564,6 +571,8 @@ public sealed partial class
             ? @"'comment\\path'"
             : "'legacy'";
 
+        // WHY: Constant-only interpolation chunks retain every native escape and whitespace byte while wrapping C#.
+        // ReSharper disable once StringLiteralAsInterpolationArgument
         return $"""
             CREATE TABLE `enum_comment_items` (`key` int NOT NULL PRIMARY KEY, `value` {(useSetStorage
                 ? "set"

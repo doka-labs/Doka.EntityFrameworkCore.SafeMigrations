@@ -1,0 +1,272 @@
+name: doka-safemigrations
+
+# WHY: This file is the one place that pins the database images. Tests and benchmarks read the image of a
+#      service as data; each service name is a test target. Pin the multi-platform index digest so arm64 and
+#      amd64 hosts resolve the same image. A service names its image directly: a container then reports the
+#      pinned reference, and no locally built image is left behind. SQL Server images exist for amd64 only.
+#
+# The servers are for running the sample against an existing server and for checking results by hand.
+# Start a server by its service name, for example "docker compose up -d mariadb123"; a bare "up" starts
+# every server. The services have no profiles, so one "docker compose down" with the volumes option removes
+# every container and volume of the project. The tests do not start these services; they start their own
+# servers with Testcontainers. Ports listen on 127.0.0.1 only, and the credentials are local defaults that
+# an environment variable overrides.
+
+services:
+  mysql84:
+    image: mysql:8.4.13@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MYSQL_DATABASE: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
+      MYSQL_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
+      MYSQL_PASSWORD: "${SAFE_MIGRATIONS_DEV_PASSWORD:-safemigrations-local}"
+      MYSQL_ROOT_PASSWORD: "${SAFE_MIGRATIONS_DEV_ROOT_PASSWORD:-safemigrations-local-root}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_MYSQL84_PORT:-36084}:3306"
+    volumes:
+      - mysql84-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD-SHELL, 'mysqladmin ping --host=127.0.0.1 --user=root --password="$${MYSQL_ROOT_PASSWORD}" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  mysql97:
+    image: mysql:9.7.4@sha256:c9a3824e69ce61f18b2573ec26639904bd83e772e922439523729983d0d12330
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MYSQL_DATABASE: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
+      MYSQL_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
+      MYSQL_PASSWORD: "${SAFE_MIGRATIONS_DEV_PASSWORD:-safemigrations-local}"
+      MYSQL_ROOT_PASSWORD: "${SAFE_MIGRATIONS_DEV_ROOT_PASSWORD:-safemigrations-local-root}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_MYSQL97_PORT:-36097}:3306"
+    volumes:
+      - mysql97-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD-SHELL, 'mysqladmin ping --host=127.0.0.1 --user=root --password="$${MYSQL_ROOT_PASSWORD}" --silent']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  mariadb1011:
+    image: mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
+    # fault in the code.
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MARIADB_DATABASE: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
+      MARIADB_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
+      MARIADB_PASSWORD: "${SAFE_MIGRATIONS_DEV_PASSWORD:-safemigrations-local}"
+      MARIADB_ROOT_PASSWORD: "${SAFE_MIGRATIONS_DEV_ROOT_PASSWORD:-safemigrations-local-root}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_MARIADB1011_PORT:-36011}:3306"
+    volumes:
+      - mariadb1011-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  mariadb114:
+    image: mariadb:11.4.14@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+    # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
+    # fault in the code.
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MARIADB_DATABASE: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
+      MARIADB_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
+      MARIADB_PASSWORD: "${SAFE_MIGRATIONS_DEV_PASSWORD:-safemigrations-local}"
+      MARIADB_ROOT_PASSWORD: "${SAFE_MIGRATIONS_DEV_ROOT_PASSWORD:-safemigrations-local-root}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_MARIADB114_PORT:-36114}:3306"
+    volumes:
+      - mariadb114-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  mariadb118:
+    image: mariadb:11.8.10@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+    # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
+    # fault in the code.
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MARIADB_DATABASE: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
+      MARIADB_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
+      MARIADB_PASSWORD: "${SAFE_MIGRATIONS_DEV_PASSWORD:-safemigrations-local}"
+      MARIADB_ROOT_PASSWORD: "${SAFE_MIGRATIONS_DEV_ROOT_PASSWORD:-safemigrations-local-root}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_MARIADB118_PORT:-36118}:3306"
+    volumes:
+      - mariadb118-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  mariadb123:
+    image: mariadb:12.3.4@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+    # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
+    # fault in the code.
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
+    environment:
+      MARIADB_DATABASE: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
+      MARIADB_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
+      MARIADB_PASSWORD: "${SAFE_MIGRATIONS_DEV_PASSWORD:-safemigrations-local}"
+      MARIADB_ROOT_PASSWORD: "${SAFE_MIGRATIONS_DEV_ROOT_PASSWORD:-safemigrations-local-root}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_MARIADB123_PORT:-36123}:3306"
+    volumes:
+      - mariadb123-data:/var/lib/mysql
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+
+  postgres14:
+    image: postgres:14.25@sha256:c0e9c0e9bac7e4c1834b698217a03ee5c708de30d313c84a506972de0e24b059
+    environment:
+      POSTGRES_DB: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
+      POSTGRES_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
+      POSTGRES_PASSWORD: "${SAFE_MIGRATIONS_DEV_PASSWORD:-safemigrations-local}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_POSTGRES14_PORT:-56414}:5432"
+    volumes:
+      - postgres14-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  postgres15:
+    image: postgres:15.20@sha256:868b5ee219026c0f34c99d696d4494ccb3705cf1a18bed1e0b9de64d9c011ccd
+    environment:
+      POSTGRES_DB: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
+      POSTGRES_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
+      POSTGRES_PASSWORD: "${SAFE_MIGRATIONS_DEV_PASSWORD:-safemigrations-local}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_POSTGRES15_PORT:-56415}:5432"
+    volumes:
+      - postgres15-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  postgres16:
+    image: postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    environment:
+      POSTGRES_DB: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
+      POSTGRES_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
+      POSTGRES_PASSWORD: "${SAFE_MIGRATIONS_DEV_PASSWORD:-safemigrations-local}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_POSTGRES16_PORT:-56416}:5432"
+    volumes:
+      - postgres16-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  postgres17:
+    image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    environment:
+      POSTGRES_DB: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
+      POSTGRES_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
+      POSTGRES_PASSWORD: "${SAFE_MIGRATIONS_DEV_PASSWORD:-safemigrations-local}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_POSTGRES17_PORT:-56417}:5432"
+    volumes:
+      - postgres17-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  postgres18:
+    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    environment:
+      POSTGRES_DB: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
+      POSTGRES_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
+      POSTGRES_PASSWORD: "${SAFE_MIGRATIONS_DEV_PASSWORD:-safemigrations-local}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_POSTGRES18_PORT:-56418}:5432"
+    volumes:
+      # WHY: PostgreSQL 18 and later images keep their data in a versioned directory below
+      # /var/lib/postgresql. https://github.com/docker-library/postgres/pull/1259
+      - postgres18-data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  sqlserver2019:
+    image: mcr.microsoft.com/mssql/server:2019-latest@sha256:debdc21628cddd1a4433371c601c8dee9bad3533ae8b18fe9dc8c5596368b10d
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SAFE_MIGRATIONS_DEV_SQLSERVER_PASSWORD:-SafeMigrations-local-1}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_SQLSERVER2019_PORT:-51419}:1433"
+    volumes:
+      - sqlserver2019-data:/var/opt/mssql
+
+  sqlserver2022:
+    image: mcr.microsoft.com/mssql/server:2022-latest@sha256:11927f5edc5122658e90b3a80ee36e8aef779310bf771415c1d89271859c73fd
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SAFE_MIGRATIONS_DEV_SQLSERVER_PASSWORD:-SafeMigrations-local-1}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_SQLSERVER2022_PORT:-51422}:1433"
+    volumes:
+      - sqlserver2022-data:/var/opt/mssql
+
+  sqlserver2025:
+    image: mcr.microsoft.com/mssql/server:2025-latest@sha256:05644dad1266ca3d445d1e8f6d2ebb9a6a03df9a39376e0f7b48917356dca9d9
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SAFE_MIGRATIONS_DEV_SQLSERVER_PASSWORD:-SafeMigrations-local-1}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_SQLSERVER2025_PORT:-51425}:1433"
+    volumes:
+      - sqlserver2025-data:/var/opt/mssql
+
+volumes:
+  mysql84-data:
+  mysql97-data:
+  mariadb1011-data:
+  mariadb114-data:
+  mariadb118-data:
+  mariadb123-data:
+  postgres14-data:
+  postgres15-data:
+  postgres16-data:
+  postgres17-data:
+  postgres18-data:
+  sqlserver2019-data:
+  sqlserver2022-data:
+  sqlserver2025-data:

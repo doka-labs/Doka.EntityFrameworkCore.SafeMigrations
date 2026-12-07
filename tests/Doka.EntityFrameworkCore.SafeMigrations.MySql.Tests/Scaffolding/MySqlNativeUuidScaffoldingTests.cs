@@ -118,7 +118,8 @@ public sealed class MySqlNativeUuidScaffoldingTests : IDisposable
         Assert.Null(reloaded.MaxLength);
         Assert.Null(reloaded.IsFixedLength);
         Assert.Equal(original.DefaultValue, reloaded.DefaultValue.LiteralValue);
-        Assert.Equal(DokaMySqlGuidFormat.Uuid,
+        Assert.Equal(
+            DokaMySqlGuidFormat.Uuid,
             original.GetMySqlMigrationMetadata()
                 .GuidFormat);
 

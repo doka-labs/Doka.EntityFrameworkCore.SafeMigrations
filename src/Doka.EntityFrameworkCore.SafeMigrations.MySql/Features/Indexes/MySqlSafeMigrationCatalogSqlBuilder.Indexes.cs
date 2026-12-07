@@ -466,27 +466,33 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                 MySqlExpressionCanonicalizer.CreateComparisonCandidate(expected),
                 MySqlExpressionCanonicalizer.CreateComparisonCandidate($"({expected})"),
             }
-            .Concat(MySqlExpressionCanonicalizer.BuildComparisonCandidates(expected,
-                includeMySqlEncodedDisplay: true));
+            .Concat(
+                MySqlExpressionCanonicalizer.BuildComparisonCandidates(
+                    expected,
+                    includeMySqlEncodedDisplay: true));
 
         if (key.StructuredExpression is { } expression)
         {
             // WHY: Functional keys use the ordinary renderer, not the stable
             // DEFAULT/CHECK string conversion. Native key metadata compacts
             // argument separators and retains those ordinary literal values.
-            var native = MySqlGeneratedExpressionDisplay.Render(expression,
+            var native = MySqlGeneratedExpressionDisplay.Render(
+                expression,
                 _expressionRenderer,
                 isMariaDb: false,
                 nativeIndexStringLiterals: true);
 
-            candidates = candidates.Concat(MySqlExpressionCanonicalizer.BuildComparisonCandidates(native,
-                includeMySqlEncodedDisplay: true));
+            candidates = candidates.Concat(
+                MySqlExpressionCanonicalizer.BuildComparisonCandidates(
+                    native,
+                    includeMySqlEncodedDisplay: true));
         }
 
         // WHY: MySQL serializes literal tokens in functional keys just as it
         // does in CHECKs. Ordinary catalog collation would also fold their
         // payload case; recognize native spelling without weakening value identity.
-        return MySqlExpressionCatalogComparison.Build(catalogExpression,
+        return MySqlExpressionCatalogComparison.Build(
+            catalogExpression,
             candidates.DistinctBy(static candidate => candidate.Text, StringComparer.Ordinal),
             Literal);
     }

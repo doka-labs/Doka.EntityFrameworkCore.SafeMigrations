@@ -206,8 +206,9 @@ public sealed class MySqlPreparedSetupFusionTests
         // Act
         var exception = Record.Exception(() =>
         {
-            var command = Assert.Single(handler.Generate(operationContext)
-                .Commands);
+            var command = Assert.Single(
+                handler.Generate(operationContext)
+                    .Commands);
 
             generatedCleanup = Fragments(command, MySqlMigrationCommandFragmentKind.Cleanup);
             generatedSetup = Fragments(command, MySqlMigrationCommandFragmentKind.Setup);
@@ -415,7 +416,8 @@ public sealed class MySqlPreparedSetupFusionTests
         var setupSql = string.Concat(setup);
         var body = Assert.Single(Fragments(command, MySqlMigrationCommandFragmentKind.Body));
         Assert.True(command.TransactionSuppressed);
-        Assert.Equal(2,
+        Assert.Equal(
+            2,
             Fragments(command, MySqlMigrationCommandFragmentKind.Cleanup)
                 .Length);
 

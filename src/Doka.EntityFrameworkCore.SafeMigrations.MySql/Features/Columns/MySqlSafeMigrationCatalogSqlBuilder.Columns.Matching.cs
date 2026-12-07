@@ -204,9 +204,9 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                 $"c.COLUMN_NAME = {Literal(column.Name)}",
                 BuildColumnNullabilityMatches(table, column, isMariaDb),
                 ColumnCommentMatches(column.Comment),
+                .. BuildColumnStructuralConditions(table, column, isMariaDb, out var collation),
             ];
 
-            conditions.AddRange(BuildColumnStructuralConditions(table, column, isMariaDb, out var collation));
             facets.Add((conditions, collation));
         }
 

@@ -46,7 +46,15 @@ public sealed class MySqlLifecycleEdgeCasesIntegrationTests : MySqlSafeMigration
         // the original connection's capability proof.
         // Act
         var failure = Record.Exception(() =>
-            context.Database.SetDbConnection(invalidConnection, contextOwnsConnection: false));
+
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
+            context.Database.SetDbConnection(
+
+                // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+                // ReSharper disable once AccessToDisposedClosure
+                invalidConnection,
+                contextOwnsConnection: false));
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(failure, exactMatch: false);
@@ -852,7 +860,8 @@ public sealed class MySqlLifecycleEdgeCasesIntegrationTests : MySqlSafeMigration
             preservedIndexes);
 
         Assert.Equal(builder.Operations.Count, failures.Count);
-        Assert.All(failures,
+        Assert.All(
+            failures,
             exception =>
                 Assert.Contains("doka_sm_different", exception.Message, StringComparison.OrdinalIgnoreCase));
     }

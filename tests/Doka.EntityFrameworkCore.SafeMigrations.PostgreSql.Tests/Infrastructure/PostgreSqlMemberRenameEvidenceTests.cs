@@ -13,7 +13,7 @@ public sealed class PostgreSqlMemberRenameEvidenceTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(4);
         var analyses = Analyses(4);
@@ -56,7 +56,7 @@ public sealed class PostgreSqlMemberRenameEvidenceTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(290);
         var analyses = Analyses(290);
@@ -72,8 +72,10 @@ public sealed class PostgreSqlMemberRenameEvidenceTests
         // Assert
         Assert.Equal(10, connection.Submissions.Count);
         Assert.Equal(expectedBatches, connection.BatchCounts);
-        Assert.All(connection.Submissions,
-            submission => Assert.InRange(Results(submission.Sql)
+        Assert.All(
+            connection.Submissions,
+            submission => Assert.InRange(
+                Results(submission.Sql)
                     .Rows.Count,
                 1,
                 32));
@@ -98,7 +100,7 @@ public sealed class PostgreSqlMemberRenameEvidenceTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(4);
         var analyses = Analyses(4);
@@ -151,7 +153,7 @@ public sealed class PostgreSqlMemberRenameEvidenceTests
     public async Task OrdinaryOrRejectedOperationsDoNotSubmitProbes()
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         SafeMigrationOperation[] operations =
         [

@@ -74,11 +74,13 @@ public sealed class SqlServerSafeMigrationModelManagedDataSideEffectsIntegration
         var origin = preflight.Assessments[1].DeferredOrigin;
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(baseline.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(baseline.Assessments)
                 .Action);
 
@@ -93,11 +95,13 @@ public sealed class SqlServerSafeMigrationModelManagedDataSideEffectsIntegration
         Assert.NotNull(origin);
         Assert.Equal(0, origin.OperationOrdinal);
         Assert.Equal(typeof(SqlOperation).FullName, origin.OperationType);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(actual.Assessments)
                 .ObservedState);
 
-        Assert.Equal(51001,
+        Assert.Equal(
+            51001,
             Assert.IsType<SqlException>(exception)
                 .Number);
 
@@ -150,15 +154,18 @@ public sealed class SqlServerSafeMigrationModelManagedDataSideEffectsIntegration
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, preflight.Status);
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(preflight.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(preflight.Assessments)
                 .Action);
 
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(exception)
                 .Number);
 
@@ -219,11 +226,13 @@ public sealed class SqlServerSafeMigrationModelManagedDataSideEffectsIntegration
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
         Assert.Equal(SafeMigrationAction.Apply, preflight.Assessments[0].Action);
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(replay.Assessments)
                 .ObservedState);
 
@@ -435,11 +444,13 @@ public sealed class SqlServerSafeMigrationModelManagedDataSideEffectsIntegration
         Assert.NotNull(origin);
         Assert.Equal(1, origin.OperationOrdinal);
         Assert.Equal(typeof(SqlOperation).FullName, origin.OperationType);
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(actual.Assessments)
                 .ObservedState);
 
-        Assert.Equal(51003,
+        Assert.Equal(
+            51003,
             Assert.IsType<SqlException>(exception)
                 .Number);
 

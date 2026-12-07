@@ -41,7 +41,8 @@ public sealed class SafeMigrationAnalysisRecoveryStatusTests
 
         // Assert
         Assert.Same(original, observed);
-        Assert.Equal(cancellationSource.Token,
+        Assert.Equal(
+            cancellationSource.Token,
             Assert.IsType<OperationCanceledException>(observed)
                 .CancellationToken);
 
@@ -70,22 +71,22 @@ public sealed class SafeMigrationAnalysisRecoveryStatusTests
     /// <summary>Exercises status attachment in the same exception-unwinding boundary as operational recovery.</summary>
     private static Exception? CapturePrimaryWithStatus(
         Exception original
-    ) => Record.Exception((Action)(() =>
-    {
-        try
+    ) => Record.Exception(
+        (Action)(() =>
         {
-            throw original;
-        }
-        finally
-        {
-            SafeMigrationAnalysisCleanup.RetainRecoveryStatus(original, StatusKey, "session_closed");
-        }
-    }));
+            try
+            {
+                throw original;
+            }
+            finally
+            {
+                SafeMigrationAnalysisCleanup.RetainRecoveryStatus(original, StatusKey, "session_closed");
+            }
+        }));
 
     /// <summary>Rejects diagnostic storage without changing the separately retained primary identity.</summary>
     private sealed class HostileDataException : Exception
     {
-        private readonly IDictionary _data = new Dictionary<string, object?>().AsReadOnly();
         private readonly bool _readOnly;
 
         /// <summary>Selects a hostile getter or read-only dictionary for the exact exception instance.</summary>
@@ -97,8 +98,11 @@ public sealed class SafeMigrationAnalysisRecoveryStatusTests
         }
 
         /// <inheritdoc />
-        public override IDictionary Data => _readOnly
-            ? _data
-            : throw new InvalidOperationException("Diagnostic storage unavailable.");
+        public override IDictionary Data
+        {
+            get => _readOnly
+                ? field
+                : throw new InvalidOperationException("Diagnostic storage unavailable.");
+        } = new Dictionary<string, object?>().AsReadOnly();
     }
 }

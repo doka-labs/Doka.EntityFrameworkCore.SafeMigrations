@@ -45,14 +45,16 @@ public sealed class PostgreSqlIndexPrerequisiteInterningIntegrationTests : Postg
 
         var submission = capture.Submissions[0];
         await using var connection = new NpgsqlConnection(connectionString);
-        await connection.OpenAsync();
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
         await using var command = new NpgsqlCommand("EXPLAIN (ANALYZE, FORMAT JSON) " + submission.Sql, connection);
         foreach (var parameter in submission.Parameters)
         {
             command.Parameters.AddWithValue(parameter.ParameterName, parameter.Value ?? DBNull.Value);
         }
 
-        using var plan = JsonDocument.Parse((string)(await command.ExecuteScalarAsync())!);
+        using var plan = JsonDocument.Parse(
+            (string)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!);
+
         var report = await context
             .GetService<ISafeMigrationRunner>()
             .AnalyzeAsync(
@@ -65,9 +67,10 @@ public sealed class PostgreSqlIndexPrerequisiteInterningIntegrationTests : Postg
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
         Assert.All(report.Assessments, static assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
         Assert.DoesNotContain(
-            Plans(plan
-                .RootElement[0]
-                .GetProperty("Plan")),
+            Plans(
+                plan
+                    .RootElement[0]
+                    .GetProperty("Plan")),
             static node =>
                 node.TryGetProperty("Subplan Name", out var name)
                 && name.GetString()!.StartsWith("CTE _doka_sm_index_input_", StringComparison.Ordinal));

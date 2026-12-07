@@ -188,7 +188,18 @@ public sealed class MySqlModelManagedDataConcurrencyIntegrationTests : MySqlSafe
             ((MySqlConnection)context.Database.GetDbConnection()).ServerThread,
             "UPDATE `model_cancel_roles`",
             cancellation,
-            Record.ExceptionAsync(() => ExecuteOperationsAsync(context, update.Operations, cancellation.Token)),
+            Record
+                .ExceptionAsync(() => ExecuteOperationsAsync(
+
+                    // WHY: CancelWhenDispatchedAsync drains this operation before context and token source disposal.
+                    // ReSharper disable once AccessToDisposedClosure
+                    context,
+                    update.Operations,
+
+                    // WHY: CancelWhenDispatchedAsync drains this operation before context and token source disposal.
+                    // ReSharper disable once AccessToDisposedClosure
+                    cancellation.Token))
+                .AsTask(),
             CancellationToken.None);
 
         // Assert

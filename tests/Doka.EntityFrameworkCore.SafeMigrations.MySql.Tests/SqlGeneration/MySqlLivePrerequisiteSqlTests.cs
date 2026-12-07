@@ -221,7 +221,8 @@ public sealed class MySqlLivePrerequisiteSqlTests
         Assert.False(result.MultiValuedIndexRisk);
         Assert.Empty(result.CoveringIndexNames);
         Assert.Equal(32, result.Keys.Length);
-        Assert.Equal(32,
+        Assert.Equal(
+            32,
             result
                 .Keys
                 .Select(static key => key.PhysicalName)

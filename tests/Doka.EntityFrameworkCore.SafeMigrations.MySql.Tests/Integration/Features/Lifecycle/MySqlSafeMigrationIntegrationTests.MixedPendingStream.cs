@@ -124,22 +124,26 @@ public sealed class MySqlMixedPendingStreamIntegrationTests : MySqlSafeMigration
         var origin = uncertainAssessment.GetProperty("deferredOrigin");
 
         // Assert
-        Assert.Equal("runtime_validation_required",
+        Assert.Equal(
+            "runtime_validation_required",
             uncertainAssessment
                 .GetProperty("code")
                 .GetString());
 
-        Assert.Equal("20260925000002_MixedDataPreparation",
+        Assert.Equal(
+            "20260925000002_MixedDataPreparation",
             origin
                 .GetProperty("migrationId")
                 .GetString());
 
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             origin
                 .GetProperty("operationOrdinal")
                 .GetInt32());
 
-        Assert.EndsWith(nameof(SqlOperation),
+        Assert.EndsWith(
+            nameof(SqlOperation),
             origin
                 .GetProperty("operationType")
                 .GetString(),

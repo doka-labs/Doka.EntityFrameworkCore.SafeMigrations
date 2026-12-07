@@ -281,7 +281,7 @@ public sealed class MySqlBinaryDefaultProofRecoveryIntegrationTests : MySqlInteg
             }
 
             CancellationTriggered = true;
-            _cancellation.Cancel();
+            await _cancellation.CancelAsync();
 
             return result;
         }
@@ -291,7 +291,12 @@ public sealed class MySqlBinaryDefaultProofRecoveryIntegrationTests : MySqlInteg
     private sealed class MySqlBinaryDefaultFactAttribute : FactAttribute
     {
         /// <summary>Uses the fixture's explicit engine selector rather than treating MariaDB as equivalent.</summary>
-        public MySqlBinaryDefaultFactAttribute()
+        /// <param name="sourceFilePath">The file of the test, supplied by the compiler.</param>
+        /// <param name="sourceLineNumber">The line of the test, supplied by the compiler.</param>
+        public MySqlBinaryDefaultFactAttribute(
+            [CallerFilePath] string? sourceFilePath = null,
+            [CallerLineNumber] int sourceLineNumber = -1
+        ) : base(sourceFilePath, sourceLineNumber)
         {
             var engine = Environment
                 .GetEnvironmentVariable("SAFE_MIGRATIONS_MYSQL_ENGINE")

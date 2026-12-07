@@ -73,12 +73,14 @@ public sealed class SqliteSafeMigrationExecutionIntegrationTests : SqliteSafeMig
             var results = await Task.WhenAll(
                 Task.Run(() => ExecuteConcurrentMigrationAsync(
                     connectionString,
+
                     // WHY: Task.WhenAll observes both actual workers before their barrier leaves this scope.
                     // ReSharper disable once AccessToDisposedClosure
                     start,
                     cancellationToken: CancellationToken.None)),
                 Task.Run(() => ExecuteConcurrentMigrationAsync(
                     connectionString,
+
                     // WHY: Task.WhenAll observes both actual workers before their barrier leaves this scope.
                     // ReSharper disable once AccessToDisposedClosure
                     start,
@@ -122,7 +124,8 @@ public sealed class SqliteSafeMigrationExecutionIntegrationTests : SqliteSafeMig
         }
         finally
         {
-            await OwnedTestOperationCleanup.CompleteAsync(primaryFailure,
+            await OwnedTestOperationCleanup.CompleteAsync(
+                primaryFailure,
                 null,
                 null,
                 null,

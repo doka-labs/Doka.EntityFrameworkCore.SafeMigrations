@@ -185,7 +185,8 @@ public sealed class SqlServerFullCatalogCaptureTests
             statements[index] = string.Join(
                 "\n",
                 slots.Select((ordinal, slot) =>
-                    SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogSelection(ordinal,
+                    SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogSelection(
+                        ordinal,
                         plans[ordinal]!,
                         slot)));
         }

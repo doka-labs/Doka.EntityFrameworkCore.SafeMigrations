@@ -334,7 +334,8 @@ public sealed class SqlServerIdentifierCollisionAllocationTests
         var failure = Record.Exception(() => SqlServerIdentifierContract.HasRepeatedPhysicalScope(references!));
 
         // Assert
-        Assert.Equal("references",
+        Assert.Equal(
+            "references",
             Assert.IsType<ArgumentNullException>(failure)
                 .ParamName);
     }

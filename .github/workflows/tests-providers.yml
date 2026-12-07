@@ -1,0 +1,74 @@
+name: Provider tests
+
+# Runs the tests of the MySQL/MariaDB, PostgreSQL and SQL Server adapters, once
+# per pinned server of docker/compose.yml. CI, the release candidate and the
+# weekly maintenance run call it.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    # WHY: The release policy names this job; GitHub appends the matrix value in parentheses.
+    name: Provider tests
+    # WHY: SQL Server publishes its Linux images for amd64 only; the GitHub-hosted Ubuntu runner is amd64, so
+    # every target runs on the same image.
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs; the slowest engine job of the earlier CI, PostgreSQL 17, took 33 minutes.
+    timeout-minutes: 75
+    strategy:
+      # WHY: Every server reports its own result instead of stopping at the first failure.
+      fail-fast: false
+      matrix:
+        target:
+          - mysql84
+          - mysql97
+          - mariadb1011
+          - mariadb114
+          - mariadb118
+          - mariadb123
+          - postgres14
+          - postgres15
+          - postgres16
+          - postgres17
+          - postgres18
+          - sqlserver2019
+          - sqlserver2022
+          - sqlserver2025
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up the .NET SDK of global.json
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      # WHY: The script reads the image of the target from docker/compose.yml, builds the adapter's test project
+      # and runs it with coverage. It writes <target>.trx and one Cobertura report.
+      - name: Run the adapter tests
+        env:
+          TARGET: ${{ matrix.target }}
+        run: bash ./eng/testing/test-provider.sh "$TARGET" "artifacts/providers/$TARGET"
+
+      - name: Upload the TRX results
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results-${{ matrix.target }}
+          path: artifacts/providers/${{ matrix.target }}/${{ matrix.target }}.trx
+          if-no-files-found: error
+
+      - name: Upload the coverage report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-${{ matrix.target }}
+          path: artifacts/providers/${{ matrix.target }}/*.coverage.cobertura.*.xml
+          if-no-files-found: error

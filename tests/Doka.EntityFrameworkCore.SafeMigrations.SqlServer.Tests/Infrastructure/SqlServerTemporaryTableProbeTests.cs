@@ -58,10 +58,14 @@ public sealed class SqlServerTemporaryTableProbeTests
 
         // Act
         var failure = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of connection ends.
+            // ReSharper disable once AccessToDisposedClosure
             SqlServerTemporaryTableProbe.CreateObjectIdCommand(connection, localName!));
 
         // Assert
-        Assert.Equal("localName",
+        Assert.Equal(
+            "localName",
             Assert.IsType<ArgumentException>(failure, exactMatch: false)
                 .ParamName);
 
@@ -86,6 +90,9 @@ public sealed class SqlServerTemporaryTableProbeTests
 
         // Act
         var failure = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of connection ends.
+            // ReSharper disable once AccessToDisposedClosure
             command = SqlServerTemporaryTableProbe.CreateObjectIdCommand(connection, localName));
 
         using var ownedCommand = command;
@@ -94,10 +101,11 @@ public sealed class SqlServerTemporaryTableProbeTests
         if (accepted)
         {
             Assert.Null(failure);
-            var parameter = Assert.Single(Assert
-                .IsType<SqlCommand>(ownedCommand)
-                .Parameters
-                .Cast<SqlParameter>());
+            var parameter = Assert.Single(
+                Assert
+                    .IsType<SqlCommand>(ownedCommand)
+                    .Parameters
+                    .Cast<SqlParameter>());
 
             var value = Assert.IsType<string>(parameter.Value);
             Assert.InRange(value.Length, 1, parameter.Size);
@@ -105,7 +113,8 @@ public sealed class SqlServerTemporaryTableProbeTests
         }
         else
         {
-            Assert.Equal("localName",
+            Assert.Equal(
+                "localName",
                 Assert.IsType<ArgumentException>(failure)
                     .ParamName);
 
@@ -126,7 +135,8 @@ public sealed class SqlServerTemporaryTableProbeTests
         var failure = Record.Exception(() => SqlServerTemporaryTableProbe.CreateObjectIdCommand(null!, localName));
 
         // Assert
-        Assert.Equal("connection",
+        Assert.Equal(
+            "connection",
             Assert.IsType<ArgumentNullException>(failure)
                 .ParamName);
     }

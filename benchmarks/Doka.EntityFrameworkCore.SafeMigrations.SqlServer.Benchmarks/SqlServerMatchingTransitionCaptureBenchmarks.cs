@@ -41,18 +41,21 @@ public class SqlServerMatchingTransitionCaptureBenchmarks : IDisposable
                     new ExpectedColumnDefinition("Value", typeof(long), false, "bigint"),
                     new ExpectedColumnDefinition("Value", typeof(int), false, "int")),
                 SafeMigrationPolicy.RepairIfSafe))
+
             // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
             // ReSharper disable once UseCollectionExpression
             .ToArray();
 
         _matching = _operations
             .Select(static _ => Analysis(SafeMigrationObservedState.Matching))
+
             // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
             // ReSharper disable once UseCollectionExpression
             .ToArray();
 
         _different = _operations
             .Select(static _ => Analysis(SafeMigrationObservedState.Different))
+
             // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
             // ReSharper disable once UseCollectionExpression
             .ToArray();

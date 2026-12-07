@@ -408,7 +408,8 @@ public sealed class PostgreSqlIndexDropWideningIntegrationTests : PostgreSqlInte
             CancellationToken.None));
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -466,7 +467,8 @@ public sealed class PostgreSqlIndexDropWideningIntegrationTests : PostgreSqlInte
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(report.Assessments)
                 .Action);
 

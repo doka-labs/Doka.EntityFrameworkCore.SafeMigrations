@@ -1,6 +1,7 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.Benchmarks;
 
 /// <summary>Attributes model-owned rebuild capture and complete interleaved structural-window analysis.</summary>
+
 // WHY: BenchmarkDotNet discovers methods, assigns parameters, and generates derived benchmark hosts.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public class SqliteMaintenanceAttribution : IDisposable, IAsyncDisposable
@@ -99,6 +100,7 @@ public class SqliteMaintenanceAttribution : IDisposable, IAsyncDisposable
 }
 
 /// <summary>Attributes complete contiguous structural-window analysis independently of interleaved capture.</summary>
+
 // WHY: BenchmarkDotNet discovers methods, assigns parameters, and generates derived benchmark hosts.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public class SqliteContiguousMaintenanceAttribution : IDisposable, IAsyncDisposable

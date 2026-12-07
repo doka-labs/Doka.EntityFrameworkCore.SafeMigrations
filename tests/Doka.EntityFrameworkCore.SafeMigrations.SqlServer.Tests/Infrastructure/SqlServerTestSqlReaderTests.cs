@@ -23,14 +23,16 @@ public sealed class SqlServerTestSqlReaderTests
 
         // Assert
         Assert.Equal(matches, matched);
-        Assert.Equal(matches
+        Assert.Equal(
+            matches
                 ? 20
                 : 0,
             reader.Position);
 
         Assert.False(reader.IsComment);
         Assert.True(reader.ReadSignificant());
-        Assert.Equal(matches
+        Assert.Equal(
+            matches
                 ? ";"
                 : "[Value]",
             reader.Token.ToString());
@@ -59,14 +61,16 @@ public sealed class SqlServerTestSqlReaderTests
         // Assert
         Assert.Equal(matches, matched);
         Assert.Equal(6, originalPosition);
-        Assert.Equal(matches
+        Assert.Equal(
+            matches
                 ? 32
                 : originalPosition,
             reader.Position);
 
         Assert.False(reader.IsComment);
         Assert.True(reader.ReadSignificant());
-        Assert.Equal(matches
+        Assert.Equal(
+            matches
                 ? "[items]"
                 : "[Value]",
             reader.Token.ToString());

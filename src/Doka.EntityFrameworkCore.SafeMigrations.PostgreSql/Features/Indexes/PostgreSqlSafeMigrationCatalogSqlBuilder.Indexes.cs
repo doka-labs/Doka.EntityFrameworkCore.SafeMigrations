@@ -289,7 +289,8 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             definition.Filter is null && definition.StructuredFilter is null
                 ? "i.indpred IS NULL"
                 : structuredFilter is not null
-                    ? ExpressionMatches("pg_catalog.pg_get_expr(i.indpred, i.indrelid)",
+                    ? ExpressionMatches(
+                        "pg_catalog.pg_get_expr(i.indpred, i.indrelid)",
                         structuredFilter,
                         relationOid: "i.indrelid")
                     : ExpressionMatches("pg_catalog.pg_get_expr(i.indpred, i.indrelid)", definition.Filter!));
@@ -674,7 +675,8 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
                 roots.Add((indexCast, true));
             }
 
-            if (_expressionRenderer.RenderCatalogTemporalPrecisionCandidateSql(storedExpression,
+            if (_expressionRenderer.RenderCatalogTemporalPrecisionCandidateSql(
+                    storedExpression,
                     Literal,
                     relationOid,
                     prettyIndexBooleanOperands: true) is { } temporalPrecision)

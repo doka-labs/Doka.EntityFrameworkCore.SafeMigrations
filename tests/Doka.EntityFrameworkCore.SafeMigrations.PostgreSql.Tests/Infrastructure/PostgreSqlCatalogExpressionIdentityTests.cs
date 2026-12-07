@@ -25,7 +25,8 @@ public sealed class PostgreSqlCatalogExpressionIdentityTests
                 : "unrelated_column.maximum_length")
             + ">5), FALSE) ORDER BY 1;";
 
-        var inner = new CatalogStatementTestConnection(native,
+        var inner = new CatalogStatementTestConnection(
+            native,
             (_, _) =>
             {
                 var result = new DataTable();
@@ -55,12 +56,14 @@ public sealed class PostgreSqlCatalogExpressionIdentityTests
         }
 
         // Assert
-        Assert.Equal(!native && matchingMarker
+        Assert.Equal(
+            !native && matchingMarker
                 ? 1
                 : 0,
             connection.NarrowingEligibilityStatementCount);
 
-        Assert.Equal(native
+        Assert.Equal(
+            native
                 ? 1
                 : 0,
             connection.NativeBatchExecutionCount);
@@ -112,7 +115,8 @@ public sealed class PostgreSqlCatalogExpressionIdentityTests
                     : " ORDER BY 1;"),
         };
 
-        await using var inner = new CatalogStatementTestConnection(false,
+        await using var inner = new CatalogStatementTestConnection(
+            false,
             (_, _) =>
             {
                 var result = new DataTable();
@@ -144,10 +148,12 @@ public sealed class PostgreSqlCatalogExpressionIdentityTests
     {
         // Arrange
         using var context = new SafeMigrationDbContext(OfflineConnection, registerSafeMigrations: false);
-        var operation = new SafeMigrationOperation(new EnsureIndexIntent(new ExpectedIndexDefinition(
-                "ix_identity",
-                "identity_rows",
-                [new ExpectedIndexKeyDefinition("value", collation: new SafeMigrationCollationIdentifier("C"))])),
+        var operation = new SafeMigrationOperation(
+            new EnsureIndexIntent(
+                new ExpectedIndexDefinition(
+                    "ix_identity",
+                    "identity_rows",
+                    [new ExpectedIndexKeyDefinition("value", collation: new SafeMigrationCollationIdentifier("C"))])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -163,14 +169,17 @@ public sealed class PostgreSqlCatalogExpressionIdentityTests
     {
         // Arrange
         using var context = new SafeMigrationDbContext(OfflineConnection, registerSafeMigrations: false);
-        var expression = SafeMigrationSql.Function("COALESCE",
+        var expression = SafeMigrationSql.Function(
+            "COALESCE",
             SafeMigrationSql.Identifier("value"),
             SafeMigrationSql.Literal(0));
 
-        var operation = new SafeMigrationOperation(new EnsureIndexIntent(new ExpectedIndexDefinition(
-                "ix_identity",
-                "identity_rows",
-                [new ExpectedIndexKeyDefinition(structuredExpression: expression)])),
+        var operation = new SafeMigrationOperation(
+            new EnsureIndexIntent(
+                new ExpectedIndexDefinition(
+                    "ix_identity",
+                    "identity_rows",
+                    [new ExpectedIndexKeyDefinition(structuredExpression: expression)])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -186,15 +195,18 @@ public sealed class PostgreSqlCatalogExpressionIdentityTests
     {
         // Arrange
         using var context = new SafeMigrationDbContext(OfflineConnection, registerSafeMigrations: false);
-        var predicate = SafeMigrationSql.Binary(SafeMigrationSql.Identifier("value"),
+        var predicate = SafeMigrationSql.Binary(
+            SafeMigrationSql.Identifier("value"),
             SafeMigrationSqlBinaryOperator.Equal,
             SafeMigrationSql.Literal("x"));
 
-        var operation = new SafeMigrationOperation(new EnsureIndexIntent(new ExpectedIndexDefinition(
-                "ix_identity",
-                "identity_rows",
-                [new ExpectedIndexKeyDefinition("id")],
-                structuredFilter: predicate)),
+        var operation = new SafeMigrationOperation(
+            new EnsureIndexIntent(
+                new ExpectedIndexDefinition(
+                    "ix_identity",
+                    "identity_rows",
+                    [new ExpectedIndexKeyDefinition("id")],
+                    structuredFilter: predicate)),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -210,13 +222,15 @@ public sealed class PostgreSqlCatalogExpressionIdentityTests
     {
         // Arrange
         using var context = new SafeMigrationDbContext(OfflineConnection, registerSafeMigrations: false);
-        var column = new ExpectedColumnDefinition("value",
+        var column = new ExpectedColumnDefinition(
+            "value",
             typeof(TimeSpan),
             false,
             storeType: "interval",
             defaultValue: SafeMigrationDefaultValue.Literal(new TimeSpan(2, 1, 2, 3)));
 
-        var operation = new SafeMigrationOperation(new EnsureColumnIntent("identity_rows", column),
+        var operation = new SafeMigrationOperation(
+            new EnsureColumnIntent("identity_rows", column),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -265,17 +279,20 @@ public sealed class PostgreSqlCatalogExpressionIdentityTests
             context.GetService<IRelationalTypeMappingSource>(),
             context.GetService<ISqlGenerationHelper>());
 
-        var left = SafeMigrationSql.Binary(SafeMigrationSql.IsNull(SafeMigrationSql.Identifier("a")),
+        var left = SafeMigrationSql.Binary(
+            SafeMigrationSql.IsNull(SafeMigrationSql.Identifier("a")),
             SafeMigrationSqlBinaryOperator.And,
             SafeMigrationSql.IsNull(SafeMigrationSql.Identifier("b")));
 
-        var expression = SafeMigrationSql.Binary(left,
+        var expression = SafeMigrationSql.Binary(
+            left,
             SafeMigrationSqlBinaryOperator.And,
             SafeMigrationSql.IsNull(SafeMigrationSql.Identifier("c")));
 
         // Act
         var ordinary = renderer.RenderCatalogNativeDeparsedCandidateSql(expression, static text => "'" + text + "'");
-        var pretty = renderer.RenderCatalogNativeDeparsedCandidateSql(expression,
+        var pretty = renderer.RenderCatalogNativeDeparsedCandidateSql(
+            expression,
             static text => "'" + text + "'",
             prettyIndexBooleanOperands: true);
 
@@ -314,9 +331,12 @@ public sealed class PostgreSqlCatalogExpressionIdentityTests
             context.GetService<IRelationalTypeMappingSource>(),
             context.GetService<ISqlGenerationHelper>());
 
-        var operation = new SafeMigrationOperation(new AlterColumnIntent("identity_rows",
+        var operation = new SafeMigrationOperation(
+            new AlterColumnIntent(
+                "identity_rows",
                 new ExpectedColumnDefinition("v", typeof(TimeSpan), false, storeType: "interval"),
-                new ExpectedColumnDefinition("v",
+                new ExpectedColumnDefinition(
+                    "v",
                     typeof(object),
                     false,
                     storeType: "unmapped_temporal_type",
@@ -344,7 +364,9 @@ public sealed class PostgreSqlCatalogExpressionIdentityTests
             context.GetService<IRelationalTypeMappingSource>(),
             context.GetService<ISqlGenerationHelper>());
 
-        var operation = new SafeMigrationOperation(new EnsureModelManagedDataIntent("identity_rows",
+        var operation = new SafeMigrationOperation(
+            new EnsureModelManagedDataIntent(
+                "identity_rows",
                 ["id"],
                 ["integer"],
                 ["id", "v"],
@@ -383,7 +405,8 @@ public sealed class PostgreSqlCatalogExpressionIdentityTests
 
         var value = kind == "span_date"
             ? (object)TimeSpan.FromHours(2)
-            : new DateTime(2026,
+            : new DateTime(
+                2026,
                 11,
                 10,
                 12,
@@ -419,10 +442,12 @@ public sealed class PostgreSqlCatalogExpressionIdentityTests
         // Arrange
         using var context = new SafeMigrationDbContext(OfflineConnection, registerSafeMigrations: false);
         var source = context.GetService<IRelationalTypeMappingSource>();
-        var renderer = new PostgreSqlSafeMigrationSqlExpressionRenderer(source,
+        var renderer = new PostgreSqlSafeMigrationSqlExpressionRenderer(
+            source,
             context.GetService<ISqlGenerationHelper>());
 
-        var value = new DateTime(2026,
+        var value = new DateTime(
+            2026,
             11,
             10,
             12,
@@ -453,8 +478,10 @@ public sealed class PostgreSqlCatalogExpressionIdentityTests
             context.GetService<IRelationalTypeMappingSource>(),
             context.GetService<ISqlGenerationHelper>());
 
-        var expression = SafeMigrationSql.Cast(SafeMigrationSql.Literal(
-                new DateTime(2026,
+        var expression = SafeMigrationSql.Cast(
+            SafeMigrationSql.Literal(
+                new DateTime(
+                    2026,
                     11,
                     10,
                     12,

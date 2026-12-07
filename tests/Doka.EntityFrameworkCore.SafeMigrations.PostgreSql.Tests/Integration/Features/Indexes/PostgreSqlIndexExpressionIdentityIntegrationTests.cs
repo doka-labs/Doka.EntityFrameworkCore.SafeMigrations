@@ -34,7 +34,8 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
             _ => throw new ArgumentOutOfRangeException(nameof(shape)),
         };
 
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             $"""
             CREATE TABLE index_identity(a integer, b integer, c integer, value text); CREATE INDEX
             ix_identity ON index_identity (({native})); INSERT INTO index_identity VALUES (42,
@@ -44,7 +45,9 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureIndex(new ExpectedIndexDefinition("ix_identity",
+        builder.EnsureIndex(
+            new ExpectedIndexDefinition(
+                "ix_identity",
                 "index_identity",
                 [new ExpectedIndexKeyDefinition(structuredExpression: Expression(shape, matching))]),
             SafeMigrationPolicy.ThrowIfDifferent);
@@ -54,22 +57,26 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
         var failure = await Record.ExceptionAsync(() =>
             ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM index_identity WHERE a=42 AND value='preserved';",
             CancellationToken.None);
 
-        var nativeExpression = await ScalarStringAsync(connectionString,
+        var nativeExpression = await ScalarStringAsync(
+            connectionString,
             "SELECT pg_get_indexdef('ix_identity'::regclass,1,true);",
             CancellationToken.None);
 
         // Assert
-        Assert.True(report.Status
+        Assert.True(
+            report.Status
             == (matching
                 ? SafeMigrationReportStatus.Ready
                 : SafeMigrationReportStatus.Blocked),
             nativeExpression);
 
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
@@ -98,7 +105,8 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
             ? "varchar(40)"
             : "text";
 
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             $"""
             CREATE TABLE index_identity(a integer, value {storeType}); CREATE INDEX ix_identity ON
             index_identity(a)
@@ -108,15 +116,18 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureIndex(new ExpectedIndexDefinition("ix_identity",
+        builder.EnsureIndex(
+            new ExpectedIndexDefinition(
+                "ix_identity",
                 "index_identity",
                 [new ExpectedIndexKeyDefinition("a")],
                 structuredFilter: SafeMigrationSql.Binary(
                     SafeMigrationSql.Identifier("value"),
                     SafeMigrationSqlBinaryOperator.Equal,
-                    SafeMigrationSql.Literal(matching
-                        ? "ACTIVE"
-                        : "active"))),
+                    SafeMigrationSql.Literal(
+                        matching
+                            ? "ACTIVE"
+                            : "active"))),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -124,17 +135,20 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
         var failure = await Record.ExceptionAsync(() =>
             ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM index_identity WHERE a=42 AND value='preserved';",
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationReportStatus.Ready
                 : SafeMigrationReportStatus.Blocked,
             report.Status);
 
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
@@ -164,7 +178,8 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             $"""
             CREATE SCHEMA custom; CREATE COLLATION custom."C" (provider=icu, locale='en-US-u-ks-level1',
             deterministic=false); CREATE TABLE public.index_identity(value text); CREATE INDEX ix_identity
@@ -177,15 +192,19 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
         await context.Database.OpenConnectionAsync(CancellationToken.None);
         if (customVisible)
         {
-            await context.Database.ExecuteSqlRawAsync("SET search_path=custom,pg_catalog,public;",
+            await context.Database.ExecuteSqlRawAsync(
+                "SET search_path=custom,pg_catalog,public;",
                 CancellationToken.None);
         }
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureIndex(new ExpectedIndexDefinition("ix_identity",
+        builder.EnsureIndex(
+            new ExpectedIndexDefinition(
+                "ix_identity",
                 "index_identity",
                 [
-                    new ExpectedIndexKeyDefinition("value",
+                    new ExpectedIndexKeyDefinition(
+                        "value",
                         collation: new SafeMigrationCollationIdentifier("C", expectedSchema)),
                 ],
                 schema: "public"),
@@ -196,24 +215,28 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
         var failure = await Record.ExceptionAsync(() =>
             ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
-        var caseEqual = await ScalarIntAsync(connectionString,
+        var caseEqual = await ScalarIntAsync(
+            connectionString,
             $"SELECT CASE WHEN 'a' COLLATE {actualSchema}.\"C\" = 'A' THEN 1 ELSE 0 END;",
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationReportStatus.Ready
                 : SafeMigrationReportStatus.Blocked,
             report.Status);
 
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
         AssertFailure(matching, failure);
-        Assert.Equal(actualSchema == "custom"
+        Assert.Equal(
+            actualSchema == "custom"
                 ? 1
                 : 0,
             caseEqual);
@@ -230,7 +253,8 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             "CREATE TABLE index_identity(a integer, value varchar(40)); "
             + "INSERT INTO index_identity VALUES (42, 'preserved');",
             CancellationToken.None);
@@ -241,13 +265,16 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
             : [new ExpectedIndexKeyDefinition(structuredExpression: Expression("coalesce", true))];
 
         var predicate = partial
-            ? SafeMigrationSql.Binary(SafeMigrationSql.Identifier("value"),
+            ? SafeMigrationSql.Binary(
+                SafeMigrationSql.Identifier("value"),
                 SafeMigrationSqlBinaryOperator.Equal,
                 SafeMigrationSql.Literal("ACTIVE"))
             : null;
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureIndex(new ExpectedIndexDefinition("ix_identity",
+        builder.EnsureIndex(
+            new ExpectedIndexDefinition(
+                "ix_identity",
                 "index_identity",
                 keys,
                 structuredFilter: predicate),
@@ -257,13 +284,15 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
         var report = await AnalyzeAsync(context, builder, CancellationToken.None);
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM index_identity WHERE a=42 AND value='preserved';",
             CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -276,21 +305,27 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
         bool matching
     ) => shape switch
     {
-        "coalesce" => SafeMigrationSql.Function("COALESCE",
+        "coalesce" => SafeMigrationSql.Function(
+            "COALESCE",
             SafeMigrationSql.Identifier("a"),
-            SafeMigrationSql.Literal(matching
-                ? 0
-                : 1)),
-        "boolean" => SafeMigrationSql.Binary(SafeMigrationSql.IsNull(SafeMigrationSql.Identifier("a")),
+            SafeMigrationSql.Literal(
+                matching
+                    ? 0
+                    : 1)),
+        "boolean" => SafeMigrationSql.Binary(
+            SafeMigrationSql.IsNull(SafeMigrationSql.Identifier("a")),
             matching
                 ? SafeMigrationSqlBinaryOperator.And
                 : SafeMigrationSqlBinaryOperator.Or,
-            SafeMigrationSql.Binary(SafeMigrationSql.IsNull(SafeMigrationSql.Identifier("b")),
+            SafeMigrationSql.Binary(
+                SafeMigrationSql.IsNull(SafeMigrationSql.Identifier("b")),
                 SafeMigrationSqlBinaryOperator.And,
                 SafeMigrationSql.IsNull(SafeMigrationSql.Identifier("c")))),
-        "string" => SafeMigrationSql.Function("COALESCE",
+        "string" => SafeMigrationSql.Function(
+            "COALESCE",
             SafeMigrationSql.Identifier("value"),
-            SafeMigrationSql.Literal(matching
+            SafeMigrationSql.Literal(
+                matching
                     ? "ACTIVE"
                     : "active",
                 "text")),
@@ -321,7 +356,8 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
         CancellationToken cancellationToken
     ) => context
         .GetService<ISafeMigrationRunner>()
-        .AnalyzeAsync(context,
+        .AnalyzeAsync(
+            context,
             builder.Operations,
             new SafeMigrationRunOptions("index-expression-identity"),
             cancellationToken);

@@ -83,7 +83,7 @@ public sealed partial class SqliteSafeMigrationSqlExpressionRendererTests
 
         // Act
         var covered = BinaryOperatorCases()
-            .Select(row => (SafeMigrationSqlBinaryOperator)row[0])
+            .Select(static row => row.Data.Item1)
             .ToArray();
 
         // Assert

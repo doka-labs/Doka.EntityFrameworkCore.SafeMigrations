@@ -104,7 +104,8 @@ public sealed class SqlServerSafeMigrationGeneratedHistoryIntegrationTests : Sql
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(51003,
+        Assert.Equal(
+            51003,
             Assert.IsType<SqlException>(failure)
                 .Number);
 

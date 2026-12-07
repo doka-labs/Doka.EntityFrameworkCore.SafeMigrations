@@ -68,7 +68,8 @@ public sealed class SqlServerAnalysisReleaseCleanupOwnershipTests
         // Assert
         if (failureKind == "negative")
         {
-            Assert.Equal("SQL Server did not release the borrowed analysis lock.",
+            Assert.Equal(
+                "SQL Server did not release the borrowed analysis lock.",
                 Assert.IsType<InvalidOperationException>(observed)
                     .Message);
         }
@@ -155,7 +156,8 @@ public sealed class SqlServerAnalysisReleaseCleanupOwnershipTests
             Assert.Same(original, observed);
         }
 
-        Assert.Same(secondary,
+        Assert.Same(
+            secondary,
             Assert
                 .IsType<Exception>(observed, exactMatch: false)
                 .Data[CommandFailureKey]);
@@ -319,9 +321,11 @@ public sealed class SqlServerAnalysisReleaseCleanupOwnershipTests
         Exception? observed;
 
         // Act
-        var disposal = Record.ExceptionAsync(() => scope
-            .DisposeAsync()
-            .AsTask());
+        var disposal = Record
+            .ExceptionAsync(() => scope
+                .DisposeAsync()
+                .AsTask())
+            .AsTask();
 
         try
         {
@@ -349,12 +353,14 @@ public sealed class SqlServerAnalysisReleaseCleanupOwnershipTests
             Assert.Null(observed);
         }
 
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? 0
                 : 1,
             connection.Transaction.DisposeCount);
 
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? 1
                 : 0,
             connection.LockReleaseCount);

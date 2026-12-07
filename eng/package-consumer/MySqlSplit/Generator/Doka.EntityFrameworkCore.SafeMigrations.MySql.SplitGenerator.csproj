@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup Label="Engineering">
     <AssemblyName>Doka.EntityFrameworkCore.SafeMigrations.MySql.SplitGenerator</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.SafeMigrations.MySql.SplitGenerator</RootNamespace>
@@ -41,4 +42,5 @@
   <ItemGroup Label="Migration target">
     <ProjectReference Include="../MigrationsTarget/Doka.EntityFrameworkCore.SafeMigrations.MySql.SplitTarget.csproj" />
   </ItemGroup>
+
 </Project>

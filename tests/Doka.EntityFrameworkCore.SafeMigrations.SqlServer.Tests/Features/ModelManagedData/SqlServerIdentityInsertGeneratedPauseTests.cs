@@ -62,7 +62,8 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
 
         // Assert
         Assert.NotEqual(command.CommandText, paused);
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             execution.Split("EXEC @doka_identity_ready =")
                 .Length
             - 1);
@@ -78,7 +79,8 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
         Assert.Contains("@LockOwner = N'Session'", execution, StringComparison.Ordinal);
         Assert.DoesNotContain("RAISERROR", paused, StringComparison.Ordinal);
         Assert.DoesNotContain("NOWAIT", paused, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -113,7 +115,8 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
 
         // WHY: Reflow only the known provider-owned acquisition fragment. Whole-command normalization
         // would erase the authored CRLF, GO line and tab whose byte preservation this test requires.
-        var command = generated.Replace(acquisition,
+        var command = generated.Replace(
+            acquisition,
             "SET IDENTITY_INSERT [dbo].[identity_roles]" + separator + "ON;",
             StringComparison.Ordinal);
 
@@ -137,12 +140,14 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
         var originalInsert = originalExecution.IndexOf("INSERT INTO [dbo].[identity_roles]", StringComparison.Ordinal);
 
         // Assert
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             generated.Split(acquisition)
                 .Length
             - 1);
 
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             execution.Split("EXEC @doka_identity_ready =")
                 .Length
             - 1);
@@ -154,7 +159,8 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
         Assert.Contains("@Resource = N'layout''_resource'", execution, StringComparison.Ordinal);
         Assert.DoesNotContain("RAISERROR", paused, StringComparison.Ordinal);
         Assert.DoesNotContain("NOWAIT", paused, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -212,7 +218,8 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
 
         // Assert
         Assert.NotEqual(command, paused);
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             execution.Split("EXEC @doka_identity_ready =")
                 .Length
             - 1);
@@ -222,7 +229,8 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
         Assert.Equal(originalExecution[originalInsert..], execution[insert..]);
         Assert.DoesNotContain("RAISERROR", paused, StringComparison.Ordinal);
         Assert.DoesNotContain("NOWAIT", paused, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -249,7 +257,8 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
         Assert.Same(command, paused);
         Assert.DoesNotContain("EXEC @doka_identity_ready =", paused, StringComparison.Ordinal);
         Assert.DoesNotContain("WAITFOR", paused, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -296,7 +305,8 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
 
         // Assert
         Assert.NotEmpty(commands);
-        Assert.Contains(commands,
+        Assert.Contains(
+            commands,
             command => command.CommandText.Contains(
                 "SET IDENTITY_INSERT",
                 StringComparison.Ordinal));
@@ -308,7 +318,8 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
             Assert.DoesNotContain("WAITFOR", paused[index], StringComparison.Ordinal);
         }
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -334,7 +345,8 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
             .ToArray();
 
         // Assert
-        Assert.Contains(commands,
+        Assert.Contains(
+            commands,
             command => command.CommandText.Contains(
                     "CREATE TABLE #doka_sm_identifiers_",
                     StringComparison.Ordinal)
@@ -347,7 +359,8 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
             Assert.DoesNotContain("WAITFOR", paused[index], StringComparison.Ordinal);
         }
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -395,9 +408,11 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
 
     /// <summary>Creates provider services without opening a native connection or loading migration history.</summary>
     /// <returns>An offline context configured with the production safe SQL generator.</returns>
-    private static DbContext CreateContext() => new(new DbContextOptionsBuilder()
-        .UseSqlServer("Server=127.0.0.1,1433;Database=offline_identity_pause;"
-            + "User ID=sa;Password=unused;TrustServerCertificate=True")
-        .UseSqlServerSafeMigrations()
-        .Options);
+    private static DbContext CreateContext() => new(
+        new DbContextOptionsBuilder()
+            .UseSqlServer(
+                "Server=127.0.0.1,1433;Database=offline_identity_pause;"
+                + "User ID=sa;Password=unused;TrustServerCertificate=True")
+            .UseSqlServerSafeMigrations()
+            .Options);
 }

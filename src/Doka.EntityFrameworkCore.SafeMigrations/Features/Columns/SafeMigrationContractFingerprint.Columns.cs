@@ -132,7 +132,8 @@ public static partial class SafeMigrationContractFingerprint
             return;
         }
 
-        writer.Add(literal.GetType()
+        writer.Add(
+            literal.GetType()
                 .FullName
             ?? literal.GetType()
                 .Name);

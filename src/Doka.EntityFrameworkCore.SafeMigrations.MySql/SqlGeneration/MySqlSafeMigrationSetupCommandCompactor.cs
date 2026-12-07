@@ -146,8 +146,9 @@ internal static class MySqlSafeMigrationSetupCommandCompactor
             {
                 // WHY: Provider setup remains opaque, large strings need no additional copy, and
                 // incomplete owned statements cannot be joined safely without rewriting SQL.
-                compacted?.Add(setupCommands[offset]
-                    .ToSql());
+                compacted?.Add(
+                    setupCommands[offset]
+                        .ToSql());
 
                 offset++;
 
@@ -180,8 +181,9 @@ internal static class MySqlSafeMigrationSetupCommandCompactor
 
             if (end == offset + 1)
             {
-                compacted?.Add(setupCommands[offset]
-                    .ToSql());
+                compacted?.Add(
+                    setupCommands[offset]
+                        .ToSql());
             }
             else
             {
@@ -197,8 +199,9 @@ internal static class MySqlSafeMigrationSetupCommandCompactor
                     // ReSharper disable once LoopCanBeConvertedToQuery
                     for (var index = 0; index < offset; index++)
                     {
-                        compacted.Add(setupCommands[index]
-                            .ToSql());
+                        compacted.Add(
+                            setupCommands[index]
+                                .ToSql());
                     }
                 }
 

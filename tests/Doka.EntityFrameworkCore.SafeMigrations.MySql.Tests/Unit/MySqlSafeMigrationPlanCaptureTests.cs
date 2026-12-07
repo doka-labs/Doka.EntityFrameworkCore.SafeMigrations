@@ -52,6 +52,8 @@ public sealed class MySqlSafeMigrationPlanCaptureTests
 
         Action action = violation switch
         {
+            // WHY: Record.Exception invokes the selected action below before the lease scope ends.
+            // ReSharper disable once AccessToDisposedClosure
             "missing" => () => lease.Complete(),
             "negative-ordinal" => () => capture.Record(-1, operation, plan),
             "past-end-ordinal" => () => capture.Record(1, operation, plan),
@@ -220,11 +222,13 @@ public sealed class MySqlSafeMigrationPlanCaptureTests
         // Assert
         Assert.True(active);
         Assert.NotNull(constraints);
-        Assert.Equal("fk_users_parent",
+        Assert.Equal(
+            "fk_users_parent",
             Assert.Single(constraints.AllowedForeignKeys)
                 .Name);
 
-        Assert.Equal("ux_users_id",
+        Assert.Equal(
+            "ux_users_id",
             Assert.Single(indexes)
                 .Name);
 
@@ -250,6 +254,8 @@ public sealed class MySqlSafeMigrationPlanCaptureTests
         using var lease = capture.BeginGeneration([operation]);
         if (violation.StartsWith("expired", StringComparison.Ordinal))
         {
+            // WHY: The expired cases need the lease released before the probe; the using scope covers the others.
+            // ReSharper disable once DisposeOnUsingVariable
             lease.Dispose();
         }
 
@@ -531,14 +537,16 @@ public sealed class MySqlSafeMigrationPlanCaptureTests
             Assert.Empty(ordinal);
             var folded = Assert.IsType<MySqlTableContractAlternative>(alternative);
             Assert.True(folded.IsValid);
-            Assert.Equal("ux_id",
+            Assert.Equal(
+                "ux_id",
                 Assert.Single(folded.UniqueIndexes)
                     .Name);
         }
         else
         {
             Assert.Null(alternative);
-            Assert.Equal("ux_id",
+            Assert.Equal(
+                "ux_id",
                 Assert.Single(ordinal)
                     .Name);
         }
@@ -581,7 +589,8 @@ public sealed class MySqlSafeMigrationPlanCaptureTests
         var foreignIndexes = capture.GetExpectedUniqueIndexes("rows", "foreign");
 
         // Assert
-        Assert.Equal("ux_id",
+        Assert.Equal(
+            "ux_id",
             Assert.Single(indexes)
                 .Name);
 
@@ -624,8 +633,9 @@ public sealed class MySqlSafeMigrationPlanCaptureTests
         var alternative = capture.GetGenerationTableAlternative(intent);
 
         // Assert
-        Assert.False(Assert.IsType<MySqlTableContractAlternative>(alternative)
-            .IsValid);
+        Assert.False(
+            Assert.IsType<MySqlTableContractAlternative>(alternative)
+                .IsValid);
 
         Assert.True(capture.HasGenerationContract);
     }

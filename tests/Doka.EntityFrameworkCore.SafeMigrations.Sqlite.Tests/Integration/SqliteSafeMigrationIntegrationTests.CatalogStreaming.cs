@@ -135,11 +135,13 @@ public sealed class SqliteSafeMigrationCatalogStreamingIntegrationTests : Sqlite
 
         Assert.True(parentTable.PrimaryKeyKeys[0].Descending);
         Assert.Equal("NOCASE", parentTable.PrimaryKeyKeys[0].Collation);
-        Assert.Equal("uq_parent",
+        Assert.Equal(
+            "uq_parent",
             Assert.Single(parentTable.UniqueConstraints)
                 .Name);
 
-        Assert.Equal("ck_parent",
+        Assert.Equal(
+            "ck_parent",
             Assert.Single(parentTable.Checks)
                 .Name);
 
@@ -277,7 +279,8 @@ public sealed class SqliteSafeMigrationCatalogStreamingIntegrationTests : Sqlite
             .Value;
 
         Assert.Equal("isolated", table.Name);
-        Assert.Equal("MainColumn",
+        Assert.Equal(
+            "MainColumn",
             Assert.Single(table.Columns)
                 .Key);
 
@@ -322,18 +325,21 @@ public sealed class SqliteSafeMigrationCatalogStreamingIntegrationTests : Sqlite
         Assert.Equal(10, counter.DisposedCommandCount);
         Assert.All(counter.Transactions, actual => Assert.Same(transaction, actual));
         Assert.All(counter.Readers, reader => Assert.True(reader.IsClosed));
-        Assert.False(first
-            .Tables["changing"]
-            .Columns
-            .ContainsKey("Later"));
+        Assert.False(
+            first
+                .Tables["changing"]
+                .Columns
+                .ContainsKey("Later"));
 
         Assert.Empty(first.Tables["changing"].Indexes);
-        Assert.True(second
-            .Tables["changing"]
-            .Columns
-            .ContainsKey("Later"));
+        Assert.True(
+            second
+                .Tables["changing"]
+                .Columns
+                .ContainsKey("Later"));
 
-        Assert.Equal("ix_later",
+        Assert.Equal(
+            "ix_later",
             Assert.Single(second.Tables["changing"].Indexes)
                 .Name);
 
@@ -464,7 +470,9 @@ public sealed class SqliteSafeMigrationCatalogStreamingIntegrationTests : Sqlite
             cancellationToken: CancellationToken.None);
 
         await using var counter = new SnapshotCountingConnection(
-            connection, "pragma_foreign_key_list", "empty_collection");
+            connection,
+            "pragma_foreign_key_list",
+            "empty_collection");
 
         // Act
         var exception = Assert.Throws<InvalidOperationException>(() =>
@@ -551,7 +559,8 @@ public sealed class SqliteSafeMigrationCatalogStreamingIntegrationTests : Sqlite
                 ReferentialAction.NoAction,
                 ReferentialAction.Cascade));
 
-        Assert.Equal("fk_inline",
+        Assert.Equal(
+            "fk_inline",
             Assert.Single(table.ForeignKeys, value => value.Columns[0] == "Named")
                 .Name);
 
@@ -560,8 +569,9 @@ public sealed class SqliteSafeMigrationCatalogStreamingIntegrationTests : Sqlite
             key => Assert.Equal("fk_second", key.Name),
             key => Assert.Equal("fk_first", key.Name));
 
-        Assert.Null(Assert.Single(table.ForeignKeys, value => value.Columns[0] == "TableReference")
-            .Name);
+        Assert.Null(
+            Assert.Single(table.ForeignKeys, value => value.Columns[0] == "TableReference")
+                .Name);
     }
 
     /// <summary>Declaration validation accepts SQLite identifier quoting and unquoted non-ASCII names.</summary>
@@ -631,7 +641,8 @@ public sealed class SqliteSafeMigrationCatalogStreamingIntegrationTests : Sqlite
         // Assert
         var table = snapshot.Tables["quoted_name_child"];
         AssertLegacyCatalogParity(connection, table);
-        Assert.Equal(expectedName,
+        Assert.Equal(
+            expectedName,
             Assert.Single(table.ForeignKeys)
                 .Name);
 

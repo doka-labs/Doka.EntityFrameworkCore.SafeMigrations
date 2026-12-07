@@ -1,36 +1,36 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <AssemblyName>Doka.EntityFrameworkCore.SafeMigrations.SqlServer</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.SafeMigrations.SqlServer</RootNamespace>
-
-    <!-- NuGet packaging -->
-    <IsPackable>true</IsPackable>
     <PackageId>Doka.EntityFrameworkCore.SafeMigrations.SqlServer</PackageId>
     <Description>
       SQL Server provider for Doka.EntityFrameworkCore.SafeMigrations - safe,
       idempotent, provider-aware EF Core migration operations.
     </Description>
-    <PackageTags>efcore;entityframeworkcore;migrations;safe-migrations;idempotent;sqlserver</PackageTags>
+    <PackageTags>entity-framework-core;entityframeworkcore;efcore;ef;orm;migrations;safe-migrations;idempotent;sqlserver</PackageTags>
   </PropertyGroup>
 
-  <ItemGroup>
-    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
-    <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+  <ItemGroup Label="Package content">
     <None Include="buildTransitive\Doka.EntityFrameworkCore.SafeMigrations.SqlServer.props"
           Pack="true"
           PackagePath="buildTransitive\" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Label="Project references">
+    <ProjectReference Include="..\Doka.EntityFrameworkCore.SafeMigrations\Doka.EntityFrameworkCore.SafeMigrations.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="Package references">
     <!-- WHY: Security floors must reach package consumers independently of our lockfiles. -->
     <PackageReference Include="Microsoft.Data.SqlClient" />
+
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design"
                       PrivateAssets="all"
                       IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive; compile" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" />
-    <ProjectReference Include="..\Doka.EntityFrameworkCore.SafeMigrations\Doka.EntityFrameworkCore.SafeMigrations.csproj" />
   </ItemGroup>
 
   <!-- WHY: Update-only navigation preserves SDK Compile ownership. Every parent
@@ -66,4 +66,5 @@
       <DependentUpon>SqlServerSafeMigrationsSqlGenerator.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

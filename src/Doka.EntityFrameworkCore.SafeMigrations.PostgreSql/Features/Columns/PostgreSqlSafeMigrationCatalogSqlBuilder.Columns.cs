@@ -1216,7 +1216,8 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
                 BorrowedValue: DateOnly or TimeOnly or DateTime or DateTimeOffset or TimeSpan,
             } temporal
             && HasNativeTemporalOutput(temporal)
-                ? LiteralDefaultMatches("pg_catalog.pg_get_expr(d.adbin, d.adrelid)",
+                ? LiteralDefaultMatches(
+                    "pg_catalog.pg_get_expr(d.adbin, d.adrelid)",
                     expected,
                     temporal.BorrowedValue,
                     temporal.StoreType)

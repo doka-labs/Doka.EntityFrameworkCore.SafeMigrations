@@ -184,9 +184,10 @@ public sealed class MySqlExplicitBackfillMetadataTests
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         var payloads = DecodePayloads(command.CommandText);
 
@@ -260,11 +261,13 @@ public sealed class MySqlExplicitBackfillMetadataTests
             .ToList();
 
         // Assert
-        AssertRuntimeSetNullGuard(Assert.Single(commands)
-            .CommandText);
+        AssertRuntimeSetNullGuard(
+            Assert.Single(commands)
+                .CommandText);
 
-        AssertStrictModeEligibility(Assert.Single(commands)
-            .CommandText);
+        AssertStrictModeEligibility(
+            Assert.Single(commands)
+                .CommandText);
 
         var updates = payloads
             .Where(sql => sql.StartsWith("UPDATE `items`", StringComparison.Ordinal))
@@ -373,9 +376,10 @@ public sealed class MySqlExplicitBackfillMetadataTests
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         var sql = command.CommandText;
 
@@ -503,9 +507,10 @@ public sealed class MySqlExplicitBackfillMetadataTests
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         var payloads = DecodePayloads(command.CommandText);
 
@@ -537,9 +542,10 @@ public sealed class MySqlExplicitBackfillMetadataTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         // Assert
         Assert.Equal(!nullable, command.CommandText.Contains("nullable_fk", StringComparison.Ordinal));
@@ -603,9 +609,10 @@ public sealed class MySqlExplicitBackfillMetadataTests
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         // Assert
         AssertRuntimePrimaryGuard(command.CommandText);

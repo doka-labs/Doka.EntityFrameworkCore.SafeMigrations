@@ -48,6 +48,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
             {
                 foreach (var command in commands)
                 {
+                    // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     command.ExecuteNonQuery(context.GetService<IRelationalConnection>());
                 }
             });
@@ -63,7 +65,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         }
         else
         {
-            Assert.Equal("doka_sm_unsupported",
+            Assert.Equal(
+                "doka_sm_unsupported",
                 Assert.IsType<SafeMigrationExecutionException>(failure)
                     .GuardCode);
         }
@@ -229,7 +232,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         if (occupiedDestination)
         {
-            Assert.Equal("doka_sm_different",
+            Assert.Equal(
+                "doka_sm_different",
                 Assert.IsType<SafeMigrationExecutionException>(failure)
                     .GuardCode);
         }
@@ -596,7 +600,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         Assert.True(preflight.Status == SafeMigrationReportStatus.Ready, DescribeGeneratedReport(preflight));
         Assert.Equal(SafeMigrationAction.Apply, preflight.Assessments[^1].Action);
         Assert.Null(failure);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replayReport.Assessments)
                 .Action);
 

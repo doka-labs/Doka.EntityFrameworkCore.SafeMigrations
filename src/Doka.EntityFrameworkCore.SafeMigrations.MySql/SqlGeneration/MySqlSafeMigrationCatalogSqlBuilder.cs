@@ -189,7 +189,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                     plan,
                     context.ServerVersion.IsMariaDb);
 
-                plan = ApplyCapturedSourceIdentifierQualification(operation.Intent,
+                plan = ApplyCapturedSourceIdentifierQualification(
+                    operation.Intent,
                     plan,
                     context.ServerVersion.IsMariaDb);
             }

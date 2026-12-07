@@ -190,7 +190,8 @@ public sealed class PostgreSqlRuntimeDiagnosticTests
         Assert.Equal("$doka_safe_migration_2$", delimiter);
         Assert.Equal(5, messages.Count);
         Assert.All(messages, message => Assert.DoesNotContain(delimiter, message, StringComparison.Ordinal));
-        Assert.Equal(2,
+        Assert.Equal(
+            2,
             sql.Split(delimiter)
                 .Length
             - 1);
@@ -337,7 +338,8 @@ public sealed class PostgreSqlRuntimeDiagnosticTests
         Assert.Contains("MESSAGE = ", sql, StringComparison.Ordinal);
         Assert.Contains("provider_code=", sql, StringComparison.Ordinal);
         Assert.Contains("DETAIL = doka_identity_failure", sql, StringComparison.Ordinal);
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             sql.Split("'schema_search_path_mismatch'")
                 .Length
             - 1);

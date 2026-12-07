@@ -212,7 +212,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal("generated_column_dependency_missing",
+        Assert.Equal(
+            "generated_column_dependency_missing",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
@@ -431,7 +432,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal("generated_column_nullability",
+        Assert.Equal(
+            "generated_column_nullability",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
@@ -594,7 +596,12 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
     private sealed class GeneratedMariaDbFactAttribute : FactAttribute
     {
         /// <summary>Uses the engine selector shared with the assembly's native fixture.</summary>
-        public GeneratedMariaDbFactAttribute()
+        /// <param name="sourceFilePath">The file of the test, supplied by the compiler.</param>
+        /// <param name="sourceLineNumber">The line of the test, supplied by the compiler.</param>
+        public GeneratedMariaDbFactAttribute(
+            [CallerFilePath] string? sourceFilePath = null,
+            [CallerLineNumber] int sourceLineNumber = -1
+        ) : base(sourceFilePath, sourceLineNumber)
         {
             if (IsMySqlEngine())
             {
@@ -607,7 +614,12 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
     private sealed class GeneratedMariaDbTheoryAttribute : TheoryAttribute
     {
         /// <summary>Uses the engine selector shared with the assembly's native fixture.</summary>
-        public GeneratedMariaDbTheoryAttribute()
+        /// <param name="sourceFilePath">The file of the test, supplied by the compiler.</param>
+        /// <param name="sourceLineNumber">The line of the test, supplied by the compiler.</param>
+        public GeneratedMariaDbTheoryAttribute(
+            [CallerFilePath] string? sourceFilePath = null,
+            [CallerLineNumber] int sourceLineNumber = -1
+        ) : base(sourceFilePath, sourceLineNumber)
         {
             if (IsMySqlEngine())
             {

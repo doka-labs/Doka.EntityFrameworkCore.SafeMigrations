@@ -173,7 +173,8 @@ public sealed class PostgreSqlModelManagedDataJsonIntegrationTests : PostgreSqlS
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(ensurePreflight.Assessments)
                 .ObservedState);
 
@@ -182,24 +183,28 @@ public sealed class PostgreSqlModelManagedDataJsonIntegrationTests : PostgreSqlS
             Assert.Single(updatePreflight.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(updateReplay.Assessments)
                 .ObservedState);
 
-        Assert.True(Assert.Single(updatePostflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(updatePostflight.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Equal(
             SafeMigrationObservedState.TransitionReady,
             Assert.Single(deletePreflight.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(deleteReplay.Assessments)
                 .ObservedState);
 
-        Assert.True(Assert.Single(deletePostflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(deletePostflight.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Equal(
             0,
@@ -306,11 +311,13 @@ public sealed class PostgreSqlModelManagedDataJsonIntegrationTests : PostgreSqlS
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(different.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(matching.Assessments)
                 .ObservedState);
     }

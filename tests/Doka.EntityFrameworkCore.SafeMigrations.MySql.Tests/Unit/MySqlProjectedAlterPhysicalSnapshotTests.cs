@@ -124,13 +124,14 @@ public sealed class MySqlProjectedAlterPhysicalSnapshotTests : IDisposable
             [],
             Environment(rowFormat: rowFormat, pageSize: pageSize));
 
-        var table = new TableView(columns
-            .Keys
-            .Select(name => Varchar(name, 63))
+        var table = new TableView(
+            columns
+                .Keys
+                .Select(name => Varchar(name, 63))
 
-            // WHY: Retain this explicit materialization/copy path and its collection lowering.
-            // ReSharper disable once UseCollectionExpression
-            .ToArray());
+                // WHY: Retain this explicit materialization/copy path and its collection lowering.
+                // ReSharper disable once UseCollectionExpression
+                .ToArray());
 
         // Act
         var result = snapshot.IsSafe(Alter("value_0", 63), table, Mappings);

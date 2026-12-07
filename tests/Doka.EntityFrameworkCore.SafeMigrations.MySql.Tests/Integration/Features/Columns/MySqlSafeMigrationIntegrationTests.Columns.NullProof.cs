@@ -60,7 +60,10 @@ public sealed class MySqlColumnsNullProofIntegrationTests : MySqlSafeMigrationIn
         await context.Database.OpenConnectionAsync(CancellationToken.None);
 
         // WHY: Analysis must use its inline live proof; runtime must initialize rather than trust stale session state.
-        await context.Database.ExecuteSqlRawAsync("SET @doka_sm_nullability_blocked = TRUE;");
+        await context.Database.ExecuteSqlRawAsync(
+            "SET @doka_sm_nullability_blocked = TRUE;",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var sessionBefore = await ContextScalarIntAsync(
             context,
             "SELECT CONNECTION_ID();",
@@ -135,28 +138,34 @@ public sealed class MySqlColumnsNullProofIntegrationTests : MySqlSafeMigrationIn
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(preflight.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(preflight.Assessments)
                 .Action);
 
-        Assert.True(Assert.Single(providerAnalysis)
-            .RequiresLiveDataProof);
+        Assert.True(
+            Assert.Single(providerAnalysis)
+                .RequiresLiveDataProof);
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(replay.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Equal(1, cleanedAfterRepair);
         Assert.Equal(1, cleanedAfterReplay);
@@ -227,7 +236,10 @@ public sealed class MySqlColumnsNullProofIntegrationTests : MySqlSafeMigrationIn
         await context.Database.OpenConnectionAsync(CancellationToken.None);
 
         // WHY: A stale successful proof must neither influence inline analysis nor admit a later runtime repair.
-        await context.Database.ExecuteSqlRawAsync("SET @doka_sm_nullability_blocked = FALSE;");
+        await context.Database.ExecuteSqlRawAsync(
+            "SET @doka_sm_nullability_blocked = FALSE;",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var sessionBefore = await ContextScalarIntAsync(
             context,
             "SELECT CONNECTION_ID();",
@@ -293,8 +305,9 @@ public sealed class MySqlColumnsNullProofIntegrationTests : MySqlSafeMigrationIn
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationObservedState.DataBlocked, assessment.ObservedState);
         Assert.Equal(SafeMigrationAction.RejectDataBlocked, assessment.Action);
-        Assert.True(Assert.Single(providerAnalysis)
-            .RequiresLiveDataProof);
+        Assert.True(
+            Assert.Single(providerAnalysis)
+                .RequiresLiveDataProof);
 
         Assert.Contains("doka_sm_data_blocked", providerException.Message, StringComparison.Ordinal);
         Assert.Equal(1, cleaned);
@@ -345,7 +358,10 @@ public sealed class MySqlColumnsNullProofIntegrationTests : MySqlSafeMigrationIn
 
         await using var context = CreateContext(connectionString);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync("SET @doka_sm_nullability_blocked = TRUE;");
+        await context.Database.ExecuteSqlRawAsync(
+            "SET @doka_sm_nullability_blocked = TRUE;",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureColumn(
             "null_proof_rows",
@@ -369,11 +385,13 @@ public sealed class MySqlColumnsNullProofIntegrationTests : MySqlSafeMigrationIn
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -407,7 +425,10 @@ public sealed class MySqlColumnsNullProofIntegrationTests : MySqlSafeMigrationIn
 
         await using var context = CreateContext(connectionString);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync("SET @doka_sm_nullability_blocked = TRUE;");
+        await context.Database.ExecuteSqlRawAsync(
+            "SET @doka_sm_nullability_blocked = TRUE;",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureColumn(
             "null_proof_rows",
@@ -431,11 +452,13 @@ public sealed class MySqlColumnsNullProofIntegrationTests : MySqlSafeMigrationIn
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -575,7 +598,8 @@ public sealed class MySqlColumnsNullProofIntegrationTests : MySqlSafeMigrationIn
         else
         {
             Assert.Null(exception);
-            Assert.Equal(SafeMigrationAction.NoOp,
+            Assert.Equal(
+                SafeMigrationAction.NoOp,
                 Assert.Single(replay.Assessments)
                     .Action);
         }
@@ -666,7 +690,10 @@ public sealed class MySqlColumnsNullProofIntegrationTests : MySqlSafeMigrationIn
 
         await using var context = CreateContext(connectionString);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync("SET @null_proof_after_rejection = NULL;");
+        await context.Database.ExecuteSqlRawAsync(
+            "SET @null_proof_after_rejection = NULL;",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var sessionBefore = await ContextScalarIntAsync(
             context,
             "SELECT CONNECTION_ID();",
@@ -818,11 +845,13 @@ public sealed class MySqlColumnsNullProofIntegrationTests : MySqlSafeMigrationIn
         var providerException = AssertOwnedGuardFailure(exception);
 
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 

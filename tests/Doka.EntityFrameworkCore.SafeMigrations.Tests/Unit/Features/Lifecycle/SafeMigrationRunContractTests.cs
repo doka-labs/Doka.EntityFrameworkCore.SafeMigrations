@@ -425,19 +425,22 @@ public sealed partial class SafeMigrationRunContractTests
                 SafeMigrationReportSelection.BlockingOnly));
 
         // Assert
-        Assert.Equal(4,
+        Assert.Equal(
+            4,
             complete
                 .RootElement
                 .GetProperty("schemaVersion")
                 .GetInt32());
 
-        Assert.Equal(3,
+        Assert.Equal(
+            3,
             view
                 .RootElement
                 .GetProperty("schemaVersion")
                 .GetInt32());
 
-        Assert.Equal(4,
+        Assert.Equal(
+            4,
             view
                 .RootElement
                 .GetProperty("sourceReport")
@@ -463,30 +466,36 @@ public sealed partial class SafeMigrationRunContractTests
         AssertClosedObjectSurface(completeAssessmentSchema, completeAssessments[1]);
         AssertClosedObjectSurface(viewAssessmentSchema, viewAssessments[0]);
         AssertClosedObjectSurface(viewAssessmentSchema, viewAssessments[1]);
-        Assert.True(completeAssessments[0]
-            .GetProperty("identityKnown")
-            .GetBoolean());
+        Assert.True(
+            completeAssessments[0]
+                .GetProperty("identityKnown")
+                .GetBoolean());
 
-        Assert.False(completeAssessments[1]
-            .GetProperty("identityKnown")
-            .GetBoolean());
+        Assert.False(
+            completeAssessments[1]
+                .GetProperty("identityKnown")
+                .GetBoolean());
 
-        Assert.Equal("children",
+        Assert.Equal(
+            "children",
             completeAssessments[0]
                 .GetProperty("table")
                 .GetString());
 
-        Assert.Equal(JsonValueKind.Null,
+        Assert.Equal(
+            JsonValueKind.Null,
             completeAssessments[1]
                 .GetProperty("table")
                 .ValueKind);
 
-        Assert.Equal(JsonValueKind.Array,
+        Assert.Equal(
+            JsonValueKind.Array,
             completeAssessments[0]
                 .GetProperty("columns")
                 .ValueKind);
 
-        Assert.Equal(JsonValueKind.Null,
+        Assert.Equal(
+            JsonValueKind.Null,
             completeAssessments[1]
                 .GetProperty("columns")
                 .ValueKind);

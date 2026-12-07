@@ -79,14 +79,16 @@ public sealed class SafeMigrationAnalysisCleanupTests
 
         // Assert
         Assert.Null(failure);
-        Assert.Same(secondary,
+        Assert.Same(
+            secondary,
             primary.Data[closeConnection
                 ? CloseEvidence
                 : DisposeEvidence]);
 
         if (canceled)
         {
-            Assert.Equal(cancellation.Token,
+            Assert.Equal(
+                cancellation.Token,
                 Assert.IsType<OperationCanceledException>(primary)
                     .CancellationToken);
         }

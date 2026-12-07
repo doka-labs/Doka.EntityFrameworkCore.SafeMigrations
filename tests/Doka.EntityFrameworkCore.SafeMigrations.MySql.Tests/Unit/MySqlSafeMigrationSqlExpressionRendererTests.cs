@@ -398,6 +398,8 @@ public sealed partial class MySqlSafeMigrationSqlExpressionRendererTests
     public void RenderBinaryDefaultAcceptsStackBackedBytes()
     {
         // Arrange
+        // WHY: The test requires stack-backed bytes; a collection expression may bind constant data instead.
+        // ReSharper disable once UseCollectionExpression
         ReadOnlySpan<byte> bytes = stackalloc byte[] { 0, 255, 10, 92 };
 
         // Act
@@ -819,7 +821,14 @@ public sealed partial class MySqlSafeMigrationSqlExpressionRendererTests
             "double" => 1.25d,
             "guid" => Guid.Parse("00112233-4455-6677-8899-aabbccddeeff"),
             "binary" => new byte[] { 0, 10, 39, 255 },
-            "datetime" => new DateTime(2026, 10, 15, 12, 34, 56, DateTimeKind.Utc),
+            "datetime" => new DateTime(
+                2026,
+                10,
+                15,
+                12,
+                34,
+                56,
+                DateTimeKind.Utc),
             "date" => new DateOnly(2026, 10, 15),
             "time" => new TimeOnly(12, 34, 56),
             "duration" => new TimeSpan(1, 2, 3),
@@ -1005,10 +1014,10 @@ public sealed partial class MySqlSafeMigrationSqlExpressionRendererTests
     public void RenderStringDefaultRejectsNull()
     {
         // Arrange
-        Action render = () => MySqlSafeMigrationSqlExpressionRenderer.RenderStringDefault(null!);
+        static void Render() => MySqlSafeMigrationSqlExpressionRenderer.RenderStringDefault(null!);
 
         // Act
-        var exception = Record.Exception(render);
+        var exception = Record.Exception(Render);
 
         // Assert
         Assert.IsType<ArgumentNullException>(exception);

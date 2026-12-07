@@ -282,7 +282,8 @@ public sealed class MySqlTablesCatalogSnapshotSafetyIntegrationTests : MySqlSafe
 
             // Assert
             Assert.All(analysis, entry => Assert.Equal(SafeMigrationObservedState.Matching, entry.ObservedState));
-            Assert.Equal(1792,
+            Assert.Equal(
+                1792,
                 Assert.IsType<MySqlException>(mutationError)
                     .Number);
 

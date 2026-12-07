@@ -134,17 +134,20 @@ public sealed class MySqlGeneratedExpressionDisplayTests
     {
         // Arrange
         using var context = CreateContext();
-        var expression = SafeMigrationSql.Function("CONCAT",
+        var expression = SafeMigrationSql.Function(
+            "CONCAT",
             SafeMigrationSql.Identifier("value"),
             SafeMigrationSql.Literal(value));
 
         // Act
-        var display = MySqlGeneratedExpressionDisplay.Render(expression,
+        var display = MySqlGeneratedExpressionDisplay.Render(
+            expression,
             Renderer(context),
             isMariaDb: false,
             nativeIndexStringLiterals: true);
 
-        var candidates = MySqlExpressionCanonicalizer.BuildComparisonCandidates(display,
+        var candidates = MySqlExpressionCanonicalizer.BuildComparisonCandidates(
+            display,
             includeMySqlEncodedDisplay: true);
 
         // Assert
@@ -159,12 +162,14 @@ public sealed class MySqlGeneratedExpressionDisplayTests
     {
         // Arrange
         using var context = CreateContext();
-        var expression = SafeMigrationSql.Function("CONCAT",
+        var expression = SafeMigrationSql.Function(
+            "CONCAT",
             SafeMigrationSql.Identifier("value"),
             SafeMigrationSql.Literal("A'B"));
 
         // Act
-        var captured = MySqlGeneratedExpressionDisplay.Render(expression,
+        var captured = MySqlGeneratedExpressionDisplay.Render(
+            expression,
             Renderer(context),
             isMariaDb: false,
             preserveCapturedStringLiterals: true);
@@ -181,7 +186,8 @@ public sealed class MySqlGeneratedExpressionDisplayTests
     /// <param name="nativeHex">The independently observed HEX(EXPRESSION) from MySQL 8.4.13.</param>
     [Theory]
     [InlineData("tail\\", "636F6E636174286076616C7565602C5F757466386D62345C277461696C5C5C5C5C5C2729")]
-    [InlineData("before\\'after",
+    [InlineData(
+        "before\\'after",
         "636F6E636174286076616C7565602C5F757466386D62345C27"
         + "6265666F72655C5C5C5C5C5C5C2761667465725C2729")]
     [InlineData("line\nbreak", "636F6E636174286076616C7565602C5F757466386D62345C276C696E655C5C6E627265616B5C2729")]
@@ -194,21 +200,25 @@ public sealed class MySqlGeneratedExpressionDisplayTests
     {
         // Arrange
         using var context = CreateContext();
-        var expression = SafeMigrationSql.Function("CONCAT",
+        var expression = SafeMigrationSql.Function(
+            "CONCAT",
             SafeMigrationSql.Identifier("value"),
             SafeMigrationSql.Literal(value));
 
         // Act
-        var display = MySqlGeneratedExpressionDisplay.Render(expression,
+        var display = MySqlGeneratedExpressionDisplay.Render(
+            expression,
             Renderer(context),
             isMariaDb: false,
             nativeIndexStringLiterals: true);
 
-        var candidates = MySqlExpressionCanonicalizer.BuildComparisonCandidates(display,
+        var candidates = MySqlExpressionCanonicalizer.BuildComparisonCandidates(
+            display,
             includeMySqlEncodedDisplay: true);
 
         // Assert
-        Assert.Contains(candidates,
+        Assert.Contains(
+            candidates,
             candidate => Convert.ToHexString(Encoding.UTF8.GetBytes(candidate.Text)) == nativeHex);
     }
 

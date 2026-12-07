@@ -58,7 +58,10 @@ public sealed class PostgreSqlIntegerWideningAtomicIntegrationTests : PostgreSql
 
         // Act
         var execution = ExecuteOperationsAsync(context, builder.Operations, cancellation.Token);
-        var observedExecution = Record.ExceptionAsync(() => execution);
+        var observedExecution = Record
+            .ExceptionAsync(() => execution)
+            .AsTask();
+
         try
         {
             await WaitForIntegerOwnerLockAsync(connectionString, applicationName, execution, cancellation.Token);
@@ -88,6 +91,9 @@ public sealed class PostgreSqlIntegerWideningAtomicIntegrationTests : PostgreSql
                 observedExecution,
                 holderReleased
                     ? null
+
+                    // WHY: CompleteAsync awaits this rollback before returning; the transaction is still owned here.
+                    // ReSharper disable once AccessToDisposedClosure
                     : () => transaction.RollbackAsync(CancellationToken.None),
                 primaryFailure is null
                     ? null
@@ -101,7 +107,8 @@ public sealed class PostgreSqlIntegerWideningAtomicIntegrationTests : PostgreSql
         }
         else
         {
-            Assert.Equal("P1001",
+            Assert.Equal(
+                "P1001",
                 Assert.IsType<PostgresException>(failure)
                     .SqlState);
         }
@@ -159,7 +166,10 @@ public sealed class PostgreSqlIntegerWideningAtomicIntegrationTests : PostgreSql
         {
             await using var context = CreateContext(connectionString);
             await context.Database.OpenConnectionAsync(CancellationToken.None);
-            await context.Database.ExecuteSqlAsync($"SELECT pg_catalog.set_config('role', {role}, false);");
+            await context.Database.ExecuteSqlAsync(
+                $"SELECT pg_catalog.set_config('role', {role}, false);",
+                cancellationToken: TestContext.Current.CancellationToken);
+
             var builder = new MigrationBuilder(context.Database.ProviderName!);
             builder.AlterColumnIfDifferent(
                 "integer_lock_rows",
@@ -196,7 +206,8 @@ public sealed class PostgreSqlIntegerWideningAtomicIntegrationTests : PostgreSql
             else
             {
                 Assert.Equal("integer_widening_unproven", report.Assessments[0].AnalysisCode);
-                Assert.Equal("P1002",
+                Assert.Equal(
+                    "P1002",
                     Assert.IsType<PostgresException>(failure)
                         .SqlState);
             }
@@ -270,7 +281,8 @@ public sealed class PostgreSqlIntegerWideningAtomicIntegrationTests : PostgreSql
         }
         else
         {
-            Assert.Equal("P1002",
+            Assert.Equal(
+                "P1002",
                 Assert.IsType<PostgresException>(failure)
                     .SqlState);
         }

@@ -330,7 +330,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         public override int ExecuteNonQuery() => throw new NotSupportedException();
 
         /// <inheritdoc />
-        public override object? ExecuteScalar() => throw new NotSupportedException();
+        public override object ExecuteScalar() => throw new NotSupportedException();
 
         /// <inheritdoc />
         public override void Prepare() { }

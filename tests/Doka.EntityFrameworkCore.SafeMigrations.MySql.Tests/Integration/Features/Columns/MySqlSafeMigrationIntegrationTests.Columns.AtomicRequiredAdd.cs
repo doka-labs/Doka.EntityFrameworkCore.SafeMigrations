@@ -59,12 +59,14 @@ public sealed class MySqlColumnsAtomicRequiredAddIntegrationTests : MySqlSafeMig
         var state = await ReadAtomicRequiredAddStateAsync(connectionString, operation, null, CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(preflight.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(rerun.Assessments)
                 .Action);
 
@@ -141,14 +143,16 @@ public sealed class MySqlColumnsAtomicRequiredAddIntegrationTests : MySqlSafeMig
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(1146,
+        Assert.Equal(
+            1146,
             Assert.IsType<MySqlException>(interrupted)
                 .Number);
 
         Assert.True(observer.Injected);
         Assert.Equal(new AtomicRequiredAddState(1, 1, 1, 0), staged);
         Assert.Equal(SafeMigrationPolicy.ThrowIfDifferent, operation.Policy);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(resume.Assessments)
                 .Action);
 
@@ -191,7 +195,8 @@ public sealed class MySqlColumnsAtomicRequiredAddIntegrationTests : MySqlSafeMig
         var state = await ReadAtomicRequiredAddStateAsync(connectionString, operation, null, CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -233,7 +238,8 @@ public sealed class MySqlColumnsAtomicRequiredAddIntegrationTests : MySqlSafeMig
         var state = await ReadAtomicRequiredAddStateAsync(connectionString, operation, null, CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -453,7 +459,8 @@ public sealed class MySqlColumnsAtomicRequiredAddIntegrationTests : MySqlSafeMig
         var state = await ReadAtomicRequiredAddStateAsync(connectionString, operation, null, CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -530,7 +537,8 @@ public sealed class MySqlColumnsAtomicRequiredAddIntegrationTests : MySqlSafeMig
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
 

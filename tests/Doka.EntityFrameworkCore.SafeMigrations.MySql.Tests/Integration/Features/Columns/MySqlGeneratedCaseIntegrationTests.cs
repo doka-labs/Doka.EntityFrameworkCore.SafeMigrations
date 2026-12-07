@@ -60,7 +60,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests : MySqlSafeMigrat
         // Assert
         Assert.True(creationFailure is null, $"{creationFailure?.Message}; native={native}");
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -156,7 +157,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests : MySqlSafeMigrat
         // Assert
         Assert.True(creationFailure is null, $"{creationFailure?.Message}; native={native}");
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -286,7 +288,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests : MySqlSafeMigrat
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
     }
@@ -452,7 +455,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests : MySqlSafeMigrat
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
                 .ObservedState);
 

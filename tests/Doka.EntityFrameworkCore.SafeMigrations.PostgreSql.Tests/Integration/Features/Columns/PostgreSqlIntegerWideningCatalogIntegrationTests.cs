@@ -59,7 +59,10 @@ public sealed class PostgreSqlIntegerWideningCatalogIntegrationTests : PostgreSq
         {
             await using var context = CreateContext(connectionString);
             await context.Database.OpenConnectionAsync(CancellationToken.None);
-            await context.Database.ExecuteSqlAsync($"SELECT pg_catalog.set_config('role', {role}, false);");
+            await context.Database.ExecuteSqlAsync(
+                $"SELECT pg_catalog.set_config('role', {role}, false);",
+                cancellationToken: TestContext.Current.CancellationToken);
+
             var builder = new MigrationBuilder(context.Database.ProviderName!);
             builder.AlterColumnIfDifferent(
                 "catalog_integer_rows",
@@ -110,12 +113,14 @@ public sealed class PostgreSqlIntegerWideningCatalogIntegrationTests : PostgreSq
             if (targetCanBeCertified)
             {
                 Assert.Null(failure);
-                Assert.True(Assert.Single(postflight!.Assessments)
-                    .PostconditionSatisfied);
+                Assert.True(
+                    Assert.Single(postflight!.Assessments)
+                        .PostconditionSatisfied);
             }
             else
             {
-                Assert.Equal("P1002",
+                Assert.Equal(
+                    "P1002",
                     Assert.IsType<PostgresException>(failure)
                         .SqlState);
             }
@@ -185,7 +190,10 @@ public sealed class PostgreSqlIntegerWideningCatalogIntegrationTests : PostgreSq
         {
             await using var context = CreateContext(connectionString);
             await context.Database.OpenConnectionAsync(CancellationToken.None);
-            await context.Database.ExecuteSqlAsync($"SELECT pg_catalog.set_config('role', {role}, false);");
+            await context.Database.ExecuteSqlAsync(
+                $"SELECT pg_catalog.set_config('role', {role}, false);",
+                cancellationToken: TestContext.Current.CancellationToken);
+
             var builder = new MigrationBuilder(context.Database.ProviderName!);
             builder.DropIndexIfExists("ix_optional_role", "optional_index_rows");
 
@@ -202,7 +210,8 @@ public sealed class PostgreSqlIntegerWideningCatalogIntegrationTests : PostgreSq
             await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
 
             // Assert
-            Assert.Equal(SafeMigrationAction.Apply,
+            Assert.Equal(
+                SafeMigrationAction.Apply,
                 Assert.Single(report.Assessments)
                     .Action);
 

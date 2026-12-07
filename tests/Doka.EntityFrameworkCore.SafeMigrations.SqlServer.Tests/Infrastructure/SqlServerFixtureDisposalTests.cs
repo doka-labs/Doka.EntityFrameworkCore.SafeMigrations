@@ -41,7 +41,9 @@ public sealed class SqlServerFixtureDisposalTests
         await fixture.CreateDatabaseAsync(cancellationToken: CancellationToken.None);
 
         // Act
-        var observed = await Record.ExceptionAsync(fixture.DisposeAsync);
+        // WHY: Act owns the awaited fixture teardown; the using above only covers an early exit.
+        // ReSharper disable once DisposeOnUsingVariable
+        var observed = await Record.ExceptionAsync(async () => await fixture.DisposeAsync());
 
         // Assert
         var failure = Assert.IsType<InvalidOperationException>(observed);
@@ -93,10 +95,13 @@ public sealed class SqlServerFixtureDisposalTests
         await fixture.CreateDatabaseAsync(cancellationToken: CancellationToken.None);
 
         // Act
-        var observed = await Record.ExceptionAsync(fixture.DisposeAsync);
+        // WHY: Act owns the awaited fixture teardown; the using above only covers an early exit.
+        // ReSharper disable once DisposeOnUsingVariable
+        var observed = await Record.ExceptionAsync(async () => await fixture.DisposeAsync());
 
         // Assert
-        Assert.Same(expected,
+        Assert.Same(
+            expected,
             Assert.IsType<InvalidOperationException>(observed)
                 .InnerException);
 
@@ -141,6 +146,8 @@ public sealed class SqlServerFixtureDisposalTests
         await fixture.CreateDatabaseAsync(cancellationToken: CancellationToken.None);
 
         // Act
+        // WHY: Act owns the awaited fixture teardown; the using above only covers an early exit.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert

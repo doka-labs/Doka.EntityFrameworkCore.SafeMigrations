@@ -18,11 +18,13 @@ public sealed class SqlServerGeneratedGuardSelectionTests
     )
     {
         // Arrange
-        using var context = new DbContext(new DbContextOptionsBuilder()
-            .UseSqlServer("Server=127.0.0.1,1433;Database=offline_guard_selection;"
-                + "User ID=sa;Password=unused;TrustServerCertificate=True")
-            .UseSqlServerSafeMigrations()
-            .Options);
+        using var context = new DbContext(
+            new DbContextOptionsBuilder()
+                .UseSqlServer(
+                    "Server=127.0.0.1,1433;Database=offline_guard_selection;"
+                    + "User ID=sa;Password=unused;TrustServerCertificate=True")
+                .UseSqlServerSafeMigrations()
+                .Options);
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.RenameColumnIfExists("Caption", table, "DisplayCaption");
@@ -57,30 +59,37 @@ public sealed class SqlServerGeneratedGuardSelectionTests
             StringComparison.Ordinal);
 
         Assert.Equal(1, SqlServerGuardedSqlTestContract.CountStateDeclarations(body));
-        Assert.Single(commands,
+        Assert.Single(
+            commands,
             candidate => SqlServerGuardedSqlTestContract.IsOperationGuard(
                 candidate.CommandText));
 
         Assert.DoesNotContain("CREATE TABLE #doka_sm_identifiers_", body, StringComparison.Ordinal);
         Assert.NotEmpty(preambles);
-        Assert.All(preambles,
-            preamble => Assert.False(SqlServerGuardedSqlTestContract.IsOperationGuard(
-                preamble.CommandText)));
+        Assert.All(
+            preambles,
+            preamble => Assert.False(
+                SqlServerGuardedSqlTestContract.IsOperationGuard(
+                    preamble.CommandText)));
 
-        Assert.All(inventory,
-            preamble => Assert.Equal(0,
+        Assert.All(
+            inventory,
+            preamble => Assert.Equal(
+                0,
                 SqlServerGuardedSqlTestContract.CountStateDeclarations(
                     SqlServerGuardedSqlTestContract.DecodeScope(preamble.CommandText))));
 
         if (table.Contains("DECLARE @doka_state", StringComparison.Ordinal))
         {
-            Assert.Contains(inventory,
+            Assert.Contains(
+                inventory,
                 preamble => preamble.CommandText.Contains(
                     "DECLARE @doka_state",
                     StringComparison.Ordinal));
         }
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

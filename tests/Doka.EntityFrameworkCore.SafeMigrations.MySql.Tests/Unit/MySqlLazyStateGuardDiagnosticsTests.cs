@@ -57,7 +57,8 @@ public sealed class MySqlLazyStateGuardDiagnosticsTests
         Assert.Contains("SELECT 1, CASE", submission.Sql, StringComparison.Ordinal);
         Assert.DoesNotContain("SELECT 0, CASE", submission.Sql, StringComparison.Ordinal);
         Assert.Contains("ELSE NULL END, CASE WHEN NOT COALESCE", submission.Sql, StringComparison.Ordinal);
-        Assert.Equal(code,
+        Assert.Equal(
+            code,
             Assert.Single(submission.Parameters)
                 .Value);
 

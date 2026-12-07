@@ -374,8 +374,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
 
     /// <summary>Rejects malformed transport evidence without exposing physical names or data.</summary>
     /// <returns>The privacy-safe protocol exception.</returns>
-    private static InvalidOperationException InvalidColumnDependencyResult()
-        => new("The MySQL column dependency query returned malformed or incomplete evidence.");
+    private static InvalidOperationException InvalidColumnDependencyResult() => new(
+        "The MySQL column dependency query returned malformed or incomplete evidence.");
 
     /// <summary>Adds one complete dependency fact under an immutable operation-reference lifetime.</summary>
     /// <param name="operation">The original source-bound consumer.</param>

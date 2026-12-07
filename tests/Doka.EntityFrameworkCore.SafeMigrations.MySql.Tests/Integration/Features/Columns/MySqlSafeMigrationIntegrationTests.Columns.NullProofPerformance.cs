@@ -47,9 +47,10 @@ public sealed class MySqlColumnsNullProofPerformanceIntegrationTests : MySqlSafe
                 new ExpectedColumnDefinition("Value", typeof(int), isNullable: false, storeType: "int")),
             SafeMigrationPolicy.RepairIfSafe);
 
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         var payloads = DecodeNullProofMeasurementPayloads(command.CommandText);
         var proofSql = Assert.Single(

@@ -74,11 +74,13 @@ public sealed class MySqlColumnsRequiredDefaultsIntegrationTests : MySqlSafeMigr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(preflight.Assessments)
                 .Action);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(rerun.Assessments)
                 .Action);
 
@@ -404,7 +406,8 @@ public sealed class MySqlColumnsRequiredDefaultsIntegrationTests : MySqlSafeMigr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 

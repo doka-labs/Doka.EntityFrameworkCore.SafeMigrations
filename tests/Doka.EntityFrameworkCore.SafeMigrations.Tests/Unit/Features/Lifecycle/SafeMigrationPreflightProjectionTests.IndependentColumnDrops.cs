@@ -837,7 +837,6 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             ISafeMigrationProjectedKeyAnalyzer
     {
         private readonly bool _certifiesDrop;
-        private readonly bool _validatesKey;
 
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="certifiesDrop">The supplied certifies drop for this fixture.</param>
@@ -848,7 +847,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         )
         {
             _certifiesDrop = certifiesDrop;
-            _validatesKey = validatesKey;
+            CanValidateAfterColumnDrops = validatesKey;
         }
 
         /// <summary>Gets native exact-column certificate queries.</summary>
@@ -901,7 +900,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         public bool PrimaryKeyUsesNameIndependentIdentity => true;
 
         /// <inheritdoc />
-        public bool CanValidateAfterColumnDrops => _validatesKey;
+        public bool CanValidateAfterColumnDrops { get; }
 
         /// <inheritdoc />
         public SafeMigrationProviderAnalysis ValidateProjectedPrimaryKey(

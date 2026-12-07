@@ -33,7 +33,8 @@ public sealed class MySqlOwnedTestServiceProviderTests
 
         // Assert
         Assert.All(roots, static root => Assert.NotNull(root));
-        Assert.Equal(profileCount,
+        Assert.Equal(
+            profileCount,
             roots
                 .Distinct(ReferenceEqualityComparer.Instance)
                 .Count());
@@ -71,10 +72,15 @@ public sealed class MySqlOwnedTestServiceProviderTests
         // Act
         if (asynchronous)
         {
+            // WHY: This explicit disposal is the tested act; the using fallback stays idempotent afterwards.
+            // ReSharper disable once DisposeOnUsingVariable
             await owned.DisposeAsync();
         }
         else
         {
+            // WHY: Synchronous disposal is this branch's tested act; the using fallback stays idempotent.
+            // ReSharper disable once DisposeOnUsingVariable
+            // ReSharper disable once MethodHasAsyncOverload
             owned.Dispose();
         }
 
@@ -123,7 +129,8 @@ public sealed class MySqlOwnedTestServiceProviderTests
 
         // Assert
         Assert.All(roots, static root => Assert.NotNull(root));
-        Assert.Equal(profileCount,
+        Assert.Equal(
+            profileCount,
             roots
                 .Distinct(ReferenceEqualityComparer.Instance)
                 .Count());
@@ -148,6 +155,8 @@ public sealed class MySqlOwnedTestServiceProviderTests
             "Server=127.0.0.1;Port=1;Database=owned_profile;User ID=test",
             version);
 
+        // WHY: This sibling deliberately exercises synchronous cleanup alongside either owner path.
+        // ReSharper disable once UseAwaitUsing
         using var sibling = new GeneratedFacetPendingDropDbContext(
             "Server=127.0.0.1;Port=1;Database=sibling_profile;User ID=test",
             version);
@@ -167,10 +176,15 @@ public sealed class MySqlOwnedTestServiceProviderTests
         // Act
         if (asynchronous)
         {
+            // WHY: This explicit disposal is the tested act; the using fallback stays idempotent afterwards.
+            // ReSharper disable once DisposeOnUsingVariable
             await owned.DisposeAsync();
         }
         else
         {
+            // WHY: Synchronous disposal is this branch's tested act; the using fallback stays idempotent.
+            // ReSharper disable once DisposeOnUsingVariable
+            // ReSharper disable once MethodHasAsyncOverload
             owned.Dispose();
         }
 
@@ -195,8 +209,8 @@ public sealed class MySqlOwnedTestServiceProviderTests
         IServiceProvider? root = null;
 
         // WHY: A throw-only lambda can bind to xUnit's async overload. This
-        // explicitly synchronous setup exercises the owner's synchronous fallback.
-        var failDuringSetup = () =>
+        // void local function exercises the owner's synchronous fallback.
+        void FailDuringSetup()
         {
             using var owned = new GeneratedFacetPendingDropDbContext(
                 "Server=127.0.0.1;Port=1;Database=owned_profile;User ID=test",
@@ -207,10 +221,10 @@ public sealed class MySqlOwnedTestServiceProviderTests
                 .FindExtension<CoreOptionsExtension>()!.InternalServiceProvider;
 
             throw expected;
-        };
+        }
 
         // Act
-        var failure = Record.Exception(failDuringSetup);
+        var failure = Record.Exception(FailDuringSetup);
         var disposalFailure = Record.Exception(() => root!.GetService(typeof(IMigrationsSqlGenerator)));
 
         // Assert
@@ -239,19 +253,21 @@ public sealed class MySqlOwnedTestServiceProviderTests
             .ToArray();
 
         // Act
-        var roots = await Task.WhenAll(versions.Select(version => Task.Run(() =>
-        {
-            using var context = CreateSpecializedContext(pendingKey, version);
-            _ = context.Model;
+        var roots = await Task.WhenAll(
+            versions.Select(version => Task.Run(() =>
+            {
+                using var context = CreateSpecializedContext(pendingKey, version);
+                _ = context.Model;
 
-            return context
-                .GetService<IDbContextOptions>()
-                .FindExtension<CoreOptionsExtension>()!.InternalServiceProvider;
-        })));
+                return context
+                    .GetService<IDbContextOptions>()
+                    .FindExtension<CoreOptionsExtension>()!.InternalServiceProvider;
+            })));
 
         // Assert
         Assert.All(roots, static root => Assert.NotNull(root));
-        Assert.Equal(profileCount,
+        Assert.Equal(
+            profileCount,
             roots
                 .Distinct(ReferenceEqualityComparer.Instance)
                 .Count());
@@ -291,10 +307,15 @@ public sealed class MySqlOwnedTestServiceProviderTests
         // Act
         if (asynchronous)
         {
+            // WHY: This explicit disposal is the tested act; the using fallback stays idempotent afterwards.
+            // ReSharper disable once DisposeOnUsingVariable
             await owned.DisposeAsync();
         }
         else
         {
+            // WHY: Synchronous disposal is this branch's tested act; the using fallback stays idempotent.
+            // ReSharper disable once DisposeOnUsingVariable
+            // ReSharper disable once MethodHasAsyncOverload
             owned.Dispose();
         }
 
@@ -313,11 +334,13 @@ public sealed class MySqlOwnedTestServiceProviderTests
     public void NoHandlerProfilePreservesTheExpectedGenerationFailure()
     {
         // Arrange
-        using var context = CreateSpecializedContext(pendingKey: false,
+        using var context = CreateSpecializedContext(
+            pendingKey: false,
             MySqlServerVersion.MariaDb(new Version(11, 8, 8)));
 
         var operations = new MigrationBuilder(context.Database.ProviderName!);
-        operations.CreateTableIfNotExists("must_not_exist",
+        operations.CreateTableIfNotExists(
+            "must_not_exist",
             table => new
             {
                 Id = table.Column<int>(type: "int", nullable: false),
@@ -326,10 +349,13 @@ public sealed class MySqlOwnedTestServiceProviderTests
         var generator = context.GetService<IMigrationsSqlGenerator>();
 
         // Act
+        // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+        // ReSharper disable once AccessToDisposedClosure
         var failure = Record.Exception(() => generator.Generate(operations.Operations, context.Model));
 
         // Assert
-        Assert.Equal(MySqlMigrationHandlerFailureCode.UnknownOperationType,
+        Assert.Equal(
+            MySqlMigrationHandlerFailureCode.UnknownOperationType,
             Assert.IsType<MySqlMigrationOperationHandlerException>(failure)
                 .FailureCode);
     }

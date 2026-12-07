@@ -22,7 +22,10 @@ internal static class SqlServerAttentionTestOperation
 
         // WHY: Record observes the actual task to completion; it does not apply
         // an observer timeout that could leave the command using disposed owners.
-        var observedExecution = Record.ExceptionAsync(() => execution);
+        var observedExecution = Record
+            .ExceptionAsync(() => execution)
+            .AsTask();
+
         Task<Exception?>? observedCancellation = null;
         Exception? primaryFailure = null;
         try
@@ -37,7 +40,10 @@ internal static class SqlServerAttentionTestOperation
                 return waitUntilReady(observationCancellationToken);
             });
 
-            observedCancellation = Record.ExceptionAsync(cancellationSource.CancelAsync);
+            observedCancellation = Record
+                .ExceptionAsync(cancellationSource.CancelAsync)
+                .AsTask();
+
             var executionFailure = await observedExecution;
             var cancellationFailure = await observedCancellation;
 

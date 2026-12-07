@@ -10,7 +10,8 @@ if (args is ["--live-catalog", .. var catalogArgs])
 
 if (args is ["--live-runtime", .. var runtimeArgs])
 {
-    return BenchmarkProgram.Run(runtimeArgs,
+    return BenchmarkProgram.Run(
+        runtimeArgs,
         typeof(MySqlLiveRuntimeBenchmarks),
         typeof(MySqlLiveRuntimeGenerationBenchmarks));
 }

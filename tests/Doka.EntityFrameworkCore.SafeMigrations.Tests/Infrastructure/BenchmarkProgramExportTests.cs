@@ -58,6 +58,8 @@ public sealed class BenchmarkProgramExportTests
         evidence.WriteExport(json);
 
         // Act
+        // WHY: Record.Exception completes this callback before the using scope of evidence ends.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => BenchmarkProgram.ValidateExport(evidence.ReportPath, expectedCases));
 
         // Assert
@@ -79,6 +81,8 @@ public sealed class BenchmarkProgramExportTests
         evidence.WriteExport(json);
 
         // Act
+        // WHY: Record.Exception completes this callback before the using scope of evidence ends.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => BenchmarkProgram.ValidateExport(evidence.ReportPath, 1));
 
         // Assert
@@ -100,6 +104,8 @@ public sealed class BenchmarkProgramExportTests
         evidence.WriteExport(json);
 
         // Act
+        // WHY: Record.Exception completes this callback before the using scope of evidence ends.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => BenchmarkProgram.ValidateExport(evidence.ReportPath, 1));
 
         // Assert
@@ -121,6 +127,8 @@ public sealed class BenchmarkProgramExportTests
         evidence.WriteExport(json);
 
         // Act
+        // WHY: Record.Exception completes this callback before the using scope of evidence ends.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => BenchmarkProgram.ValidateExport(evidence.ReportPath, 1));
 
         // Assert
@@ -142,6 +150,8 @@ public sealed class BenchmarkProgramExportTests
             """);
 
         // Act
+        // WHY: Record.Exception completes this callback before the using scope of evidence ends.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => BenchmarkProgram.ValidateExport(evidence.ReportPath, 2));
 
         // Assert
@@ -156,6 +166,8 @@ public sealed class BenchmarkProgramExportTests
         using var evidence = new BenchmarkProgramTestEvidence();
 
         // Act
+        // WHY: Record.Exception completes this callback before the using scope of evidence ends.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => BenchmarkProgram.ValidateExport(evidence.ReportPath, 1));
 
         // Assert
@@ -170,6 +182,8 @@ public sealed class BenchmarkProgramExportTests
         using var evidence = new BenchmarkProgramTestEvidence();
 
         // Act
+        // WHY: Record.Exception completes this callback before the using scope of evidence ends.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => BenchmarkProgram.ValidateExport(evidence.DirectoryPath, 1));
 
         // Assert
@@ -189,6 +203,8 @@ public sealed class BenchmarkProgramExportTests
         using var evidence = new BenchmarkProgramTestEvidence();
 
         // Act
+        // WHY: Record.Exception completes this callback before the using scope of evidence ends.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => BenchmarkProgram.ValidateExport(evidence.ReportPath, expectedCases));
 
         // Assert

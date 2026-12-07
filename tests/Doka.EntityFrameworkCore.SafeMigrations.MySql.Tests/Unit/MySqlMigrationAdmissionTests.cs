@@ -62,7 +62,8 @@ public sealed class MySqlMigrationAdmissionTests
             CancellationToken.None));
 
         // Assert
-        Assert.Equal("The migrator completed without entering its target DDL.",
+        Assert.Equal(
+            "The migrator completed without entering its target DDL.",
             Assert.IsType<InvalidOperationException>(failure)
                 .Message);
 

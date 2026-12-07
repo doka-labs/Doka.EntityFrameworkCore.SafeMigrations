@@ -68,7 +68,8 @@ public sealed class SqlServerAttentionTestOperationTests
         // Assert
         Assert.True(retainedBeforeCompletion);
         Assert.Equal(0, observerCalls);
-        Assert.Equal(observerCancellation.Token,
+        Assert.Equal(
+            observerCancellation.Token,
             Assert.IsType<OperationCanceledException>(result.ReadinessFailure)
                 .CancellationToken);
 
@@ -101,9 +102,11 @@ public sealed class SqlServerAttentionTestOperationTests
         // Assert
         Assert.Null(result.ReadinessFailure);
         Assert.Same(executionFailure, result.ExecutionFailure);
-        Assert.Same(callbackFailure,
-            Assert.Single(Assert.IsType<AggregateException>(result.CancellationFailure)
-                .InnerExceptions));
+        Assert.Same(
+            callbackFailure,
+            Assert.Single(
+                Assert.IsType<AggregateException>(result.CancellationFailure)
+                    .InnerExceptions));
     }
 
     /// <summary>The actual cancellation request must complete even when command completion came first.</summary>
@@ -121,6 +124,8 @@ public sealed class SqlServerAttentionTestOperationTests
             // WHY: Cancellation callbacks are synchronous framework hooks.
             // This explicit gate, not a sleep or deadline, controls their lifetime.
             // ReSharper disable once MethodSupportsCancellation
+            // WHY: The registration declared after this gate is disposed first and waits for a running callback.
+            // ReSharper disable once AccessToDisposedClosure
             releaseCallback.Wait();
         });
 
@@ -195,6 +200,9 @@ public sealed class SqlServerAttentionTestOperationTests
         // Arrange
         using var cancellation = new CancellationTokenSource();
         var execution = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        // WHY: The registration declared after this source is disposed first and waits for a running callback.
+        // ReSharper disable once AccessToDisposedClosure
         await using var registration = cancellation.Token.Register(() => execution.SetCanceled(cancellation.Token));
 
         // Act
@@ -205,7 +213,8 @@ public sealed class SqlServerAttentionTestOperationTests
             CancellationToken.None));
 
         // Assert
-        Assert.Equal("waitUntilReady",
+        Assert.Equal(
+            "waitUntilReady",
             Assert.IsType<ArgumentNullException>(failure)
                 .ParamName);
 
@@ -254,7 +263,8 @@ public sealed class SqlServerAttentionTestOperationTests
             .InnerExceptions;
 
         Assert.Equal(2, failures.Count);
-        Assert.Equal("waitUntilReady",
+        Assert.Equal(
+            "waitUntilReady",
             Assert.IsType<ArgumentNullException>(failures[0])
                 .ParamName);
 
@@ -305,17 +315,20 @@ public sealed class SqlServerAttentionTestOperationTests
         }
         else if (completion == "cancellation")
         {
-            Assert.Equal(producerCancellation.Token,
+            Assert.Equal(
+                producerCancellation.Token,
                 Assert.IsType<OperationCanceledException>(result.ReadinessFailure, exactMatch: false)
                     .CancellationToken);
 
-            Assert.Equal(producerCancellation.Token,
+            Assert.Equal(
+                producerCancellation.Token,
                 Assert.IsType<OperationCanceledException>(result.ExecutionFailure, exactMatch: false)
                     .CancellationToken);
         }
         else
         {
-            Assert.Contains("completed before the readiness marker",
+            Assert.Contains(
+                "completed before the readiness marker",
                 Assert.IsType<InvalidOperationException>(result.ReadinessFailure)
                     .Message,
                 StringComparison.Ordinal);

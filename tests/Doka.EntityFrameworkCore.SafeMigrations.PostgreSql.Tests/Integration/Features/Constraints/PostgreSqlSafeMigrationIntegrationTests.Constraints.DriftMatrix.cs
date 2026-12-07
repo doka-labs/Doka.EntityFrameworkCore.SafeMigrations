@@ -1091,7 +1091,8 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
                 : SafeMigrationReportStatus.Blocked,
             report.Status);
 
-        Assert.Equal(expectedState,
+        Assert.Equal(
+            expectedState,
             Assert.Single(report.Assessments)
                 .ObservedState);
 

@@ -177,12 +177,14 @@ public sealed class SqlServerIndexDropColumnTransitionIntegrationTests : SqlServ
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.True(report
-            .Assessments[1]
-            .Action
-            ?.RejectsExecution());
+        Assert.True(
+            report
+                .Assessments[1]
+                .Action
+                ?.RejectsExecution());
 
-        Assert.Contains("doka_sm_",
+        Assert.Contains(
+            "doka_sm_",
             Assert.IsType<SqlException>(failure)
                 .Message,
             StringComparison.Ordinal);

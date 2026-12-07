@@ -281,16 +281,18 @@ public sealed partial class SqliteSafeMigrationProjectedForeignKeyNewOwnerIntegr
                 break;
             case "drop_recreate":
                 builder.DropTableIfExists("constraint_children");
-                builder.Operations.Add(CreateProjectedForeignKeyNewOwnerBuilder(context, strict: true)
-                    .Operations[0]);
+                builder.Operations.Add(
+                    CreateProjectedForeignKeyNewOwnerBuilder(context, strict: true)
+                        .Operations[0]);
 
                 break;
             case "rename":
                 builder.RenameTableIfExists("constraint_children", newName: "renamed_children");
                 break;
             case "repeated":
-                builder.Operations.Add(CreateProjectedForeignKeyNewOwnerBuilder(context, strict: true)
-                    .Operations[0]);
+                builder.Operations.Add(
+                    CreateProjectedForeignKeyNewOwnerBuilder(context, strict: true)
+                        .Operations[0]);
 
                 break;
             default:

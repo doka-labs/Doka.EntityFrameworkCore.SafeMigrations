@@ -247,12 +247,14 @@ public sealed class SqlServerModelManagedDataSqlTests
         }
 
         Assert.StartsWith("(CONVERT(varchar(max), ", expression, StringComparison.Ordinal);
-        Assert.Equal(count,
+        Assert.Equal(
+            count,
             expression.Split("COUNT_BIG(*)")
                 .Length
             - 1);
 
-        Assert.Equal(count - 1,
+        Assert.Equal(
+            count - 1,
             expression.Split(" + ',' + ")
                 .Length
             - 1);
@@ -406,8 +408,14 @@ public sealed class SqlServerModelManagedDataSqlTests
         // Act
         var plan = catalog.Build(operation);
         var generationFailure = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([operation], context.Model));
 
         var mutationFailure = Record.Exception(() => catalog.BuildModelManagedDataMutationSql(intent));

@@ -94,6 +94,7 @@ internal sealed class SqliteGeneratedTableContractContext : DbContext
 /// <summary>Executes the same typed helper shape emitted for a fresh safe generated table.</summary>
 [DbContext(typeof(SqliteGeneratedTableContractContext))]
 [Migration(MigrationIdentifier)]
+
 // WHY: EF migration discovery constructs this fixture from its attributed migration identity.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public sealed class SqliteGeneratedTableContractMigration : Migration
@@ -136,6 +137,7 @@ public sealed class SqliteGeneratedTableContractMigration : Migration
 /// <summary>Proves that generated NULL rejection rolls back DDL and does not advance migration history.</summary>
 [DbContext(typeof(SqliteGeneratedTableContractContext))]
 [Migration(MigrationIdentifier)]
+
 // WHY: EF migration discovery constructs this fixture from its attributed migration identity.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public sealed class SqliteGeneratedNullRejectionMigration : Migration

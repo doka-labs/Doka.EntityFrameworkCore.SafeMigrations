@@ -21,7 +21,9 @@ public sealed class SqlServerGeneratorSafetyTests
         var baseline = context.GetService<RecordingBaselineGenerator>();
         var predicate = SafeMigrationSql.IsNull(SafeMigrationSql.Identifier("Value"));
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureTable(new ExpectedTableDefinition("scalar_roots",
+        builder.EnsureTable(
+            new ExpectedTableDefinition(
+                "scalar_roots",
                 [
                     new ExpectedColumnDefinition("Value", typeof(int), true, "int"),
                     new ExpectedColumnDefinition("Result", typeof(bool), true, "bit", computedExpression: predicate),
@@ -37,17 +39,20 @@ public sealed class SqlServerGeneratorSafetyTests
             .Generate(builder.Operations, context.Model);
 
         // Assert
-        var table = Assert.Single(baseline
-            .Calls
-            .SelectMany(static operations => operations)
-            .OfType<CreateTableOperation>());
+        var table = Assert.Single(
+            baseline
+                .Calls
+                .SelectMany(static operations => operations)
+                .OfType<CreateTableOperation>());
 
-        Assert.Equal("CASE WHEN ([Value] IS NULL) THEN CAST(1 AS bit) WHEN NOT ([Value] IS NULL) "
+        Assert.Equal(
+            "CASE WHEN ([Value] IS NULL) THEN CAST(1 AS bit) WHEN NOT ([Value] IS NULL) "
             + "THEN CAST(0 AS bit) ELSE NULL END",
             table.Columns.Single(column => column.Name == "Result")
                 .ComputedColumnSql);
 
-        Assert.Equal("([Value] IS NULL)",
+        Assert.Equal(
+            "([Value] IS NULL)",
             Assert.Single(table.CheckConstraints)
                 .Sql);
     }
@@ -197,8 +202,14 @@ public sealed class SqlServerGeneratorSafetyTests
 
         // Act
         var exception = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate(builder.Operations, context.Model));
 
         // Assert
@@ -231,8 +242,14 @@ public sealed class SqlServerGeneratorSafetyTests
 
         // Act
         var exception = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate(builder.Operations, context.Model));
 
         // Assert
@@ -288,7 +305,8 @@ public sealed class SqlServerGeneratorSafetyTests
 
         // Assert
         Assert.IsNotType<SqlServerSafeMigrationsSqlGenerator>(generator);
-        Assert.Contains("SELECT 7;",
+        Assert.Contains(
+            "SELECT 7;",
             Assert.Single(commands)
                 .CommandText,
             StringComparison.Ordinal);
@@ -335,8 +353,14 @@ public sealed class SqlServerGeneratorSafetyTests
 
         // Act
         var exception = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate(builder.Operations, context.Model));
 
         // Assert
@@ -370,8 +394,14 @@ public sealed class SqlServerGeneratorSafetyTests
 
         // Act
         var exception = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate(builder.Operations, context.Model));
 
         // Assert
@@ -398,8 +428,12 @@ public sealed class SqlServerGeneratorSafetyTests
 
         using var context = new SafeMigrationDbContext(options.Options);
         var baseline = context.GetService<RecordingBaselineGenerator>();
-        var table = new CreateTableOperation { Name = "temporal_orders" };
-        table["SqlServer:IsTemporal"] = true;
+        var table = new CreateTableOperation
+        {
+            Name = "temporal_orders",
+            ["SqlServer:IsTemporal"] = true,
+        };
+
         var column = new AddColumnOperation
         {
             Name = "Subject",
@@ -437,8 +471,12 @@ public sealed class SqlServerGeneratorSafetyTests
 
         using var context = new SafeMigrationDbContext(options.Options);
         var baseline = context.GetService<RecordingBaselineGenerator>();
-        var table = new CreateTableOperation { Name = "temporal_orders" };
-        table["SqlServer:IsTemporal"] = true;
+        var table = new CreateTableOperation
+        {
+            Name = "temporal_orders",
+            ["SqlServer:IsTemporal"] = true,
+        };
+
         var safeBuilder = new MigrationBuilder(context.Database.ProviderName!);
         safeBuilder.DropTableIfExists("obsolete_orders");
         var column = new AddColumnOperation
@@ -452,10 +490,16 @@ public sealed class SqlServerGeneratorSafetyTests
 
         // Act
         var exception = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
                 .Generate(
                     [table, safeBuilder.Operations[0], column],
+
+                    // WHY: Record.Exception completes this callback before the using scope of context ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context.Model));
 
         // Assert
@@ -597,7 +641,9 @@ public sealed class SqlServerGeneratorSafetyTests
 
         // Act
         var failure = asynchronous
-            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(connection))
+            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(
+                connection,
+                cancellationToken: TestContext.Current.CancellationToken))
             : Record.Exception(() =>
             {
                 command.ExecuteNonQuery(connection);

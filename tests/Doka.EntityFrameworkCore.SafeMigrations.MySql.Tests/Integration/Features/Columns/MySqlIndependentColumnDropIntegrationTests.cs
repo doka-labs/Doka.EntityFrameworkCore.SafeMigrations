@@ -153,7 +153,8 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests : MySqlSa
         }
         else
         {
-            Assert.Equal(1674,
+            Assert.Equal(
+                1674,
                 Assert.IsType<MySqlException>(failure)
                     .Number);
         }
@@ -503,7 +504,8 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests : MySqlSa
 
         await using var context = CreateContext(connectionString);
         var operations = ReplacementOperations(newIdentifier: true);
-        await ExecuteOperationsAsync(context,
+        await ExecuteOperationsAsync(
+            context,
             operations
                 .Take(appliedCount)
 
@@ -759,7 +761,8 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests : MySqlSa
                 CancellationToken.None);
 
         report.ThrowIfBlocked();
-        await ExecuteOperationsAsync(context,
+        await ExecuteOperationsAsync(
+            context,
             operations
                 .Take(3)
 
@@ -810,7 +813,8 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests : MySqlSa
         }
         else
         {
-            Assert.Equal("doka_sm_data_blocked",
+            Assert.Equal(
+                "doka_sm_data_blocked",
                 Assert.IsType<SafeMigrationExecutionException>(failure)
                     .GuardCode);
         }

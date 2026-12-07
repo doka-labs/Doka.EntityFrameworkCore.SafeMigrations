@@ -1,23 +1,28 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <AssemblyName>Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Benchmarks</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Benchmarks</RootNamespace>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Compile Include="..\..\tests\Shared\CatalogStatementTestConnection.cs"
+  <ItemGroup Label="Linked sources">
+    <Compile Include="..\..\tests\Shared\Database\CatalogStatementTestConnection.cs"
              Link="Infrastructure\CatalogStatementTestConnection.cs" />
     <Compile Include="..\Doka.EntityFrameworkCore.SafeMigrations.Benchmarks\Features\Columns\ColumnBenchmarkWorkload.cs"
              Link="Features\Columns\ColumnBenchmarkWorkload.cs" />
     <Compile Include="..\Doka.EntityFrameworkCore.SafeMigrations.Benchmarks\Features\ModelManagedData\ModelManagedDataBenchmarkWorkload.cs"
              Link="Features\ModelManagedData\ModelManagedDataBenchmarkWorkload.cs" />
+  </ItemGroup>
+
+  <ItemGroup Label="Project references">
     <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations\Doka.EntityFrameworkCore.SafeMigrations.csproj" />
     <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations.PostgreSql\Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
+  <ItemGroup Label="Linked sources">
     <Compile Update="PostgreSqlLiveColumnAttributionBenchmarks.*.cs">
       <DependentUpon>PostgreSqlLiveColumnAttributionBenchmarks.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

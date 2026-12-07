@@ -27,11 +27,13 @@ public sealed class PostgreSqlStateEvaluationGuardEvidenceTests
         // Assert
         Assert.Equal(SafeMigrationObservedState.Unsupported, states[0]);
         Assert.Null(states[1]);
-        Assert.Equal("captured_sql_identifier",
+        Assert.Equal(
+            "captured_sql_identifier",
             Assert.Single(reasons!)
                 .Value);
 
-        Assert.Equal(0,
+        Assert.Equal(
+            0,
             Assert.Single(reasons!)
                 .Key);
 

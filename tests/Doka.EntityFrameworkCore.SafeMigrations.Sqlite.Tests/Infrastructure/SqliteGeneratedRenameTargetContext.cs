@@ -71,6 +71,7 @@ internal sealed class SqliteGeneratedRenameTargetContext<TShape> : DbContext
 }
 
 /// <summary>Identifies the native target model before the accepted column rename.</summary>
+
 // WHY: The generic EF context uses this type as an independent model-cache identity.
 // ReSharper disable once ClassNeverInstantiated.Global
 internal sealed class SqliteGeneratedOriginalShape;

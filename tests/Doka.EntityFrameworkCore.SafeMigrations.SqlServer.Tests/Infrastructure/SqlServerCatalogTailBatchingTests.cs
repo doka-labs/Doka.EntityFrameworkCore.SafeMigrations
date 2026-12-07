@@ -24,6 +24,7 @@ public sealed class SqlServerCatalogTailBatchingTests
         // Arrange
         await using var context = new SafeMigrationDbContext(
             "Server=localhost;Database=catalog;Integrated Security=true;");
+
         var analyzer = Analyzer(context);
         await using var connection = new CatalogStatementTestConnection(
             false,
@@ -144,6 +145,7 @@ public sealed class SqlServerCatalogTailBatchingTests
         // Arrange
         await using var context = new SafeMigrationDbContext(
             "Server=localhost;Database=catalog;Integrated Security=true;");
+
         var analyzer = Analyzer(context);
         await using var connection = new CatalogStatementTestConnection(native, MetadataResults);
         await using var transaction = await connection.BeginTransactionAsync(CancellationToken.None);
@@ -178,11 +180,13 @@ public sealed class SqlServerCatalogTailBatchingTests
                         statement.Parameters)
                     .Rows.Count));
 
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             MetadataResults(connection.Submissions[8].Sql, [])
                 .Rows.Count);
 
-        Assert.Equal(257,
+        Assert.Equal(
+            257,
             MetadataResults(connection.Submissions[9].Sql, [])
                 .Rows.Count);
 
@@ -283,6 +287,7 @@ public sealed class SqlServerCatalogTailBatchingTests
         // Arrange
         await using var context = new SafeMigrationDbContext(
             "Server=localhost;Database=catalog;Integrated Security=true;");
+
         var analyzer = Analyzer(context);
         await using var connection = new CatalogStatementTestConnection(native, MetadataResults);
 
@@ -296,7 +301,8 @@ public sealed class SqlServerCatalogTailBatchingTests
             : [];
 
         Assert.Equal(expectedCounts, connection.BatchCounts);
-        Assert.Equal(513,
+        Assert.Equal(
+            513,
             Snapshot(analyzer, false)
                 .Count);
 
@@ -305,7 +311,8 @@ public sealed class SqlServerCatalogTailBatchingTests
 
         Assert.Equal(512, fullBindings.Rows.Count);
         Assert.Single(tailBindings.Rows.Cast<DataRow>());
-        Assert.Equal("tail_0512",
+        Assert.Equal(
+            "tail_0512",
             tailBindings
                 .Rows[0][1]);
 
@@ -334,6 +341,7 @@ public sealed class SqlServerCatalogTailBatchingTests
         // Arrange
         await using var context = new SafeMigrationDbContext(
             "Server=localhost;Database=catalog;Integrated Security=true;");
+
         var analyzer = Analyzer(context);
         await using var connection = new CatalogStatementTestConnection(
             native,
@@ -390,6 +398,7 @@ public sealed class SqlServerCatalogTailBatchingTests
         // Arrange
         await using var context = new SafeMigrationDbContext(
             "Server=localhost;Database=catalog;Integrated Security=true;");
+
         var analyzer = Analyzer(context);
         await using var connection = new CatalogStatementTestConnection(true, MetadataResults)
         {
@@ -425,6 +434,7 @@ public sealed class SqlServerCatalogTailBatchingTests
         // Arrange
         await using var context = new SafeMigrationDbContext(
             "Server=localhost;Database=catalog;Integrated Security=true;");
+
         var analyzer = Analyzer(context);
         using var cancellation = new CancellationTokenSource();
         var reads = 0;
@@ -434,6 +444,8 @@ public sealed class SqlServerCatalogTailBatchingTests
             {
                 if (++reads == 2)
                 {
+                    // WHY: This connection, declared later, is disposed first; its hook runs only in awaited reads.
+                    // ReSharper disable once AccessToDisposedClosure
                     cancellation.Cancel();
                 }
             },
@@ -472,6 +484,7 @@ public sealed class SqlServerCatalogTailBatchingTests
         // Arrange
         await using var context = new SafeMigrationDbContext(
             "Server=localhost;Database=catalog;Integrated Security=true;");
+
         var analyzer = Analyzer(context);
         using var cancellation = new CancellationTokenSource();
         await using var connection = new CatalogStatementTestConnection(native, InventoryResults)
@@ -573,9 +586,11 @@ public sealed class SqlServerCatalogTailBatchingTests
                         "ix_id",
                         $"tail_{index:D4}",
                         [new ExpectedIndexKeyDefinition("id")]))
-                : new EnsureColumnIntent($"tail_{index:D4}",
+                : new EnsureColumnIntent(
+                    $"tail_{index:D4}",
                     new ExpectedColumnDefinition("id", typeof(int), true, "int")),
             SafeMigrationPolicy.ThrowIfDifferent))
+
         // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
         // ReSharper disable once UseCollectionExpression
         .ToArray();

@@ -69,16 +69,19 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
                 CancellationToken.None);
 
         // Assert
-        Assert.Equal(1064,
+        Assert.Equal(
+            1064,
             Assert.IsType<MySqlException>(nativeFailure)
                 .Number);
 
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
-        Assert.Equal("captured_expression_cast_target_unverified",
+        Assert.Equal(
+            "captured_expression_cast_target_unverified",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
     }

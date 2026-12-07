@@ -408,7 +408,8 @@ public sealed class SqliteSafeMigrationSparseProjectionLifecycleIntegrationTests
         Assert.Equal(SafeMigrationAction.Apply, report.Assessments[1].Action);
         Assert.DoesNotContain("Source", snapshot.Tables["projection_rename"].Columns.Keys);
         Assert.Contains("Target", snapshot.Tables["projection_rename"].Columns.Keys);
-        Assert.Equal("TEXT",
+        Assert.Equal(
+            "TEXT",
             snapshot
                 .Tables["projection_rename"]
                 .Columns["Target"].StoreType);

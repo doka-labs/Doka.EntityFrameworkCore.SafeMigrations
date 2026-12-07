@@ -8,7 +8,7 @@ public sealed partial class MySqlProofMarkerRenderingTests
     {
         var cases = new TheoryData<string, string>();
         foreach (var consumer in BinaryRenderCases()
-            .Select(static row => (string)row[0]!)
+            .Select(static row => row.Data.Item1)
             .Distinct(StringComparer.Ordinal))
         {
             cases.Add(consumer, BinaryMarker);

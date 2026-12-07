@@ -44,6 +44,9 @@ public sealed class MySqlDeclaredSourceSnapshotTraversalTests
         var declared = ambiguous
             ? columns
                 .Append(new ExpectedColumnDefinition(sourceName.ToUpperInvariant(), typeof(int), false, "int"))
+
+                // WHY: Keep explicit fluent materialization of the appended column list.
+                // ReSharper disable once UseCollectionExpression
                 .ToArray()
             : columns;
 

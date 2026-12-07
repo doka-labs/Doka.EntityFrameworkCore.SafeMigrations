@@ -175,7 +175,8 @@ public sealed class PostgreSqlModelManagedDataIntegrationTests : PostgreSqlSafeM
             : null;
 
         // Assert
-        Assert.Equal(expectedState,
+        Assert.Equal(
+            expectedState,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -310,7 +311,8 @@ public sealed class PostgreSqlModelManagedDataIntegrationTests : PostgreSqlSafeM
             Assert.Equal("projected_model_managed_data_state_unknown", preflight.Assessments[1].AnalysisCode);
         }
 
-        Assert.Equal(hasUnmatchedChild
+        Assert.Equal(
+            hasUnmatchedChild
                 ? 1
                 : 0,
             await ScalarIntAsync(
@@ -318,7 +320,8 @@ public sealed class PostgreSqlModelManagedDataIntegrationTests : PostgreSqlSafeM
                 $"SELECT COUNT(*) FROM model_roles WHERE id = {roleId};",
                 cancellationToken: CancellationToken.None));
 
-        Assert.Equal(hasUnmatchedChild
+        Assert.Equal(
+            hasUnmatchedChild
                 ? 2
                 : 0,
             await ScalarIntAsync(
@@ -430,12 +433,14 @@ public sealed class PostgreSqlModelManagedDataIntegrationTests : PostgreSqlSafeM
         // Assert
         Assert.IsType<PostgresException>(driftFailure);
         Assert.Equal(SafeMigrationReportStatus.Ready, ensurePreflight.Status);
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(ensurePreflight.Assessments)
                 .ObservedState);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, ensureReplay.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(ensureReplay.Assessments)
                 .Action);
 
@@ -453,7 +458,10 @@ public sealed class PostgreSqlModelManagedDataIntegrationTests : PostgreSqlSafeM
 
         Assert.Equal(SafeMigrationReportStatus.Blocked, driftPreflight.Status);
         Assert.Equal(SafeMigrationObservedState.Different, driftAssessment.ObservedState);
-        Assert.Equal("model_managed_row_content", Assert.Single(driftAssessment.Differences).Facet);
+        Assert.Equal(
+            "model_managed_row_content",
+            Assert.Single(driftAssessment.Differences)
+                .Facet);
 
         Assert.Equal(
             0,

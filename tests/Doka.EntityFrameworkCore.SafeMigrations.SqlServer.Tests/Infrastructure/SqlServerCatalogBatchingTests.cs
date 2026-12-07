@@ -62,7 +62,8 @@ public sealed class SqlServerCatalogBatchingTests
                 : statements,
             connection.CommandExecutions);
 
-        Assert.Equal(Enumerable
+        Assert.Equal(
+            Enumerable
                 .Range(0, count)
                 .Select(State),
             results.Select(analysis => analysis.ObservedState));
@@ -80,14 +81,14 @@ public sealed class SqlServerCatalogBatchingTests
     )
     {
         // Arrange
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
-        {
-            TransformOrdinals = ordinals => ordinals
-                .Reverse()
-                // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
-                // ReSharper disable once UseCollectionExpression
-                .ToArray(),
-        };
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+
+        connection.TransformOrdinals = ordinals => ordinals
+            .Reverse()
+
+            // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
+            // ReSharper disable once UseCollectionExpression
+            .ToArray();
 
         const int count = 257;
         const int width = SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement;
@@ -112,7 +113,8 @@ public sealed class SqlServerCatalogBatchingTests
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(Enumerable
+        Assert.Equal(
+            Enumerable
                 .Range(0, count)
                 .Select(State),
             results.Select(analysis => analysis.ObservedState));
@@ -440,7 +442,8 @@ public sealed class SqlServerCatalogBatchingTests
                 1,
                 4 * 1024 * 1024));
 
-        Assert.Equal(Enumerable
+        Assert.Equal(
+            Enumerable
                 .Range(0, 4)
                 .Select(State),
             results.Select(analysis => analysis.ObservedState));
@@ -496,16 +499,15 @@ public sealed class SqlServerCatalogBatchingTests
     )
     {
         // Arrange
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+
+        connection.TransformOrdinals = ordinals => corruption switch
         {
-            TransformOrdinals = ordinals => corruption switch
-            {
-                "duplicate" => [ordinals[0], ordinals[0]],
-                "missing" => [ordinals[0]],
-                "unexpected" => [99, ordinals[1]],
-                "extra" => [.. ordinals, 99],
-                _ => throw new ArgumentOutOfRangeException(nameof(corruption)),
-            },
+            "duplicate" => [ordinals[0], ordinals[0]],
+            "missing" => [ordinals[0]],
+            "unexpected" => [99, ordinals[1]],
+            "extra" => [.. ordinals, 99],
+            _ => throw new ArgumentOutOfRangeException(nameof(corruption)),
         };
 
         var results = new SafeMigrationProviderAnalysis[2];
@@ -554,10 +556,8 @@ public sealed class SqlServerCatalogBatchingTests
     )
     {
         // Arrange
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
-        {
-            TransformOrdinals = ordinals => [ordinals[1], ordinals[0]],
-        };
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+        connection.TransformOrdinals = ordinals => [ordinals[1], ordinals[0]];
 
         var results = new SafeMigrationProviderAnalysis[2];
         SqlServerSafeMigrationRuntimePlan?[] plans =
@@ -724,14 +724,15 @@ public sealed class SqlServerCatalogBatchingTests
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
-        {
-            TransformOrdinals = ordinals =>
-            {
-                cancellation.Cancel();
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
 
-                return ordinals;
-            },
+        connection.TransformOrdinals = ordinals =>
+        {
+            // WHY: This connection, declared later, is disposed first; its hook runs only in awaited reads.
+            // ReSharper disable once AccessToDisposedClosure
+            cancellation.Cancel();
+
+            return ordinals;
         };
 
         var results = new SafeMigrationProviderAnalysis[1];
@@ -773,7 +774,7 @@ public sealed class SqlServerCatalogBatchingTests
     {
         // Arrange
         await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
-        await using var transaction = await connection.BeginTransactionAsync();
+        await using var transaction = await connection.BeginTransactionAsync(TestContext.Current.CancellationToken);
         var plans = Enumerable
             .Range(0, 300)
             .Select(index => Plan(index % 2 == 0))
@@ -806,7 +807,7 @@ public sealed class SqlServerCatalogBatchingTests
     {
         // Arrange
         await using var connection = new SqlServerCatalogTestConnection();
-        var transaction = await connection.BeginTransactionAsync();
+        var transaction = await connection.BeginTransactionAsync(TestContext.Current.CancellationToken);
 
         // Act
         await transaction.DisposeAsync();
@@ -826,10 +827,11 @@ public sealed class SqlServerCatalogBatchingTests
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
-        {
-            AfterRowRead = _ => cancellation.Cancel(),
-        };
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+
+        // WHY: This connection, declared later, is disposed first; its hook runs only in awaited reads.
+        // ReSharper disable once AccessToDisposedClosure
+        connection.AfterRowRead = _ => cancellation.Cancel();
 
         var plans = Enumerable
             .Range(0, 257)
@@ -874,10 +876,8 @@ public sealed class SqlServerCatalogBatchingTests
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
-        await using var connection = new SqlServerCatalogTestConnection
-        {
-            AfterNextResult = () => cancellation.Cancel(),
-        };
+        await using var connection = new SqlServerCatalogTestConnection();
+        connection.AfterNextResult = cancellation.Cancel;
 
         const int width = SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement;
         var plans = Enumerable
@@ -914,17 +914,18 @@ public sealed class SqlServerCatalogBatchingTests
         // Arrange
         using var cancellation = new CancellationTokenSource();
         var deliveredStatements = 0;
-        await using var connection = new SqlServerCatalogTestConnection(false)
-        {
-            TransformOrdinals = ordinals =>
-            {
-                if (++deliveredStatements == 2)
-                {
-                    cancellation.Cancel();
-                }
+        await using var connection = new SqlServerCatalogTestConnection(false);
 
-                return ordinals;
-            },
+        connection.TransformOrdinals = ordinals =>
+        {
+            if (++deliveredStatements == 2)
+            {
+                // WHY: This connection, declared later, is disposed first; its hook runs only in awaited reads.
+                // ReSharper disable once AccessToDisposedClosure
+                cancellation.Cancel();
+            }
+
+            return ordinals;
         };
 
         var plans = Enumerable
@@ -1087,7 +1088,8 @@ public sealed class SqlServerCatalogBatchingTests
 
         // Assert
         Assert.Equal(plans.Length, connection.RowsRead);
-        Assert.Equal(Enumerable
+        Assert.Equal(
+            Enumerable
                 .Range(0, plans.Length)
                 .Select(State),
             results.Select(result => result.ObservedState));
@@ -1205,7 +1207,8 @@ public sealed class SqlServerCatalogBatchingTests
             "actual"),
     };
 
-    private static SafeMigrationProviderAnalysis Unsupported() => new(SafeMigrationObservedState.Unsupported,
+    private static SafeMigrationProviderAnalysis Unsupported() => new(
+        SafeMigrationObservedState.Unsupported,
         SafeMigrationRepairCapability.None,
         false,
         "test_unsupported");

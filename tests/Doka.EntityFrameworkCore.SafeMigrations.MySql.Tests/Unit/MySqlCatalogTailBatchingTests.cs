@@ -137,7 +137,8 @@ public sealed class MySqlCatalogTailBatchingTests
             : [];
 
         Assert.Equal(expectedCounts, connection.BatchCounts);
-        Assert.All(connection
+        Assert.All(
+            connection
                 .Submissions
                 .Skip(1)
                 .Take(8),
@@ -258,6 +259,8 @@ public sealed class MySqlCatalogTailBatchingTests
             {
                 if (++reads == 3)
                 {
+                    // WHY: BeforeRead runs only inside the awaited read below, before the token source is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     cancellation.Cancel();
                 }
             },
@@ -331,7 +334,8 @@ public sealed class MySqlCatalogTailBatchingTests
             : [];
 
         Assert.Equal(expectedCounts, connection.BatchCounts);
-        Assert.All(connection
+        Assert.All(
+            connection
                 .Submissions
                 .Skip(1)
                 .Take(8),
@@ -449,6 +453,8 @@ public sealed class MySqlCatalogTailBatchingTests
             {
                 if (++reads == 2)
                 {
+                    // WHY: BeforeRead runs only inside the awaited read below, before the token source is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     cancellation.Cancel();
                 }
             },

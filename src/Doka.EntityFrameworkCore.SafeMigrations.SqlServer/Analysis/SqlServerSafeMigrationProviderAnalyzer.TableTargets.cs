@@ -131,7 +131,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
     {
         // WHY: Cleanup owns both acquired resources independently of request cancellation.
         // A factory-only failure becomes primary, but cannot skip the later batch release.
-        Exception? factoryFailure = null;
+        var primaryFailure = captureFailure;
         try
         {
             await SafeMigrationAnalysisCleanup.DisposeAsync(
@@ -141,7 +141,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
         }
         catch (Exception exception)
         {
-            factoryFailure = exception;
+            primaryFailure ??= exception;
 
             throw;
         }
@@ -149,7 +149,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
         {
             await SafeMigrationAnalysisCleanup.DisposeAsync(
                 batch,
-                captureFailure ?? factoryFailure,
+                primaryFailure,
                 "SafeMigrations.AnalysisBatchDisposeException");
         }
     }

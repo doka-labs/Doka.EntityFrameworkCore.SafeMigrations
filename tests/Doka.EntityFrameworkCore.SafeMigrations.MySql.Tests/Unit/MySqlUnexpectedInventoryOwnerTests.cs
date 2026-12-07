@@ -53,7 +53,8 @@ public sealed class MySqlUnexpectedInventoryOwnerTests
 
         // Assert
         Assert.Same(definition, inventory["MissingItems"]);
-        Assert.Equal("MissingItems",
+        Assert.Equal(
+            "MissingItems",
             Assert.Single(inventory)
                 .Key);
     }
@@ -122,7 +123,7 @@ public sealed class MySqlUnexpectedInventoryOwnerTests
             ["MixedItems"] = Inventory("MixedItems"),
         };
 
-        Dictionary<string, string?> bindings = new(StringComparer.Ordinal);
+        var bindings = FrozenDictionary<string, string?>.Empty;
 
         // Act
         var exception = Record.Exception(() =>
@@ -137,8 +138,8 @@ public sealed class MySqlUnexpectedInventoryOwnerTests
     public void EmptyExpectedInventoryRemainsEmpty()
     {
         // Arrange
-        Dictionary<string, SafeMigrationExpectedTableInventory> expected = new(StringComparer.Ordinal);
-        Dictionary<string, string?> bindings = new(StringComparer.Ordinal);
+        var expected = FrozenDictionary<string, SafeMigrationExpectedTableInventory>.Empty;
+        var bindings = FrozenDictionary<string, string?>.Empty;
 
         // Act
         var inventory = MySqlSafeMigrationProviderAnalyzer.BindUnexpectedInventoryOwners(expected, bindings);

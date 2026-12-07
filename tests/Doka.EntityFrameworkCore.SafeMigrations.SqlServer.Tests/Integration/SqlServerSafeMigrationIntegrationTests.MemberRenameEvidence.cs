@@ -196,7 +196,8 @@ public sealed class SqlServerSafeMigrationMemberRenameEvidenceIntegrationTests :
 
         if (targetExists)
         {
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }
@@ -303,7 +304,8 @@ public sealed class SqlServerSafeMigrationMemberRenameEvidenceIntegrationTests :
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -391,7 +393,8 @@ public sealed class SqlServerSafeMigrationMemberRenameEvidenceIntegrationTests :
 
         if (constraint)
         {
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }

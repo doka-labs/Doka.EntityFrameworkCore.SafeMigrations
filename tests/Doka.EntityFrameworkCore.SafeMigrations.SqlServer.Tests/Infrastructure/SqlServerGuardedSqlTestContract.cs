@@ -107,10 +107,11 @@ internal static class SqlServerGuardedSqlTestContract
                 && reader.ReadSignificant()
                 && reader.Token[0] == '\'')
             {
-                payload.Append(reader
-                    .Token[1..^1]
-                    .ToString()
-                    .Replace("''", "'", StringComparison.Ordinal));
+                payload.Append(
+                    reader
+                        .Token[1..^1]
+                        .ToString()
+                        .Replace("''", "'", StringComparison.Ordinal));
             }
             else if (reader.TryReadSequence("NCHAR(10)"))
             {

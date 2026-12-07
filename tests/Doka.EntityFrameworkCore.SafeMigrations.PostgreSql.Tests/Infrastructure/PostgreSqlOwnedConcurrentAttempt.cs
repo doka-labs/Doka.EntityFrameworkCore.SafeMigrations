@@ -28,8 +28,7 @@ internal static class PostgreSqlOwnedConcurrentAttempt
         ArgumentNullException.ThrowIfNull(cancellationSource);
 
         Task? pending = null;
-        Exception? primaryFailure = null;
-        Exception? handledNativeFailure = null;
+        Exception? cleanupFailure = null;
         var released = false;
         try
         {
@@ -49,13 +48,14 @@ internal static class PostgreSqlOwnedConcurrentAttempt
             await release(cancellationToken);
             released = true;
 
-            handledNativeFailure = await Record.ExceptionAsync(() => execution);
+            var handledNativeFailure = await Record.ExceptionAsync(() => execution);
+            cleanupFailure = handledNativeFailure;
 
             return handledNativeFailure;
         }
         catch (Exception exception)
         {
-            primaryFailure = exception;
+            cleanupFailure = exception;
 
             throw;
         }
@@ -63,12 +63,6 @@ internal static class PostgreSqlOwnedConcurrentAttempt
         {
             // WHY: Observer, commit and cancellation callback failures cannot
             // release a DbContext while the native command still borrows it.
-            var cleanupFailure = primaryFailure;
-            if (cleanupFailure is null)
-            {
-                cleanupFailure = handledNativeFailure;
-            }
-
             await OwnedTestOperationCleanup.CompleteAsync(
                 cleanupFailure,
                 pending,

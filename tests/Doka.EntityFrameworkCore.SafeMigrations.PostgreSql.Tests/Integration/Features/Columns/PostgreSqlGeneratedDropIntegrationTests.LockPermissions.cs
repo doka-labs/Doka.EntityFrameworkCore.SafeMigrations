@@ -28,8 +28,11 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
         try
         {
             await using var context = CreateContext(connectionString);
-            await context.Database.OpenConnectionAsync();
-            await context.Database.ExecuteSqlAsync($"SELECT pg_catalog.set_config('role', {role}, false);");
+            await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+            await context.Database.ExecuteSqlAsync(
+                $"SELECT pg_catalog.set_config('role', {role}, false);",
+                cancellationToken: TestContext.Current.CancellationToken);
+
             var builder = new MigrationBuilder(context.Database.ProviderName!);
             builder.DropColumnIfExists("source", "drop_lock_permissions");
 
@@ -48,12 +51,14 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
                 CancellationToken.None));
 
             // Assert
-            Assert.Equal(SafeMigrationAction.RejectUnsupported,
+            Assert.Equal(
+                SafeMigrationAction.RejectUnsupported,
                 Assert.Single(report.Assessments)
                     .Action);
 
             Assert.Equal("generated_column_drop_unproven", report.Assessments[0].AnalysisCode);
-            Assert.Equal("P1002",
+            Assert.Equal(
+                "P1002",
                 Assert.IsType<PostgresException>(failure)
                     .SqlState);
 
@@ -102,18 +107,23 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
         try
         {
             await using var context = CreateContext(connectionString);
-            await context.Database.OpenConnectionAsync();
-            await context.Database.ExecuteSqlAsync($"SELECT pg_catalog.set_config('role', {role}, false);");
+            await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+            await context.Database.ExecuteSqlAsync(
+                $"SELECT pg_catalog.set_config('role', {role}, false);",
+                cancellationToken: TestContext.Current.CancellationToken);
 
             // Act
             var lockFailure = await Record.ExceptionAsync(() => context.Database.ExecuteSqlRawAsync(
-                "DO $$ BEGIN LOCK TABLE drop_lock_permissions IN ACCESS EXCLUSIVE MODE; END $$;"));
+                "DO $$ BEGIN LOCK TABLE drop_lock_permissions IN ACCESS EXCLUSIVE MODE; END $$;",
+                cancellationToken: TestContext.Current.CancellationToken));
 
             var dropFailure = await Record.ExceptionAsync(() => context.Database.ExecuteSqlRawAsync(
-                "ALTER TABLE drop_lock_permissions DROP COLUMN source;"));
+                "ALTER TABLE drop_lock_permissions DROP COLUMN source;",
+                cancellationToken: TestContext.Current.CancellationToken));
 
             // Assert
-            Assert.Equal("42501",
+            Assert.Equal(
+                "42501",
                 Assert.IsType<PostgresException>(lockFailure)
                     .SqlState);
 
@@ -160,17 +170,22 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
             cancellationToken: CancellationToken.None);
 
         await using var reader = new NpgsqlConnection(connectionString);
-        await reader.OpenAsync();
+        await reader.OpenAsync(TestContext.Current.CancellationToken);
 
         // Act
-        await using var transaction = await reader.BeginTransactionAsync(isolation);
+        await using var transaction =
+            await reader.BeginTransactionAsync(isolation, TestContext.Current.CancellationToken);
+
         await using var count = reader.CreateCommand();
         count.CommandText = """
         SELECT COUNT(*) FROM pg_catalog.pg_attribute WHERE attrelid='drop_snapshot'::regclass
         AND attgenerated<>'' AND NOT attisdropped;
         """;
 
-        var initial = Convert.ToInt32(await count.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
+        var initial = Convert.ToInt32(
+            await count.ExecuteScalarAsync(TestContext.Current.CancellationToken),
+            CultureInfo.InvariantCulture);
+
         await ExecuteSqlAsync(
             connectionString,
             "ALTER TABLE drop_snapshot ADD COLUMN derived integer GENERATED ALWAYS AS(source+1) STORED;",
@@ -178,9 +193,12 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
 
         await using var locked = reader.CreateCommand();
         locked.CommandText = "LOCK TABLE drop_snapshot IN ACCESS EXCLUSIVE MODE;";
-        await locked.ExecuteNonQueryAsync();
-        var afterLock = Convert.ToInt32(await count.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
-        await transaction.RollbackAsync();
+        await locked.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+        var afterLock = Convert.ToInt32(
+            await count.ExecuteScalarAsync(TestContext.Current.CancellationToken),
+            CultureInfo.InvariantCulture);
+
+        await transaction.RollbackAsync(TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(0, initial);
@@ -217,8 +235,14 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await using var transaction = await context.Database.BeginTransactionAsync(isolation);
-        await context.Database.ExecuteSqlRawAsync("SELECT 1;");
+        await using var transaction = await context.Database.BeginTransactionAsync(
+            isolation,
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        await context.Database.ExecuteSqlRawAsync(
+            "SELECT 1;",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var processId = Assert.IsType<NpgsqlConnection>(context.Database.GetDbConnection())
             .ProcessID;
 
@@ -244,7 +268,7 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
             """,
             cancellationToken: CancellationToken.None);
 
-        await transaction.RollbackAsync();
+        await transaction.RollbackAsync(TestContext.Current.CancellationToken);
 
         // Assert
         if (missing)
@@ -253,7 +277,8 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
         }
         else
         {
-            Assert.Equal("P1002",
+            Assert.Equal(
+                "P1002",
                 Assert.IsType<PostgresException>(failure)
                     .SqlState);
         }

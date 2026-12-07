@@ -81,13 +81,15 @@ public sealed class MySqlPersistedStringDefaultIntegrationTests : MySqlIntegrati
         await ExecuteOperationsAsync(context, [operation], CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(preflight.Assessments)
                 .Action);
 
         Assert.Equal(2, stored.Length);
         Assert.All(stored, static value => Assert.Equal("4E0A6577", value));
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
     }
@@ -401,7 +403,8 @@ public sealed class MySqlPersistedStringDefaultIntegrationTests : MySqlIntegrati
         var assessment = Assert.Single(preflight.Assessments);
         Assert.Equal(SafeMigrationObservedState.Different, assessment.ObservedState);
         Assert.Equal(SafeMigrationAction.RejectDifferent, assessment.Action);
-        Assert.Equal("doka_sm_different",
+        Assert.Equal(
+            "doka_sm_different",
             Assert.IsType<SafeMigrationExecutionException>(failure)
                 .GuardCode);
 
@@ -538,7 +541,8 @@ public sealed class MySqlPersistedStringDefaultIntegrationTests : MySqlIntegrati
         var assessment = Assert.Single(preflight.Assessments);
         Assert.Equal(SafeMigrationObservedState.Different, assessment.ObservedState);
         Assert.Equal(SafeMigrationAction.RejectDifferent, assessment.Action);
-        Assert.Equal("doka_sm_different",
+        Assert.Equal(
+            "doka_sm_different",
             Assert.IsType<SafeMigrationExecutionException>(failure)
                 .GuardCode);
 
@@ -1002,14 +1006,17 @@ public sealed class MySqlPersistedStringDefaultIntegrationTests : MySqlIntegrati
         await ExecuteOperationsAsync(context, [operation], CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(preflight.Assessments)
                 .Action);
 
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -1097,7 +1104,8 @@ public sealed class MySqlPersistedStringDefaultIntegrationTests : MySqlIntegrati
 
         if (different)
         {
-            Assert.Equal("doka_sm_different",
+            Assert.Equal(
+                "doka_sm_different",
                 Assert.IsType<SafeMigrationExecutionException>(failure)
                     .GuardCode);
         }
@@ -1176,7 +1184,8 @@ public sealed class MySqlPersistedStringDefaultIntegrationTests : MySqlIntegrati
         var assessment = Assert.Single(preflight.Assessments);
         Assert.Equal(SafeMigrationObservedState.Different, assessment.ObservedState);
         Assert.Equal(SafeMigrationAction.RejectDifferent, assessment.Action);
-        Assert.Equal("doka_sm_different",
+        Assert.Equal(
+            "doka_sm_different",
             Assert.IsType<SafeMigrationExecutionException>(failure)
                 .GuardCode);
 
@@ -1328,15 +1337,18 @@ public sealed class MySqlPersistedStringDefaultIntegrationTests : MySqlIntegrati
         string expectedHex
     )
     {
-        Assert.Equal(initialAction,
+        Assert.Equal(
+            initialAction,
             Assert.Single(result.Preflight.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, result.Postflight.Status);
-        Assert.True(Assert.Single(result.Postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(result.Postflight.Assessments)
+                .PostconditionSatisfied);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(result.Replay.Assessments)
                 .Action);
 
@@ -1444,7 +1456,12 @@ public sealed class MySqlPersistedStringDefaultIntegrationTests : MySqlIntegrati
         /// <summary>
         /// Marks MySQL-specific legacy serialization and repair cases before their shared fixture starts.
         /// </summary>
-        public MySqlPersistedDefaultTheoryAttribute()
+        /// <param name="sourceFilePath">The file of the test, supplied by the compiler.</param>
+        /// <param name="sourceLineNumber">The line of the test, supplied by the compiler.</param>
+        public MySqlPersistedDefaultTheoryAttribute(
+            [CallerFilePath] string? sourceFilePath = null,
+            [CallerLineNumber] int sourceLineNumber = -1
+        ) : base(sourceFilePath, sourceLineNumber)
         {
             var engine = Environment
                 .GetEnvironmentVariable("SAFE_MIGRATIONS_MYSQL_ENGINE")

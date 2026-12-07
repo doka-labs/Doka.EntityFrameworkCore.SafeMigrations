@@ -337,7 +337,8 @@ public sealed class MySqlRequiredColumnAddRecoveryCandidateTests
             nativeOwners);
 
         // Assert
-        Assert.Same(operation,
+        Assert.Same(
+            operation,
             Assert.Single(candidates)
                 .Operation);
     }
@@ -499,7 +500,8 @@ public sealed class MySqlRequiredColumnAddRecoveryCandidateTests
         var query = MySqlSafeMigrationProviderAnalyzer.BuildRequiredColumnAddRecoveryOwnerQuery(owners);
 
         // Assert
-        Assert.Equal(2,
+        Assert.Equal(
+            2,
             query.Split("INFORMATION_SCHEMA.TABLES")
                 .Length);
 

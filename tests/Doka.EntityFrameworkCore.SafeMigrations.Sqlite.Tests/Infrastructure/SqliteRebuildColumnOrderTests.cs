@@ -24,8 +24,10 @@ public sealed class SqliteRebuildColumnOrderTests
         var names = new[] { "id", "first", "last" };
         for (var index = 0; index < names.Length; index++)
         {
-            columns.Add(names[index],
-                new SqliteColumnSnapshot(index,
+            columns.Add(
+                names[index],
+                new SqliteColumnSnapshot(
+                    index,
                     names[index],
                     "INTEGER",
                     false,
@@ -40,7 +42,8 @@ public sealed class SqliteRebuildColumnOrderTests
                     false));
         }
 
-        var table = new SqliteTableSnapshot("host",
+        var table = new SqliteTableSnapshot(
+            "host",
             string.Empty,
             columns,
             [],
@@ -54,7 +57,8 @@ public sealed class SqliteRebuildColumnOrderTests
             false,
             false);
 
-        var snapshot = new SqliteCatalogSnapshot("3.46.1",
+        var snapshot = new SqliteCatalogSnapshot(
+            "3.46.1",
             true,
             false,
             new Dictionary<string, SqliteTableSnapshot>(SqliteIdentifierComparer.Instance) { ["host"] = table },
@@ -68,42 +72,47 @@ public sealed class SqliteRebuildColumnOrderTests
         switch (change)
         {
             case "rename-column":
-                operations.Add(new RenameColumnOperation
-                {
-                    Table = "host",
-                    Name = "first",
-                    NewName = "renamed",
-                });
+                operations.Add(
+                    new RenameColumnOperation
+                    {
+                        Table = "host",
+                        Name = "first",
+                        NewName = "renamed",
+                    });
 
                 break;
             case "rename-table":
-                operations.Add(new RenameTableOperation
-                {
-                    Name = "host",
-                    NewName = target,
-                });
+                operations.Add(
+                    new RenameTableOperation
+                    {
+                        Name = "host",
+                        NewName = target,
+                    });
 
                 break;
             case "replace-column":
-                operations.Add(new DropColumnOperation
-                {
-                    Table = "host",
-                    Name = "first",
-                });
+                operations.Add(
+                    new DropColumnOperation
+                    {
+                        Table = "host",
+                        Name = "first",
+                    });
 
-                operations.Add(new AddColumnOperation
-                {
-                    Table = "host",
-                    Name = "first",
-                });
+                operations.Add(
+                    new AddColumnOperation
+                    {
+                        Table = "host",
+                        Name = "first",
+                    });
 
                 break;
             case "add-column":
-                operations.Add(new AddColumnOperation
-                {
-                    Table = "host",
-                    Name = "new",
-                });
+                operations.Add(
+                    new AddColumnOperation
+                    {
+                        Table = "host",
+                        Name = "new",
+                    });
 
                 break;
             case "recreate":
@@ -119,7 +128,8 @@ public sealed class SqliteRebuildColumnOrderTests
         };
 
         operations.Add(drop);
-        var ownership = new SqliteGeneratedColumnOwnership(operations,
+        var ownership = new SqliteGeneratedColumnOwnership(
+            operations,
             change == "ordinary"
                 ? [drop]
                 : []);
@@ -138,11 +148,12 @@ public sealed class SqliteRebuildColumnOrderTests
 
         foreach (var name in destinationNames)
         {
-            creator.Columns.Add(new AddColumnOperation
-            {
-                Table = creator.Name,
-                Name = name,
-            });
+            creator.Columns.Add(
+                new AddColumnOperation
+                {
+                    Table = creator.Name,
+                    Name = name,
+                });
         }
 
         var originalColumns = creator.Columns.ToArray();

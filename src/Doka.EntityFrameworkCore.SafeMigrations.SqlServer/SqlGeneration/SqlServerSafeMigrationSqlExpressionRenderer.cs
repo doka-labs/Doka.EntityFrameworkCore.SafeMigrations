@@ -58,7 +58,8 @@ internal sealed class SqlServerSafeMigrationSqlExpressionRenderer
         ArgumentNullException.ThrowIfNull(expression);
 
         var pending = default(SafeMigrationWorkStack<ValidationFrame>);
-        var current = new ValidationFrame(expression,
+        var current = new ValidationFrame(
+            expression,
             scalarContext && IsPredicate(expression)
                 ? 1
                 : 0);
@@ -268,7 +269,8 @@ internal sealed class SqlServerSafeMigrationSqlExpressionRenderer
         }
 
         var builder = new StringBuilder();
-        Append(builder,
+        Append(
+            builder,
             expression,
             scalarContext
                 ? RenderRole.Scalar

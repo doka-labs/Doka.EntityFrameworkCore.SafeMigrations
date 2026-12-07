@@ -23,12 +23,15 @@ public sealed class MySqlNestedBooleanCatalogTests
     )
     {
         // Arrange
-        using var context = new DbContext(new DbContextOptionsBuilder()
-            .UseMySql("Server=localhost;Database=offline;User ID=root;Password=unused;",
-                MySqlServerVersion.MySql(new Version(8, 4, 13)))
-            .Options);
+        using var context = new DbContext(
+            new DbContextOptionsBuilder()
+                .UseMySql(
+                    "Server=localhost;Database=offline;User ID=root;Password=unused;",
+                    MySqlServerVersion.MySql(new Version(8, 4, 13)))
+                .Options);
 
-        var renderer = new MySqlSafeMigrationSqlExpressionRenderer(context.GetService<IRelationalTypeMappingSource>(),
+        var renderer = new MySqlSafeMigrationSqlExpressionRenderer(
+            context.GetService<IRelationalTypeMappingSource>(),
             context.GetService<ISqlGenerationHelper>());
 
         var expression = MySqlNestedBooleanCatalogCases.Create(target, rightAssociated);
@@ -37,7 +40,8 @@ public sealed class MySqlNestedBooleanCatalogTests
             : MySqlNestedBooleanCatalogCases.ActiveTuple;
 
         // Act
-        var candidates = MySqlGeneratedExpressionDisplay.AdditionalNativeCandidates(expression,
+        var candidates = MySqlGeneratedExpressionDisplay.AdditionalNativeCandidates(
+            expression,
             renderer,
             isMariaDb: false,
             capturedSource: captured);

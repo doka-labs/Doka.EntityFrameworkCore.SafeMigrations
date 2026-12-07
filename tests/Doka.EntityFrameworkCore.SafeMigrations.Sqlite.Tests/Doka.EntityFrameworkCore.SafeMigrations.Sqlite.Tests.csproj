@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
+
+  <ItemGroup Label="Linked sources">
     <!-- WHY: Verify the exact runnable sample sources without importing unrelated provider dependencies. -->
     <Compile Include="..\..\samples\Doka.EntityFrameworkCore.SafeMigrations.Sample\SampleMigrationUsage.cs"
              Link="Infrastructure\SampleMigrationUsage.cs" />
@@ -7,26 +8,28 @@
              Link="Infrastructure\SampleDbContext.cs" />
     <Compile Include="..\..\samples\Doka.EntityFrameworkCore.SafeMigrations.Sample\SampleEntities.cs"
              Link="Infrastructure\SampleEntities.cs" />
-    <Compile Include="..\Shared\ModelManagedDataLargeExecutionContract.cs"
+
+    <Compile Include="..\Shared\Database\ModelManagedDataLargeExecutionContract.cs"
              Link="Infrastructure\ModelManagedDataLargeExecutionContract.cs" />
+
     <!-- WHY: Execute the actual CLI/bundle readback contract, not a copied SQL predicate. -->
     <Compile Include="..\..\eng\package-consumer\Sqlite\ToolingDatabaseVerifier.cs"
              Link="Infrastructure\ToolingDatabaseVerifier.cs" />
+  </ItemGroup>
+
+  <ItemGroup Label="Project references">
     <ProjectReference
       Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations\Doka.EntityFrameworkCore.SafeMigrations.csproj" />
     <ProjectReference
       Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations.Sqlite\Doka.EntityFrameworkCore.SafeMigrations.Sqlite.csproj"
     />
+  </ItemGroup>
+
+  <ItemGroup Label="Package references">
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="xunit" />
-    <PackageReference Include="xunit.runner.visualstudio">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
     </PackageReference>
   </ItemGroup>
 
@@ -49,4 +52,5 @@
       <DependentUpon>SqliteSafeMigrationProjectedForeignKeyNewOwnerIntegrationTests.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

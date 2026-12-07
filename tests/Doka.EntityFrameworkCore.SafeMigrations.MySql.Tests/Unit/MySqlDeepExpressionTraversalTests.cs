@@ -310,6 +310,9 @@ public sealed class MySqlDeepExpressionTraversalTests
         var capability = MySqlGeneratedColumnExpressionCapability.GetUnsupportedFeature(expression);
         var captured = MySqlCapturedExpressionContract.GetUnsupportedFeature("1", expression, isMariaDb: true);
         var stable = MySqlCapturedExpressionContract.RequiresStableStrings(expression);
+
+        // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+        // ReSharper disable once AccessToDisposedClosure
         var rendererError = Record.Exception(() => Renderer(context)
             .GetUnsupportedFeature(expression));
 

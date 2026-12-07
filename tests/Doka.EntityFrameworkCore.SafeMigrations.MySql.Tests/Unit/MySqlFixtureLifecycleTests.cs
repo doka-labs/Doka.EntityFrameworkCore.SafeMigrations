@@ -142,7 +142,7 @@ public sealed class MySqlFixtureLifecycleTests
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
         var registrations = 0;
         var creates = 0;
 

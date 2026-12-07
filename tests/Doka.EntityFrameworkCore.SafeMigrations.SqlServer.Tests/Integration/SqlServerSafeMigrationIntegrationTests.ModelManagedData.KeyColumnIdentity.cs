@@ -89,19 +89,23 @@ public sealed class SqlServerSafeMigrationModelManagedDataKeyColumnIdentityInteg
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, ensurePreflight.Status);
         Assert.Equal(SafeMigrationReportStatus.Ready, ensurePostflight.Status);
-        Assert.True(Assert.Single(ensurePostflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(ensurePostflight.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, updatePreflight.Status);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(updatePreflight.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, updatePostflight.Status);
-        Assert.True(Assert.Single(updatePostflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(updatePostflight.Assessments)
+                .PostconditionSatisfied);
 
-        Assert.NotEqual("postcondition_superseded",
+        Assert.NotEqual(
+            "postcondition_superseded",
             Assert.Single(updatePostflight.Assessments)
                 .Code);
 
@@ -243,7 +247,8 @@ public sealed class SqlServerSafeMigrationModelManagedDataKeyColumnIdentityInteg
                 Assert.Equal("identifier_collation_unproven", assessment.AnalysisCode);
             });
 
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(rejectedExecution)
                 .Number);
 

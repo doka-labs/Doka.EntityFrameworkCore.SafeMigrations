@@ -1,3 +1,5 @@
+using Xunit.v3;
+
 namespace Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests;
 
 /// <summary>Locks the scheduling and ownership boundaries without constructing a native engine.</summary>
@@ -64,7 +66,8 @@ public sealed class MySqlParallelTestStructureTests
         // theory case splits retain the original method identities rather than multiplying this count.
         // Generated tooling facts are not integration-helper subclasses and do not belong to this count.
         Assert.Equal(659, declaredTests.Length);
-        Assert.Equal(659,
+        Assert.Equal(
+            659,
             declaredTests
                 .Select(method => method.Name)
                 .Distinct(StringComparer.Ordinal)
@@ -92,7 +95,7 @@ public sealed class MySqlParallelTestStructureTests
             featureClasses,
             type =>
             {
-                Assert.Contains(typeof(IClassFixture<MySqlEngineContainerFixture>), type.GetInterfaces());
+                Assert.True(typeof(MySqlIntegrationTestBase).IsAssignableFrom(type));
                 Assert.NotNull(type.GetConstructor([typeof(MySqlEngineContainerFixture)]));
                 Assert.All(
                     type
@@ -105,37 +108,79 @@ public sealed class MySqlParallelTestStructureTests
     }
 
     /// <summary>
-    /// Selected runnable fixture consumers activate the engine; skipped, offline and abstract cases do not.
+    /// The assembly owns one engine fixture, and only classes that start it through the integration base receive it.
     /// </summary>
-    /// <param name="testClass">The candidate selected class.</param>
-    /// <param name="skipReason">The actual selected case's skip reason.</param>
-    /// <param name="expected">Whether this selection owns a native startup.</param>
-    [Theory]
-    [InlineData(typeof(MySqlTablesIntegrationTests), null, true)]
-    [InlineData(typeof(MySqlInnoDbTableIntegrationTests), null, true)]
-    [InlineData(typeof(MySqlInnoDbTableIntegrationTests), "native unavailable", false)]
-    [InlineData(typeof(MySqlColumnsIntegrationTests), "", true)]
-    [InlineData(typeof(MySqlIndexDropIntegerWideningIntegrationTests), null, true)]
-    [InlineData(typeof(MySqlIndexDropIntegerWideningIntegrationTests), "native unavailable", false)]
-    [InlineData(typeof(MySqlTablesIntegrationTests), "native unavailable", false)]
-    [InlineData(typeof(MySqlRuntimeDiagnosticsTests), null, false)]
-    [InlineData(typeof(MySqlSafeMigrationIntegrationTests), null, false)]
-    public void NativeFixtureActivationMatchesActualSelectedRunnableClass(
-        Type testClass,
-        string? skipReason,
-        bool expected
-    )
+    [Fact]
+    public void EveryFixtureConsumerStartsTheEngineThroughTheIntegrationBase()
     {
         // Arrange
-        var concreteClass = testClass;
+        var assembly = typeof(MySqlEngineContainerFixture).Assembly;
 
         // Act
-        var required = SharedContainerFixtureSelection.RequiresFixture<MySqlEngineContainerFixture>(
-            concreteClass,
-            skipReason);
+        var registration = Assert.Single(assembly.GetCustomAttributes<AssemblyFixtureAttribute>());
+        var consumers = assembly
+            .GetTypes()
+            .Where(static type => !type.IsAbstract
+                && type
+                    .GetConstructors()
+                    .Any(static constructor => constructor
+                        .GetParameters()
+                        .Any(static parameter => parameter.ParameterType == typeof(MySqlEngineContainerFixture))))
+            .ToArray();
 
         // Assert
-        Assert.Equal(expected, required);
+        Assert.Equal(typeof(MySqlEngineContainerFixture), registration.AssemblyFixtureType);
+        Assert.Contains(typeof(MySqlTablesIntegrationTests), consumers);
+        Assert.DoesNotContain(typeof(MySqlRuntimeDiagnosticsTests), consumers);
+        Assert.All(consumers, static type => Assert.True(typeof(MySqlIntegrationTestBase).IsAssignableFrom(type)));
+    }
+
+    /// <summary>A fixture that no test starts never builds a container, also when it is disposed.</summary>
+    [Fact]
+    public async Task UnstartedFixtureNeverBuildsAContainer()
+    {
+        // Arrange
+        var constructions = 0;
+        var fixture = new MySqlEngineContainerFixture(
+            lowerCaseTableNames: null,
+            () =>
+            {
+                constructions++;
+
+                throw new InvalidOperationException("An unstarted fixture built a container.");
+            });
+
+        // Act
+        await fixture.DisposeAsync();
+
+        // Assert
+        Assert.Equal(0, constructions);
+    }
+
+    /// <summary>A failed container build is reported to every caller of the shared startup.</summary>
+    [Fact]
+    public async Task FailedContainerBuildFailsEveryStartOnce()
+    {
+        // Arrange
+        var constructions = 0;
+        var fixture = new MySqlEngineContainerFixture(
+            lowerCaseTableNames: null,
+            () =>
+            {
+                constructions++;
+
+                throw new InvalidOperationException("container build sentinel");
+            });
+
+        // Act
+        var first = await Record.ExceptionAsync(() => fixture.StartAsync(TestContext.Current.CancellationToken));
+        var second = await Record.ExceptionAsync(() => fixture.StartAsync(TestContext.Current.CancellationToken));
+        await fixture.DisposeAsync();
+
+        // Assert
+        Assert.Equal(1, constructions);
+        Assert.IsType<InvalidOperationException>(first);
+        Assert.Same(first, second);
     }
 
     /// <summary>
@@ -145,8 +190,8 @@ public sealed class MySqlParallelTestStructureTests
     public void OnlyProvenProcessWideContractsUseExclusiveCollection()
     {
         // Arrange
-        var assembly = typeof(MySqlTestFramework).Assembly;
-        var behavior = assembly.GetCustomAttribute<CollectionBehaviorAttribute>();
+        var assembly = typeof(MySqlEngineContainerFixture).Assembly;
+        var parallelization = assembly.GetCustomAttribute<ParallelizationAttribute>();
         var definition = typeof(ProcessWideTestGroup).GetCustomAttribute<CollectionDefinitionAttribute>();
 
         // Act
@@ -163,9 +208,8 @@ public sealed class MySqlParallelTestStructureTests
             .ToArray();
 
         // Assert
-        Assert.NotNull(behavior);
-        Assert.False(behavior.DisableTestParallelization);
-        Assert.Equal(4, behavior.MaxParallelThreads);
+        Assert.NotNull(parallelization);
+        Assert.Equal(4, parallelization.GetMaxThreads());
         Assert.NotNull(definition);
         Assert.True(definition.DisableParallelization);
         Assert.Equal(

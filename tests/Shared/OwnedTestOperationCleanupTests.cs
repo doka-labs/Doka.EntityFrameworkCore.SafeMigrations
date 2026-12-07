@@ -304,13 +304,15 @@ public sealed class OwnedTestOperationCleanupTests
         Assert.Equal(6, aggregate.InnerExceptions.Count);
         Assert.Same(primary, aggregate.InnerExceptions[0]);
         Assert.Same(releaseFailure, aggregate.InnerExceptions[1]);
-        Assert.Contains(firstCallbackFailure,
+        Assert.Contains(
+            firstCallbackFailure,
             aggregate
                 .InnerExceptions
                 .Skip(2)
                 .Take(2));
 
-        Assert.Contains(secondCallbackFailure,
+        Assert.Contains(
+            secondCallbackFailure,
             aggregate
                 .InnerExceptions
                 .Skip(2)
@@ -389,6 +391,7 @@ public sealed class OwnedTestOperationCleanupTests
             // ReSharper disable once AccessToDisposedClosure
             pending.SetCanceled(cancellation.Token);
         });
+
         if (completedBeforeCleanup)
         {
             await cancellation.CancelAsync();
@@ -421,9 +424,10 @@ public sealed class OwnedTestOperationCleanupTests
         using var unrelated = new CancellationTokenSource();
         await owned.CancelAsync();
         await unrelated.CancelAsync();
-        var failure = new OperationCanceledException(defaultToken
-            ? CancellationToken.None
-            : unrelated.Token);
+        var failure = new OperationCanceledException(
+            defaultToken
+                ? CancellationToken.None
+                : unrelated.Token);
 
         var pending = Task.FromException(failure);
 
@@ -719,13 +723,15 @@ public sealed class OwnedTestOperationCleanupTests
         Assert.Equal(6, aggregate.InnerExceptions.Count);
         Assert.Same(primary, aggregate.InnerExceptions[0]);
         Assert.Same(releaseFailure, aggregate.InnerExceptions[1]);
-        Assert.Contains(firstWorkFailure,
+        Assert.Contains(
+            firstWorkFailure,
             aggregate
                 .InnerExceptions
                 .Skip(2)
                 .Take(2));
 
-        Assert.Contains(secondWorkFailure,
+        Assert.Contains(
+            secondWorkFailure,
             aggregate
                 .InnerExceptions
                 .Skip(2)
@@ -880,9 +886,10 @@ public sealed class OwnedTestOperationCleanupTests
             : [empty, empty];
 
         var repeated = new AggregateException("repeated", repeatedLeaves);
-        var pending = Task.FromException(additionalFault
-            ? new AggregateException("pending", repeated, additional)
-            : repeated);
+        var pending = Task.FromException(
+            additionalFault
+                ? new AggregateException("pending", repeated, additional)
+                : repeated);
 
         // Act
         var observed = await Record.ExceptionAsync(() => OwnedTestOperationCleanup.CompleteAsync(

@@ -57,7 +57,8 @@ public sealed partial class SafeMigrationStandardOperationFactoryTests
         });
 
         // Assert
-        Assert.Equal(approval.HasValue
+        Assert.Equal(
+            approval.HasValue
                 ? 1
                 : 0,
             calls);
@@ -93,7 +94,8 @@ public sealed partial class SafeMigrationStandardOperationFactoryTests
         // Arrange
         var nullIntent = new EnsureColumnIntent(
             "items",
-            new ExpectedColumnDefinition("value",
+            new ExpectedColumnDefinition(
+                "value",
                 typeof(string),
                 true,
                 defaultValue: SafeMigrationDefaultValue.Literal(null)));

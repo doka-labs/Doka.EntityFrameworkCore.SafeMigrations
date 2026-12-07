@@ -207,6 +207,8 @@ public class PostgreSqlMaintenanceAttribution : IDisposable, IAsyncDisposable
         Exception? originalFailure = null;
         try
         {
+            // WHY: Disposal also supports incomplete setup; null! does not initialize the connection.
+            // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
             _connection?.Dispose();
         }
         catch (Exception exception)

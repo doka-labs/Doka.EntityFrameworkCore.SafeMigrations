@@ -59,7 +59,7 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         ) => throw new InvalidOperationException("Read-only classifier only.");
 
         /// <inheritdoc />
-        public override object? ExecuteScalar() => throw new InvalidOperationException("Read-only classifier only.");
+        public override object ExecuteScalar() => throw new InvalidOperationException("Read-only classifier only.");
 
         /// <inheritdoc />
         public override Task<object?> ExecuteScalarAsync(

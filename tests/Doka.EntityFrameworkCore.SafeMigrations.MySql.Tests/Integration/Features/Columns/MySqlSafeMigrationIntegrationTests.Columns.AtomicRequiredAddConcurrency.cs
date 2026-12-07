@@ -45,8 +45,8 @@ public sealed partial class
         // hidden inside a successfully completed exception-observation wrapper.
         var execution = ExecuteOperationsAsync(context, [operation], executionCancellation.Token);
 
-        Exception? failure = null;
-        Exception? coordinationFailure = null;
+        Exception? failure;
+        Exception? knownFailure = null;
         try
         {
             await WaitForAtomicAddCheckpointAsync(writer, gate, checkpoint, execution, cancellationToken);
@@ -59,17 +59,18 @@ public sealed partial class
             await gate.CommitAsync(cancellationToken);
             gateReleased = true;
             failure = await Record.ExceptionAsync(() => execution);
+            knownFailure = failure;
         }
         catch (Exception exception)
         {
-            coordinationFailure = exception;
+            knownFailure = exception;
 
             throw;
         }
         finally
         {
             await FinishAtomicAddConcurrentAttemptAsync(
-                coordinationFailure ?? failure,
+                knownFailure,
                 execution,
                 executionCancellation,
                 gate,
@@ -92,7 +93,8 @@ public sealed partial class
         // Assert
         Assert.True(checkpoint.CheckpointWasReached);
         Assert.True(checkpoint.WasInjected);
-        Assert.Contains(guardName,
+        Assert.Contains(
+            guardName,
             AssertOwnedAtomicCheckFailure(failure)
                 .Message,
             StringComparison.Ordinal);
@@ -145,8 +147,8 @@ public sealed partial class
         var execution = ExecuteOperationsAsync(context, [operation], executionCancellation.Token);
 
         Exception? omissionFailure;
-        Exception? migrationFailure = null;
-        Exception? coordinationFailure = null;
+        Exception? migrationFailure;
+        Exception? knownFailure = null;
         try
         {
             await WaitForAtomicAddCheckpointAsync(writer, gate, checkpoint, execution, cancellationToken);
@@ -168,17 +170,18 @@ public sealed partial class
             await gate.CommitAsync(cancellationToken);
             gateReleased = true;
             migrationFailure = await Record.ExceptionAsync(() => execution);
+            knownFailure = migrationFailure;
         }
         catch (Exception exception)
         {
-            coordinationFailure = exception;
+            knownFailure = exception;
 
             throw;
         }
         finally
         {
             await FinishAtomicAddConcurrentAttemptAsync(
-                coordinationFailure ?? migrationFailure,
+                knownFailure,
                 execution,
                 executionCancellation,
                 gate,
@@ -249,8 +252,8 @@ public sealed partial class
         // Act
         var execution = ExecuteOperationsAsync(context, [operation], executionCancellation.Token);
 
-        Exception? failure = null;
-        Exception? coordinationFailure = null;
+        Exception? failure;
+        Exception? knownFailure = null;
         try
         {
             await WaitForAtomicAddCheckpointAsync(writer, gate, checkpoint, execution, cancellationToken);
@@ -271,17 +274,18 @@ public sealed partial class
             await gate.CommitAsync(cancellationToken);
             gateReleased = true;
             failure = await Record.ExceptionAsync(() => execution);
+            knownFailure = failure;
         }
         catch (Exception exception)
         {
-            coordinationFailure = exception;
+            knownFailure = exception;
 
             throw;
         }
         finally
         {
             await FinishAtomicAddConcurrentAttemptAsync(
-                coordinationFailure ?? failure,
+                knownFailure,
                 execution,
                 executionCancellation,
                 gate,
@@ -374,8 +378,8 @@ public sealed partial class
         // Act
         var execution = ExecuteOperationsAsync(context, [operation], executionCancellation.Token);
 
-        Exception? failure = null;
-        Exception? coordinationFailure = null;
+        Exception? failure;
+        Exception? knownFailure = null;
         try
         {
             await WaitForAtomicAddCheckpointAsync(writer, gate, checkpoint, execution, cancellationToken);
@@ -391,19 +395,20 @@ public sealed partial class
             // commit-before-cancel would race successful finalization instead.
             await executionCancellation.CancelAsync();
             failure = await Record.ExceptionAsync(() => execution);
+            knownFailure = failure;
             await gate.CommitAsync(cancellationToken);
             gateReleased = true;
         }
         catch (Exception exception)
         {
-            coordinationFailure = exception;
+            knownFailure = exception;
 
             throw;
         }
         finally
         {
             await FinishAtomicAddConcurrentAttemptAsync(
-                coordinationFailure ?? failure,
+                knownFailure,
                 execution,
                 executionCancellation,
                 gate,
@@ -674,7 +679,12 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
     private protected sealed class AtomicAddMariaDbFactAttribute : FactAttribute
     {
         /// <summary>Uses the same explicit engine selector and MariaDB default as the container fixture.</summary>
-        public AtomicAddMariaDbFactAttribute()
+        /// <param name="sourceFilePath">The file of the test, supplied by the compiler.</param>
+        /// <param name="sourceLineNumber">The line of the test, supplied by the compiler.</param>
+        public AtomicAddMariaDbFactAttribute(
+            [CallerFilePath] string? sourceFilePath = null,
+            [CallerLineNumber] int sourceLineNumber = -1
+        ) : base(sourceFilePath, sourceLineNumber)
         {
             var engine = Environment
                 .GetEnvironmentVariable("SAFE_MIGRATIONS_MYSQL_ENGINE")

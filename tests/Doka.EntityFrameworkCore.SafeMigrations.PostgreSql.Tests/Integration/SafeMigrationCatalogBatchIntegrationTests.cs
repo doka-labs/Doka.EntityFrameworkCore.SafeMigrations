@@ -107,7 +107,8 @@ public sealed class SafeMigrationCatalogBatchIntegrationTests : PostgreSqlIntegr
         // Assert
         var canceled = Assert.IsAssignableFrom<OperationCanceledException>(failure);
         Assert.Equal(cancellation.Token, canceled.CancellationToken);
-        Assert.Equal(PostgresErrorCodes.QueryCanceled,
+        Assert.Equal(
+            PostgresErrorCodes.QueryCanceled,
             Assert.IsType<PostgresException>(canceled.InnerException)
                 .SqlState);
 

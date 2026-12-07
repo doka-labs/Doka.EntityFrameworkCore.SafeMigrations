@@ -101,12 +101,14 @@ public sealed class PostgreSqlDiagnosticsIntegrationTests : PostgreSqlSafeMigrat
             ", ",
             dependentColumns.Select(column => $"{PostgreSqlIdentifier(column)} integer NOT NULL"));
 
-        var reversedPrincipalKeys = string.Join(", ",
+        var reversedPrincipalKeys = string.Join(
+            ", ",
             principalColumns
                 .Reverse()
                 .Select(PostgreSqlIdentifier));
 
-        var reversedDependentKeys = string.Join(", ",
+        var reversedDependentKeys = string.Join(
+            ", ",
             dependentColumns
                 .Reverse()
                 .Select(PostgreSqlIdentifier));

@@ -133,7 +133,8 @@ public class MySqlLiveCatalogBenchmarks : IAsyncDisposable
                 ?? throw new InvalidOperationException("The measured native analysis did not complete.");
 
             MySqlLiveBenchmarkWorkload.VerifyCatalogReport(report, ForeignTableCount);
-            if (!_cleanCodes.SequenceEqual(report.Assessments.Select(static assessment => assessment.Code),
+            if (!_cleanCodes.SequenceEqual(
+                report.Assessments.Select(static assessment => assessment.Code),
                 StringComparer.Ordinal))
             {
                 throw new InvalidOperationException("Unrelated native catalog objects changed the managed decisions.");

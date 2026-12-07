@@ -222,7 +222,8 @@ public sealed partial class MySqlPerformanceIntegrationTests
         });
 
         // Assert
-        Assert.Equal(MySqlErrorCode.NoSuchTable,
+        Assert.Equal(
+            MySqlErrorCode.NoSuchTable,
             Assert.IsType<MySqlException>(unrelated)
                 .ErrorCode);
 
@@ -272,7 +273,8 @@ public sealed partial class MySqlPerformanceIntegrationTests
                     SafeMigrationSql.Function(
                         "SLEEP",
                         SafeMigrationSql.Binary(
-                            SafeMigrationSql.Function("GET_LOCK",
+                            SafeMigrationSql.Function(
+                                "GET_LOCK",
                                 SafeMigrationSql.Literal(checkpoint),
                                 SafeMigrationSql.Literal(0)),
                             SafeMigrationSqlBinaryOperator.Multiply,

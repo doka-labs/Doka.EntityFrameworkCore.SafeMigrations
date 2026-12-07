@@ -57,8 +57,9 @@ public sealed class MySqlTablesIntegrationTests : MySqlSafeMigrationIntegrationT
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Contains("ck_generated_check_orders_amount", exception.Message, StringComparison.OrdinalIgnoreCase);
     }

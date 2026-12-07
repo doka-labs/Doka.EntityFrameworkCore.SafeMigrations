@@ -45,7 +45,8 @@ public sealed class MySqlProjectedKeyReplacementTests
         Assert.Contains("key_replacement_data_safe", plan.ClassificationCodeExpression, StringComparison.Ordinal);
         Assert.Contains("GROUP BY", plan.ClassificationCodeExpression, StringComparison.Ordinal);
         Assert.Contains("IS NULL", plan.ClassificationCodeExpression, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -62,7 +63,8 @@ public sealed class MySqlProjectedKeyReplacementTests
         // Arrange
         using var context = Context(mariaDb);
         var analyzer = Assert.IsType<ISafeMigrationProjectedColumnAnalyzer>(
-            context.GetService<ISafeMigrationProviderAnalyzer>(), exactMatch: false);
+            context.GetService<ISafeMigrationProviderAnalyzer>(),
+            exactMatch: false);
 
         // Act
         var preserved = analyzer.PreservesIntrinsicColumnSources(new DropColumnIntent("legacy", "items"));
@@ -71,7 +73,8 @@ public sealed class MySqlProjectedKeyReplacementTests
         // Assert
         Assert.True(preserved);
         Assert.False(renamed);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -112,7 +115,8 @@ public sealed class MySqlProjectedKeyReplacementTests
 
         // Assert
         Assert.Null(plan.ClassificationCodeExpression);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -154,6 +158,9 @@ public sealed class MySqlProjectedKeyReplacementTests
         var plan = Assert.Single(capture.Complete());
         var selectedReference = selected.Contains(target);
         var lookalike = selected.Contains(new SafeMigrationOperation(Primary(), SafeMigrationPolicy.ThrowIfDifferent));
+
+        // WHY: The capture must end before the runtime generation below; the using scope covers earlier failures.
+        // ReSharper disable once DisposeOnUsingVariable
         capture.Dispose();
         var runtime = context
             .GetService<IMigrationsSqlGenerator>()
@@ -557,7 +564,8 @@ public sealed class MySqlProjectedKeyReplacementTests
     private static ISafeMigrationProjectedKeyAnalyzer KeyAnalyzer(
         DbContext context
     ) => Assert.IsType<ISafeMigrationProjectedKeyAnalyzer>(
-        context.GetService<ISafeMigrationProviderAnalyzer>(), exactMatch: false);
+        context.GetService<ISafeMigrationProviderAnalyzer>(),
+        exactMatch: false);
 
     /// <summary>Constructs the exact replacement target used by isolated provider contracts.</summary>
     private static EnsurePrimaryKeyIntent Primary()

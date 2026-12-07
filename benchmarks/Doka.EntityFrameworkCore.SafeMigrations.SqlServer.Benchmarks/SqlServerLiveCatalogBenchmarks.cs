@@ -91,7 +91,8 @@ public class SqlServerLiveCatalogBenchmarks : IAsyncDisposable
 
             await _poolOwner.CloseAsync();
             _context = new CatalogContext(settings.ConnectionString);
-            var builder = new MigrationBuilder(_context.Database.ProviderName
+            var builder = new MigrationBuilder(
+                _context.Database.ProviderName
                 ?? throw new InvalidOperationException("The SQL Server provider is unavailable."));
 
             for (var ordinal = 0; ordinal < ManagedTableCount; ordinal++)
@@ -156,12 +157,14 @@ public class SqlServerLiveCatalogBenchmarks : IAsyncDisposable
             MaintenanceAttribution.Require(
                 assessment.Ordinal == ordinal
                 && assessment.OperationType == typeof(SafeMigrationOperation).FullName
-                && assessment.IsSafeOperation
-                && assessment.OperationKind == SafeMigrationOperationKind.EnsureTable
+                && assessment is { IsSafeOperation: true, OperationKind: SafeMigrationOperationKind.EnsureTable }
                 && assessment.ObjectName == "expected_perf_" + ordinal.ToString("D4", CultureInfo.InvariantCulture)
-                && assessment.ObservedState == SafeMigrationObservedState.Matching
-                && assessment.Action == SafeMigrationAction.NoOp
-                && assessment.PostconditionSatisfied == true,
+                && assessment is
+                {
+                    ObservedState: SafeMigrationObservedState.Matching,
+                    Action: SafeMigrationAction.NoOp,
+                    PostconditionSatisfied: true,
+                },
                 "A managed catalog assessment changed its ordered identity or matching contract.");
         }
 
@@ -246,7 +249,8 @@ public class SqlServerLiveCatalogBenchmarks : IAsyncDisposable
                     await root.OpenAsync(CancellationToken.None);
                 }
 
-                await ExecuteAsync(root,
+                await ExecuteAsync(
+                    root,
                     $"""
                     IF DB_ID(N'{_database}') IS NOT NULL
                     BEGIN

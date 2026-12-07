@@ -123,7 +123,8 @@ public sealed class SqlServerSafeMigrationAnalysisScopeIntegrationTests : SqlSer
 
         // Assert
         Assert.IsType<SafeMigrationOperation>(Assert.Single(builder.Operations));
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(analyses)
                 .ObservedState);
 

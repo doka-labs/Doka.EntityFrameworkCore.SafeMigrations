@@ -194,8 +194,13 @@ public sealed class MySqlRuntimeDiagnosticsIntegrationTests : MySqlSafeMigration
                     .Generate(builder.Operations, nativeContext.Model)));
 
         // Act
-        await wrapped.ExecuteNonQueryAsync(wrappedContext.GetService<IRelationalConnection>());
-        await native.OriginalCommand.ExecuteNonQueryAsync(nativeContext.GetService<IRelationalConnection>());
+        await wrapped.ExecuteNonQueryAsync(
+            wrappedContext.GetService<IRelationalConnection>(),
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        await native.OriginalCommand.ExecuteNonQueryAsync(
+            nativeContext.GetService<IRelationalConnection>(),
+            cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.True(wrappedObserver.CommandCount > 0);
@@ -411,7 +416,8 @@ public sealed class MySqlRuntimeDiagnosticsIntegrationTests : MySqlSafeMigration
         Assert.Contains("active", result.Message, StringComparison.Ordinal);
         Assert.Contains("backfill", result.Message, StringComparison.OrdinalIgnoreCase);
         Assert.InRange(result.Message!.Length, 1, 2048);
-        Assert.Equal(1062,
+        Assert.Equal(
+            1062,
             Assert.IsType<MySqlException>(result.Failure)
                 .Number);
     }
@@ -479,7 +485,8 @@ public sealed class MySqlRuntimeDiagnosticsIntegrationTests : MySqlSafeMigration
         Assert.Contains("diagnostic_children", diagnostic.Message, StringComparison.Ordinal);
         Assert.Contains("diagnostic_parents", diagnostic.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("private-row-never-for-diagnostics", diagnostic.Message, StringComparison.Ordinal);
-        Assert.Equal(1062,
+        Assert.Equal(
+            1062,
             Assert.IsType<MySqlException>(diagnostic.InnerException)
                 .Number);
     }
@@ -523,7 +530,8 @@ public sealed class MySqlRuntimeDiagnosticsIntegrationTests : MySqlSafeMigration
         Assert.Equal("value", diagnostic.Identity.ObjectName);
         Assert.True(interceptor.Injected);
         Assert.Equal(1, cleaned);
-        Assert.Equal(1062,
+        Assert.Equal(
+            1062,
             Assert.IsType<MySqlException>(diagnostic.InnerException)
                 .Number);
     }
@@ -556,7 +564,8 @@ public sealed class MySqlRuntimeDiagnosticsIntegrationTests : MySqlSafeMigration
 
         // Assert
         var recovery = Assert.IsType<InvalidOperationException>(failure, exactMatch: false);
-        Assert.Equal("Doka.EntityFrameworkCore.MySql.MySqlMigrationSessionCleanupException",
+        Assert.Equal(
+            "Doka.EntityFrameworkCore.MySql.MySqlMigrationSessionCleanupException",
             recovery.GetType()
                 .FullName);
 
@@ -565,18 +574,21 @@ public sealed class MySqlRuntimeDiagnosticsIntegrationTests : MySqlSafeMigration
             .InnerExceptions;
 
         Assert.Equal(2, causes.Count);
-        Assert.Equal(1062,
+        Assert.Equal(
+            1062,
             Assert.IsType<MySqlException>(causes[0])
                 .Number);
 
-        Assert.Equal(1146,
+        Assert.Equal(
+            1146,
             Assert.IsType<MySqlException>(causes[1])
                 .Number);
 
         Assert.True(interceptor.Injected);
         Assert.NotNull(interceptor.Cleanup);
         Assert.Equal(1, interceptor.Cleanup.VariablesCleared);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -653,6 +665,8 @@ public sealed class MySqlRuntimeDiagnosticsIntegrationTests : MySqlSafeMigration
         {
             if (synchronous)
             {
+                // WHY: This branch deliberately tests the synchronous entry point independently of the async control.
+                // ReSharper disable once MethodHasAsyncOverloadWithCancellation
                 _ = command.ExecuteNonQuery(connection);
             }
             else

@@ -138,7 +138,8 @@ public sealed class SafeMigrationWorkStackTests
         var failure = Record.Exception(() => ThrowWithPendingWork(pool));
 
         // Assert
-        Assert.Equal("expected traversal failure",
+        Assert.Equal(
+            "expected traversal failure",
             Assert.IsType<InvalidOperationException>(failure)
                 .Message);
 
@@ -158,7 +159,8 @@ public sealed class SafeMigrationWorkStackTests
         var failure = Record.Exception(() => ExhaustPool(pool));
 
         // Assert
-        Assert.Equal("expected rent failure",
+        Assert.Equal(
+            "expected rent failure",
             Assert.IsType<InvalidOperationException>(failure)
                 .Message);
 

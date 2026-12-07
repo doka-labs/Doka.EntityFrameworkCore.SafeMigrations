@@ -126,7 +126,8 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
         Assert.Equal(SafeMigrationObservedState.Missing, assessment.ObservedState);
         Assert.Equal(SafeMigrationAction.Apply, assessment.Action);
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(postflight.Assessments)
                 .Action);
     }
@@ -327,7 +328,8 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, parentReport.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(parentReport.Assessments)
                 .ObservedState);
 
@@ -586,9 +588,10 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
             .AnalyzeAsync(
                 context,
                 drift.Operations,
-                new SafeMigrationRunOptions(caseId == "null-semantics"
-                    ? "index-null-semantics"
-                    : "index-facet-drift"),
+                new SafeMigrationRunOptions(
+                    caseId == "null-semantics"
+                        ? "index-null-semantics"
+                        : "index-facet-drift"),
                 CancellationToken.None);
 
         // Assert

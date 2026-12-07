@@ -281,13 +281,15 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         StringBuilder builder,
         string table
     ) => builder
-        .Append("""
+        .Append(
+            """
             EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.TABLES repair_table
             WHERE repair_table.TABLE_SCHEMA = DATABASE() AND repair_table.TABLE_NAME =
             """
             + " ")
         .Append(Literal(table))
-        .Append(" "
+        .Append(
+            " "
             + """
             AND repair_table.TABLE_TYPE = 'BASE TABLE'
             AND UPPER(repair_table.ENGINE) = 'INNODB')
@@ -333,7 +335,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         }
 
         builder
-            .Append("""
+            .Append(
+                """
                 WHEN LOWER(row_column.DATA_TYPE) IN ('varchar', 'varbinary') THEN row_column.CHARACTER_OCTET_LENGTH
                 + CASE WHEN row_column.CHARACTER_OCTET_LENGTH <= 255 THEN 1 ELSE 2 END
                 WHEN LOWER(row_column.DATA_TYPE) IN ('char', 'binary') THEN row_column.CHARACTER_OCTET_LENGTH
@@ -394,7 +397,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         }
 
         builder
-            .Append(" "
+            .Append(
+                " "
                 + """
                 AND ti.SUB_PART IS NULL
                 AND UPPER(COALESCE(ti.INDEX_TYPE, '')) <> 'FULLTEXT'
@@ -409,7 +413,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                     ? scalarBytes.ToString(CultureInfo.InvariantCulture)
                     : targetLength!.Value.ToString(CultureInfo.InvariantCulture) + " * COALESCE(cs.MAXLEN, 1)")
             .Append(' ')
-            .Append("""
+            .Append(
+                """
                 WHEN ip.SUB_PART IS NOT NULL THEN ip.SUB_PART * CASE WHEN ic.COLLATION_NAME IS NULL
                 THEN 1 ELSE COALESCE(cs.MAXLEN, 1) END
                 WHEN ic.CHARACTER_OCTET_LENGTH IS NOT NULL THEN ic.CHARACTER_OCTET_LENGTH
@@ -418,7 +423,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
 
             // WHY: A native UUID key retains its full sixteen-byte value; it
             // must not inherit an unknown-family overflow during sibling repair.
-            .Append("""
+            .Append(
+                """
                 WHEN LOWER(ic.DATA_TYPE) = 'uuid' THEN 16
                 WHEN LOWER(ic.DATA_TYPE) = 'tinyint' THEN 1
                 WHEN LOWER(ic.DATA_TYPE) = 'smallint' THEN 2
@@ -441,7 +447,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                 """
                 + " ")
             .Append(BuildMaximumIndexKeyWidth("dt"))
-            .Append(" "
+            .Append(
+                " "
                 + """
                 ELSE 0 END FROM INFORMATION_SCHEMA.TABLES dt
                 WHERE dt.TABLE_SCHEMA = ti.TABLE_SCHEMA AND dt.TABLE_NAME = ti.TABLE_NAME LIMIT 1), 0))

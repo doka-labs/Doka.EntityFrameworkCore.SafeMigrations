@@ -43,7 +43,8 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
             ? scenario.NativeValue
             : scenario.DifferentValue;
 
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             $"""
             CREATE TABLE temporal_identity(v {scenario.StoreType} NOT NULL DEFAULT
             {actual}); INSERT INTO temporal_identity DEFAULT VALUES;
@@ -58,11 +59,13 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         var failure = await Record.ExceptionAsync(() =>
             ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM temporal_identity;",
             CancellationToken.None);
 
-        var nativeDefault = await ScalarStringAsync(connectionString,
+        var nativeDefault = await ScalarStringAsync(
+            connectionString,
             "SELECT pg_get_expr(adbin,adrelid) FROM pg_attrdef WHERE adrelid='temporal_identity'::regclass;",
             CancellationToken.None);
 
@@ -71,13 +74,15 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
             .FindMapping(scenario.ClrType, scenario.StoreType)!.GenerateSqlLiteral(scenario.Value);
 
         // Assert
-        Assert.True(report.Status
+        Assert.True(
+            report.Status
             == (matching
                 ? SafeMigrationReportStatus.Ready
                 : SafeMigrationReportStatus.Blocked),
             $"native={nativeDefault}; expected={expectedSql}");
 
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
@@ -115,7 +120,8 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         // Arrange
         var scenario = TemporalCase(kind);
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             $"CREATE TABLE temporal_identity(v {scenario.StoreType} NOT NULL DEFAULT {scenario.NativeValue});",
             CancellationToken.None);
 
@@ -134,7 +140,8 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -160,7 +167,8 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         // Arrange
         var scenario = TemporalCase(kind);
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             $"""
             CREATE TABLE temporal_identity(v {scenario.StoreType} NOT NULL DEFAULT
             {scenario.DifferentValue}); INSERT INTO temporal_identity DEFAULT VALUES;
@@ -173,22 +181,26 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         // Act
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             "INSERT INTO temporal_identity DEFAULT VALUES;",
             CancellationToken.None);
 
         var report = await AnalyzeAsync(context, builder, CancellationToken.None);
-        var oldRows = await ScalarIntAsync(connectionString,
+        var oldRows = await ScalarIntAsync(
+            connectionString,
             $"SELECT COUNT(*) FROM temporal_identity WHERE v = ({scenario.DifferentValue})::{scenario.StoreType};",
             CancellationToken.None);
 
-        var newRows = await ScalarIntAsync(connectionString,
+        var newRows = await ScalarIntAsync(
+            connectionString,
             $"SELECT COUNT(*) FROM temporal_identity WHERE v = ({scenario.NativeValue})::{scenario.StoreType};",
             CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -222,12 +234,14 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         // Act
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             "INSERT INTO temporal_identity(id) VALUES (42);",
             CancellationToken.None);
 
         var report = await AnalyzeAsync(context, builder, CancellationToken.None);
-        var values = await ScalarIntAsync(connectionString,
+        var values = await ScalarIntAsync(
+            connectionString,
             $"SELECT COUNT(*) FROM temporal_identity WHERE id=42 AND v=({scenario.NativeValue})::{scenario.StoreType};",
             CancellationToken.None);
 
@@ -260,14 +274,16 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
                 ? "v interval NOT NULL DEFAULT '0 seconds'"
                 : "id integer";
 
-            await ExecuteSqlAsync(connectionString,
+            await ExecuteSqlAsync(
+                connectionString,
                 "CREATE TABLE temporal_identity(" + columns + ");",
                 CancellationToken.None);
         }
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        var definition = new ExpectedColumnDefinition("v",
+        var definition = new ExpectedColumnDefinition(
+            "v",
             typeof(TimeSpan),
             false,
             storeType: "interval",
@@ -277,20 +293,25 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
 
         if (path == "table")
         {
-            builder.EnsureTable(new ExpectedTableDefinition("temporal_identity", [definition]),
+            builder.EnsureTable(
+                new ExpectedTableDefinition("temporal_identity", [definition]),
                 SafeMigrationTableMode.StrictDefinition,
                 SafeMigrationPolicy.ThrowIfDifferent);
         }
         else if (path == "alter")
         {
-            builder.Operations.Add(new SafeMigrationOperation(new AlterColumnIntent("temporal_identity",
-                    definition,
-                    new ExpectedColumnDefinition("v",
-                        typeof(TimeSpan),
-                        false,
-                        storeType: "interval",
-                        defaultValue: SafeMigrationDefaultValue.Literal(TimeSpan.Zero))),
-                SafeMigrationPolicy.RepairIfSafe));
+            builder.Operations.Add(
+                new SafeMigrationOperation(
+                    new AlterColumnIntent(
+                        "temporal_identity",
+                        definition,
+                        new ExpectedColumnDefinition(
+                            "v",
+                            typeof(TimeSpan),
+                            false,
+                            storeType: "interval",
+                            defaultValue: SafeMigrationDefaultValue.Literal(TimeSpan.Zero))),
+                    SafeMigrationPolicy.RepairIfSafe));
         }
         else
         {
@@ -302,7 +323,8 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         {
             var commands = context
                 .GetService<IMigrationsSqlGenerator>()
-                .Generate(builder.Operations,
+                .Generate(
+                    builder.Operations,
                     context.Model,
                     MigrationsSqlGenerationOptions.Script);
 
@@ -316,12 +338,14 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
             await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
         }
 
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             "INSERT INTO temporal_identity DEFAULT VALUES;",
             CancellationToken.None);
 
         var report = await AnalyzeAsync(context, builder, CancellationToken.None);
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM temporal_identity WHERE v=INTERVAL '-176523.123456 seconds';",
             CancellationToken.None);
 
@@ -349,8 +373,10 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         await using var context = CreateContext(connectionString);
         var duration = TimeSpan.FromDays(1);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureColumn("temporal_identity",
-            new ExpectedColumnDefinition("v",
+        builder.EnsureColumn(
+            "temporal_identity",
+            new ExpectedColumnDefinition(
+                "v",
                 typeof(TimeSpan),
                 false,
                 storeType: storeType,
@@ -362,18 +388,21 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         // Act
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             "INSERT INTO temporal_identity(id) VALUES (42);",
             CancellationToken.None);
 
         var report = await AnalyzeAsync(context, builder, CancellationToken.None);
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM temporal_identity WHERE id=42 AND v=TIME '24:00:00';",
             CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -395,7 +424,8 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             """
             CREATE TABLE temporal_identity(v time(6) NOT NULL DEFAULT '01:02:03.123456');
             INSERT INTO temporal_identity DEFAULT VALUES;
@@ -403,7 +433,8 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
             CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        var duration = new TimeSpan(negative
+        var duration = new TimeSpan(
+            negative
                 ? 0
                 : 2,
             1,
@@ -416,8 +447,10 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         }
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureColumn("temporal_identity",
-            new ExpectedColumnDefinition("v",
+        builder.EnsureColumn(
+            "temporal_identity",
+            new ExpectedColumnDefinition(
+                "v",
                 typeof(TimeSpan),
                 false,
                 storeType: "time(6) without time zone",
@@ -431,13 +464,15 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         var failure = await Record.ExceptionAsync(() =>
             ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM temporal_identity WHERE v=TIME '01:02:03.123456';",
             CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -485,21 +520,25 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         };
 
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             $"CREATE TABLE temporal_identity(id integer PRIMARY KEY, v {storeType} NOT NULL);",
             CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.Operations.Add(new SafeMigrationOperation(new EnsureModelManagedDataIntent("temporal_identity",
-                ["id"],
-                ["integer"],
-                ["id", "v"],
-                ["integer", storeType],
-                new object?[,] { { 42, duration } },
-                schema: null,
-                uniqueKeys: null),
-            SafeMigrationPolicy.ThrowIfDifferent));
+        builder.Operations.Add(
+            new SafeMigrationOperation(
+                new EnsureModelManagedDataIntent(
+                    "temporal_identity",
+                    ["id"],
+                    ["integer"],
+                    ["id", "v"],
+                    ["integer", storeType],
+                    new object?[,] { { 42, duration } },
+                    schema: null,
+                    uniqueKeys: null),
+                SafeMigrationPolicy.ThrowIfDifferent));
 
         // Act
         var before = await AnalyzeAsync(context, builder, CancellationToken.None);
@@ -510,17 +549,20 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         });
 
         var after = await AnalyzeAsync(context, builder, CancellationToken.None);
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             $"SELECT COUNT(*) FROM temporal_identity WHERE id=42 AND v={expected};",
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(supported
+        Assert.Equal(
+            supported
                 ? SafeMigrationReportStatus.Ready
                 : SafeMigrationReportStatus.Blocked,
             before.Status);
 
-        Assert.Equal(supported
+        Assert.Equal(
+            supported
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Unsupported,
             Assert.Single(after.Assessments)
@@ -536,7 +578,8 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
             Assert.Contains("doka_sm_unsupported", failure.Message, StringComparison.Ordinal);
         }
 
-        Assert.Equal(supported
+        Assert.Equal(
+            supported
                 ? 1
                 : 0,
             rows);
@@ -547,19 +590,23 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         string kind
     ) => kind switch
     {
-        "time" => new TemporalScenario(typeof(TimeOnly),
+        "time" => new TemporalScenario(
+            typeof(TimeOnly),
             "time(6) without time zone",
             new TimeOnly(12, 0, 0).Add(TimeSpan.FromTicks(1_234_560)),
             "'12:00:00.123456'",
             "'12:00:00'"),
-        "timestamp" => new TemporalScenario(typeof(DateTime),
+        "timestamp" => new TemporalScenario(
+            typeof(DateTime),
             "timestamp(6) without time zone",
             new DateTime(2026, 11, 10, 12, 0, 0).AddTicks(1_234_560),
             "'2026-11-10 12:00:00.123456'",
             "'2026-11-10 12:00:00'"),
-        "timestamp_tz" => new TemporalScenario(typeof(DateTimeOffset),
+        "timestamp_tz" => new TemporalScenario(
+            typeof(DateTimeOffset),
             "timestamp(6) with time zone",
-            new DateTimeOffset(2026,
+            new DateTimeOffset(
+                2026,
                 11,
                 10,
                 12,
@@ -568,25 +615,29 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
                 TimeSpan.Zero).AddTicks(1_234_560),
             "'2026-11-10 12:00:00.123456+00'",
             "'2026-11-10 12:00:00+00'"),
-        "interval" => new TemporalScenario(typeof(TimeSpan),
+        "interval" => new TemporalScenario(
+            typeof(TimeSpan),
             "interval",
             new TimeSpan(2, 1, 2, 3).Add(TimeSpan.FromTicks(1_234_560)),
             "'2 days 01:02:03.123456'",
             "'01:02:03.123456'"),
-        "negative_interval" => new TemporalScenario(typeof(TimeSpan),
+        "negative_interval" => new TemporalScenario(
+            typeof(TimeSpan),
             "interval",
             new TimeSpan(-2, -1, -2, -3)
                 .Subtract(TimeSpan.FromTicks(1_234_560)),
             "'-2 days -01:02:03.123456'",
             "'-01:02:03.123456'"),
-        "duration_time" => new TemporalScenario(typeof(TimeSpan),
+        "duration_time" => new TemporalScenario(
+            typeof(TimeSpan),
             "time(6) without time zone",
             TimeSpan
                 .FromHours(12)
                 .Add(TimeSpan.FromTicks(1_234_560)),
             "'12:00:00.123456'",
             "'12:00:00'"),
-        "date" => new TemporalScenario(typeof(DateOnly),
+        "date" => new TemporalScenario(
+            typeof(DateOnly),
             "date",
             new DateOnly(2026, 11, 10),
             "'2026-11-10'",
@@ -604,8 +655,10 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
     )
     {
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureColumn("temporal_identity",
-            new ExpectedColumnDefinition("v",
+        builder.EnsureColumn(
+            "temporal_identity",
+            new ExpectedColumnDefinition(
+                "v",
                 scenario.ClrType,
                 false,
                 storeType: scenario.StoreType,
@@ -622,7 +675,8 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         CancellationToken cancellationToken
     ) => context
         .GetService<ISafeMigrationRunner>()
-        .AnalyzeAsync(context,
+        .AnalyzeAsync(
+            context,
             builder.Operations,
             new SafeMigrationRunOptions("temporal-default-identity"),
             cancellationToken);

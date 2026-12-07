@@ -66,11 +66,13 @@ public sealed class SqlServerSafeMigrationRenameOccupancyIntegrationTests : SqlS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal(51001,
+        Assert.Equal(
+            51001,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -125,7 +127,8 @@ public sealed class SqlServerSafeMigrationRenameOccupancyIntegrationTests : SqlS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -181,7 +184,8 @@ public sealed class SqlServerSafeMigrationRenameOccupancyIntegrationTests : SqlS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 

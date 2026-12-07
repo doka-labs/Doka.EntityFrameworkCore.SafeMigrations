@@ -119,28 +119,36 @@ public class MySqlLiveRuntimeBenchmarks : IAsyncDisposable
 
             Require(ReadScalar(connection, "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE " + tables) == 30);
             Require(ReadScalar(connection, "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE " + tables) == 390);
-            Require(ReadScalar(connection,
+            Require(
+                ReadScalar(
+                    connection,
                     $"""
                     SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
                     WHERE {constraints} AND CONSTRAINT_TYPE = 'PRIMARY KEY'
                     """)
                 == 30);
 
-            Require(ReadScalar(connection,
+            Require(
+                ReadScalar(
+                    connection,
                     $"""
                     SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
                     WHERE {constraints} AND CONSTRAINT_TYPE = 'UNIQUE'
                     """)
                 == 30);
 
-            Require(ReadScalar(connection,
+            Require(
+                ReadScalar(
+                    connection,
                     $"""
                     SELECT COUNT(*) FROM INFORMATION_SCHEMA.STATISTICS
                     WHERE {tables} AND INDEX_NAME LIKE 'IX_runtime_records_%_ParentId'
                     """)
                 == 30);
 
-            Require(ReadScalar(connection,
+            Require(
+                ReadScalar(
+                    connection,
                     $"""
                     SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
                     WHERE {constraints} AND CONSTRAINT_TYPE = 'FOREIGN KEY'
@@ -148,7 +156,9 @@ public class MySqlLiveRuntimeBenchmarks : IAsyncDisposable
                 == 29);
 
             Require(ReadScalar(connection, "SELECT COUNT(*) FROM `__RuntimeWorkloadHistory`") == 2);
-            Require(ReadScalar(connection,
+            Require(
+                ReadScalar(
+                    connection,
                     $"""
                     SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS WHERE {tables}
                     AND NOT ((COLUMN_NAME = 'Id' AND COLUMN_TYPE IN ('int','int(11)') AND IS_NULLABLE = 'NO')
@@ -167,7 +177,9 @@ public class MySqlLiveRuntimeBenchmarks : IAsyncDisposable
             {
                 var table = MySqlRuntimeConvergenceMigration.TableName(ordinal);
                 Require(ReadScalar(connection, $"SELECT COUNT(*) FROM `{table}`;") == expectedRows);
-                Require(ReadScalar(connection,
+                Require(
+                    ReadScalar(
+                        connection,
                         $"""
                         SELECT COUNT(*) FROM `{table}`
                         WHERE `Id` = 1 AND `Code` = 'preserved' AND `Value01` = 'original' AND `Marker` IS NULL;
@@ -346,7 +358,8 @@ internal static class MySqlLiveRuntimeContext
     )
     {
         var options = new DbContextOptionsBuilder<MySqlRuntimePerformanceDbContext>()
-            .UseMySql(database.ConnectionString,
+            .UseMySql(
+                database.ConnectionString,
                 database.ServerVersion,
                 provider => provider
                     .MigrationsAssembly(typeof(MySqlRuntimePerformanceDbContext).Assembly.FullName)

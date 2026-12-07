@@ -16,9 +16,10 @@ public class CoreDeepEqualityBenchmarks
     public void Setup()
     {
         _left = CreateExpression(1);
-        _right = CreateExpression(EquivalentTrees
-            ? 1
-            : 2);
+        _right = CreateExpression(
+            EquivalentTrees
+                ? 1
+                : 2);
 
         VerifyWorkload();
     }
@@ -35,6 +36,7 @@ public class CoreDeepEqualityBenchmarks
         // WHY: Runtime checks retain the adversarial fixture oracle; aliased trees would bypass traversal.
         // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
         if (_left is null
+
             // WHY: The second independently mutated tree must retain the same runtime validation as the first.
             // ReSharper disable once ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
             || _right is null

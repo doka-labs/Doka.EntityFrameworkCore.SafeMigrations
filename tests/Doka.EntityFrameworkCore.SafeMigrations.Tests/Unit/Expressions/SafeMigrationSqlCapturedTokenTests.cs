@@ -152,7 +152,7 @@ public sealed class SafeMigrationSqlCapturedTokenTests
         Assert.Equal(
             expected is null
                 ? []
-                : new[] { expected },
+                : [expected],
             identifiers);
     }
 
@@ -205,7 +205,8 @@ public sealed class SafeMigrationSqlCapturedTokenTests
         Assert.True(parsed);
         Assert.Equal(["Value", "value", "\u00c6"], names.Order(StringComparer.Ordinal));
         var outer = Assert.IsType<SafeMigrationSqlBinaryExpression>(expression);
-        Assert.Equal("\u00c6ABC",
+        Assert.Equal(
+            "\u00c6ABC",
             Assert.IsType<SafeMigrationSqlLiteralExpression>(outer.Right)
                 .Value);
     }
@@ -375,8 +376,9 @@ public sealed class SafeMigrationSqlCapturedTokenTests
 
         // Assert
         Assert.True(parsed);
-        Assert.True(Assert.IsType<SafeMigrationSqlLiteralExpression>(ordinary)
-            .NumericSourceToken.IsEmpty);
+        Assert.True(
+            Assert.IsType<SafeMigrationSqlLiteralExpression>(ordinary)
+                .NumericSourceToken.IsEmpty);
 
         var literal = Assert.IsType<SafeMigrationSqlLiteralExpression>(captured);
         Assert.Equal(sql, literal.NumericSourceToken.Span.ToString());

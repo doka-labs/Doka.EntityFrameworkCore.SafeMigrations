@@ -42,7 +42,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         if (canceled)
         {
             Assert.True(cancellation.IsCancellationRequested);
-            Assert.Equal(cancellation.Token,
+            Assert.Equal(
+                cancellation.Token,
                 Assert.IsType<OperationCanceledException>(failure)
                     .CancellationToken);
         }
@@ -134,7 +135,13 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         Exception? failure;
 
         // Act
-        var attempt = Record.ExceptionAsync(() => analyzer.GetEnvironmentAsync(context, CancellationToken.None));
+        var attempt = Record
+
+            // WHY: The finally block below awaits this attempt before the context is disposed.
+            // ReSharper disable once AccessToDisposedClosure
+            .ExceptionAsync(() => analyzer.GetEnvironmentAsync(context, CancellationToken.None))
+            .AsTask();
+
         try
         {
             _ = await Task.WhenAny(connection.CloseStarted.Task, attempt);

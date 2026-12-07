@@ -60,15 +60,17 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(preflight.Assessments)
                 .Action);
 
         Assert.Null(failure);
         Assert.Equal(SafeMigrationReportStatus.NoOperations, completed.Status);
         Assert.Equal(SafeMigrationReportStatus.Ready, verified.Status);
-        Assert.True(Assert.Single(verified.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(verified.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Equal(GeneratedFacetPendingDropDbContext.MigrationId, Assert.Single(applied));
         Assert.Equal(1, historyRows);
@@ -161,7 +163,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         else
         {
             Assert.Equal("generated_column_drop_unproven", preflight.Assessments[0].AnalysisCode);
-            Assert.Equal("doka_sm_unsupported",
+            Assert.Equal(
+                "doka_sm_unsupported",
                 Assert.IsType<SafeMigrationExecutionException>(failure)
                     .GuardCode);
         }
@@ -266,7 +269,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         else
         {
             Assert.Equal("generated_column_drop_unproven", preflight.Assessments[0].AnalysisCode);
-            Assert.Equal("doka_sm_unsupported",
+            Assert.Equal(
+                "doka_sm_unsupported",
                 Assert.IsType<SafeMigrationExecutionException>(failure)
                     .GuardCode);
         }

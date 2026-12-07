@@ -124,7 +124,8 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
         var triggers = await CountArtifactsAsync(connection, "trigger", cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -319,8 +320,9 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
         Assert.Equal(0, newOwners);
         Assert.Equal(1, parentRows);
         Assert.Equal(1, enforcement);
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>Filtering absent validation owners must retain checks for their surviving inbound children.</summary>
@@ -384,8 +386,9 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
         Assert.Equal(1, parents);
         Assert.Equal(1, children);
         Assert.Equal(1, ownerRows);
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>A matching source proves presence, not the safety of rebuilding retained foreign-key rows.</summary>
@@ -467,8 +470,9 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
         Assert.Equal(1, foreignKeysBefore);
         Assert.Equal(1, foreignKeysAfter);
         Assert.Equal(1, enforcement);
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>Existing or newly added sources with valid references permit the owned rebuild and replay.</summary>
@@ -670,8 +674,9 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
         Assert.Equal(1, ownerRows);
         Assert.Equal(1, childRows);
         Assert.Equal(1, enforcement);
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
 
         if (orphan)
         {
@@ -728,6 +733,7 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
             : new DroppedSourceContext(connection, _internalServices);
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
+
         // WHY: Keep direct fixture mutations explicit; case scopes and breaks would not clarify this setup.
         // ReSharper disable once ConvertIfStatementToSwitchStatement
         if (prefix == "rename_column")
@@ -849,6 +855,7 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
             .Generate(builder.Operations, context.Model);
 
         var exception = synchronous
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             ? Record.Exception(() => ExecuteCommands(context, commands))
@@ -875,7 +882,8 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -884,8 +892,9 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
         Assert.Equal(1, ownerRows);
         Assert.Equal(1, childRows);
         Assert.Equal(1, enforcement);
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>A rejected source addition cannot turn a genuinely absent DROP into a row-dependent rebuild.</summary>
@@ -968,6 +977,7 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
 
         // Act
         var exception = synchronous
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             ? Record.Exception(() => ExecuteCommands(context, commands))
@@ -1004,8 +1014,9 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
         Assert.Equal(1, ownerRows);
         Assert.Equal(1, childRows);
         Assert.Equal(1, enforcement);
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>

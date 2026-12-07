@@ -98,10 +98,12 @@ public sealed class CoreDeepEqualityBenchmarkTests
 
         // Assert
         Assert.Equal(2, cases.Length);
-        Assert.All(cases,
+        Assert.All(
+            cases,
             benchmark =>
             {
-                Assert.Equal(nameof(CoreDeepEqualityBenchmarks.CompareDeepTrees),
+                Assert.Equal(
+                    nameof(CoreDeepEqualityBenchmarks.CompareDeepTrees),
                     benchmark.Descriptor.WorkloadMethod.Name);
 
                 Assert.Equal(nameof(CoreDeepEqualityBenchmarks.Setup), benchmark.Descriptor.GlobalSetupMethod?.Name);
@@ -129,14 +131,16 @@ public sealed class CoreDeepEqualityBenchmarkTests
         {
             var branch = Assert.IsType<SafeMigrationSqlBinaryExpression>(expression);
             Assert.Equal(SafeMigrationSqlBinaryOperator.Add, branch.Operator);
-            Assert.Equal(0,
+            Assert.Equal(
+                0,
                 Assert.IsType<SafeMigrationSqlLiteralExpression>(branch.Right)
                     .Value);
 
             expression = branch.Left;
         }
 
-        return Assert.IsType<int>(Assert.IsType<SafeMigrationSqlLiteralExpression>(expression)
-            .Value);
+        return Assert.IsType<int>(
+            Assert.IsType<SafeMigrationSqlLiteralExpression>(expression)
+                .Value);
     }
 }

@@ -48,7 +48,8 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
         switch (originalData)
         {
             case EnsureModelManagedDataIntent ensure:
-                Assert.Same(ensure.Values,
+                Assert.Same(
+                    ensure.Values,
                     Assert.IsType<EnsureModelManagedDataIntent>(rows)
                         .Values);
 
@@ -61,11 +62,13 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
             case DeleteModelManagedDataIntent delete:
                 var rewrittenDelete = Assert.IsType<DeleteModelManagedDataIntent>(rows);
                 Assert.Same(delete.OldValues, rewrittenDelete.OldValues);
-                Assert.Equal(["renamed"],
+                Assert.Equal(
+                    ["renamed"],
                     Assert.Single(rewrittenDelete.ForeignKeys)
                         .PrincipalColumns);
 
-                Assert.Equal(["owner"],
+                Assert.Equal(
+                    ["owner"],
                     Assert.Single(rewrittenDelete.ForeignKeys)
                         .Columns);
 

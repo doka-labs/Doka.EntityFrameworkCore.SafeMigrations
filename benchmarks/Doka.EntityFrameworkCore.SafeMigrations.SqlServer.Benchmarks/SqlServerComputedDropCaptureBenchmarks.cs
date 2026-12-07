@@ -164,11 +164,13 @@ public class SqlServerComputedDropCaptureBenchmarks : IDisposable
                 .Select(static index => new SafeMigrationOperation(
                     new DropIndexIntent("IX_" + index.ToString(CultureInfo.InvariantCulture), "nodes"),
                     SafeMigrationPolicy.ThrowIfDifferent))
-                .Concat(Enumerable
-                    .Range(0, 1024)
-                    .Select(static index => new SafeMigrationOperation(
-                        new DropColumnIntent("field_" + index.ToString(CultureInfo.InvariantCulture), "nodes"),
-                        SafeMigrationPolicy.ThrowIfDifferent)))
+                .Concat(
+                    Enumerable
+                        .Range(0, 1024)
+                        .Select(static index => new SafeMigrationOperation(
+                            new DropColumnIntent("field_" + index.ToString(CultureInfo.InvariantCulture), "nodes"),
+                            SafeMigrationPolicy.ThrowIfDifferent)))
+
                 // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
                 // ReSharper disable once UseCollectionExpression
                 .ToArray();
@@ -186,25 +188,29 @@ public class SqlServerComputedDropCaptureBenchmarks : IDisposable
                 BindNativeGraph(graph, "child_" + suffix, "parent_" + suffix, owner);
             }
 
-            operations.Add(new SafeMigrationOperation(
-                foreign
-                    ? new DropForeignKeyIntent("FK_L", "child_" + suffix)
-                    : new DropCheckConstraintIntent("CK_L", table),
-                SafeMigrationPolicy.ThrowIfDifferent));
-
-            operations.Add(new SafeMigrationOperation(
-                new DropColumnIntent("L",
+            operations.Add(
+                new SafeMigrationOperation(
                     foreign
-                        ? "parent_" + suffix
-                        : table),
-                SafeMigrationPolicy.ThrowIfDifferent));
+                        ? new DropForeignKeyIntent("FK_L", "child_" + suffix)
+                        : new DropCheckConstraintIntent("CK_L", table),
+                    SafeMigrationPolicy.ThrowIfDifferent));
+
+            operations.Add(
+                new SafeMigrationOperation(
+                    new DropColumnIntent(
+                        "L",
+                        foreign
+                            ? "parent_" + suffix
+                            : table),
+                    SafeMigrationPolicy.ThrowIfDifferent));
         }
 
         if (Workload == "constraint-prefix")
         {
-            operations.Add(new SafeMigrationOperation(
-                new DropColumnIntent("R", "owner_0"),
-                SafeMigrationPolicy.ThrowIfDifferent));
+            operations.Add(
+                new SafeMigrationOperation(
+                    new DropColumnIntent("R", "owner_0"),
+                    SafeMigrationPolicy.ThrowIfDifferent));
         }
 
         if (Workload == "foreign-key-route")
@@ -334,11 +340,13 @@ public class SqlServerComputedDropCaptureBenchmarks : IDisposable
 
         var dependent = owner * 2 + 1;
         var principal = owner * 2 + 2;
-        tables.Add(Activator.CreateInstance(tableType, "dbo", child)
+        tables.Add(
+            Activator.CreateInstance(tableType, "dbo", child)
             ?? throw new InvalidOperationException("The dependent table key is unavailable."),
             dependent);
 
-        tables.Add(Activator.CreateInstance(tableType, "dbo", parent)
+        tables.Add(
+            Activator.CreateInstance(tableType, "dbo", parent)
             ?? throw new InvalidOperationException("The principal table key is unavailable."),
             principal);
 
@@ -347,7 +355,8 @@ public class SqlServerComputedDropCaptureBenchmarks : IDisposable
                 ?.GetValue(graph)
             ?? throw new InvalidOperationException("The native FK names are unavailable."));
 
-        names.Add(Activator.CreateInstance(foreignType, dependent, "FK_L")
+        names.Add(
+            Activator.CreateInstance(foreignType, dependent, "FK_L")
             ?? throw new InvalidOperationException("The native FK identity is unavailable."),
             owner + 1);
 
@@ -357,7 +366,8 @@ public class SqlServerComputedDropCaptureBenchmarks : IDisposable
                 ?.GetValue(graph)
             ?? throw new InvalidOperationException("The native FK endpoints are unavailable."));
 
-        edges.Add(owner + 1,
+        edges.Add(
+            owner + 1,
             new SqlServerProjectedDependencyGraph.ForeignKeyEdge(
                 dependent,
                 principal,

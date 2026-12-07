@@ -94,7 +94,7 @@ internal sealed class SqlServerMatchingTransitionConnection : DbConnection
         public override int ExecuteNonQuery() => throw new NotSupportedException();
 
         /// <inheritdoc />
-        public override object? ExecuteScalar() => throw new NotSupportedException();
+        public override object ExecuteScalar() => throw new NotSupportedException();
 
         /// <inheritdoc />
         protected override DbDataReader ExecuteDbDataReader(
@@ -142,7 +142,8 @@ internal sealed class SqlServerMatchingTransitionConnection : DbConnection
                 table.Columns.Add("dependencies", typeof(string));
                 table.Columns.Add("diagnostics", typeof(string));
                 table.Columns.Add("matched", typeof(string));
-                table.Rows.Add(ordinal,
+                table.Rows.Add(
+                    ordinal,
                     "matching",
                     1,
                     0,

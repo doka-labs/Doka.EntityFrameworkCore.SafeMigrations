@@ -172,13 +172,14 @@ public sealed class MySqlGuardCommandPlanTests
 
         var generator = context.GetService<IMigrationsSqlGenerator>();
         var capture = context.GetService<MySqlSafeMigrationPlanCapture>();
-        using var lease = capture.Begin(builder
-            .Operations
-            .Cast<SafeMigrationOperation>()
+        using var lease = capture.Begin(
+            builder
+                .Operations
+                .Cast<SafeMigrationOperation>()
 
-            // WHY: Retain this explicit materialization/copy path and its collection lowering.
-            // ReSharper disable once UseCollectionExpression
-            .ToArray());
+                // WHY: Retain this explicit materialization/copy path and its collection lowering.
+                // ReSharper disable once UseCollectionExpression
+                .ToArray());
 
         using var command = new MySqlCommand();
         var parameterizer = new MySqlCatalogQueryParameterizer(
@@ -231,8 +232,13 @@ public sealed class MySqlGuardCommandPlanTests
         builder.DropColumnIfExists("legacy", "items");
 
         // Act
+        // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => context
             .GetService<IMigrationsSqlGenerator>()
+
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
             .Generate(builder.Operations, context.Model));
 
         // Assert
@@ -805,13 +811,14 @@ public sealed class MySqlGuardCommandPlanTests
 
         var generator = context.GetService<IMigrationsSqlGenerator>();
         var capture = context.GetService<MySqlSafeMigrationPlanCapture>();
-        using var lease = capture.Begin(builder
-            .Operations
-            .Cast<SafeMigrationOperation>()
+        using var lease = capture.Begin(
+            builder
+                .Operations
+                .Cast<SafeMigrationOperation>()
 
-            // WHY: Retain this explicit materialization/copy path and its collection lowering.
-            // ReSharper disable once UseCollectionExpression
-            .ToArray());
+                // WHY: Retain this explicit materialization/copy path and its collection lowering.
+                // ReSharper disable once UseCollectionExpression
+                .ToArray());
 
         using var command = new MySqlCommand();
         var parameterizer = new MySqlCatalogQueryParameterizer(
@@ -912,7 +919,8 @@ public sealed class MySqlGuardCommandPlanTests
     {
         var diagnostic = Assert.IsType<MySqlSafeMigrationDiagnosticCommand>(command);
         var original = diagnostic.OriginalCommand;
-        Assert.Equal("Doka.EntityFrameworkCore.MySql.MySqlScopedMigrationCommand",
+        Assert.Equal(
+            "Doka.EntityFrameworkCore.MySql.MySqlScopedMigrationCommand",
             original.GetType()
                 .FullName);
 

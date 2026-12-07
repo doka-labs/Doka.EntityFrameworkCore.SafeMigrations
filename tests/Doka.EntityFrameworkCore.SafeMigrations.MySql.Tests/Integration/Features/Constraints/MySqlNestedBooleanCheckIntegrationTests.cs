@@ -46,12 +46,16 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
 
         var sql = string.Join(Environment.NewLine, commands.Select(static command => command.CommandText));
         var checks = new MigrationBuilder(context.Database.ProviderName!);
-        checks.EnsureCheckConstraint(ExpectedCheckConstraintDefinition.FromExpression("ck_active",
+        checks.EnsureCheckConstraint(
+            ExpectedCheckConstraintDefinition.FromExpression(
+                "ck_active",
                 Table,
                 MySqlNestedBooleanCatalogCases.Create(target: false, rightAssociated: true)),
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        checks.EnsureCheckConstraint(ExpectedCheckConstraintDefinition.FromExpression("ck_target",
+        checks.EnsureCheckConstraint(
+            ExpectedCheckConstraintDefinition.FromExpression(
+                "ck_target",
                 Table,
                 MySqlNestedBooleanCatalogCases.Create(target: true, rightAssociated: false)),
             SafeMigrationPolicy.ThrowIfDifferent);
@@ -60,7 +64,8 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
         var failure = await Record.ExceptionAsync(async () =>
         {
             await ApplyAsync(context, connectionString, builder.Operations, sql, script, CancellationToken.None);
-            await ExecuteSqlAsync(connectionString,
+            await ExecuteSqlAsync(
+                connectionString,
                 $"INSERT INTO `{Table}` (`S0`, `NextGeneration`) VALUES (42, 1);",
                 CancellationToken.None);
 
@@ -70,12 +75,14 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
         var native = await NativeClauseAsync(connectionString, "ck_active", CancellationToken.None);
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 checks.Operations,
                 new SafeMigrationRunOptions("nested-native-checks"),
                 CancellationToken.None);
 
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             $"SELECT COUNT(*) FROM `{Table}` WHERE `S0`=42;",
             CancellationToken.None);
 
@@ -88,8 +95,10 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
         }
 
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.All(report.Assessments,
-            assessment => Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.All(
+            report.Assessments,
+            assessment => Assert.Equal(
+                SafeMigrationObservedState.Matching,
                 assessment.ObservedState));
 
         Assert.Equal(1, rows);
@@ -108,7 +117,8 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await using var context = CreateRegisteredContext(connectionString, safeFirst: false);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             NativeTableSql
             + "; "
             + $"INSERT INTO `{Table}` (`S0`, `NextGeneration`) VALUES (42, 1);",
@@ -118,7 +128,8 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
         var expectedSql = drift switch
         {
             "literal" => MySqlNestedBooleanCatalogCases.ActiveTuple.Replace("= 1", "= 2", StringComparison.Ordinal),
-            "identifier" => MySqlNestedBooleanCatalogCases.ActiveTuple.Replace("`ActiveShape`",
+            "identifier" => MySqlNestedBooleanCatalogCases.ActiveTuple.Replace(
+                "`ActiveShape`",
                 "`TargetShape`",
                 StringComparison.Ordinal),
             "group" => MySqlNestedBooleanCatalogCases.ActiveTuple.Replace(" or ", " and ", StringComparison.Ordinal),
@@ -126,7 +137,8 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
         };
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists("ck_active",
+        builder.AddCheckConstraintIfNotExists(
+            "ck_active",
             Table,
             expectedSql,
             policy: SafeMigrationPolicy.ThrowIfDifferent);
@@ -134,23 +146,27 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 builder.Operations,
                 new SafeMigrationRunOptions("nested-native-drift"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(context,
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
             builder.Operations,
             CancellationToken.None));
 
         var after = await NativeClauseAsync(connectionString, "ck_active", CancellationToken.None);
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             $"SELECT COUNT(*) FROM `{Table}` WHERE `S0`=42;",
             CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -175,7 +191,8 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
             : expected;
 
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             $"""
             CREATE TABLE `or_groups` (`id` int NOT NULL PRIMARY KEY, `a` int NULL,
             `b` int NULL, `c` int NULL, `d` int NULL, `e` int NULL, CONSTRAINT `ck_or_groups`
@@ -187,7 +204,8 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
 
         await using var context = CreateRegisteredContext(connectionString, safeFirst: false);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists("ck_or_groups",
+        builder.AddCheckConstraintIfNotExists(
+            "ck_or_groups",
             "or_groups",
             expected,
             policy: SafeMigrationPolicy.ThrowIfDifferent);
@@ -195,26 +213,31 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 builder.Operations,
                 new SafeMigrationRunOptions("nested-or-grouping"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(context,
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
             builder.Operations,
             CancellationToken.None));
 
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM `or_groups` WHERE `id`=42;",
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(different
+        Assert.Equal(
+            different
                 ? SafeMigrationReportStatus.Blocked
                 : SafeMigrationReportStatus.Ready,
             report.Status);
 
-        Assert.Equal(different
+        Assert.Equal(
+            different
                 ? SafeMigrationObservedState.Different
                 : SafeMigrationObservedState.Matching,
             Assert.Single(report.Assessments)
@@ -243,7 +266,8 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             NativeTableSql
             + "; "
             + $"INSERT INTO `{Table}` (`S0`, `NextGeneration`) VALUES (42, 1);",
@@ -251,8 +275,10 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
 
         await using var context = CreateRegisteredContext(connectionString, safeFirst: true);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureColumn(Table,
-            new ExpectedColumnDefinition("tuple_matches",
+        builder.EnsureColumn(
+            Table,
+            new ExpectedColumnDefinition(
+                "tuple_matches",
                 typeof(int),
                 isNullable: true,
                 storeType: "int",
@@ -265,18 +291,21 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 builder.Operations,
                 new SafeMigrationRunOptions("nested-generated-replay"),
                 CancellationToken.None);
 
-        var value = await ScalarIntAsync(connectionString,
+        var value = await ScalarIntAsync(
+            connectionString,
             $"SELECT `tuple_matches` FROM `{Table}` WHERE `S0`=42;",
             CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -289,7 +318,8 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
     )
     {
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateTableIfNotExists(Table,
+        builder.CreateTableIfNotExists(
+            Table,
             columns => new
             {
                 S0 = columns.Column<long>(type: "bigint", nullable: false),
@@ -339,7 +369,8 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
         string connectionString,
         string name,
         CancellationToken cancellationToken
-    ) => ScalarStringAsync(connectionString,
+    ) => ScalarStringAsync(
+        connectionString,
         $"""
         SELECT CHECK_CLAUSE FROM INFORMATION_SCHEMA.CHECK_CONSTRAINTS
         WHERE CONSTRAINT_SCHEMA=DATABASE()

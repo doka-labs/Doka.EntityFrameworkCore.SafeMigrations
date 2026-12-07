@@ -59,7 +59,7 @@ public sealed class PostgreSqlSchemaIdentityRuntimeEffectsIntegrationTests : Pos
             .Database
             .SqlQueryRaw<string>(
                 "SELECT current_schema()::text AS \"Value\"")
-            .SingleAsync();
+            .SingleAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var temporaryShadows = await context
             .Database
@@ -69,7 +69,7 @@ public sealed class PostgreSqlSchemaIdentityRuntimeEffectsIntegrationTests : Pos
                 FROM pg_catalog.pg_class WHERE relnamespace = pg_catalog.pg_my_temp_schema()
                 AND relname = 'identity_target'
                 """)
-            .SingleAsync();
+            .SingleAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var targetColumns = await ScalarIntAsync(
             connectionString,
@@ -122,7 +122,8 @@ public sealed class PostgreSqlSchemaIdentityRuntimeEffectsIntegrationTests : Pos
             """
             CREATE TEMPORARY TABLE identity_auxiliary (id integer NULL); CREATE INDEX
             ix_identity_target ON identity_auxiliary (id);
-            """);
+            """,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         if (rename)
@@ -155,7 +156,7 @@ public sealed class PostgreSqlSchemaIdentityRuntimeEffectsIntegrationTests : Pos
                 AND relname = 'ix_identity_target'
                 AND relkind = 'i'
                 """)
-            .SingleAsync();
+            .SingleAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal("schema_search_path_mismatch", report.Assessments[0].AnalysisCode);
@@ -256,7 +257,8 @@ public sealed class PostgreSqlSchemaIdentityRuntimeEffectsIntegrationTests : Pos
         await using var context = CreateContext(connectionString);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
         await context.Database.ExecuteSqlRawAsync(
-            "CREATE TEMPORARY TABLE identity_target (id integer NOT NULL PRIMARY KEY);");
+            "CREATE TEMPORARY TABLE identity_target (id integer NOT NULL PRIMARY KEY);",
+            cancellationToken: TestContext.Current.CancellationToken);
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureTable(

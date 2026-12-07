@@ -80,44 +80,53 @@ public sealed partial class SafeMigrationDefinitionTests
     ) => scenario switch
     {
         "index-key-role" => new ExpectedIndexKeyDefinition(column: "id", expression: "lower(id)"),
-        "generated-default" => new ExpectedColumnDefinition("computed",
+        "generated-default" => new ExpectedColumnDefinition(
+            "computed",
             typeof(int),
             false,
             computedColumnSql: "1 + 1",
             defaultValue: SafeMigrationDefaultValue.Literal(2)),
         "foreign-key-arity" => new ExpectedForeignKeyDefinition("fk", "items", ["a", "b"], "parents", ["id"]),
-        "duplicate-column" => new ExpectedTableDefinition("items",
-        [
-            new ExpectedColumnDefinition("id", typeof(int), false),
-            new ExpectedColumnDefinition("id", typeof(int), false),
-        ]),
-        "default-type" => new ExpectedColumnDefinition("value",
+        "duplicate-column" => new ExpectedTableDefinition(
+            "items",
+            [
+                new ExpectedColumnDefinition("id", typeof(int), false),
+                new ExpectedColumnDefinition("id", typeof(int), false),
+            ]),
+        "default-type" => new ExpectedColumnDefinition(
+            "value",
             typeof(int),
             false,
             defaultValue: SafeMigrationDefaultValue.Literal("wrong")),
-        "required-null-default" => new ExpectedColumnDefinition("value",
+        "required-null-default" => new ExpectedColumnDefinition(
+            "value",
             typeof(int),
             false,
             defaultValue: SafeMigrationDefaultValue.Literal(null)),
-        "nonunique-null-policy" => new ExpectedIndexDefinition("ix",
+        "nonunique-null-policy" => new ExpectedIndexDefinition(
+            "ix",
             "items",
             [new ExpectedIndexKeyDefinition(column: "id")],
             unique: false,
             nullsDistinct: true),
-        "included-key-member" => new ExpectedIndexDefinition("ix",
+        "included-key-member" => new ExpectedIndexDefinition(
+            "ix",
             "items",
             [new ExpectedIndexKeyDefinition(column: "id")],
             includedColumns: ["id"]),
-        "delete-action" => new ExpectedForeignKeyDefinition("fk",
+        "delete-action" => new ExpectedForeignKeyDefinition(
+            "fk",
             "items",
             ["parent_id"],
             "parents",
             ["id"],
             onDelete: (ReferentialAction)999),
-        "missing-key-member" => new ExpectedTableDefinition("items",
+        "missing-key-member" => new ExpectedTableDefinition(
+            "items",
             [new ExpectedColumnDefinition("id", typeof(int), false)],
             primaryKey: new ExpectedPrimaryKeyDefinition("pk", "items", ["missing"])),
-        "alter-column-identity" => new AlterColumnIntent("items",
+        "alter-column-identity" => new AlterColumnIntent(
+            "items",
             new ExpectedColumnDefinition("new_name", typeof(int), false),
             new ExpectedColumnDefinition("old_name", typeof(int), false)),
         _ => throw new ArgumentOutOfRangeException(nameof(scenario)),

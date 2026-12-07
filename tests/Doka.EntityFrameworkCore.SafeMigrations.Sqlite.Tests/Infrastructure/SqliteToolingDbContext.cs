@@ -164,6 +164,7 @@ public abstract class SqliteToolingDbContextBase<TContext> : DbContext
 /// <summary>
 /// Provides the SQLite tooling db context factory fixture contract.
 /// </summary>
+
 // WHY: EF tooling discovers this factory to create its design-time context.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public sealed class SqliteToolingDbContextFactory : IDesignTimeDbContextFactory<SqliteToolingDbContext>
@@ -182,6 +183,7 @@ public sealed class SqliteToolingDbContextFactory : IDesignTimeDbContextFactory<
 /// <summary>
 /// Provides the SQLite legacy tooling db context factory fixture contract.
 /// </summary>
+
 // WHY: EF tooling discovers this factory to create its design-time context.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public sealed class SqliteLegacyToolingDbContextFactory : IDesignTimeDbContextFactory<SqliteLegacyToolingDbContext>

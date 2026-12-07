@@ -21,7 +21,7 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
         var ownerFixture = new MySqlEngineContainerFixture(lowerCaseTableNames: 1);
         try
         {
-            await ownerFixture.InitializeAsync();
+            await ownerFixture.StartAsync(TestContext.Current.CancellationToken);
             var connectionString = await ownerFixture.CreateDatabaseAsync(CancellationToken.None);
             await ExecuteSqlAsync(
                 connectionString,
@@ -124,12 +124,14 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
             Assert.Equal(1, ownerMode);
             Assert.Equal("mixeditems", physicalOwner);
             Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
-            Assert.Equal(SafeMigrationAction.Apply,
+            Assert.Equal(
+                SafeMigrationAction.Apply,
                 Assert.Single(preflight.Assessments)
                     .Action);
 
             Assert.Equal(SafeMigrationReportStatus.Ready, rerun.Status);
-            Assert.Equal(SafeMigrationAction.NoOp,
+            Assert.Equal(
+                SafeMigrationAction.NoOp,
                 Assert.Single(rerun.Assessments)
                     .Action);
 
@@ -155,7 +157,7 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
         var ownerFixture = new MySqlEngineContainerFixture(lowerCaseTableNames: 1);
         try
         {
-            await ownerFixture.InitializeAsync();
+            await ownerFixture.StartAsync(TestContext.Current.CancellationToken);
             var connectionString = await ownerFixture.CreateDatabaseAsync(CancellationToken.None);
             await ExecuteSqlAsync(
                 connectionString,
@@ -235,7 +237,8 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
             // Assert
             Assert.Equal(1, ownerMode);
             Assert.Equal("mixeditems", physicalOwner);
-            Assert.Equal(1146,
+            Assert.Equal(
+                1146,
                 Assert.IsType<MySqlException>(interrupted)
                     .Number);
 
@@ -247,11 +250,13 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
                     && item.Name == guardName);
 
             Assert.Equal(SafeMigrationReportStatus.Ready, resume.Status);
-            Assert.Equal(SafeMigrationAction.Apply,
+            Assert.Equal(
+                SafeMigrationAction.Apply,
                 Assert.Single(resume.Assessments)
                     .Action);
 
-            Assert.Equal("column_atomic_add_resume",
+            Assert.Equal(
+                "column_atomic_add_resume",
                 Assert.Single(resume.Assessments)
                     .AnalysisCode);
 
@@ -275,7 +280,7 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
         var ownerFixture = new MySqlEngineContainerFixture(lowerCaseTableNames: 1);
         try
         {
-            await ownerFixture.InitializeAsync();
+            await ownerFixture.StartAsync(TestContext.Current.CancellationToken);
             var connectionString = await ownerFixture.CreateDatabaseAsync(CancellationToken.None);
             await ExecuteSqlAsync(
                 connectionString,
@@ -335,7 +340,8 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
             // Assert
             Assert.Equal(1, ownerMode);
             Assert.NotEqual(originalGuard, aliasGuard);
-            Assert.Equal(1146,
+            Assert.Equal(
+                1146,
                 Assert.IsType<MySqlException>(interrupted)
                     .Number);
 
@@ -352,7 +358,8 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
                 StringComparison.Ordinal);
 
             Assert.Equal(SafeMigrationReportStatus.Blocked, aliasReport.Status);
-            Assert.Equal(SafeMigrationAction.RejectDifferent,
+            Assert.Equal(
+                SafeMigrationAction.RejectDifferent,
                 Assert.Single(aliasReport.Assessments)
                     .Action);
 
@@ -440,7 +447,8 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
             item => item.ObjectKind == SafeMigrationDatabaseObjectKind.CheckConstraint && item.Name == originalGuard);
 
         Assert.Equal(SafeMigrationReportStatus.Blocked, otherReport.Status);
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(otherReport.Assessments)
                 .Action);
 

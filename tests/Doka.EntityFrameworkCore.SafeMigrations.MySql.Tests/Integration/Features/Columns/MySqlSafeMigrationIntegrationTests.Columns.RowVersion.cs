@@ -112,8 +112,9 @@ public sealed class MySqlColumnsRowVersionIntegrationTests : MySqlSafeMigrationI
 
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Empty(postflight.UnexpectedObjects);
         Assert.NotEmpty(invalidJson.Message);
@@ -180,7 +181,8 @@ public sealed class MySqlColumnsRowVersionIntegrationTests : MySqlSafeMigrationI
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
                 .ObservedState);
 

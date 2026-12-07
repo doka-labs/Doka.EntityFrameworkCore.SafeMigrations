@@ -56,7 +56,7 @@ profile or scaffolding migrations; missing, malformed and mismatched identities
 are rejected rather than used to select an incompatible engine profile.
 
 The dependency update below requires EF Core and dependency-injection
-abstractions at least 10.0.15, Doka `[10.7.0,10.8.0)` for MySQL/MariaDB,
+abstractions at least 10.0.15, Doka `[10.7.1,10.8.0)` for MySQL/MariaDB,
 and PKCS at least 10.0.15 only for SQL Server. SqlClient remains at minimum
 6.1.8. MySqlConnector remains at minimum 2.6.2 with explicit 3.0.0 selection
 allowed; the default profile does not force a connector-major upgrade.
@@ -72,7 +72,7 @@ evidence gates remain required; ARM SQL Server skips do not qualify native x64.
 
 ## Stable 10.7.3 dependency update
 
-The current repository requires Doka `[10.7.0,10.8.0)` for MySQL/MariaDB.
+The current repository requires Doka `[10.7.1,10.8.0)` for MySQL/MariaDB.
 This changes the dependency floor from SafeMigrations 10.7.2; the historical
 version notes below retain their original dependency contracts. The target
 remains .NET/EF Core 10. Doka's new feature APIs are opt-in: this update does
@@ -312,8 +312,8 @@ with roll-forward disabled. SafeMigrations supports EF Core 10 only.
 | Package | Runtime dependency contract |
 | --- | --- |
 | Core | `Microsoft.EntityFrameworkCore.Relational` `[10.0.15,10.1.0)` |
-| MySQL/MariaDB | `Doka.EntityFrameworkCore.MySql` `[10.7.0,10.8.0)`; `MySqlConnector` minimum `2.6.2` |
-| PostgreSQL | `Npgsql.EntityFrameworkCore.PostgreSQL` `[10.0.3,11.0.0)` |
+| MySQL/MariaDB | `Doka.EntityFrameworkCore.MySql` `[10.7.1,10.8.0)`; `MySqlConnector` minimum `2.6.2` |
+| PostgreSQL | `Npgsql.EntityFrameworkCore.PostgreSQL` `[10.0.4,11.0.0)` |
 | SQLite | EF Core SQLite Core `[10.0.15,10.1.0)`; application-owned native bundle |
 | SQL Server (available since 10.4.6) | `Microsoft.EntityFrameworkCore.SqlServer` `[10.0.15,10.1.0)`; `Microsoft.Data.SqlClient` minimum `6.1.8`; `System.Security.Cryptography.Pkcs` minimum `10.0.15` |
 

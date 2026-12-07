@@ -416,7 +416,8 @@ public sealed class MySqlNativeUuidIntegrationTests : MySqlIntegrationTestBase
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing,
+        Assert.Equal(
+            SafeMigrationAction.RejectPrerequisiteMissing,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -512,12 +513,14 @@ public sealed class MySqlNativeUuidIntegrationTests : MySqlIntegrationTestBase
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(preflight.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -683,7 +686,8 @@ public sealed class MySqlNativeUuidIntegrationTests : MySqlIntegrationTestBase
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(preflight.Assessments)
                 .Action);
 
@@ -905,12 +909,14 @@ public sealed class MySqlNativeUuidIntegrationTests : MySqlIntegrationTestBase
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(preflight.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -1000,7 +1006,8 @@ public sealed class MySqlNativeUuidIntegrationTests : MySqlIntegrationTestBase
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -1101,10 +1108,12 @@ public sealed class MySqlNativeUuidIntegrationTests : MySqlIntegrationTestBase
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -1171,7 +1180,8 @@ public sealed class MySqlNativeUuidIntegrationTests : MySqlIntegrationTestBase
             .SingleAsync(CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -1322,7 +1332,12 @@ public sealed class MySqlNativeUuidIntegrationTests : MySqlIntegrationTestBase
     private sealed class NativeUuidFactAttribute : FactAttribute
     {
         /// <summary>Uses the engine selector and MariaDB default shared with the container fixture.</summary>
-        public NativeUuidFactAttribute()
+        /// <param name="sourceFilePath">The file of the test, supplied by the compiler.</param>
+        /// <param name="sourceLineNumber">The line of the test, supplied by the compiler.</param>
+        public NativeUuidFactAttribute(
+            [CallerFilePath] string? sourceFilePath = null,
+            [CallerLineNumber] int sourceLineNumber = -1
+        ) : base(sourceFilePath, sourceLineNumber)
         {
             Skip = NativeUuidSkipReason();
         }
@@ -1332,7 +1347,12 @@ public sealed class MySqlNativeUuidIntegrationTests : MySqlIntegrationTestBase
     private sealed class NativeUuidTheoryAttribute : TheoryAttribute
     {
         /// <summary>Uses the same discovery-time capability boundary as native UUID facts.</summary>
-        public NativeUuidTheoryAttribute()
+        /// <param name="sourceFilePath">The file of the test, supplied by the compiler.</param>
+        /// <param name="sourceLineNumber">The line of the test, supplied by the compiler.</param>
+        public NativeUuidTheoryAttribute(
+            [CallerFilePath] string? sourceFilePath = null,
+            [CallerLineNumber] int sourceLineNumber = -1
+        ) : base(sourceFilePath, sourceLineNumber)
         {
             Skip = NativeUuidSkipReason();
         }

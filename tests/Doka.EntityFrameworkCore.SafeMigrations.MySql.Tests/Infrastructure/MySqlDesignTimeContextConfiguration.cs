@@ -22,7 +22,7 @@ internal static class MySqlDesignTimeContextConfiguration
         var versionText = Environment
                 .GetEnvironmentVariable("SAFE_MIGRATIONS_MYSQL_VERSION")
                 ?.Trim()
-            ?? "12.3.3";
+            ?? "12.3.4";
 
         if (!Version.TryParse(versionText, out var version))
         {

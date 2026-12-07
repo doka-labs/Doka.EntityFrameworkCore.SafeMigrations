@@ -77,7 +77,8 @@ public sealed class MySqlColumnsApprovedBackfillConcurrencyIntegrationTests : My
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -156,7 +157,8 @@ public sealed class MySqlColumnsApprovedBackfillConcurrencyIntegrationTests : My
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(preflight.Assessments)
                 .Action);
 
@@ -217,8 +219,8 @@ public sealed class MySqlColumnsApprovedBackfillConcurrencyIntegrationTests : My
         // Act
         var execution = ExecuteOperationsAsync(context, [operation], executionCancellation.Token);
 
-        Exception? failure = null;
-        Exception? coordinationFailure = null;
+        Exception? failure;
+        Exception? knownFailure = null;
         try
         {
             await WaitForApprovedBackfillCheckpointAsync(writer, gate, checkpoint, execution, cancellationToken);
@@ -231,17 +233,18 @@ public sealed class MySqlColumnsApprovedBackfillConcurrencyIntegrationTests : My
             await gate.CommitAsync(cancellationToken);
             gateReleased = true;
             failure = await Record.ExceptionAsync(() => execution);
+            knownFailure = failure;
         }
         catch (Exception exception)
         {
-            coordinationFailure = exception;
+            knownFailure = exception;
 
             throw;
         }
         finally
         {
             await FinishAtomicAddConcurrentAttemptAsync(
-                coordinationFailure ?? failure,
+                knownFailure,
                 execution,
                 executionCancellation,
                 gate,
@@ -346,7 +349,8 @@ public sealed class MySqlColumnsApprovedBackfillConcurrencyIntegrationTests : My
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -608,10 +612,10 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
             """;
 
         private static readonly string s_updateHex = Convert.ToHexString(
-            Encoding.UTF8.GetBytes("UPDATE `approved_backfill_items`"));
+            "UPDATE `approved_backfill_items`"u8);
 
         private static readonly string s_alterHex = Convert.ToHexString(
-            Encoding.UTF8.GetBytes("ALTER TABLE `approved_backfill_items`"));
+            "ALTER TABLE `approved_backfill_items`"u8);
 
         private readonly bool _injectCheckpoint;
         private int _checkpointReached;

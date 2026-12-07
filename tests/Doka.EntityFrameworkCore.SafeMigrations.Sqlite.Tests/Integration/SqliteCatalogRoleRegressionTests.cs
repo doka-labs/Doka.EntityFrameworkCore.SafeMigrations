@@ -22,7 +22,8 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         // Arrange
         await using var connection = await OpenConnectionAsync(CancellationToken.None);
         var delimitedName = "\"" + name.Replace("\"", "\"\"", StringComparison.Ordinal) + "\"";
-        await ExecuteSqlAsync(connection,
+        await ExecuteSqlAsync(
+            connection,
             $"""
             CREATE TABLE catalog_indexes(a INTEGER);
             CREATE INDEX {delimitedName} ON catalog_indexes (({actualExpression}));
@@ -32,7 +33,9 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
 
         await using var context = CreateContext(connection);
         var operations = new MigrationBuilder(context.Database.ProviderName!);
-        operations.EnsureIndex(new ExpectedIndexDefinition(name,
+        operations.EnsureIndex(
+            new ExpectedIndexDefinition(
+                name,
                 "catalog_indexes",
                 [new ExpectedIndexKeyDefinition(expression: "a + 1")]),
             SafeMigrationPolicy.ThrowIfDifferent);
@@ -40,19 +43,22 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 operations.Operations,
                 new SafeMigrationRunOptions("sqlite-index-key-source"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(context,
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
             operations.Operations,
             CancellationToken.None));
 
         var value = await ScalarIntAsync(connection, "SELECT a FROM catalog_indexes;", CancellationToken.None);
 
         // Assert
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
@@ -82,7 +88,8 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
     {
         // Arrange
         await using var connection = await OpenConnectionAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connection,
+        await ExecuteSqlAsync(
+            connection,
             $"""
             CREATE TABLE catalog_indexes(a INTEGER, label TEXT); CREATE INDEX ix_roles
             ON catalog_indexes (({actualKey}))
@@ -92,20 +99,25 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
 
         await using var context = CreateContext(connection);
         var operations = new MigrationBuilder(context.Database.ProviderName!);
-        var key = SafeMigrationSql.Binary(SafeMigrationSql.Identifier("a"),
+        var key = SafeMigrationSql.Binary(
+            SafeMigrationSql.Identifier("a"),
             SafeMigrationSqlBinaryOperator.Add,
             SafeMigrationSql.Literal(1));
 
         var filter = SafeMigrationSql.Binary(
-            SafeMigrationSql.Binary(SafeMigrationSql.Identifier("label"),
+            SafeMigrationSql.Binary(
+                SafeMigrationSql.Identifier("label"),
                 SafeMigrationSqlBinaryOperator.Equal,
                 SafeMigrationSql.Literal("Active")),
             SafeMigrationSqlBinaryOperator.And,
-            SafeMigrationSql.Binary(SafeMigrationSql.Identifier("a"),
+            SafeMigrationSql.Binary(
+                SafeMigrationSql.Identifier("a"),
                 SafeMigrationSqlBinaryOperator.GreaterThan,
                 SafeMigrationSql.Literal(0)));
 
-        operations.EnsureIndex(new ExpectedIndexDefinition("ix_roles",
+        operations.EnsureIndex(
+            new ExpectedIndexDefinition(
+                "ix_roles",
                 "catalog_indexes",
                 [new ExpectedIndexKeyDefinition(structuredExpression: key)],
                 structuredFilter: filter),
@@ -114,17 +126,20 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 operations.Operations,
                 new SafeMigrationRunOptions("sqlite-structured-index"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(context,
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
             operations.Operations,
             CancellationToken.None));
 
         // Assert
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
@@ -161,7 +176,8 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
     {
         // Arrange
         await using var connection = await OpenConnectionAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connection,
+        await ExecuteSqlAsync(
+            connection,
             $"CREATE TABLE catalog_defaults(v TEXT NOT NULL DEFAULT {actualSql});",
             CancellationToken.None);
 
@@ -174,8 +190,10 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
 
         await using var context = CreateContext(connection);
         var operations = new MigrationBuilder(context.Database.ProviderName!);
-        operations.EnsureColumn("catalog_defaults",
-            new ExpectedColumnDefinition("v",
+        operations.EnsureColumn(
+            "catalog_defaults",
+            new ExpectedColumnDefinition(
+                "v",
                 typeof(string),
                 false,
                 storeType: "TEXT",
@@ -185,19 +203,22 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 operations.Operations,
                 new SafeMigrationRunOptions("sqlite-default-value-roles"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(context,
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
             operations.Operations,
             CancellationToken.None));
 
         // Assert
         Assert.Equal(0, ddlConfiguration);
         Assert.Equal(0, dmlConfiguration);
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
@@ -225,7 +246,8 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
     {
         // Arrange
         await using var connection = await OpenConnectionAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connection,
+        await ExecuteSqlAsync(
+            connection,
             $"""
             CREATE TABLE catalog_generated (
                 source TEXT,
@@ -237,8 +259,10 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
 
         await using var context = CreateContext(connection);
         var operations = new MigrationBuilder(context.Database.ProviderName!);
-        operations.EnsureColumn("catalog_generated",
-            new ExpectedColumnDefinition("g",
+        operations.EnsureColumn(
+            "catalog_generated",
+            new ExpectedColumnDefinition(
+                "g",
                 typeof(string),
                 true,
                 storeType: "TEXT",
@@ -252,7 +276,8 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 operations.Operations,
                 new SafeMigrationRunOptions("sqlite-declared-generated-collation"),
                 CancellationToken.None);
@@ -266,14 +291,16 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         var snapshot = SqliteSafeMigrationCatalog.Read(connection, transaction: null);
 
         // Assert
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
         Assert.Equal(matching, failure is null);
-        Assert.Equal(outerCollation.Length == 0
+        Assert.Equal(
+            outerCollation.Length == 0
                 ? "BINARY"
                 : outerCollation[9..],
             snapshot
@@ -294,7 +321,8 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         // Arrange
         await using var connection = await OpenConnectionAsync(CancellationToken.None);
         var token = "'" + name.Replace("'", "''", StringComparison.Ordinal) + "'";
-        await ExecuteSqlAsync(connection,
+        await ExecuteSqlAsync(
+            connection,
             $"""
             CREATE TABLE named_primary(a INTEGER, CONSTRAINT {token}
             PRIMARY KEY(a)); CREATE TABLE named_check(a INTEGER,
@@ -309,11 +337,13 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
 
         // Assert
         Assert.Equal(name, snapshot.Tables["named_primary"].PrimaryKeyName);
-        Assert.Equal(name,
+        Assert.Equal(
+            name,
             Assert.Single(snapshot.Tables["named_check"].Checks)
                 .Name);
 
-        Assert.Equal(name,
+        Assert.Equal(
+            name,
             Assert.Single(snapshot.Tables["named_unique"].UniqueConstraints)
                 .Name);
     }
@@ -330,7 +360,8 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         // Arrange
         await using var connection = await OpenConnectionAsync(CancellationToken.None);
         var escaped = suffix.Replace("'", "''", StringComparison.Ordinal);
-        await ExecuteSqlAsync(connection,
+        await ExecuteSqlAsync(
+            connection,
             $"""
             CREATE TABLE drop_parents(Id INTEGER NOT NULL, CONSTRAINT pk_drop_parents
             PRIMARY KEY(Id)); CREATE TABLE drop_entities(Id INTEGER NOT NULL,
@@ -354,7 +385,8 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         await ExecuteOperationsAsync(context, operations.Operations, CancellationToken.None);
         await ExecuteOperationsAsync(context, operations.Operations, CancellationToken.None);
         var snapshot = SqliteSafeMigrationCatalog.Read(connection, transaction: null);
-        var rows = await ScalarIntAsync(connection,
+        var rows = await ScalarIntAsync(
+            connection,
             "SELECT COUNT(*) FROM drop_entities WHERE Id=11 AND Code='existing' AND ParentId=1;",
             CancellationToken.None);
 
@@ -378,7 +410,8 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         // Arrange
         await using var connection = await OpenConnectionAsync(CancellationToken.None);
         var escaped = name.Replace("'", "''", StringComparison.Ordinal);
-        await ExecuteSqlAsync(connection,
+        await ExecuteSqlAsync(
+            connection,
             $"""
             CREATE TABLE primary_key_drop_entities(Id INTEGER NOT NULL, Value TEXT NOT
             NULL,
@@ -395,7 +428,8 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         await ExecuteOperationsAsync(context, operations.Operations, CancellationToken.None);
         await ExecuteOperationsAsync(context, operations.Operations, CancellationToken.None);
         var snapshot = SqliteSafeMigrationCatalog.Read(connection, transaction: null);
-        var rows = await ScalarIntAsync(connection,
+        var rows = await ScalarIntAsync(
+            connection,
             "SELECT COUNT(*) FROM primary_key_drop_entities WHERE Id=41 AND Value='existing';",
             CancellationToken.None);
 
@@ -413,8 +447,10 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         await ExecuteSqlAsync(connection, "CREATE TABLE generated_add(source TEXT);", CancellationToken.None);
         await using var context = CreateContext(connection);
         var operations = new MigrationBuilder(context.Database.ProviderName!);
-        operations.EnsureColumn("generated_add",
-            new ExpectedColumnDefinition("g",
+        operations.EnsureColumn(
+            "generated_add",
+            new ExpectedColumnDefinition(
+                "g",
                 typeof(string),
                 true,
                 storeType: "TEXT",
@@ -430,13 +466,15 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         var snapshot = SqliteSafeMigrationCatalog.Read(connection, transaction: null);
 
         // Assert
-        Assert.Null(snapshot
-            .Tables["generated_add"]
-            .Columns["g"].Collation);
+        Assert.Null(
+            snapshot
+                .Tables["generated_add"]
+                .Columns["g"].Collation);
 
-        Assert.NotNull(snapshot
-            .Tables["generated_add"]
-            .Columns["g"].GeneratedSql);
+        Assert.NotNull(
+            snapshot
+                .Tables["generated_add"]
+                .Columns["g"].GeneratedSql);
     }
 
     /// <summary>Default capture retains native quoted function spelling without reinterpreting it.</summary>
@@ -454,7 +492,8 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         await using var context = CreateContext(connection);
         var operations = new MigrationBuilder(context.Database.ProviderName!);
         operations.AddColumnIfNotExistsFromModel(
-            operation => operation.AddColumn<int>("Value",
+            operation => operation.AddColumn<int>(
+                "Value",
                 "default_capture",
                 type: "INTEGER",
                 nullable: false,
@@ -469,7 +508,8 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         var value = await ScalarIntAsync(connection, "SELECT Value FROM default_capture;", CancellationToken.None);
 
         // Assert
-        Assert.Equal(defaultSql,
+        Assert.Equal(
+            defaultSql,
             snapshot
                 .Tables["default_capture"]
                 .Columns["Value"].DefaultSql);
@@ -506,7 +546,8 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         var snapshot = SqliteSafeMigrationCatalog.Read(connection, transaction: null);
 
         // Assert
-        Assert.Equal("uq'quoted",
+        Assert.Equal(
+            "uq'quoted",
             Assert.Single(snapshot.Tables["named_unique"].UniqueConstraints)
                 .Name);
     }

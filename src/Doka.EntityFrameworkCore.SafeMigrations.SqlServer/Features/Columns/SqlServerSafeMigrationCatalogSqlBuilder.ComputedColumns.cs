@@ -279,7 +279,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                     column.IsNullable || SqlServerComputedColumnContract.IsNonNull(expression)
                         ? string.Empty
                         : " AND c.is_nullable = 0")
-                .Append(" "
+                .Append(
+                    " "
                     + """
                     THEN 1 ELSE 0 END FROM tempdb.sys.computed_columns cc
                     JOIN tempdb.sys.columns c ON c.object_id=cc.object_id AND c.column_id=cc.column_id
@@ -621,7 +622,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         // CLR casing rules. Count every resolved reference, but clone one field
         // per native identity; CS databases retain genuinely distinct operands.
         probe
-            .Append(" "
+            .Append(
+                " "
                 + """
                 ON authored.name COLLATE CATALOG_DEFAULT=expected.name COLLATE CATALOG_DEFAULT
                 LEFT JOIN sys.columns c ON c.object_id=OBJECT_ID(

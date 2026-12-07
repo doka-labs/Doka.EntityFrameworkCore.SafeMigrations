@@ -32,7 +32,7 @@ public sealed class PostgreSqlNativeAdmissionCleanupTests
         var producerFailure = new InvalidOperationException("late producer sentinel");
         var releaseClose = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var execution = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        using var observer = new PostgreSqlFailurePriorityConnection
+        await using var observer = new PostgreSqlFailurePriorityConnection
         {
             ExecutionFailure = unlockFails
                 ? unlockFailure
@@ -43,12 +43,12 @@ public sealed class PostgreSqlNativeAdmissionCleanupTests
             CloseCompletion = releaseClose.Task,
         };
 
-        using var releaseCommand = observer.CreateCommand();
+        await using var releaseCommand = observer.CreateCommand();
         releaseCommand.CommandText = "SELECT pg_catalog.pg_advisory_unlock(171071);";
         using var cancellation = new CancellationTokenSource();
         var cancellationObserved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var cancellationCalls = 0;
-        using var registration = cancellation.Token.Register(() =>
+        await using var registration = cancellation.Token.Register(() =>
         {
             Interlocked.Increment(ref cancellationCalls);
             cancellationObserved.TrySetResult();
@@ -63,12 +63,23 @@ public sealed class PostgreSqlNativeAdmissionCleanupTests
         Exception? failure;
 
         // Act
-        var cleanup = Record.ExceptionAsync(() => PostgreSqlNativeAdmission.CompleteAsync(
-            primaryFailure,
-            execution.Task,
-            observer,
-            releaseCommand,
-            cancellation));
+        var cleanup = Record
+            .ExceptionAsync(() => PostgreSqlNativeAdmission.CompleteAsync(
+                primaryFailure,
+                execution.Task,
+
+                // WHY: The finally block below awaits this cleanup before observer, command and source disposal.
+                // ReSharper disable once AccessToDisposedClosure
+                observer,
+
+                // WHY: The finally block below awaits this cleanup before observer, command and source disposal.
+                // ReSharper disable once AccessToDisposedClosure
+                releaseCommand,
+
+                // WHY: The finally block below awaits this cleanup before observer, command and source disposal.
+                // ReSharper disable once AccessToDisposedClosure
+                cancellation))
+            .AsTask();
 
         try
         {

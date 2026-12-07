@@ -116,7 +116,8 @@ public sealed class PostgreSqlIndexTypeCapabilityTests : PostgreSqlIntegrationTe
             Assert.Equal(SafeMigrationReportStatus.ReadyWithProviderOperations, report.Status);
             Assert.Equal(SafeMigrationAction.Apply, assessment.Action);
             Assert.Equal(SafeMigrationReportStatus.ReadyWithProviderOperations, postflight!.Status);
-            Assert.Equal(SafeMigrationAction.NoOp,
+            Assert.Equal(
+                SafeMigrationAction.NoOp,
                 Assert.Single(replay!.Assessments)
                     .Action);
         }
@@ -454,7 +455,8 @@ public sealed class PostgreSqlIndexTypeCapabilityTests : PostgreSqlIntegrationTe
         else
         {
             Assert.Equal("42804", nativeError!.SqlState);
-            Assert.Equal(SafeMigrationAction.RejectUnsupported,
+            Assert.Equal(
+                SafeMigrationAction.RejectUnsupported,
                 Assert.Single(report.Assessments)
                     .Action);
         }
@@ -558,7 +560,8 @@ public sealed class PostgreSqlIndexTypeCapabilityTests : PostgreSqlIntegrationTe
 
         if (shape == "identifier-json")
         {
-            Assert.Equal(SafeMigrationAction.RejectUnsupported,
+            Assert.Equal(
+                SafeMigrationAction.RejectUnsupported,
                 Assert.Single(report.Assessments)
                     .Action);
         }
@@ -619,7 +622,8 @@ public sealed class PostgreSqlIndexTypeCapabilityTests : PostgreSqlIntegrationTe
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.NotEqual(SafeMigrationAction.NoOp,
+        Assert.NotEqual(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
     }
@@ -651,7 +655,8 @@ public sealed class PostgreSqlIndexTypeCapabilityTests : PostgreSqlIntegrationTe
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(report.Assessments)
                 .Action);
     }
@@ -705,7 +710,8 @@ public sealed class PostgreSqlIndexTypeCapabilityTests : PostgreSqlIntegrationTe
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
     }
@@ -761,7 +767,8 @@ public sealed class PostgreSqlIndexTypeCapabilityTests : PostgreSqlIntegrationTe
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(report.Assessments)
                 .Action);
     }
@@ -803,7 +810,8 @@ public sealed class PostgreSqlIndexTypeCapabilityTests : PostgreSqlIntegrationTe
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing,
+        Assert.Equal(
+            SafeMigrationAction.RejectPrerequisiteMissing,
             Assert.Single(report.Assessments)
                 .Action);
     }

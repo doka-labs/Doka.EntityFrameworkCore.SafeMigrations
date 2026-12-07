@@ -1,716 +1,146 @@
-name: Release candidate
-run-name: Release ${{ inputs.version }}
+name: Release Candidate
+
+# Releases a version from the head of a release line: preflight, the test
+# matrix and the packages of this repository, qualification, the candidate as a
+# draft release, and after the signed tag and the approval in the nuget
+# environment the publication to nuget.org and the API reference site.
 
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: Package version without a leading v, for example 10.0.1.
+        description: Package version, for example 10.8.0-rc.1.
+        type: string
         required: true
-        type: string
       qualification-only:
-        description: Qualify the selected line without requesting publication or its environment.
-        required: false
-        default: false
+        description: Qualify without creating a candidate, for example on a prepared line.
         type: boolean
-      finalize-run-id:
-        description: Complete an existing publication run without building or uploading packages; otherwise leave empty.
-        required: false
-        default: ''
-        type: string
+        default: false
 
 permissions:
   contents: read
 
-concurrency:
-  group: safe-migrations-release-${{ inputs.version }}
-  cancel-in-progress: false
-
 jobs:
   preflight:
-    if: ${{ inputs.finalize-run-id == '' || inputs.qualification-only }}
-    name: Validate untagged candidate
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    outputs:
-      package-version: ${{ steps.version.outputs.package-version }}
-      release-tag: ${{ steps.version.outputs.release-tag }}
-      source-ref: ${{ steps.line.outputs.source-ref }}
-      line-artifact-name: ${{ steps.line.outputs.line-artifact-name }}
-      line-sha256: ${{ steps.line.outputs.line-sha256 }}
-      publish-allowed: ${{ steps.line.outputs.publish-allowed }}
     permissions:
-      contents: read
-      actions: read
-    steps:
-      - name: Reject incompatible qualification and finalization intent
-        env:
-          FINALIZE_RUN_ID: ${{ inputs.finalize-run-id }}
-        run: |
-          if [[ -n "$FINALIZE_RUN_ID" ]]; then
-            echo "Qualification-only cannot finalize an existing publication." >&2
-            exit 2
-          fi
-
-      - name: Checkout candidate source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Validate release version
-        id: version
-        env:
-          PACKAGE_VERSION: ${{ inputs.version }}
-          QUALIFICATION_ONLY: ${{ inputs.qualification-only }}
-        run: bash eng/validate-release-version.sh "$PACKAGE_VERSION" --qualification-only "$QUALIFICATION_ONLY"
-
-      - name: Verify current untagged release-line source
-        id: line
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PACKAGE_VERSION: ${{ steps.version.outputs.package-version }}
-          QUALIFICATION_ONLY: ${{ inputs.qualification-only }}
-        run: >-
-          python3 -m eng.release.publication preflight
-          --version "$PACKAGE_VERSION"
-          --qualification-only "$QUALIFICATION_ONLY"
-          --output artifacts/release-lines/line.json
-
-      - name: Require the candidate tag to remain absent
-        env:
-          RELEASE_TAG: ${{ steps.version.outputs.release-tag }}
-        run: |
-          if git show-ref --verify --quiet "refs/tags/$RELEASE_TAG"; then
-            echo "Candidate qualification must finish before the release tag exists." >&2
-            exit 1
-          fi
-
-      - name: Retain exact source-line qualification identity
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ steps.line.outputs.line-artifact-name }}
-          path: artifacts/release-lines/line.json
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Require an unused NuGet version
-        env:
-          PACKAGE_VERSION: ${{ steps.version.outputs.package-version }}
-        run: |
-          for package_id in \
-            doka.entityframeworkcore.safemigrations \
-            doka.entityframeworkcore.safemigrations.mysql \
-            doka.entityframeworkcore.safemigrations.postgresql \
-            doka.entityframeworkcore.safemigrations.sqlite \
-            doka.entityframeworkcore.safemigrations.sqlserver; do
-            package_url="https://api.nuget.org/v3-flatcontainer/$package_id"
-            package_url+="/$PACKAGE_VERSION/$package_id.$PACKAGE_VERSION.nupkg"
-            http_code="$(curl --silent --show-error --location \
-              --connect-timeout 10 --max-time 60 --output /dev/null \
-              --write-out '%{http_code}' "$package_url")"
-
-            if [[ "$http_code" != 404 ]]; then
-              echo "NuGet version must be unused; $package_id returned HTTP $http_code." >&2
-              exit 1
-            fi
-          done
-
-  quality-gates:
-    name: Full reversible qualification
-    needs: preflight
-    uses: ./.github/workflows/quality-gates.yml
-    permissions:
-      contents: read
-    with:
-      package-version: ${{ needs.preflight.outputs.package-version }}
-      artifact-name: safe-migrations-release-${{ needs.preflight.outputs.package-version }}-${{ github.run_attempt }}
-      artifact-retention-days: 30
-
-  attest:
-    name: Attest qualified packages
-    needs:
-      - preflight
-      - quality-gates
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
-    outputs:
-      provenance_artifact_name: ${{ steps.provenance.outputs.provenance_artifact_name }}
-    permissions:
-      contents: read
-      id-token: write           # Mints the short-lived Sigstore certificate.
-      attestations: write       # Publishes build and SBOM attestations.
-      artifact-metadata: write  # Links attestations to workflow artifacts.
-    steps:
-      - name: Checkout qualified source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Download qualified packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.quality-gates.outputs.qualified-artifact-name }}
-          path: artifacts
-
-      - name: Verify qualified bytes
-        env:
-          PACKAGE_VERSION: ${{ needs.preflight.outputs.package-version }}
-        run: |
-          (
-            cd artifacts/packages
-            sha256sum --check SHA256SUMS
-          )
-          eng/verify-package-contents.sh \
-            --package-dir artifacts/packages \
-            --version "$PACKAGE_VERSION"
-
-      - name: Attest build provenance
-        id: attestation
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-path: |
-            artifacts/packages/*.nupkg
-            artifacts/packages/*.snupkg
-            artifacts/packages/SHA256SUMS
-            artifacts/sbom/_manifest/spdx_2.2/manifest.spdx.json
-
-      - name: Attest SPDX SBOM
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-path: |
-            artifacts/packages/*.nupkg
-            artifacts/packages/*.snupkg
-          sbom-path: artifacts/sbom/_manifest/spdx_2.2/manifest.spdx.json
-
-      - name: Materialize portable SLSA provenance
-        id: provenance
-        env:
-          SAFE_MIGRATIONS_ATTESTATION_BUNDLE: ${{ steps.attestation.outputs.bundle-path }}
-        run: |
-          provenance_bundle="artifacts/release-provenance/release-provenance.intoto.jsonl"
-          provenance_arguments=(
-            materialize
-            --bundle "$SAFE_MIGRATIONS_ATTESTATION_BUNDLE"
-            --output "$provenance_bundle"
-          )
-          for subject in \
-            artifacts/packages/*.nupkg \
-            artifacts/packages/*.snupkg \
-            artifacts/packages/SHA256SUMS \
-            artifacts/sbom/_manifest/spdx_2.2/manifest.spdx.json; do
-            provenance_arguments+=(--subject "$subject")
-          done
-
-          bash eng/release-provenance.sh "${provenance_arguments[@]}"
-          echo "provenance_artifact_name=safe-migrations-release-provenance-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
-            >>"$GITHUB_OUTPUT"
-
-      - name: Upload portable SLSA provenance
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ steps.provenance.outputs.provenance_artifact_name }}
-          path: artifacts/release-provenance/release-provenance.intoto.jsonl
-          if-no-files-found: error
-          retention-days: 30
-
-  publish:
-    name: Verify tag and publish
-    # WHY: Qualification-only must skip the environment-bearing job, not merely its upload steps.
-    if: ${{ !inputs.qualification-only && needs.preflight.outputs.publish-allowed == 'true' }}
-    needs:
-      - preflight
-      - quality-gates
-      - attest
-    runs-on: ubuntu-26.04
-    timeout-minutes: 90
-    concurrency:
-      group: safe-migrations-publication
-      cancel-in-progress: false
-      queue: max
-    environment:
-      name: nuget
-    permissions:
-      actions: read    # Downloads the exact qualified workflow artifact.
-      attestations: read  # Verifies the portable Sigstore bundle before publication.
-      contents: write  # Creates or verifies the immutable GitHub Release.
-      id-token: write  # Exchanges OIDC for a short-lived NuGet API key.
-    env:
-      PACKAGE_VERSION: ${{ needs.preflight.outputs.package-version }}
-      RELEASE_TAG: ${{ needs.preflight.outputs.release-tag }}
-      LINE_SHA256: ${{ needs.preflight.outputs.line-sha256 }}
-      QUALIFIED_ARTIFACT_NAME: ${{ needs.quality-gates.outputs.qualified-artifact-name }}
-      PROVENANCE_ARTIFACT_NAME: ${{ needs.attest.outputs.provenance_artifact_name }}
-      SAFE_MIGRATIONS_PUBLICATION_LOCK_GROUP: safe-migrations-publication
-      SAFE_MIGRATIONS_PUBLICATION_LOCK_HELD: '1'
-    steps:
-      - name: Checkout qualified source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - name: Download qualified packages
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.quality-gates.outputs.qualified-artifact-name }}
-          path: artifacts
-
-      - name: Download portable SLSA provenance
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.attest.outputs.provenance_artifact_name }}
-          path: artifacts/release-provenance
-
-      - name: Download original source-line identity
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: ${{ needs.preflight.outputs.line-artifact-name }}
-          path: artifacts/release-lines
-
-      - name: Verify source and authorized signed tag
-        run: |
-          if [[ "$GITHUB_REF" != refs/heads/* \
-              || "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]]; then
-            echo "Publication must use the qualified release-line commit." >&2
-            exit 1
-          fi
-
-          git fetch --quiet --no-tags origin \
-            "+$GITHUB_REF:refs/remotes/origin/release-source"
-          if ! git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/release-source; then
-            echo "The qualified commit is no longer on its protected release-line history." >&2
-            exit 1
-          fi
-
-          git fetch --quiet --no-tags origin \
-            "refs/tags/$RELEASE_TAG:refs/tags/$RELEASE_TAG"
-          if [[ "$(git cat-file -t "refs/tags/$RELEASE_TAG")" != tag \
-              || "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" != "$GITHUB_SHA" ]]; then
-            echo "The release tag must be annotated and identify the qualified commit." >&2
-            exit 1
-          fi
-
-          git -c gpg.format=ssh \
-            -c gpg.ssh.allowedSignersFile=eng/release/allowed-signers \
-            verify-tag "$RELEASE_TAG"
-
-      - name: Verify qualified bytes again
-        run: |
-          (
-            cd artifacts/packages
-            sha256sum --check SHA256SUMS
-          )
-          eng/verify-package-contents.sh \
-            --package-dir artifacts/packages \
-            --version "$PACKAGE_VERSION"
-
-      - name: Verify portable SLSA provenance
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          provenance_bundle="artifacts/release-provenance/release-provenance.intoto.jsonl"
-          subjects=(
-            artifacts/packages/*.nupkg
-            artifacts/packages/*.snupkg
-            artifacts/packages/SHA256SUMS
-            artifacts/sbom/_manifest/spdx_2.2/manifest.spdx.json
-          )
-          provenance_arguments=(
-            verify-github
-            --bundle "$provenance_bundle"
-            --repository "$GITHUB_REPOSITORY"
-            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-candidate.yml"
-            --signer-digest "$GITHUB_SHA"
-            --source-ref "$GITHUB_REF"
-            --source-digest "$GITHUB_SHA"
-          )
-          for subject in "${subjects[@]}"; do
-            provenance_arguments+=(--subject "$subject")
-          done
-
-          bash eng/release-provenance.sh "${provenance_arguments[@]}"
-
-      - name: Admit the exact candidate under current protected-main authority
-        id: admission
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: >-
-          python3 -m eng.release.publication admit
-          --line-file artifacts/release-lines/line.json
-          --line-sha256 "$LINE_SHA256"
-          --qualified-artifact-name "$QUALIFIED_ARTIFACT_NAME"
-          --provenance-artifact-name "$PROVENANCE_ARTIFACT_NAME"
-          --artifact-dir artifacts
-          --output artifacts/release-lines/admission.json
-
-      - name: Retain original publication admission
-        if: steps.admission.outputs.admission-restored != 'true'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ steps.admission.outputs.admission-artifact-name }}
-          path: artifacts/release-lines/admission.json
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Recheck current permission before creating public draft state
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ADMISSION_SHA256: ${{ steps.admission.outputs.admission-sha256 }}
-        run: >-
-          python3 -m eng.release.publication recheck
-          --line-file artifacts/release-lines/line.json
-          --line-sha256 "$LINE_SHA256"
-          --artifact-dir artifacts
-          --admission artifacts/release-lines/admission.json
-          --admission-sha256 "$ADMISSION_SHA256"
-
-      - name: Prepare verified GitHub Release draft
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: >-
-          bash eng/reconcile-github-release.sh
-          stage "$PACKAGE_VERSION" "$RELEASE_TAG"
-
-      - name: Check NuGet.org immediately before publication
-        id: nuget-preflight
-        run: |
-          packages=(
-            "core|doka.entityframeworkcore.safemigrations"
-            "mysql|doka.entityframeworkcore.safemigrations.mysql"
-            "postgresql|doka.entityframeworkcore.safemigrations.postgresql"
-            "sqlite|doka.entityframeworkcore.safemigrations.sqlite"
-            "sqlserver|doka.entityframeworkcore.safemigrations.sqlserver"
-          )
-
-          for descriptor in "${packages[@]}"; do
-            IFS='|' read -r output_name package_id <<<"$descriptor"
-            package_url="https://api.nuget.org/v3-flatcontainer/$package_id"
-            package_url+="/$PACKAGE_VERSION/$package_id.$PACKAGE_VERSION.nupkg"
-            published=""
-            http_code=""
-
-            for attempt in {1..4}; do
-              if http_code="$(curl --silent --show-error --head --location \
-                --connect-timeout 10 --max-time 60 --output /dev/null \
-                --write-out '%{http_code}' "$package_url")"; then
-                case "$http_code" in
-                  200)
-                    published=true
-                    break
-                    ;;
-                  404)
-                    published=false
-                    break
-                    ;;
-                  408 | 429 | 5??) ;;
-                  *)
-                    echo "NuGet publication preflight failed for $package_id with HTTP $http_code." >&2
-                    exit 1
-                    ;;
-                esac
-              else
-                curl_exit_code=$?
-                http_code="transport-error (curl exit $curl_exit_code)"
-              fi
-
-              if ((attempt < 4)); then
-                sleep $((attempt * 5))
-              fi
-            done
-
-            if [[ -z "$published" ]]; then
-              echo \
-                "NuGet publication preflight remained unavailable for $package_id" \
-                "after 4 attempts; last result: $http_code." >&2
-              exit 1
-            fi
-
-            echo "${output_name}_published=$published" >>"$GITHUB_OUTPUT"
-          done
-
-      - name: Recheck current permission before NuGet credentials
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ADMISSION_SHA256: ${{ steps.admission.outputs.admission-sha256 }}
-        run: >-
-          python3 -m eng.release.publication recheck
-          --line-file artifacts/release-lines/line.json
-          --line-sha256 "$LINE_SHA256"
-          --artifact-dir artifacts
-          --admission artifacts/release-lines/admission.json
-          --admission-sha256 "$ADMISSION_SHA256"
-
-      - name: Request short-lived NuGet.org key
-        id: nuget-login
-        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
-        with:
-          user: ${{ secrets.NUGET_USER }}
-
-      - name: Publish Core package
-        if: steps.nuget-preflight.outputs.core_published != 'true'
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-          PACKAGE: artifacts/packages/Doka.EntityFrameworkCore.SafeMigrations.${{ env.PACKAGE_VERSION }}.nupkg
-        run: >-
-          dotnet nuget push "$PACKAGE"
-          --source https://api.nuget.org/v3/index.json
-          --no-symbols --skip-duplicate --timeout 300
-
-      - name: Publish MySQL package
-        if: steps.nuget-preflight.outputs.mysql_published != 'true'
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-          PACKAGE: artifacts/packages/Doka.EntityFrameworkCore.SafeMigrations.MySql.${{ env.PACKAGE_VERSION }}.nupkg
-        run: >-
-          dotnet nuget push "$PACKAGE"
-          --source https://api.nuget.org/v3/index.json
-          --no-symbols --skip-duplicate --timeout 300
-
-      - name: Publish PostgreSQL package
-        if: steps.nuget-preflight.outputs.postgresql_published != 'true'
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-          PACKAGE: >-
-            artifacts/packages/Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.${{ env.PACKAGE_VERSION }}.nupkg
-        run: >-
-          dotnet nuget push "$PACKAGE"
-          --source https://api.nuget.org/v3/index.json
-          --no-symbols --skip-duplicate --timeout 300
-
-      - name: Publish SQLite package
-        if: steps.nuget-preflight.outputs.sqlite_published != 'true'
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-          PACKAGE: artifacts/packages/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.${{ env.PACKAGE_VERSION }}.nupkg
-        run: >-
-          dotnet nuget push "$PACKAGE"
-          --source https://api.nuget.org/v3/index.json
-          --no-symbols --skip-duplicate --timeout 300
-
-      - name: Publish SQL Server package
-        if: steps.nuget-preflight.outputs.sqlserver_published != 'true'
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-          PACKAGE: >-
-            artifacts/packages/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.${{ env.PACKAGE_VERSION }}.nupkg
-        run: >-
-          dotnet nuget push "$PACKAGE"
-          --source https://api.nuget.org/v3/index.json
-          --no-symbols --skip-duplicate --timeout 300
-
-      - name: Publish Core symbols
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-          PACKAGE: artifacts/packages/Doka.EntityFrameworkCore.SafeMigrations.${{ env.PACKAGE_VERSION }}.snupkg
-        run: >-
-          dotnet nuget push "$PACKAGE"
-          --source https://api.nuget.org/v3/index.json
-          --skip-duplicate --timeout 300
-
-      - name: Publish MySQL symbols
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-          PACKAGE: artifacts/packages/Doka.EntityFrameworkCore.SafeMigrations.MySql.${{ env.PACKAGE_VERSION }}.snupkg
-        run: >-
-          dotnet nuget push "$PACKAGE"
-          --source https://api.nuget.org/v3/index.json
-          --skip-duplicate --timeout 300
-
-      - name: Publish PostgreSQL symbols
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-          PACKAGE: >-
-            artifacts/packages/Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.${{ env.PACKAGE_VERSION }}.snupkg
-        run: >-
-          dotnet nuget push "$PACKAGE"
-          --source https://api.nuget.org/v3/index.json
-          --skip-duplicate --timeout 300
-
-      - name: Publish SQLite symbols
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-          PACKAGE: artifacts/packages/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.${{ env.PACKAGE_VERSION }}.snupkg
-        run: >-
-          dotnet nuget push "$PACKAGE"
-          --source https://api.nuget.org/v3/index.json
-          --skip-duplicate --timeout 300
-
-      - name: Publish SQL Server symbols
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-          PACKAGE: >-
-            artifacts/packages/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.${{ env.PACKAGE_VERSION }}.snupkg
-        run: >-
-          dotnet nuget push "$PACKAGE"
-          --source https://api.nuget.org/v3/index.json
-          --skip-duplicate --timeout 300
-
-      - name: Verify public NuGet packages
-        run: >-
-          bash eng/readback-nuget.sh
-          --package-dir artifacts/packages
-          --version "$PACKAGE_VERSION"
-          --timeout-seconds 3600
-
-      - name: Publish or verify immutable GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          ADMISSION_SHA256: ${{ steps.admission.outputs.admission-sha256 }}
-        run: |
-          python3 -m eng.release.publication recheck \
-            --line-file artifacts/release-lines/line.json \
-            --line-sha256 "$LINE_SHA256" \
-            --artifact-dir artifacts \
-            --admission artifacts/release-lines/admission.json \
-            --admission-sha256 "$ADMISSION_SHA256"
-          bash eng/reconcile-github-release.sh \
-            publish "$PACKAGE_VERSION" "$RELEASE_TAG"
-          echo "SafeMigrations $PACKAGE_VERSION was published and verified." \
-            >>"$GITHUB_STEP_SUMMARY"
-
-  finalize:
-    name: Verify and complete existing publication
-    if: ${{ inputs.finalize-run-id != '' && !inputs.qualification-only }}
-    runs-on: ubuntu-26.04
-    timeout-minutes: 90
-    concurrency:
-      group: safe-migrations-publication
-      cancel-in-progress: false
-      queue: max
-    environment:
-      name: nuget
-    permissions:
-      actions: read
-      attestations: read
       contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      PACKAGE_VERSION: ${{ inputs.version }}
-      ORIGINAL_RUN_ID: ${{ inputs.finalize-run-id }}
-      QUALIFICATION_ONLY: ${{ inputs.qualification-only }}
-      SAFE_MIGRATIONS_PUBLICATION_LOCK_GROUP: safe-migrations-publication
-      SAFE_MIGRATIONS_PUBLICATION_LOCK_HELD: '1'
+      attestations: read
+    uses: doka-labs/workflows/.github/workflows/release-preflight.yml@8e47b12972d65cf6b014cadce2edc2a8fd03010e # v0.9.0
+    with:
+      version: ${{ inputs.version }}
+      qualification-only: ${{ inputs.qualification-only }}
+
+  repository:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/tests-repository.yml
+
+  providers:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/tests-providers.yml
+
+  pack:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/pack.yml
+    with:
+      version: ${{ inputs.version }}
+
+  # WHY: The candidate's own coverage measurement over the reports its test jobs upload. The qualification binds
+  # its evidence, so the release carries what was measured for exactly this commit; the release policy names the
+  # job as a candidate-produced gate.
+  coverage:
+    needs: [preflight, repository, providers]
+    if: needs.preflight.outputs.resume == 'false'
+    permissions:
+      contents: read
+      actions: read
+    uses: doka-labs/workflows/.github/workflows/coverage-gate.yml@8e47b12972d65cf6b014cadce2edc2a8fd03010e # v0.9.0
+    with:
+      reports-pattern: coverage-*
+      release-version: ${{ inputs.version }}
+
+  qualification:
+    needs: [preflight, repository, providers, pack, coverage]
+    if: needs.preflight.outputs.resume == 'false'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: doka-labs/workflows/.github/workflows/release-qualification.yml@8e47b12972d65cf6b014cadce2edc2a8fd03010e # v0.9.0
+    with:
+      version: ${{ inputs.version }}
+      qualification-only: ${{ inputs.qualification-only }}
+      test-results-pattern: test-results-*
+      coverage-evidence-artifact: ${{ needs.coverage.outputs.evidence-artifact }}
+
+  candidate:
+    needs: [preflight, qualification]
+    if: needs.preflight.outputs.resume == 'false' && !inputs.qualification-only
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+      attestations: write
+    uses: doka-labs/workflows/.github/workflows/release-candidate.yml@8e47b12972d65cf6b014cadce2edc2a8fd03010e # v0.9.0
+    with:
+      version: ${{ inputs.version }}
+      packages-artifact: packages
+      evidence-artifact: ${{ needs.qualification.outputs.evidence-artifact }}
+
+  # WHY: nuget.org Trusted Publishing accepts only a token whose job_workflow_ref names this file, so the publish
+  # job is defined here and calls the shared action instead of a shared workflow.
+  # https://github.com/NuGet/NuGetGallery/blob/main/src/NuGetGallery.Services/Authentication/Federated/GitHubTokenPolicyValidator.cs
+  publish:
+    needs: [preflight, candidate]
+    if: ${{ !cancelled() && !inputs.qualification-only && (needs.candidate.result == 'success' || needs.preflight.outputs.resume == 'true') }}
+    # WHY: contents write lists the draft and publishes the release; id-token signs the admission and obtains the
+    # NuGet credential through Trusted Publishing; attestations write stores the admission. actions read is the
+    # repository permission of "GET /repos/{owner}/{repo}/environments/{environment_name}" and of its deployment
+    # branch policies, which the environment check reads.
+    # https://learn.microsoft.com/nuget/nuget-org/trusted-publishing
+    # https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+      attestations: write
+    # WHY: The environment is release.environment of .github/release-policy.json and of the nuget.org policy; its
+    # reviewers approve the publication, and nuget.org accepts the token of NuGet/login only from this environment.
+    environment: nuget
+    # WHY: Publications of one repository run one after another and are never cancelled midway; queue: max keeps
+    # up to 100 waiting. https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idconcurrency
+    concurrency:
+      group: ${{ github.repository }}-publication
+      cancel-in-progress: false
+      queue: max
+    runs-on: ubuntu-26.04
+    # WHY: Successful publish jobs of the other Doka Labs repositories took up to 60.1 minutes, and the NuGet readback
+    # alone may wait one hour.
+    timeout-minutes: 180
     steps:
-      - name: Checkout reviewed completion controls
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Publish the approved candidate
+        uses: doka-labs/workflows/.github/actions/release-publish@8e47b12972d65cf6b014cadce2edc2a8fd03010e # v0.9.0
         with:
-          fetch-depth: 0
-          persist-credentials: false
+          tag: ${{ needs.preflight.outputs.tag }}
+          nuget-user: ${{ secrets.NUGET_USER }}
 
-      - name: Setup verification SDK
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
-        with:
-          global-json-file: global.json
-
-      - name: Restore original admission and successful qualification
-        id: original
-        run: >-
-          python3 -m eng.release.publication prepare-finalization
-          --version "$PACKAGE_VERSION"
-          --original-run-id "$ORIGINAL_RUN_ID"
-          --output-dir artifacts/release-lines
-
-      - name: Download original qualified packages without rebuilding
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: ${{ steps.original.outputs.original-run-id }}
-          artifact-ids: ${{ steps.original.outputs.qualified-artifact-id }}
-          path: artifacts
-
-      - name: Download original portable SLSA provenance
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          github-token: ${{ github.token }}
-          repository: ${{ github.repository }}
-          run-id: ${{ steps.original.outputs.original-run-id }}
-          artifact-ids: ${{ steps.original.outputs.provenance-artifact-id }}
-          path: artifacts/release-provenance
-
-      - name: Checkout exact original signed source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ steps.original.outputs.source-commit }}
-          path: original-source
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Verify original tag and exact qualified content
-        env:
-          SOURCE_COMMIT: ${{ steps.original.outputs.source-commit }}
-          RECEIPT_SHA256: ${{ steps.original.outputs.receipt-sha256 }}
-        run: |
-          python3 -m eng.release.publication recheck-finalization \
-            --receipt artifacts/release-lines/finalization.json \
-            --receipt-sha256 "$RECEIPT_SHA256" --artifact-dir artifacts
-          tag="v$PACKAGE_VERSION"
-          test "$(git -C original-source rev-parse HEAD)" = "$SOURCE_COMMIT"
-          test "$(git -C original-source cat-file -t "refs/tags/$tag")" = tag
-          test "$(git -C original-source rev-parse "refs/tags/$tag^{commit}")" = "$SOURCE_COMMIT"
-          git -C original-source -c gpg.format=ssh \
-            -c "gpg.ssh.allowedSignersFile=$GITHUB_WORKSPACE/eng/release/allowed-signers" \
-            verify-tag "$tag"
-          (cd artifacts/packages && sha256sum --check SHA256SUMS)
-          bash original-source/eng/verify-package-contents.sh \
-            --package-dir "$GITHUB_WORKSPACE/artifacts/packages" --version "$PACKAGE_VERSION"
-
-      - name: Cryptographically verify original portable SLSA provenance
-        env:
-          SOURCE_COMMIT: ${{ steps.original.outputs.source-commit }}
-          SOURCE_REF: ${{ steps.original.outputs.source-ref }}
-        run: |
-          arguments=(
-            verify-github --bundle artifacts/release-provenance/release-provenance.intoto.jsonl
-            --repository "$GITHUB_REPOSITORY"
-            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-candidate.yml"
-            --signer-digest "$SOURCE_COMMIT" --source-ref "$SOURCE_REF" --source-digest "$SOURCE_COMMIT"
-          )
-          for subject in artifacts/packages/*.nupkg artifacts/packages/*.snupkg \
-            artifacts/packages/SHA256SUMS artifacts/sbom/_manifest/spdx_2.2/manifest.spdx.json; do
-            arguments+=(--subject "$subject")
-          done
-          bash eng/release-provenance.sh "${arguments[@]}"
-
-      - name: Verify all existing public NuGet signatures and package contents
-        run: >-
-          bash eng/readback-nuget.sh --package-dir artifacts/packages
-          --version "$PACKAGE_VERSION" --timeout-seconds 3600
-
-      - name: Recheck authorization and complete only the existing GitHub Release
-        env:
-          RECEIPT_SHA256: ${{ steps.original.outputs.receipt-sha256 }}
-          FINALIZATION_RELEASE_ID: ${{ steps.original.outputs.release-id }}
-          SOURCE_COMMIT: ${{ steps.original.outputs.source-commit }}
-        run: |
-          python3 -m eng.release.publication recheck-finalization \
-            --receipt artifacts/release-lines/finalization.json \
-            --receipt-sha256 "$RECEIPT_SHA256" --artifact-dir artifacts
-          git -C original-source fetch --no-tags origin \
-            "refs/tags/v$PACKAGE_VERSION:refs/tags/v$PACKAGE_VERSION"
-          test "$(git -C original-source rev-parse "refs/tags/v$PACKAGE_VERSION^{commit}")" = "$SOURCE_COMMIT"
-          git -C original-source -c gpg.format=ssh \
-            -c "gpg.ssh.allowedSignersFile=$GITHUB_WORKSPACE/eng/release/allowed-signers" \
-            verify-tag "v$PACKAGE_VERSION"
-          # WHY: Notes belong to the original qualified source, not today's main.
-          FINALIZATION_CHANGELOG="$GITHUB_WORKSPACE/original-source/CHANGELOG.md" \
-            bash eng/reconcile-github-release.sh finalize "$PACKAGE_VERSION" "v$PACKAGE_VERSION"
-          echo "Completed original run $ORIGINAL_RUN_ID without rebuilding or uploading packages." \
-            >>"$GITHUB_STEP_SUMMARY"
-          jq '. + {verificationStatus: "verified"}' artifacts/release-lines/finalization.json \
-            >artifacts/release-lines/completion.json
-
-      - name: Retain linked completion evidence
-        if: always() && steps.original.outcome == 'success'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: safe-migrations-finalization-${{ github.run_id }}-${{ github.run_attempt }}
-          path: artifacts/release-lines
-          if-no-files-found: error
-          retention-days: 30
+  # WHY: A resumed run skips candidate, and a skip passes to every job that needs it unless the job has its own
+  # condition; run 45908860276 skipped the site that way. The shared workflow deploys only a published release.
+  # https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idneeds
+  api-reference:
+    needs: [preflight, publish]
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    # WHY: attestations read lets the site build verify the evidence of each release against its attested
+    # candidate manifest; actions read lets it read the result files of a release run.
+    permissions:
+      contents: read
+      attestations: read
+      actions: read
+      pages: write
+      id-token: write
+    uses: doka-labs/workflows/.github/workflows/api-reference.yml@8e47b12972d65cf6b014cadce2edc2a8fd03010e # v0.9.0
+    with:
+      tag: ${{ needs.preflight.outputs.tag }}

@@ -74,6 +74,9 @@ public sealed class MySqlSafeMigrationOptionsBuilderExtensionsTests
 
         // Act
         var capturedException = Record.Exception(() =>
+
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
             optionsBuilder.UseMySql(connection, s_serverVersion));
 
         // Assert
@@ -106,6 +109,9 @@ public sealed class MySqlSafeMigrationOptionsBuilderExtensionsTests
 
         // Act
         var capturedException = Record.Exception(() =>
+
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
             context.Database.GetDbConnection());
 
         // Assert
@@ -131,8 +137,7 @@ public sealed class MySqlSafeMigrationOptionsBuilderExtensionsTests
             .UseMySql(connection, s_serverVersion);
 
         // Act
-        var capturedException = Record.Exception(() =>
-            optionsBuilder.UseMySqlSafeMigrations());
+        var capturedException = Record.Exception(optionsBuilder.UseMySqlSafeMigrations);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(capturedException, exactMatch: false);

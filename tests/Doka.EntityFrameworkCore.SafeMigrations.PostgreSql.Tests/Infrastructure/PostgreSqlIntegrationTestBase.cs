@@ -1,8 +1,7 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests;
 
 /// <summary>Owns test-local databases and synchronization without owning the shared native container.</summary>
-public abstract class PostgreSqlIntegrationTestBase : IClassFixture<PostgreSqlContainerFixture>, IAsyncLifetime,
-    IDisposable
+public abstract class PostgreSqlIntegrationTestBase : IAsyncLifetime, IDisposable
 {
     private readonly SemaphoreSlim _ownedDatabaseLock = new(1, 1);
     private readonly List<string> _ownedDatabases = [];
@@ -23,12 +22,14 @@ public abstract class PostgreSqlIntegrationTestBase : IClassFixture<PostgreSqlCo
 
     /// <summary>Leaves container startup with the assembly runner.</summary>
     /// <returns>An already completed task.</returns>
-    public Task InitializeAsync() => Task.CompletedTask;
+    public ValueTask InitializeAsync() => new(Fixture.StartAsync(TestContext.Current.CancellationToken));
 
     /// <summary>Releases this test's databases without disposing the shared container.</summary>
     /// <returns>A task completing when all of this test's database releases have been attempted.</returns>
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
+        GC.SuppressFinalize(this);
+
         await _ownedDatabaseLock.WaitAsync(CancellationToken.None);
         var failures = new List<Exception>();
 

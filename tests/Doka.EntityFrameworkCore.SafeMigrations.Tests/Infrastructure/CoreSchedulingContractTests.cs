@@ -16,18 +16,16 @@ public sealed class CoreSchedulingContractTests
         var root = configuration.RootElement;
 
         // Assert
-        Assert.True(root
-            .GetProperty("parallelizeAssembly")
-            .GetBoolean());
-
-        Assert.True(root
-            .GetProperty("parallelizeTestCollections")
-            .GetBoolean());
-
-        Assert.Equal("conservative",
+        Assert.Equal(
+            "collections",
             root
-                .GetProperty("parallelAlgorithm")
+                .GetProperty("parallelMode")
                 .GetString());
+
+        Assert.True(
+            root
+                .GetProperty("preEnumerateTheories")
+                .GetBoolean());
 
         Assert.False(root.TryGetProperty("parallelizeAssemblies", out _));
         Assert.False(root.TryGetProperty("maxParallelThreads", out _));

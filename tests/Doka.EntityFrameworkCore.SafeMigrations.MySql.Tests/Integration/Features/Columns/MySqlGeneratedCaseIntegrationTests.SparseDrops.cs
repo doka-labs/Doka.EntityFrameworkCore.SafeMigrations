@@ -73,13 +73,15 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         // Assert
         Assert.Null(nativeFailure);
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(preflight.Assessments)
                 .Action);
 
         Assert.Null(failure);
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -215,11 +217,13 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, preflight.Status);
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(preflight.Assessments)
                 .Action);
 
-        Assert.Equal("doka_sm_unsupported",
+        Assert.Equal(
+            "doka_sm_unsupported",
             Assert.IsType<SafeMigrationExecutionException>(failure)
                 .GuardCode);
 
@@ -283,11 +287,13 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         // Assert
         Assert.Null(nativeFailure);
         Assert.Equal(SafeMigrationReportStatus.Blocked, preflight.Status);
-        Assert.Equal("generated_column_drop_unproven",
+        Assert.Equal(
+            "generated_column_drop_unproven",
             Assert.Single(preflight.Assessments)
                 .AnalysisCode);
 
-        Assert.Equal("doka_sm_unsupported",
+        Assert.Equal(
+            "doka_sm_unsupported",
             Assert.IsType<SafeMigrationExecutionException>(failure)
                 .GuardCode);
 
@@ -418,7 +424,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         if (dropSource)
         {
-            Assert.Equal("doka_sm_unsupported",
+            Assert.Equal(
+                "doka_sm_unsupported",
                 Assert.IsType<SafeMigrationExecutionException>(failure)
                     .GuardCode);
         }
@@ -507,7 +514,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         if (dropSource)
         {
-            Assert.Equal("doka_sm_unsupported",
+            Assert.Equal(
+                "doka_sm_unsupported",
                 Assert.IsType<SafeMigrationExecutionException>(failure)
                     .GuardCode);
         }
@@ -572,7 +580,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -625,11 +634,13 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal("doka_sm_unsupported",
+        Assert.Equal(
+            "doka_sm_unsupported",
             Assert.IsType<SafeMigrationExecutionException>(failure)
                 .GuardCode);
 
@@ -742,7 +753,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         }
         else
         {
-            Assert.Equal(1091,
+            Assert.Equal(
+                1091,
                 Assert.IsType<MySqlException>(nativeFailure)
                     .Number);
         }
@@ -762,13 +774,15 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
             preflight.Assessments[0].ObservedState);
 
         Assert.Null(failure);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
         Assert.Null(replayFailure);
-        Assert.True(Assert.Single(verified.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(verified.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Equal(
             targetExists

@@ -479,7 +479,8 @@ public sealed class SqlServerSafeMigrationDdlRowDeferralIntegrationTests : SqlSe
             typeof(SafeMigrationOperation),
             migrationId: null);
 
-        Assert.Equal(51003,
+        Assert.Equal(
+            51003,
             Assert.IsType<SqlException>(failure)
                 .Number);
 

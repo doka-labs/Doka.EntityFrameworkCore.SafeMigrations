@@ -242,6 +242,9 @@ public sealed class MySqlServiceCompositionTests
 
         // Act
         var exception = Record.Exception(() =>
+
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
             generator.Generate(operations, context.Model));
 
         // Assert

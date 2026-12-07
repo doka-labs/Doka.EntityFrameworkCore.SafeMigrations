@@ -59,7 +59,8 @@ public sealed class SafeMigrationExpectedCatalogNativeOwnerTests
                 && table.Schema is null or "selected");
 
         Assert.Equal(sameOwner, authored.UniqueIndexes.Contains("ux_value"));
-        Assert.Equal("ROWS",
+        Assert.Equal(
+            "ROWS",
             Assert.IsType<EnsureIndexIntent>(index.Intent)
                 .Definition.Table);
     }
@@ -165,8 +166,9 @@ public sealed class SafeMigrationExpectedCatalogNativeOwnerTests
 
         // Assert
         Assert.Equal(2, inventory.Count);
-        Assert.Empty(Assert.Single(inventory, static table => table.Table == "rows")
-            .UniqueIndexes);
+        Assert.Empty(
+            Assert.Single(inventory, static table => table.Table == "rows")
+                .UniqueIndexes);
     }
 
     /// <summary>Builds the explicit owner without any inferred target-model declarations.</summary>

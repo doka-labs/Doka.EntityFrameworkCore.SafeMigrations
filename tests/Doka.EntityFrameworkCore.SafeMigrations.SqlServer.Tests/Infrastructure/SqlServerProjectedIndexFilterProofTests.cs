@@ -164,7 +164,8 @@ public sealed class SqlServerProjectedIndexFilterProofTests
         DbContext context
     ) => new(context.GetService<IRelationalTypeMappingSource>(), context.GetService<ISqlGenerationHelper>());
 
-    private static SafeMigrationProviderAnalysis Missing() => new(SafeMigrationObservedState.Missing,
+    private static SafeMigrationProviderAnalysis Missing() => new(
+        SafeMigrationObservedState.Missing,
         SafeMigrationRepairCapability.None,
         false,
         "missing");

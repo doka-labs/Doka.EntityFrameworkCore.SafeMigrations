@@ -58,7 +58,8 @@ public sealed class SqliteRunnerCleanupOwnershipTests
         Assert.Equal(1, connection.CloseCount);
         Assert.Equal(0, connection.SynchronousCalls);
         Assert.Equal(0, telemetry.Runs);
-        Assert.Equal(canceled
+        Assert.Equal(
+            canceled
                 ? 0
                 : 1,
             telemetry.Failures);
@@ -248,6 +249,7 @@ public sealed class SqliteRunnerCleanupOwnershipTests
     /// <returns>A normal EF DbContext configured with the actual SQLite provider.</returns>
     private static DbContext CreateContext(
         DbConnection connection
-    ) => new(new DbContextOptionsBuilder().UseSqlite(connection)
-        .Options);
+    ) => new(
+        new DbContextOptionsBuilder().UseSqlite(connection)
+            .Options);
 }

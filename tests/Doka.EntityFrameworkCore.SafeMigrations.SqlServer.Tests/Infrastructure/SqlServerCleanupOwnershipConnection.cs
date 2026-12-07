@@ -3,7 +3,6 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// <summary>Controls actual provider-shaped cleanup boundaries without timers or a native server.</summary>
 internal sealed class SqlServerCleanupOwnershipConnection : DbConnection
 {
-    private string _connectionString = "Server=localhost;Database=cleanup_ownership;TrustServerCertificate=True";
     private bool _disposeInProgress;
     private ConnectionState _state = ConnectionState.Open;
 
@@ -113,10 +112,10 @@ internal sealed class SqlServerCleanupOwnershipConnection : DbConnection
         {
             CheckIdentityGetter("connection-string");
 
-            return _connectionString;
+            return field;
         }
-        set => _connectionString = value ?? string.Empty;
-    }
+        set => field = value ?? string.Empty;
+    } = "Server=localhost;Database=cleanup_ownership;TrustServerCertificate=True";
 
     /// <inheritdoc />
     public override string Database
@@ -280,10 +279,7 @@ internal sealed class SqlServerCleanupOwnershipConnection : DbConnection
     private sealed class CleanupOwnershipCommand : DbCommand
     {
         private readonly SqlServerCleanupOwnershipConnection _connection;
-        private string _commandText = string.Empty;
-        private int _commandTimeout;
         private bool _disposeAsyncInProgress;
-        private DbTransaction? _transaction;
 
         /// <summary>Creates a command borrowing the connection's controlled completion boundaries.</summary>
         /// <param name="connection">The owner retaining all boundary signals and injected failures.</param>
@@ -299,22 +295,22 @@ internal sealed class SqlServerCleanupOwnershipConnection : DbConnection
         [AllowNull]
         public override string CommandText
         {
-            get => _commandText;
+            get;
             set
             {
                 CheckInitialization("text");
-                _commandText = value ?? string.Empty;
+                field = value ?? string.Empty;
             }
-        }
+        } = string.Empty;
 
         /// <inheritdoc />
         public override int CommandTimeout
         {
-            get => _commandTimeout;
+            get;
             set
             {
                 CheckInitialization("timeout");
-                _commandTimeout = value;
+                field = value;
             }
         }
 
@@ -333,11 +329,11 @@ internal sealed class SqlServerCleanupOwnershipConnection : DbConnection
         /// <inheritdoc />
         protected override DbTransaction? DbTransaction
         {
-            get => _transaction;
+            get;
             set
             {
                 CheckInitialization("transaction");
-                _transaction = value;
+                field = value;
             }
         }
 
@@ -530,8 +526,7 @@ internal sealed class SqlServerCleanupOwnershipConnection : DbConnection
             {
                 if (IsBootstrap)
                 {
-                    if (_connection.FailBootstrapDisposal
-                        && _connection.CommandDisposeFailure is { } bootstrapFailure)
+                    if (_connection is { FailBootstrapDisposal: true, CommandDisposeFailure: { } bootstrapFailure })
                     {
                         throw bootstrapFailure;
                     }
@@ -546,8 +541,7 @@ internal sealed class SqlServerCleanupOwnershipConnection : DbConnection
                 }
 
                 _connection.CommandDisposeCount++;
-                if (!_connection.FailBootstrapDisposal
-                    && _connection.CommandDisposeFailure is { } failure)
+                if (_connection is { FailBootstrapDisposal: false, CommandDisposeFailure: { } failure })
                 {
                     throw failure;
                 }
@@ -577,8 +571,7 @@ internal sealed class SqlServerCleanupOwnershipConnection : DbConnection
                 {
                     if (IsBootstrap)
                     {
-                        if (_connection.FailBootstrapDisposal
-                            && _connection.CommandDisposeFailure is { } bootstrapFailure)
+                        if (_connection is { FailBootstrapDisposal: true, CommandDisposeFailure: { } bootstrapFailure })
                         {
                             throw bootstrapFailure;
                         }
@@ -586,8 +579,7 @@ internal sealed class SqlServerCleanupOwnershipConnection : DbConnection
                     else
                     {
                         _connection.CommandDisposeCount++;
-                        if (!_connection.FailBootstrapDisposal
-                            && _connection.CommandDisposeFailure is { } failure)
+                        if (_connection is { FailBootstrapDisposal: false, CommandDisposeFailure: { } failure })
                         {
                             throw failure;
                         }

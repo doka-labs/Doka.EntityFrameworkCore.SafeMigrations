@@ -72,7 +72,8 @@ public sealed class SqlServerProjectedIntegerTransitionTests
 
         // Assert
         Assert.Equal(SafeMigrationRepairCapability.Safe, analysis.RepairCapability);
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Decision(widening, analysis)
                 .Action);
     }
@@ -270,16 +271,15 @@ public sealed class SqlServerProjectedIntegerTransitionTests
         // Arrange
         await using var context = new SafeMigrationDbContext(ConnectionString);
         var analyzer = Analyzer(context);
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+
+        connection.TransformClassifierTable = table =>
         {
-            TransformClassifierTable = table =>
+            foreach (DataRow row in table.Rows)
             {
-                foreach (DataRow row in table.Rows)
-                {
-                    row["state"] = "different";
-                    row["repair"] = 1;
-                }
-            },
+                row["state"] = "different";
+                row["repair"] = 1;
+            }
         };
 
         var operations = Enumerable
@@ -391,33 +391,32 @@ public sealed class SqlServerProjectedIntegerTransitionTests
         await using var context = new SafeMigrationDbContext(ConnectionString);
         var analyzer = Analyzer(context);
         var operations = new[] { Widening(table: "items_0"), Widening(table: "items_1") };
-        await using var connection = new SqlServerCatalogTestConnection(false)
-        {
-            TransformClassifierTable = table =>
-            {
-                if (table.Rows.Count > 0)
-                {
-                    foreach (DataRow row in table.Rows)
-                    {
-                        row["state"] = "different";
-                        row["repair"] = 1;
-                    }
+        await using var connection = new SqlServerCatalogTestConnection(false);
 
-                    return;
+        connection.TransformClassifierTable = table =>
+        {
+            if (table.Rows.Count > 0)
+            {
+                foreach (DataRow row in table.Rows)
+                {
+                    row["state"] = "different";
+                    row["repair"] = 1;
                 }
 
-                // WHY: The existing transport double yields no rows for a
-                // dependency UNION. Inject its five-column contract directly;
-                // repeated rows must stay local to the second candidate.
-                table.Columns.Clear();
-                table.Columns.Add("ordinal", typeof(int));
-                table.Columns.Add("kind", typeof(string));
-                table.Columns.Add("schema", typeof(string));
-                table.Columns.Add("table", typeof(string));
-                table.Columns.Add("name", typeof(string));
-                table.Rows.Add(1, "index", "dbo", "items_1", "ix_owned");
-                table.Rows.Add(1, "index", "dbo", "items_1", "ix_owned");
-            },
+                return;
+            }
+
+            // WHY: The existing transport double yields no rows for a
+            // dependency UNION. Inject its five-column contract directly;
+            // repeated rows must stay local to the second candidate.
+            table.Columns.Clear();
+            table.Columns.Add("ordinal", typeof(int));
+            table.Columns.Add("kind", typeof(string));
+            table.Columns.Add("schema", typeof(string));
+            table.Columns.Add("table", typeof(string));
+            table.Columns.Add("name", typeof(string));
+            table.Rows.Add(1, "index", "dbo", "items_1", "ix_owned");
+            table.Rows.Add(1, "index", "dbo", "items_1", "ix_owned");
         };
 
         // Act
@@ -473,17 +472,20 @@ public sealed class SqlServerProjectedIntegerTransitionTests
         },
         SafeMigrationPolicy.ThrowIfDifferent);
 
-    private static SafeMigrationProviderAnalysis SafeSource() => new(SafeMigrationObservedState.Different,
+    private static SafeMigrationProviderAnalysis SafeSource() => new(
+        SafeMigrationObservedState.Different,
         SafeMigrationRepairCapability.Safe,
         false,
         "candidate_safe");
 
-    private static SafeMigrationProviderAnalysis Different() => new(SafeMigrationObservedState.Different,
+    private static SafeMigrationProviderAnalysis Different() => new(
+        SafeMigrationObservedState.Different,
         SafeMigrationRepairCapability.None,
         false,
         "classified_different");
 
-    private static SafeMigrationProviderAnalysis Matching() => new(SafeMigrationObservedState.Matching,
+    private static SafeMigrationProviderAnalysis Matching() => new(
+        SafeMigrationObservedState.Matching,
         SafeMigrationRepairCapability.None,
         true,
         "classified_matching");

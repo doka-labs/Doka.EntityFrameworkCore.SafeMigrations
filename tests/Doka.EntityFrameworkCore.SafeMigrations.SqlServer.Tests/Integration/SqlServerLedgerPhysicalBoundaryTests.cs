@@ -206,8 +206,10 @@ public sealed class SqlServerLedgerPhysicalBoundaryTests : SqlServerIntegrationT
                 Assert.Null(analysis.ModelManagedDataEvidence);
             });
 
-        Assert.All(failures,
-            static failure => Assert.Equal(51002,
+        Assert.All(
+            failures,
+            static failure => Assert.Equal(
+                51002,
                 Assert.IsType<SqlException>(failure)
                     .Number));
 

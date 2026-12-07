@@ -170,7 +170,8 @@ public sealed class MySqlColumnsRequiredDefaultsEnumDomainIntegrationTests : MyS
             difference => difference.Facet == "column_store_type");
 
         Assert.Equal(SafeMigrationAction.RejectDifferent, assessment.Action);
-        Assert.Equal(Assert.IsType<EnsureColumnIntent>(operation.Intent)
+        Assert.Equal(
+            Assert.IsType<EnsureColumnIntent>(operation.Intent)
                 .Definition.StoreType,
             typeDifference.Expected);
 

@@ -23,14 +23,14 @@ public sealed class PostgreSqlCatalogQueryParametersTests
     )
     {
         // Arrange
-        using var context = new SafeMigrationDbContext(
+        await using var context = new SafeMigrationDbContext(
             "Host=127.0.0.1;Port=1;Database=parameter_test;Username=test;Password=test",
             registerSafeMigrations: false);
 
         await using var connection = new NpgsqlConnection();
         await using var batch = new SafeMigrationCatalogBatch(connection, commandTimeout: null);
-        using var command = new NpgsqlCommand();
-        using var expectedFactory = new NpgsqlCommand();
+        await using var command = new NpgsqlCommand();
+        await using var expectedFactory = new NpgsqlCommand();
         var batchCommand = batch.CreateCommand();
         var (value, storeType) = kind switch
         {
@@ -83,14 +83,14 @@ public sealed class PostgreSqlCatalogQueryParametersTests
     )
     {
         // Arrange
-        using var context = new SafeMigrationDbContext(
+        await using var context = new SafeMigrationDbContext(
             "Host=127.0.0.1;Port=1;Database=parameter_test;Username=test;Password=test",
             registerSafeMigrations: false);
 
         await using var connection = new NpgsqlConnection();
         await using var batch = new SafeMigrationCatalogBatch(connection, commandTimeout: null);
-        using var command = new NpgsqlCommand();
-        using var disposedControl = new NpgsqlCommand();
+        await using var command = new NpgsqlCommand();
+        await using var disposedControl = new NpgsqlCommand();
         var batchCommand = batch.CreateCommand();
         var mappingSource = context.GetService<IRelationalTypeMappingSource>();
         using var parameters = native
@@ -106,15 +106,46 @@ public sealed class PostgreSqlCatalogQueryParametersTests
         var original = collection[marker];
 
         // Act
+        // WHY: Repeated explicit disposal is the tested act; the using scope only covers earlier failures.
+        // ReSharper disable once DisposeOnUsingVariable
         parameters.Dispose();
+
+        // WHY: Repeated explicit disposal is the tested act; the using scope only covers earlier failures.
+        // ReSharper disable once DisposeOnUsingVariable
         parameters.Dispose();
         var retained = collection[marker];
+
+        // WHY: This probe deliberately runs after the explicit disposal above; Record.Exception completes it
+        // before the using scope of parameters ends.
+        // ReSharper disable once AccessToDisposedClosure
         var addFailure = Record.Exception(() => parameters.Add(TimeSpan.FromDays(1), "time(6) without time zone"));
+
+        // WHY: This probe deliberately runs after the explicit disposal above; Record.Exception completes it
+        // before the using scope of parameters ends.
+        // ReSharper disable once AccessToDisposedClosure
         var stringFailure = Record.Exception(() => parameters.AddString("after-disposal"));
+
+        // WHY: This probe deliberately runs after the explicit disposal above; Record.Exception completes it
+        // before the using scope of parameters ends.
+        // ReSharper disable once AccessToDisposedClosure
         var captureFailure = Record.Exception(() => parameters.Capture());
+
+        // WHY: This probe deliberately runs after the explicit disposal above; Record.Exception completes it
+        // before the using scope of parameters ends.
+        // ReSharper disable once AccessToDisposedClosure
         var rollbackFailure = Record.Exception(() => parameters.Rollback(checkpoint));
+
+        // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+        // ReSharper disable once AccessToDisposedClosure
         var borrowedCommandFailure = Record.Exception(() => command.CommandText = "SELECT 1");
+
+        // WHY: This explicit disposal arranges the control probe below; the using scope covers earlier failures.
+        // ReSharper disable once DisposeOnUsingVariable
         disposedControl.Dispose();
+
+        // WHY: This probe deliberately runs after the explicit disposal above; Record.Exception completes it
+        // before the using scope of disposedControl ends.
+        // ReSharper disable once AccessToDisposedClosure
         var disposedCommandFailure = Record.Exception(() => disposedControl.CommandText = "SELECT 1");
 
         // Assert
@@ -149,13 +180,13 @@ public sealed class PostgreSqlCatalogQueryParametersTests
     )
     {
         // Arrange
-        using var context = new SafeMigrationDbContext(
+        await using var context = new SafeMigrationDbContext(
             "Host=127.0.0.1;Port=1;Database=parameter_test;Username=test;Password=test",
             registerSafeMigrations: false);
 
         await using var connection = new NpgsqlConnection();
         await using var batch = new SafeMigrationCatalogBatch(connection, commandTimeout: null);
-        using var command = new NpgsqlCommand();
+        await using var command = new NpgsqlCommand();
         var batchCommand = batch.CreateCommand();
         var mappingSource = context.GetService<IRelationalTypeMappingSource>();
         using var parameters = native

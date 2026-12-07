@@ -154,7 +154,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                 """
                 + " ")
             .Append(TableId(definition.Table, definition.Schema))
-            .Append(" "
+            .Append(
+                " "
                 + """
                 AND c.name = expected.name
                 LEFT JOIN sys.types ty ON ty.user_type_id = c.user_type_id

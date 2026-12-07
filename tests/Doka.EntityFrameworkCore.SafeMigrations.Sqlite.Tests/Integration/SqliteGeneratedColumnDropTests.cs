@@ -91,6 +91,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
 
         // Act
         var exception = synchronous
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             ? Record.Exception(() => ExecuteOperations(context, builder.Operations))
@@ -460,7 +461,8 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -539,12 +541,14 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
 
         // Assert
         Assert.True(report.Status == SafeMigrationReportStatus.Ready, diagnostic);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
 
         Assert.Null(exception);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -572,6 +576,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
 
         // Act
         var exception = synchronous
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             ? Record.Exception(() => ExecuteOperations(context, builder.Operations))
@@ -793,7 +798,8 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal("generated_column_drop_unproven",
+        Assert.Equal(
+            "generated_column_drop_unproven",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
@@ -854,7 +860,8 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
 
         // Assert
         Assert.IsType<SqliteException>(nativeException);
-        Assert.Equal("generated_column_drop_unproven",
+        Assert.Equal(
+            "generated_column_drop_unproven",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
@@ -1002,7 +1009,8 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
 
         // Assert
         Assert.IsType<SqliteException>(nativeException);
-        Assert.Equal("generated_column_drop_unproven",
+        Assert.Equal(
+            "generated_column_drop_unproven",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
@@ -1133,7 +1141,8 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal("table_rebuild_column_drift",
+        Assert.Equal(
+            "table_rebuild_column_drift",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
@@ -1203,7 +1212,8 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
         Assert.Equal(1, retainedRows);
         if (dependent)
         {
-            Assert.Equal("generated_column_drop_unproven",
+            Assert.Equal(
+                "generated_column_drop_unproven",
                 Assert.Single(report.Assessments)
                     .AnalysisCode);
 
@@ -1242,9 +1252,10 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
         // Assert
         Assert.Null(exception);
         var captured = Assert.IsType<SqliteCatalogSnapshot>(snapshot);
-        var expression = Assert.IsType<string>(captured
-            .Tables["drop_nodes"]
-            .Columns["derived"].GeneratedSql);
+        var expression = Assert.IsType<string>(
+            captured
+                .Tables["drop_nodes"]
+                .Columns["derived"].GeneratedSql);
 
         Assert.True(SqliteSqlIdentifierScanner.ReferencesIdentifier(expression, "source"));
         Assert.Equal(1, retainedRows);
@@ -1291,7 +1302,8 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal("table_rebuild_column_drift",
+        Assert.Equal(
+            "table_rebuild_column_drift",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
@@ -1351,7 +1363,8 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal("table_rebuild_column_drift",
+        Assert.Equal(
+            "table_rebuild_column_drift",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
@@ -1399,7 +1412,8 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal("generated_column_drop_dependency",
+        Assert.Equal(
+            "generated_column_drop_dependency",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
@@ -1601,6 +1615,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
                 cancellationToken: CancellationToken.None);
 
         var exception = synchronous
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             ? Record.Exception(() => ExecuteOperations(context, builder.Operations))
@@ -1610,6 +1625,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
                 cancellationToken: CancellationToken.None));
 
         var replayException = synchronous
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             ? Record.Exception(() => ExecuteOperations(context, builder.Operations))

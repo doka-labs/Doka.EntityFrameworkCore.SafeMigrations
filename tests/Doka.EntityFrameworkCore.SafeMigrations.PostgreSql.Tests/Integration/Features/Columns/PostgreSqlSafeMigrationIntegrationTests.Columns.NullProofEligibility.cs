@@ -109,7 +109,8 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
             inlineState);
 
         Assert.Null(runtimeException);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(replay)
                 .ObservedState);
 
@@ -190,17 +191,20 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
             analysis.ObservedState);
 
         Assert.True(analysis.RequiresLiveDataProof);
-        Assert.Equal("P1901",
+        Assert.Equal(
+            "P1901",
             Assert.IsType<PostgresException>(inlineException)
                 .SqlState);
 
-        Assert.Equal("P1901",
+        Assert.Equal(
+            "P1901",
             Assert.IsType<PostgresException>(sentinelException)
                 .SqlState);
 
         if (containsNull)
         {
-            Assert.Equal("P1003",
+            Assert.Equal(
+                "P1003",
                 Assert.IsType<PostgresException>(runtimeException)
                     .SqlState);
         }
@@ -314,17 +318,20 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
 
         Assert.Contains(analysis.Differences, static difference => difference.Facet == "column_nullability");
         Assert.True(analysis.RequiresLiveDataProof);
-        Assert.Equal("P1901",
+        Assert.Equal(
+            "P1901",
             Assert.IsType<PostgresException>(inlineException)
                 .SqlState);
 
-        Assert.Equal("P1901",
+        Assert.Equal(
+            "P1901",
             Assert.IsType<PostgresException>(sentinelException)
                 .SqlState);
 
         if (containsNull)
         {
-            Assert.Equal("P1003",
+            Assert.Equal(
+                "P1003",
                 Assert.IsType<PostgresException>(runtimeException)
                     .SqlState);
         }
@@ -428,17 +435,20 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
 
         Assert.Equal(expectedState, analysis.ObservedState);
         Assert.True(analysis.RequiresLiveDataProof);
-        Assert.Equal("P1901",
+        Assert.Equal(
+            "P1901",
             Assert.IsType<PostgresException>(inlineException)
                 .SqlState);
 
-        Assert.Equal("P1901",
+        Assert.Equal(
+            "P1901",
             Assert.IsType<PostgresException>(sentinelException)
                 .SqlState);
 
         if (containsNull)
         {
-            Assert.Equal("P1003",
+            Assert.Equal(
+                "P1003",
                 Assert.IsType<PostgresException>(runtimeException)
                     .SqlState);
         }
@@ -561,7 +571,8 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
         if (inherited)
         {
             Assert.Equal("projected_data_state_unknown", projected.Code);
-            Assert.Equal("P1003",
+            Assert.Equal(
+                "P1003",
                 Assert.IsType<PostgresException>(runtimeException)
                     .SqlState);
         }
@@ -627,19 +638,23 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(preflight)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationRepairCapability.Safe,
+        Assert.Equal(
+            SafeMigrationRepairCapability.Safe,
             Assert.Single(preflight)
                 .RepairCapability);
 
-        Assert.Equal("P1003",
+        Assert.Equal(
+            "P1003",
             Assert.IsType<PostgresException>(runtimeException)
                 .SqlState);
 
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(repeatedAnalysis)
                 .ObservedState);
 
@@ -709,11 +724,13 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
             cancellationToken: cancellation.Token);
 
         // Assert
-        Assert.Equal("P1003",
+        Assert.Equal(
+            "P1003",
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
 
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(analysis)
                 .ObservedState);
 
@@ -770,7 +787,8 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
         }
         else
         {
-            Assert.Equal("P1004",
+            Assert.Equal(
+                "P1004",
                 Assert.IsType<PostgresException>(runtimeException)
                     .SqlState);
         }

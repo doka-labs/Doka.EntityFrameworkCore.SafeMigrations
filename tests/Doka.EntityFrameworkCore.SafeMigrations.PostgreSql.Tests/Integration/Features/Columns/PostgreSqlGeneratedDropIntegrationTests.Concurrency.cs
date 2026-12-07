@@ -18,15 +18,15 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
             cancellationToken: CancellationToken.None);
 
         await using var writer = new NpgsqlConnection(connectionString);
-        await writer.OpenAsync();
-        await using var transaction = await writer.BeginTransactionAsync();
+        await writer.OpenAsync(TestContext.Current.CancellationToken);
+        await using var transaction = await writer.BeginTransactionAsync(TestContext.Current.CancellationToken);
         await using var add = writer.CreateCommand();
         add.CommandText = "ALTER TABLE generated_drop ADD COLUMN derived integer "
             + "GENERATED ALWAYS AS(source+1) STORED;";
 
-        await add.ExecuteNonQueryAsync();
+        await add.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
         var dropPid = Assert.IsType<NpgsqlConnection>(context.Database.GetDbConnection())
             .ProcessID;
 
@@ -48,7 +48,8 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
             cancellation.Token);
 
         // Assert
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(failure)
                 .SqlState);
 

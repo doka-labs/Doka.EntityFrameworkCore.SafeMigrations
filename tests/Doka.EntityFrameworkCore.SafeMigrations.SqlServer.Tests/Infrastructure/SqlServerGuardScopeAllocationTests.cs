@@ -117,7 +117,8 @@ public sealed class SqlServerGuardScopeAllocationTests
         var failure = Record.Exception(() => SqlServerSafeMigrationsSqlGenerator.BuildIsolatedGuardSql(buffer!));
 
         // Assert
-        Assert.Equal("body",
+        Assert.Equal(
+            "body",
             Assert.IsType<ArgumentNullException>(failure)
                 .ParamName);
     }

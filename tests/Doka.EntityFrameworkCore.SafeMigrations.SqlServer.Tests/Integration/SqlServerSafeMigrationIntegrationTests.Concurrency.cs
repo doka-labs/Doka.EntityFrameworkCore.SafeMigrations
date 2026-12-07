@@ -122,8 +122,18 @@ public sealed class SqlServerSafeMigrationConcurrencyIntegrationTests : SqlServe
             cancellationToken: CancellationToken.None);
 
         var failures = await Task.WhenAll(
-            Record.ExceptionAsync(() => firstContext.Database.MigrateAsync()),
-            Record.ExceptionAsync(() => secondContext.Database.MigrateAsync()));
+            Record
+
+                // WHY: The awaited Task.WhenAll completes this migration before the using scope of firstContext ends.
+                // ReSharper disable once AccessToDisposedClosure
+                .ExceptionAsync(() => firstContext.Database.MigrateAsync())
+                .AsTask(),
+            Record
+
+                // WHY: The awaited Task.WhenAll completes this migration before the using scope of secondContext ends.
+                // ReSharper disable once AccessToDisposedClosure
+                .ExceptionAsync(() => secondContext.Database.MigrateAsync())
+                .AsTask());
 
         var remainingTableId = await ScalarIntAsync(
             connectionString,
@@ -178,8 +188,10 @@ public sealed class SqlServerSafeMigrationConcurrencyIntegrationTests : SqlServe
 
         // Assert
         Assert.Equal(2, failures.Length);
-        Assert.All(failures,
-            failure => Assert.Equal(51001,
+        Assert.All(
+            failures,
+            failure => Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number));
 

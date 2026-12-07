@@ -33,7 +33,8 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
         CreateTableOperation? captured = null;
 
         // Act
-        AppendTable(builder,
+        AppendTable(
+            builder,
             convergence,
             SafeMigrationPolicy.ThrowIfDifferent,
             configure: nativeTable => captured = nativeTable);
@@ -48,7 +49,8 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
 
         // Assert
         Assert.Same(prefix, builder.Operations[0]);
-        Assert.Equal(convergence
+        Assert.Equal(
+            convergence
                 ? 3
                 : 2,
             builder.Operations.Count);
@@ -80,7 +82,8 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
         var failure = new InvalidOperationException("Expected callback failure.");
 
         // Act
-        var exception = Record.Exception(() => AppendTable(builder,
+        var exception = Record.Exception(() => AppendTable(
+            builder,
             convergence,
             SafeMigrationPolicy.ThrowIfDifferent,
             beforeColumns: callback == "columns"
@@ -121,7 +124,8 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
         builder.Operations.Add(prefix);
 
         // Act
-        var exception = Record.Exception(() => AppendTable(builder,
+        var exception = Record.Exception(() => AppendTable(
+            builder,
             convergence,
             SafeMigrationPolicy.ThrowIfDifferent,
             beforeColumns: callback == "columns"
@@ -153,7 +157,8 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
         builder.Operations.Add(prefix);
 
         // Act
-        var exception = Record.Exception(() => AppendTable(builder,
+        var exception = Record.Exception(() => AppendTable(
+            builder,
             convergence,
             SafeMigrationPolicy.ThrowIfDifferent,
             configure: operation => operation.AddAnnotation("Unknown:Mutable", new List<int> { 1 })));
@@ -184,7 +189,8 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
         var builder = new MigrationBuilder("Doka.EntityFrameworkCore.MySql");
 
         // Act
-        var exception = Record.Exception(() => AppendTable(builder,
+        var exception = Record.Exception(() => AppendTable(
+            builder,
             convergence,
             SafeMigrationPolicy.ThrowIfDifferent,
             configure: ConfigureConstraint));
@@ -272,9 +278,11 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
         // Assert
         Assert.NotEqual(plainHash, engineHash);
         Assert.False(equivalent);
-        Assert.Equal(plainHash,
-            SafeMigrationContractFingerprint.Create(CreateBuilder(annotated: false)
-                .Operations));
+        Assert.Equal(
+            plainHash,
+            SafeMigrationContractFingerprint.Create(
+                CreateBuilder(annotated: false)
+                    .Operations));
     }
 
     /// <summary>Both strict and convergence DDL retain engine creation and a mandatory catalog guard.</summary>
@@ -293,7 +301,8 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
         // Arrange
         using var context = CreateContext();
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        AppendTable(builder,
+        AppendTable(
+            builder,
             convergence,
             convergence
                 ? SafeMigrationPolicy.RepairIfSafe
@@ -309,7 +318,7 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
         // Assert
         Assert.Contains("engine_table.ENGINE", sql, StringComparison.Ordinal);
         Assert.Contains("THEN 'unsupported'", sql, StringComparison.Ordinal);
-        Assert.Contains(Convert.ToHexString(Encoding.UTF8.GetBytes("ENGINE = InnoDB")), sql, StringComparison.Ordinal);
+        Assert.Contains(Convert.ToHexString("ENGINE = InnoDB"u8), sql, StringComparison.Ordinal);
         Assert.DoesNotContain("ALTER TABLE `items` ENGINE", sql, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -332,7 +341,8 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
         using var context = CreateContext();
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         var returned = convergence
-            ? builder.ConvergeTableFromModel("items",
+            ? builder.ConvergeTableFromModel(
+                "items",
                 table => new { Id = table.Column<int>(type: "int") },
                 policy: SafeMigrationPolicy.ThrowIfDifferent)
             : builder.CreateTableIfNotExists("items", table => new { Id = table.Column<int>(type: "int") });
@@ -358,11 +368,13 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
         Assert.Contains("unsupported", sql, StringComparison.Ordinal);
         Assert.DoesNotContain("CREATE TABLE ", sql, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("ENGINE = InnoDB", sql, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain(Convert.ToHexString(Encoding.UTF8.GetBytes("CREATE TABLE ")),
+        Assert.DoesNotContain(
+            Convert.ToHexString("CREATE TABLE "u8),
             sql,
             StringComparison.Ordinal);
 
-        Assert.DoesNotContain(Convert.ToHexString(Encoding.UTF8.GetBytes("ENGINE = InnoDB")),
+        Assert.DoesNotContain(
+            Convert.ToHexString("ENGINE = InnoDB"u8),
             sql,
             StringComparison.Ordinal);
     }
@@ -379,7 +391,8 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
         // Arrange
         using var context = CreateContext();
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateTableIfNotExists("items",
+        builder.CreateTableIfNotExists(
+            "items",
             table => new { Id = table.Column<int>(type: "int") },
             constraints: table =>
             {
@@ -392,7 +405,8 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
             });
 
         // Act
-        var sql = string.Join("\n",
+        var sql = string.Join(
+            "\n",
             context
                 .GetService<IMigrationsSqlGenerator>()
                 .Generate(builder.Operations, context.Model)
@@ -436,7 +450,8 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
     {
         if (convergence)
         {
-            builder.ConvergeTableFromModel("items",
+            builder.ConvergeTableFromModel(
+                "items",
                 table =>
                 {
                     beforeColumns?.Invoke();
@@ -453,7 +468,8 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
             return;
         }
 
-        builder.CreateTableIfNotExists("items",
+        builder.CreateTableIfNotExists(
+            "items",
             table =>
             {
                 beforeColumns?.Invoke();
@@ -472,7 +488,8 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
     {
         var options = new DbContextOptionsBuilder<DbContext>();
         options.UseInternalServiceProvider(_services);
-        options.UseMySql("Server=127.0.0.1;Port=1;User ID=test;Database=test;Allow User Variables=true",
+        options.UseMySql(
+            "Server=127.0.0.1;Port=1;User ID=test;Database=test;Allow User Variables=true",
             MySqlServerVersion.MySql(new Version(8, 4, 13)));
 
         options.UseMySqlSafeMigrations();

@@ -91,7 +91,8 @@ public sealed class SafeMigrationCapturedExpressionNormalizationTests
             (normalized.Name, normalized.Table, normalized.Schema));
 
         var binary = Assert.IsType<SafeMigrationSqlBinaryExpression>(normalized.Expression);
-        Assert.Equal("value",
+        Assert.Equal(
+            "value",
             Assert
                 .IsType<SafeMigrationSqlIdentifierExpression>(binary.Left)
                 .Parts[0]);

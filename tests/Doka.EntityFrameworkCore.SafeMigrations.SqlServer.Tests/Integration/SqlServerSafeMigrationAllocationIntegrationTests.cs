@@ -118,10 +118,9 @@ public sealed class SqlServerSafeMigrationAllocationIntegrationTests : SqlServer
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var rows = new DataTable
-        {
-            Locale = CultureInfo.InvariantCulture,
-        };
+        using var rows = new DataTable();
+        rows.Locale = CultureInfo.InvariantCulture;
+
         rows.Columns.Add("id", typeof(int));
         rows.Columns.Add("managed_value", typeof(string));
         foreach (var row in ModelManagedDataLargeExecutionContract.InitialRows())
@@ -131,12 +130,10 @@ public sealed class SqlServerSafeMigrationAllocationIntegrationTests : SqlServer
 
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync(cancellationToken: cancellationToken);
-        using var bulkCopy = new SqlBulkCopy(connection)
-        {
-            DestinationTableName = "dbo.large_model_managed_rows",
-            BatchSize = 1000,
-            BulkCopyTimeout = PerformanceFixtureCommandTimeoutSeconds,
-        };
+        using var bulkCopy = new SqlBulkCopy(connection);
+        bulkCopy.DestinationTableName = "dbo.large_model_managed_rows";
+        bulkCopy.BatchSize = 1000;
+        bulkCopy.BulkCopyTimeout = PerformanceFixtureCommandTimeoutSeconds;
 
         bulkCopy.ColumnMappings.Add("id", "id");
         bulkCopy.ColumnMappings.Add("managed_value", "managed_value");

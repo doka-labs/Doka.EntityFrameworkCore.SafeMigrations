@@ -414,7 +414,8 @@ public sealed class SqlServerStackSafeExpressionTests
 
         // Assert
         Assert.Null(rewritten);
-        Assert.Equal("f0",
+        Assert.Equal(
+            "f0",
             Assert.Single(aliases)
                 .Value);
     }
@@ -459,7 +460,8 @@ public sealed class SqlServerStackSafeExpressionTests
         Assert.Equal(DeepCount + 1, comparisons.Length);
         Assert.All(comparisons, static item => Assert.Equal("f0", item.Column));
         Assert.Same(literal, comparisons[0].Literal);
-        Assert.Equal("f0",
+        Assert.Equal(
+            "f0",
             Assert.Single(aliases)
                 .Value);
 

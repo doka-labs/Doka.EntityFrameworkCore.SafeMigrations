@@ -11,8 +11,10 @@ public sealed class PostgreSqlGuardRenderingAllocationTests
         using var context = CreateOfflineContext();
         const string payload = "quote' {braces} $doka_safe_migration$ \\ \\044 \u20ac\r\nvalue\nline";
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureColumn("proof_rows",
-            new ExpectedColumnDefinition("value",
+        builder.EnsureColumn(
+            "proof_rows",
+            new ExpectedColumnDefinition(
+                "value",
                 typeof(string),
                 true,
                 storeType: "text",
@@ -31,9 +33,11 @@ public sealed class PostgreSqlGuardRenderingAllocationTests
             .TrimEnd();
 
         var escaped = Assert
-            .Single(generator.Generate(builder.Operations,
-                context.Model,
-                MigrationsSqlGenerationOptions.Idempotent))
+            .Single(
+                generator.Generate(
+                    builder.Operations,
+                    context.Model,
+                    MigrationsSqlGenerationOptions.Idempotent))
             .CommandText
             .TrimEnd();
 
@@ -670,9 +674,10 @@ public sealed class PostgreSqlGuardRenderingAllocationTests
 
         return flattened.Length == 0
             ? indentation + "NULL;\n"
-            : string.Concat(flattened
-                .Split('\n')
-                .Select(static line => indentation + line + "\n"));
+            : string.Concat(
+                flattened
+                    .Split('\n')
+                    .Select(static line => indentation + line + "\n"));
     }
 
     /// <summary>Reproduces the previous complete binding-guard string for exact output comparison.</summary>

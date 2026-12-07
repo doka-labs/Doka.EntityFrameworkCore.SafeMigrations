@@ -141,12 +141,12 @@ public sealed class MySqlRuntimeMatchingProbeInterceptorTests
         Assert.Contains("@runtime_matching_repair_visits", instrumented, StringComparison.Ordinal);
         Assert.Contains("@runtime_matching_final_repair_visits", instrumented, StringComparison.Ordinal);
         Assert.Contains(
-            Convert.ToHexString(Encoding.UTF8.GetBytes("@runtime_matching_null_visits")),
+            Convert.ToHexString("@runtime_matching_null_visits"u8),
             instrumented,
             StringComparison.Ordinal);
 
         Assert.Contains(
-            Convert.ToHexString(Encoding.UTF8.GetBytes("@runtime_matching_length_visits")),
+            Convert.ToHexString("@runtime_matching_length_visits"u8),
             instrumented,
             StringComparison.Ordinal);
     }

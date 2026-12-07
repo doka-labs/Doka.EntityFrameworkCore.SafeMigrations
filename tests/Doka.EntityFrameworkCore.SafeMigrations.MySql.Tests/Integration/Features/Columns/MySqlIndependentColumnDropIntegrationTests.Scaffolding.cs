@@ -251,7 +251,8 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests
         {
             // WHY: MySQL forbids nondeterministic ALTER defaults under the unchanged
             // ROW/MIXED binlog. The integration test must not weaken that native boundary.
-            Assert.Equal(1674,
+            Assert.Equal(
+                1674,
                 Assert.IsType<MySqlException>(failure)
                     .Number);
 
@@ -314,7 +315,8 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests
             static operation =>
                 operation is SafeMigrationOperation { Intent: DropColumnIntent });
 
-        await ExecuteOperationsAsync(target,
+        await ExecuteOperationsAsync(
+            target,
             operations
                 .Take(dropOrdinal + 1)
 

@@ -85,10 +85,11 @@ public sealed class MySqlModelManagedDataPendingKeyIdentityIntegrationTests : My
         Assert.Equal(2, historyRows);
         Assert.Equal(1, retainedRows);
         Assert.Equal(1, totalRows);
-        Assert.Empty(context
-            .GetService<IDesignTimeModel>()
-            .Model
-            .GetEntityTypes());
+        Assert.Empty(
+            context
+                .GetService<IDesignTimeModel>()
+                .Model
+                .GetEntityTypes());
 
         var snapshot = Assert.IsType<ModelManagedPendingKeyModelSnapshot>(
             context.GetService<IMigrationsAssembly>()

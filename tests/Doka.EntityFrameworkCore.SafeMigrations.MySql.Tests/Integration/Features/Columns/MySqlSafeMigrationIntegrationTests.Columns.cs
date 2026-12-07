@@ -44,6 +44,9 @@ public sealed partial class MySqlColumnsIntegrationTests : MySqlSafeMigrationInt
 
         // Act
         var exception = Record.Exception(() =>
+
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
             generator.Generate([operation], context.Model));
 
         // Assert
@@ -167,7 +170,8 @@ public sealed partial class MySqlColumnsIntegrationTests : MySqlSafeMigrationInt
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -1357,8 +1361,14 @@ public sealed partial class MySqlColumnsIntegrationTests : MySqlSafeMigrationInt
             " | ",
             Enumerable
                 .Range(0, reader.FieldCount)
+
+                // WHY: string.Join consumes this projection before the method returns and disposes the reader.
+                // ReSharper disable once AccessToDisposedClosure
                 .Select(index => reader.IsDBNull(index)
                     ? "<null>"
+
+                    // WHY: string.Join consumes this projection before the method returns and disposes the reader.
+                    // ReSharper disable once AccessToDisposedClosure
                     : reader
                         .GetValue(index)
                         .ToString()));

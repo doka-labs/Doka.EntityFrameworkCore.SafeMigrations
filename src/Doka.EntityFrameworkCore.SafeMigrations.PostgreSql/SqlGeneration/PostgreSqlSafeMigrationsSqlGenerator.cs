@@ -754,7 +754,8 @@ public sealed partial class PostgreSqlSafeMigrationsSqlGenerator : IMigrationsSq
             .Append("            RAISE EXCEPTION USING ERRCODE = 'P1005', MESSAGE = ");
 
         diagnostic.AppendMessage(builder, "doka_sm_postcondition");
-        builder.Append("""
+        builder.Append(
+            """
             ;
                     END IF;
                 END IF;
@@ -990,7 +991,8 @@ public sealed partial class PostgreSqlSafeMigrationsSqlGenerator : IMigrationsSq
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < commands.Count; index++)
         {
-            AppendIndentedLines(builder,
+            AppendIndentedLines(
+                builder,
                 commands[index]
                     .CommandText
                     .AsSpan()

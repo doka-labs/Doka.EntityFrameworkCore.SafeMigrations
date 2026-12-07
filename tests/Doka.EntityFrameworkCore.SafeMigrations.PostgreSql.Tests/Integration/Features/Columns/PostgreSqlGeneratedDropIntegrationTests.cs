@@ -100,12 +100,14 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests : PostgreSql
 
         if (rejected)
         {
-            Assert.Equal("P1001",
+            Assert.Equal(
+                "P1001",
                 Assert.IsType<PostgresException>(failure)
                     .SqlState);
 
             Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-            Assert.Equal("generated_column_drop_dependency",
+            Assert.Equal(
+                "generated_column_drop_dependency",
                 Assert.Single(report.Assessments)
                     .AnalysisCode);
 
@@ -391,8 +393,11 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests : PostgreSql
 
         foreach (var command in commands)
         {
+            // WHY: This branch keeps command creation, execution and disposal on the synchronous provider path.
+            // ReSharper disable once UseAwaitUsing
             using var native = connection.CreateCommand();
             native.CommandText = command.CommandText;
+
             // WHY: Preserve the synchronous runtime-guard path this test explicitly selects.
             // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             native.ExecuteNonQuery();

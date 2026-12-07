@@ -52,8 +52,9 @@ public sealed class MySqlColumnsStructuredDefaultsIntegrationTests : MySqlSafeMi
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Empty(postflight.UnexpectedObjects);
     }

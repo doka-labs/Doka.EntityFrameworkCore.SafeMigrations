@@ -10,11 +10,13 @@ public sealed class BenchmarkCleanupSourceWiringTests
     /// <param name="resources">The ordered resource fields owned by that fixture.</param>
     [Theory]
     [InlineData("MySql", "MySqlMaintenanceAttribution.cs", "MySqlMaintenanceAttribution", "_context")]
-    [InlineData("PostgreSql",
+    [InlineData(
+        "PostgreSql",
         "PostgreSqlColumnAttributionWorkload.cs",
         "PostgreSqlColumnAttributionWorkload",
         "_context")]
-    [InlineData("PostgreSql",
+    [InlineData(
+        "PostgreSql",
         "PostgreSqlMaintenanceAttribution.cs",
         "PostgreSqlMaintenanceAttribution",
         "_connection,_context")]

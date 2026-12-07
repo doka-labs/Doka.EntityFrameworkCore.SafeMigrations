@@ -20,7 +20,8 @@ public sealed class SqlServerAlterBaselineOwnershipTests
         // Act
         var commands = context
             .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation],
+            .Generate(
+                [operation],
                 context.GetService<IDesignTimeModel>()
                     .Model);
 
@@ -62,7 +63,8 @@ public sealed class SqlServerAlterBaselineOwnershipTests
             "\n",
             context
                 .GetService<IMigrationsSqlGenerator>()
-                .Generate([operation],
+                .Generate(
+                    [operation],
                     context.GetService<IDesignTimeModel>()
                         .Model)
                 .Select(static command => command.CommandText));

@@ -59,12 +59,14 @@ public sealed class SqlServerMigrationFixtureTests
 
         // Assert
         Assert.Equal(SqlServerHistoryMigration.MigrationIdentifier, resolvedId);
-        Assert.Equal(typeof(SqlServerHistoryMigration),
+        Assert.Equal(
+            typeof(SqlServerHistoryMigration),
             assembly
                 .Migrations[resolvedId!]
                 .AsType());
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -113,7 +115,8 @@ public sealed class SqlServerMigrationFixtureTests
             Assert.DoesNotContain(historyPredicate, script, StringComparison.Ordinal);
         }
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -144,7 +147,8 @@ public sealed class SqlServerMigrationFixtureTests
         var failure = Assert.IsType<InvalidOperationException>(exception);
 
         Assert.Contains(target, failure.Message, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

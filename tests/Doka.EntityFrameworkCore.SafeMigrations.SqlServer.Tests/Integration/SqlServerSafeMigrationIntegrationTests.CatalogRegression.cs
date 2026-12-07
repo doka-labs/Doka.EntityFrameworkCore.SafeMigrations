@@ -128,11 +128,13 @@ public sealed class SqlServerSafeMigrationCatalogRegressionIntegrationTests : Sq
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
-        Assert.Equal(51001,
+        Assert.Equal(
+            51001,
             Assert.IsType<SqlException>(exception)
                 .Number);
 
@@ -194,7 +196,8 @@ public sealed class SqlServerSafeMigrationCatalogRegressionIntegrationTests : Sq
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -316,7 +319,8 @@ public sealed class SqlServerSafeMigrationCatalogRegressionIntegrationTests : Sq
             analyses,
             static analysis => Assert.Equal(SafeMigrationObservedState.Unsupported, analysis.ObservedState));
 
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(exception)
                 .Number);
 
@@ -433,7 +437,8 @@ public sealed class SqlServerSafeMigrationCatalogRegressionIntegrationTests : Sq
         var analysis = Assert.Single(analyses);
         Assert.Equal(SafeMigrationObservedState.Unsupported, analysis.ObservedState);
         Assert.Equal("primary_key_nullable_column", analysis.Code);
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(exception)
                 .Number);
 
@@ -513,7 +518,8 @@ public sealed class SqlServerSafeMigrationCatalogRegressionIntegrationTests : Sq
         }
         else
         {
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(exception)
                     .Number);
         }

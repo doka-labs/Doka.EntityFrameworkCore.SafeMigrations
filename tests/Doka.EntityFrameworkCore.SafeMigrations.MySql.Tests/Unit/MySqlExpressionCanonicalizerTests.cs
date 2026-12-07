@@ -12,12 +12,14 @@ public sealed class MySqlExpressionCanonicalizerTests
         const string different = "`a` is null or `b` is null or `c` is null and `d` is null or `e` is null";
 
         // Act
-        var candidates = MySqlExpressionCanonicalizer.BuildCatalogDisplayCandidates(expression,
+        var candidates = MySqlExpressionCanonicalizer.BuildCatalogDisplayCandidates(
+            expression,
             includeMySqlEncodedDisplay: false);
 
         // Assert
         Assert.DoesNotContain(different, candidates, StringComparer.Ordinal);
-        Assert.Contains("(`a` is null or `b` is null or `c` is null) and (`d` is null or `e` is null)",
+        Assert.Contains(
+            "(`a` is null or `b` is null or `c` is null) and (`d` is null or `e` is null)",
             candidates,
             StringComparer.Ordinal);
     }
@@ -57,7 +59,8 @@ public sealed class MySqlExpressionCanonicalizerTests
         // Assert
         Assert.Equal(normalized, candidates[0]);
         Assert.Contains("((`a` = 'x or y') and (`b` = 'and') or (`c` is null))", candidates, StringComparer.Ordinal);
-        Assert.Equal(candidates.Count,
+        Assert.Equal(
+            candidates.Count,
             candidates
                 .Distinct(StringComparer.Ordinal)
                 .Count());

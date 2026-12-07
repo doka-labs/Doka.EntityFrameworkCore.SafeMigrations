@@ -98,7 +98,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal("captured_expression_dialect_unverified",
+        Assert.Equal(
+            "captured_expression_dialect_unverified",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
@@ -345,7 +346,12 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
     private sealed class GeneratedMySqlTheoryAttribute : TheoryAttribute
     {
         /// <summary>Uses the fixture's engine selection without creating a second shared container.</summary>
-        public GeneratedMySqlTheoryAttribute()
+        /// <param name="sourceFilePath">The file of the test, supplied by the compiler.</param>
+        /// <param name="sourceLineNumber">The line of the test, supplied by the compiler.</param>
+        public GeneratedMySqlTheoryAttribute(
+            [CallerFilePath] string? sourceFilePath = null,
+            [CallerLineNumber] int sourceLineNumber = -1
+        ) : base(sourceFilePath, sourceLineNumber)
         {
             if (!IsMySqlEngine())
             {

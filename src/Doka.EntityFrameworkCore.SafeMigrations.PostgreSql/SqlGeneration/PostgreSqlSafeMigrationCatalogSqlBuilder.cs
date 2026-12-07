@@ -403,7 +403,8 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             ? _typeMappingSource.FindMapping(storeType)
             : _typeMappingSource.FindMapping(value.GetType(), storeType);
 
-        return PostgreSqlTemporalLiteral.RenderMapped(mapping
+        return PostgreSqlTemporalLiteral.RenderMapped(
+            mapping
             ?? throw new NotSupportedException($"PostgreSQL has no type mapping for store type '{storeType}'."),
             value);
     }

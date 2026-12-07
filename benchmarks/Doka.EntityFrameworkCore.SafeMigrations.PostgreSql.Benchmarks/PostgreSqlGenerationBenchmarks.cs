@@ -47,6 +47,8 @@ public class PostgreSqlGenerationBenchmarks : IDisposable
     {
         if (disposing)
         {
+            // WHY: Disposal also supports incomplete setup; null! does not initialize the context.
+            // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
             _context?.Dispose();
         }
     }

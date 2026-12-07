@@ -7,7 +7,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// WHY: The assembly runner lends its one fixture to independent class collections;
 /// this interface supplies xUnit constructor metadata without transferring ownership.
 /// </remarks>
-public abstract class SqlServerIntegrationTestBase : IAsyncLifetime, IClassFixture<SqlServerContainerFixture>
+public abstract class SqlServerIntegrationTestBase : IAsyncLifetime
 {
     private readonly List<string> _ownedDatabases = [];
 
@@ -27,7 +27,7 @@ public abstract class SqlServerIntegrationTestBase : IAsyncLifetime, IClassFixtu
     protected SqlServerContainerFixture Fixture { get; }
 
     /// <inheritdoc />
-    public Task InitializeAsync() => Task.CompletedTask;
+    public ValueTask InitializeAsync() => new(Fixture.StartAsync(TestContext.Current.CancellationToken));
 
     /// <summary>
     /// Drops every database this test created.
@@ -37,8 +37,10 @@ public abstract class SqlServerIntegrationTestBase : IAsyncLifetime, IClassFixtu
     /// number of attached databases to the tests running concurrently instead of growing
     /// it across the whole session.
     /// </remarks>
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
+        GC.SuppressFinalize(this);
+
         List<Exception>? cleanupFailures = null;
 
         foreach (var connectionString in _ownedDatabases.ToArray())

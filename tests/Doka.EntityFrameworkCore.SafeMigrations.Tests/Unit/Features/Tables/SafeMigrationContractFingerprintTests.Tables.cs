@@ -34,7 +34,8 @@ public sealed partial class SafeMigrationContractFingerprintTests
                 checkConstraints: table.CheckConstraints,
                 foreignKeys: table.ForeignKeys);
 
-        var changed = new EnsureTableIntent(changedTable,
+        var changed = new EnsureTableIntent(
+            changedTable,
             changeMode
                 ? SafeMigrationTableMode.ConvergenceContainer
                 : SafeMigrationTableMode.StrictDefinition);

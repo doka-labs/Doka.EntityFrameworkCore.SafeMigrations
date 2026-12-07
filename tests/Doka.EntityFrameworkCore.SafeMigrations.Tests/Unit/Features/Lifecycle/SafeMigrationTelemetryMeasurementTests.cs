@@ -107,21 +107,21 @@ public sealed class SafeMigrationTelemetryMeasurementTests
             {
                 Assert.Equal(4, measurement.Tags.Length);
                 Assert.Contains(
-                    measurement.Tags,
-                    value => value is { Key: "db.system.name", Value: "postgresql" });
+                    new KeyValuePair<string, object?>("db.system.name", "postgresql"),
+                    measurement.Tags);
 
-                Assert.DoesNotContain(measurement.Tags, value => value.Key == "db.system");
+                Assert.DoesNotContain("db.system", measurement.Tags.Select(static tag => tag.Key));
                 Assert.Contains(
-                    measurement.Tags,
-                    value => value is { Key: "safe_migrations.provider", Value: "npgsql_postgresql" });
-
-                Assert.Contains(
-                    measurement.Tags,
-                    value => value is { Key: "safe_migrations.mode", Value: "preflight" });
+                    new KeyValuePair<string, object?>("safe_migrations.provider", "npgsql_postgresql"),
+                    measurement.Tags);
 
                 Assert.Contains(
-                    measurement.Tags,
-                    value => value is { Key: "safe_migrations.status", Value: "ready" });
+                    new KeyValuePair<string, object?>("safe_migrations.mode", "preflight"),
+                    measurement.Tags);
+
+                Assert.Contains(
+                    new KeyValuePair<string, object?>("safe_migrations.status", "ready"),
+                    measurement.Tags);
             });
     }
 }

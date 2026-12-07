@@ -33,7 +33,7 @@ public sealed class PostgreSqlOwnedConcurrentAttemptTests
         var cancelFailure = new InvalidOperationException("cancellation callback failed");
         var receivedTokens = new List<CancellationToken>();
         var released = false;
-        using var registration = cancellation.Token.Register(() =>
+        await using var registration = cancellation.Token.Register(() =>
         {
             cancellationObserved.SetResult();
             if (cancelFails)
@@ -113,7 +113,7 @@ public sealed class PostgreSqlOwnedConcurrentAttemptTests
         var cancellationObserved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var primary = new InvalidOperationException("observer failed");
         var nativeFailure = new InvalidOperationException("native work failed after observation");
-        using var registration = cancellation.Token.Register(cancellationObserved.SetResult);
+        await using var registration = cancellation.Token.Register(cancellationObserved.SetResult);
 
         // Act
         var attempt = PostgreSqlOwnedConcurrentAttempt.RunAsync(
@@ -252,6 +252,8 @@ public sealed class PostgreSqlOwnedConcurrentAttemptTests
             _ => producer.Task,
             (_, cancellationToken) =>
             {
+                // WHY: The attempt is awaited below, so this observer callback ends before token source disposal.
+                // ReSharper disable once AccessToDisposedClosure
                 cancellation.Cancel();
 
                 return Task.FromCanceled(cancellationToken);
@@ -315,7 +317,8 @@ public sealed class PostgreSqlOwnedConcurrentAttemptTests
             forwardCancellationToken));
 
         // Assert
-        Assert.Equal("cancellationToken",
+        Assert.Equal(
+            "cancellationToken",
             Assert.IsType<ArgumentException>(failure)
                 .ParamName);
 

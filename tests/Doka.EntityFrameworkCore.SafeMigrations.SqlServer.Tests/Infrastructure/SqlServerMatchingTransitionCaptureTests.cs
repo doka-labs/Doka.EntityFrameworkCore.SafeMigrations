@@ -64,16 +64,15 @@ public sealed class SqlServerMatchingTransitionCaptureTests
         await using var current = Analyzer(context);
         await using var former = Analyzer(context);
         await using var currentConnection = new SqlServerCatalogTestConnection(false);
-        await using var formerConnection = new SqlServerCatalogTestConnection(false)
+        await using var formerConnection = new SqlServerCatalogTestConnection(false);
+
+        formerConnection.TransformClassifierTable = static table =>
         {
-            TransformClassifierTable = static table =>
+            foreach (DataRow row in table.Rows)
             {
-                foreach (DataRow row in table.Rows)
-                {
-                    row["state"] = "matching";
-                    row["postcondition"] = 1;
-                }
-            },
+                row["state"] = "matching";
+                row["postcondition"] = 1;
+            }
         };
 
         var operations = Enumerable
@@ -180,7 +179,8 @@ public sealed class SqlServerMatchingTransitionCaptureTests
             CancellationToken.None));
 
         // Assert
-        Assert.Equal("liveAnalyses",
+        Assert.Equal(
+            "liveAnalyses",
             Assert.IsType<ArgumentException>(failure)
                 .ParamName);
 
@@ -232,7 +232,8 @@ public sealed class SqlServerMatchingTransitionCaptureTests
             tableOperation,
             matching,
             matching,
-            SafeMigrationDecisionPlanner.Plan(tableOperation.Intent.Kind,
+            SafeMigrationDecisionPlanner.Plan(
+                tableOperation.Intent.Kind,
                 matching.ObservedState,
                 tableOperation.Policy));
 
@@ -268,9 +269,11 @@ public sealed class SqlServerMatchingTransitionCaptureTests
         if (mutation != "source")
         {
             var operation = mutation.EndsWith("layout", StringComparison.Ordinal)
-                ? new SafeMigrationOperation(new DropColumnIntent("Spare", "items"),
+                ? new SafeMigrationOperation(
+                    new DropColumnIntent("Spare", "items"),
                     SafeMigrationPolicy.ThrowIfDifferent)
-                : new SafeMigrationOperation(new DropIndexIntent("IX_old", "items"),
+                : new SafeMigrationOperation(
+                    new DropIndexIntent("IX_old", "items"),
                     SafeMigrationPolicy.ThrowIfDifferent);
 
             var dropDecision = SafeMigrationDecisionPlanner.Plan(

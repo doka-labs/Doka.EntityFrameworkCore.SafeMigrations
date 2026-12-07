@@ -90,6 +90,8 @@ public sealed class SqlServerDatabaseCreationTests
                     return Task.FromException(expected);
                 }
 
+                // WHY: This fixture, declared later, is disposed first; its callback runs only in the awaited creation.
+                // ReSharper disable once AccessToDisposedClosure
                 cancellation.Cancel();
 
                 return Task.FromCanceled(token);
@@ -112,6 +114,9 @@ public sealed class SqlServerDatabaseCreationTests
         // Act
         var observed = await Record.ExceptionAsync(() => fixture.CreateDatabaseAsync(cancellation.Token));
         var createdBeforeCleanup = physicalDatabases.Count;
+
+        // WHY: Act owns the awaited fixture teardown; the using above only covers an early exit.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
@@ -178,6 +183,8 @@ public sealed class SqlServerDatabaseCreationTests
             await fixture.CreateDatabaseAsync(
                 cancellationToken: CancellationToken.None));
 
+        // WHY: Act owns the awaited fixture teardown; the using above only covers an early exit.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
@@ -226,6 +233,8 @@ public sealed class SqlServerDatabaseCreationTests
         var observed = await Record.ExceptionAsync(() => fixture.CreateDatabaseAsync(
             cancellationToken: CancellationToken.None));
 
+        // WHY: Act owns the awaited fixture teardown; the using above only covers an early exit.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
@@ -265,6 +274,9 @@ public sealed class SqlServerDatabaseCreationTests
 
         // Act
         var observed = await Record.ExceptionAsync(() => fixture.CreateDatabaseAsync(cancellation.Token));
+
+        // WHY: Act owns the awaited fixture teardown; the using above only covers an early exit.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
@@ -317,6 +329,9 @@ public sealed class SqlServerDatabaseCreationTests
         var attemptsBeforeFirstCompleted = createdNames.Count;
         finishFirst.SetResult();
         var first = new SqlConnectionStringBuilder(await firstCreation);
+
+        // WHY: Act owns the awaited fixture teardown; the using above only covers an early exit.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert

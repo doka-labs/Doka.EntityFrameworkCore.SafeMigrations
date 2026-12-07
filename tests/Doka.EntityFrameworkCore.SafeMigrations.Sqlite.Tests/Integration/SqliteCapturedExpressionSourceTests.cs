@@ -70,7 +70,7 @@ public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestB
 
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT sql FROM sqlite_schema WHERE type = 'table' AND name = 'source_nodes';";
-        var sql = await command.ExecuteScalarAsync();
+        var sql = await command.ExecuteScalarAsync(TestContext.Current.CancellationToken);
         var report = await context
             .GetService<ISafeMigrationRunner>()
             .VerifyAsync(
@@ -239,7 +239,7 @@ public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestB
 
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT sql FROM sqlite_schema WHERE name = 'source_nodes' AND type = 'table';";
-        var sql = await command.ExecuteScalarAsync();
+        var sql = await command.ExecuteScalarAsync(TestContext.Current.CancellationToken);
         var rows = await ScalarIntAsync(
             connection,
             "SELECT COUNT(*) FROM source_nodes;",
@@ -287,7 +287,7 @@ public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestB
 
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT sql FROM sqlite_schema WHERE name = 'source_nodes' AND type = 'table';";
-        var sql = await command.ExecuteScalarAsync();
+        var sql = await command.ExecuteScalarAsync(TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(1, rows);
@@ -682,7 +682,7 @@ public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestB
 
         await using var command = connection.CreateCommand();
         command.CommandText = "SELECT sql FROM sqlite_schema WHERE name = 'source_nodes' AND type = 'table';";
-        var sql = await command.ExecuteScalarAsync();
+        var sql = await command.ExecuteScalarAsync(TestContext.Current.CancellationToken);
 
         // Assert
         Assert.True(
@@ -860,7 +860,8 @@ public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestB
 
         // Assert
         Assert.NotNull(transition);
-        Assert.Equal("\"score\" <> 'VALUE'",
+        Assert.Equal(
+            "\"score\" <> 'VALUE'",
             Assert.Single(transition.CheckConstraints)
                 .CapturedSql);
 
@@ -1006,7 +1007,9 @@ public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestB
         {
             foreach (var command in commands)
             {
-                _ = await command.ExecuteNonQueryAsync(context.GetService<IRelationalConnection>());
+                _ = await command.ExecuteNonQueryAsync(
+                    context.GetService<IRelationalConnection>(),
+                    cancellationToken: TestContext.Current.CancellationToken);
             }
         });
 
@@ -1035,8 +1038,9 @@ public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestB
         Assert.Equal(0, columns);
         Assert.Equal(1, rows);
         Assert.Equal(versionBefore, versionAfter);
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>Introduces one observable unrelated mutation after the accepted native rename.</summary>

@@ -91,7 +91,8 @@ internal static class MySqlCatalogSqlTemplate
         ArgumentNullException.ThrowIfNull(values);
         ArgumentNullException.ThrowIfNull(renderValue);
 
-        return RenderPrepared(template,
+        return RenderPrepared(
+            template,
             values
                 .Select(renderValue)
 

@@ -332,7 +332,8 @@ public sealed class SqliteSafeMigrationRenameOccupancyIntegrationTests : SqliteS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
     }

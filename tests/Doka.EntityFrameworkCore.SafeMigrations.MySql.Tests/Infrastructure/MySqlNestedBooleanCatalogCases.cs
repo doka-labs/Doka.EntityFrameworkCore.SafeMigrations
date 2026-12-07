@@ -27,13 +27,15 @@ internal static class MySqlNestedBooleanCatalogCases
         int proof = 1
     )
     {
-        var generation = SafeMigrationSql.Identifier(target
-            ? "TargetGeneration"
-            : "ActiveGeneration");
+        var generation = SafeMigrationSql.Identifier(
+            target
+                ? "TargetGeneration"
+                : "ActiveGeneration");
 
-        var shape = SafeMigrationSql.Identifier(target
-            ? "TargetShape"
-            : "ActiveShape");
+        var shape = SafeMigrationSql.Identifier(
+            target
+                ? "TargetShape"
+                : "ActiveShape");
 
         var activeProof = SafeMigrationSql.Identifier("ActiveProof");
         SafeMigrationSqlExpression[] missing = target
@@ -44,7 +46,8 @@ internal static class MySqlNestedBooleanCatalogCases
                 SafeMigrationSql.IsNull(activeProof),
             ];
 
-        var positiveGeneration = SafeMigrationSql.Binary(generation,
+        var positiveGeneration = SafeMigrationSql.Binary(
+            generation,
             SafeMigrationSqlBinaryOperator.GreaterThan,
             SafeMigrationSql.Literal(0));
 
@@ -54,12 +57,14 @@ internal static class MySqlNestedBooleanCatalogCases
             [
                 SafeMigrationSql.IsNotNull(generation), SafeMigrationSql.IsNotNull(shape),
                 SafeMigrationSql.IsNotNull(activeProof), positiveGeneration,
-                SafeMigrationSql.Binary(activeProof,
+                SafeMigrationSql.Binary(
+                    activeProof,
                     SafeMigrationSqlBinaryOperator.Equal,
                     SafeMigrationSql.Literal(proof)),
             ];
 
-        return SafeMigrationSql.Binary(Chain(missing, rightAssociated),
+        return SafeMigrationSql.Binary(
+            Chain(missing, rightAssociated),
             SafeMigrationSqlBinaryOperator.Or,
             Chain(present, rightAssociated));
     }

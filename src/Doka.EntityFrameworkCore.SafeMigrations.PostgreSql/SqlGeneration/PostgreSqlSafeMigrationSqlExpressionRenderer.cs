@@ -217,7 +217,8 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                     }
                     && storeType.Contains('('))
                 {
-                    return RenderCatalogNativeDeparsedCandidateSql(expression,
+                    return RenderCatalogNativeDeparsedCandidateSql(
+                        expression,
                         literal,
                         relationOid,
                         prettyIndexBooleanOperands,
@@ -720,7 +721,8 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                 nativeType = string.Concat(nativeType.AsSpan(0, precisionStart), nativeType.AsSpan(precisionEnd + 1));
             }
 
-            catalog.AppendNativeTemporalLiteral(castType is null || catalog.RetainTemporalPrecision
+            catalog.AppendNativeTemporalLiteral(
+                castType is null || catalog.RetainTemporalPrecision
                     ? nativeLiteral
                     : "(" + nativeLiteral + ")::" + castType,
                 nativeType);
@@ -755,7 +757,8 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
         if (expression.StoreType is not null
             && expression.BorrowedValue is DateOnly or TimeOnly or DateTime or DateTimeOffset or TimeSpan
             && (directMapping is null
-                || PostgreSqlTemporalLiteral.IsUncertifiedScalarArrayMapping(directMapping,
+                || PostgreSqlTemporalLiteral.IsUncertifiedScalarArrayMapping(
+                    directMapping,
                     expression.BorrowedValue)))
         {
             // WHY: Literal(storeType) requests an actual provider mapping, not

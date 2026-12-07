@@ -49,7 +49,8 @@ public sealed class SafeMigrationCapturedDefaultSourceTests
 
         // Act
         var definition = SafeMigrationExpectedDefinitionFactory.From(source);
-        var operation = SafeMigrationStandardOperationFactory.Create(new EnsureColumnIntent("items", definition),
+        var operation = SafeMigrationStandardOperationFactory.Create(
+            new EnsureColumnIntent("items", definition),
             static expression => ((SafeMigrationSqlLiteralExpression)expression).NumericSourceToken.ToString());
 
         // Assert
@@ -57,7 +58,8 @@ public sealed class SafeMigrationCapturedDefaultSourceTests
         Assert.Equal(sql, literal.NumericSourceToken.ToString());
         Assert.Equal(expectedType, literal.Value?.GetType());
         Assert.Null(definition.DefaultValue.SqlExpression);
-        Assert.Equal(sql,
+        Assert.Equal(
+            sql,
             Assert.IsType<AddColumnOperation>(operation)
                 .DefaultValueSql);
     }
@@ -94,11 +96,13 @@ public sealed class SafeMigrationCapturedDefaultSourceTests
         var definition = SafeMigrationExpectedDefinitionFactory.From(Column(sql));
 
         // Act
-        var operation = SafeMigrationStandardOperationFactory.Create(new EnsureColumnIntent("items", definition),
+        var operation = SafeMigrationStandardOperationFactory.Create(
+            new EnsureColumnIntent("items", definition),
             static _ => throw new InvalidOperationException("An opaque default must not be re-rendered."));
 
         // Assert
-        Assert.Same(sql,
+        Assert.Same(
+            sql,
             Assert.IsType<AddColumnOperation>(operation)
                 .DefaultValueSql);
     }

@@ -45,8 +45,14 @@ public sealed class SqlServerInlineKeySqlTests
         // Act
         var plan = catalog.Build((SafeMigrationOperation)builder.Operations[0]);
         var exception = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate(builder.Operations, context.Model));
 
         // Assert
@@ -108,8 +114,14 @@ public sealed class SqlServerInlineKeySqlTests
         // Act
         var plan = catalog.Build((SafeMigrationOperation)builder.Operations[0]);
         var exception = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate(builder.Operations, context.Model));
 
         // Assert

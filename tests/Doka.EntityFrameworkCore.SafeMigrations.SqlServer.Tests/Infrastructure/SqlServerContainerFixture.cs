@@ -3,32 +3,50 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// <summary>
 /// Provides an isolated SQL Server database for each live contract test.
 /// </summary>
-public sealed class SqlServerContainerFixture : IAsyncLifetime, IDisposable
+public sealed class SqlServerContainerFixture : IAsyncDisposable, IDisposable
 {
     private const string Password = "SafeMigrations_Test_2026!";
-    private readonly MsSqlContainer? _container;
+    private readonly Func<MsSqlContainer>? _createContainer;
     private readonly Func<string, CancellationToken, Task>? _createDatabaseAsync;
     private readonly SemaphoreSlim _databaseLifecycleLock = new(1, 1);
 
     private readonly List<string> _databases = [];
     private readonly Func<Task>? _disposeContainerAsync;
+    private readonly string? _image;
     private readonly Func<string, CancellationToken, Task>? _dropDatabaseAsync;
+
+    // WHY: The optional server override stays separate from the computed non-null string it only feeds.
+    // ReSharper disable once ReplaceWithFieldKeyword
     private readonly string? _rootConnectionString;
+
+    private readonly SharedContainerStartup _startup;
+    private MsSqlContainer? _container;
     private bool _disposed;
 
     /// <summary>
     /// Creates the pinned SQL Server test container, unless CI supplies another pinned image.
     /// </summary>
-    public SqlServerContainerFixture()
+    public SqlServerContainerFixture() : this(createContainer: null) { }
+
+    /// <summary>Builds the container with a supplied factory, so a test can observe whether one is ever built.</summary>
+    /// <param name="createContainer">The container factory, or the pinned SQL Server image when omitted.</param>
+    internal SqlServerContainerFixture(
+        Func<MsSqlContainer>? createContainer
+    )
     {
+        _startup = new SharedContainerStartup(StartContainerAsync);
         var configuredImage = Environment.GetEnvironmentVariable("SAFE_MIGRATIONS_SQLSERVER_IMAGE");
         var image = string.IsNullOrWhiteSpace(configuredImage)
             ? DatabaseImageCatalog.GetImage(DatabaseImageCatalog.DefaultSqlServerTarget)
             : configuredImage.Trim();
 
-        _container = new MsSqlBuilder(image)
-            .WithPassword(Password)
-            .Build();
+        // WHY: Building a container needs a reachable Docker endpoint. xUnit constructs this assembly fixture
+        // for every run, so the container is built at the start a test requests, not here.
+        _image = image;
+        _createContainer = createContainer
+            ?? (() => new MsSqlBuilder(image)
+                .WithPassword(Password)
+                .Build());
     }
 
     /// <summary>Exercises actual fixture ownership and cleanup with resource-free server callbacks.</summary>
@@ -43,6 +61,7 @@ public sealed class SqlServerContainerFixture : IAsyncLifetime, IDisposable
         Func<Task> disposeContainerAsync
     )
     {
+        _startup = new SharedContainerStartup(StartContainerAsync);
         ArgumentException.ThrowIfNullOrWhiteSpace(rootConnectionString);
         ArgumentNullException.ThrowIfNull(createDatabaseAsync);
         ArgumentNullException.ThrowIfNull(dropDatabaseAsync);
@@ -65,28 +84,13 @@ public sealed class SqlServerContainerFixture : IAsyncLifetime, IDisposable
     }.ConnectionString;
 
     /// <summary>
-    /// Starts the SQL Server instance before the first live test.
-    /// </summary>
-    public async Task InitializeAsync()
-    {
-        // WHY: xUnit may construct a class fixture even when every live test is skipped.
-        if (_container is null
-            || RuntimeInformation.OSArchitecture != Architecture.X64)
-        {
-            return;
-        }
-
-        using var startupCancellation = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-
-        await _container.StartAsync(startupCancellation.Token);
-    }
-
-    /// <summary>
     /// Drops all test databases and then disposes the container.
     /// </summary>
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
-        if (_container is not null
+        await _startup.SettleAsync(CancellationToken.None);
+
+        if (_createContainer is not null
             && RuntimeInformation.OSArchitecture != Architecture.X64)
         {
             Dispose();
@@ -157,7 +161,34 @@ public sealed class SqlServerContainerFixture : IAsyncLifetime, IDisposable
         }
 
         _databaseLifecycleLock.Dispose();
+        _startup.Dispose();
         _disposed = true;
+    }
+
+    /// <summary>Starts the SQL Server instance on the first call; every later call returns the same startup.</summary>
+    /// <param name="cancellationToken">Cancels the wait of this caller; the shared startup keeps running.</param>
+    /// <returns>A task completing when the server accepts connections, or immediately off x64.</returns>
+    public Task StartAsync(
+        CancellationToken cancellationToken
+    ) => _startup.EnsureStartedAsync(cancellationToken);
+
+    private async Task StartContainerAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        // WHY: The image exists for x64 only; on other hosts every live test is skipped.
+        if (_createContainer is null
+            || RuntimeInformation.OSArchitecture != Architecture.X64)
+        {
+            return;
+        }
+
+        using var startupCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        startupCancellation.CancelAfter(TimeSpan.FromMinutes(5));
+
+        // WHY: Recording the container before its start lets the final cleanup release a partial startup.
+        _container = _createContainer();
+        await _container.StartAsync(startupCancellation.Token);
     }
 
     /// <summary>
@@ -169,7 +200,7 @@ public sealed class SqlServerContainerFixture : IAsyncLifetime, IDisposable
         CancellationToken cancellationToken
     )
     {
-        if (_container is not null
+        if (_createContainer is not null
             && RuntimeInformation.OSArchitecture != Architecture.X64)
         {
             throw new PlatformNotSupportedException("SQL Server Linux containers require an x86-64 host.");
@@ -225,7 +256,7 @@ public sealed class SqlServerContainerFixture : IAsyncLifetime, IDisposable
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
-        if ((_container is not null && RuntimeInformation.OSArchitecture != Architecture.X64) || _disposed)
+        if ((_createContainer is not null && RuntimeInformation.OSArchitecture != Architecture.X64) || _disposed)
         {
             return;
         }
@@ -246,6 +277,132 @@ public sealed class SqlServerContainerFixture : IAsyncLifetime, IDisposable
         {
             _databaseLifecycleLock.Release();
         }
+    }
+
+    /// <summary>Gets the major version the server of the fixture's image reports.</summary>
+    /// <exception cref="InvalidOperationException">The fixture has no image, or its tag names no known release.</exception>
+    internal int ExpectedMajorVersion => ExpectedMajorVersionOf(
+        _image ?? throw new InvalidOperationException("This fixture has no native image."));
+
+    /// <summary>Maps a SQL Server image reference to the major version its server reports.</summary>
+    /// <param name="image">The image reference with a release tag such as <c>2022-latest</c>.</param>
+    /// <returns>15 for SQL Server 2019, 16 for 2022 and 17 for 2025.</returns>
+    /// <exception cref="InvalidOperationException">The tag names none of these releases.</exception>
+    internal static int ExpectedMajorVersionOf(
+        string image
+    )
+    {
+        var reference = image.Split('@')[0];
+        var tag = reference[(reference.LastIndexOf(':') + 1)..];
+
+        return tag switch
+        {
+            _ when tag.StartsWith("2019-", StringComparison.Ordinal) => 15,
+            _ when tag.StartsWith("2022-", StringComparison.Ordinal) => 16,
+            _ when tag.StartsWith("2025-", StringComparison.Ordinal) => 17,
+            _ => throw new InvalidOperationException(
+                "The SQL Server image tag names no release whose server version is known."),
+        };
+    }
+
+    /// <summary>Leases a database name that the fixture owns but has not created.</summary>
+    /// <remarks>
+    /// WHY: The EF Core tools and a migration bundle create a missing database themselves. The lease lets a test
+    /// take that path while the fixture still drops the database at the end.
+    /// </remarks>
+    /// <param name="cancellationToken">Cancels lifecycle admission.</param>
+    /// <returns>The connection string of the database that does not exist yet.</returns>
+    /// <exception cref="PlatformNotSupportedException">The host cannot run the SQL Server image.</exception>
+    public async Task<string> ReserveDatabaseAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        if (_createContainer is not null
+            && RuntimeInformation.OSArchitecture != Architecture.X64)
+        {
+            throw new PlatformNotSupportedException("SQL Server Linux containers require an x86-64 host.");
+        }
+
+        await _databaseLifecycleLock.WaitAsync(cancellationToken);
+
+        try
+        {
+            var database = $"sm_{Guid.NewGuid():N}";
+            _databases.Add(database);
+
+            return BuildTestConnectionString(RootConnectionString, database);
+        }
+        finally
+        {
+            _databaseLifecycleLock.Release();
+        }
+    }
+
+    /// <summary>Runs a script through <c>sqlcmd</c> inside the container.</summary>
+    /// <remarks>
+    /// WHY: How the client splits batches at <c>GO</c>, sets <c>QUOTED_IDENTIFIER</c> and stops at an error is
+    /// part of what a generated migration script must work with; a driver would not show it. <c>-b</c> ends the
+    /// client at the first failed batch and <c>-I</c> enables quoted identifiers as the EF Core tools expect.
+    /// </remarks>
+    /// <param name="connectionString">A connection string this fixture issued.</param>
+    /// <param name="script">The T-SQL script.</param>
+    /// <param name="cancellationToken">Cancels the transfer of the script or the client run.</param>
+    /// <returns>The exit code and the output of the client.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// The database is not owned by this fixture, or the fixture has no started container.
+    /// </exception>
+    internal async Task<TestProcessResult> RunClientScriptAsync(
+        string connectionString,
+        string script,
+        CancellationToken cancellationToken
+    )
+    {
+        var database = new SqlConnectionStringBuilder(connectionString).InitialCatalog;
+        await _databaseLifecycleLock.WaitAsync(cancellationToken);
+
+        try
+        {
+            if (!_databases.Contains(database))
+            {
+                throw new InvalidOperationException("The database is not owned by this SQL Server fixture.");
+            }
+        }
+        finally
+        {
+            _databaseLifecycleLock.Release();
+        }
+
+        var container = _container
+            ?? throw new InvalidOperationException("The SQL Server fixture has no started container.");
+
+        var file = $"/tmp/safemigrations-{Guid.NewGuid():N}.sql";
+        await container.CopyAsync(
+            Encoding.UTF8.GetBytes(script),
+            file,
+            0,
+            0,
+            UnixFileModes.UserRead | UnixFileModes.GroupRead | UnixFileModes.OtherRead,
+            cancellationToken);
+
+        // WHY: The images ship the client in one of two directories depending on the release. The limits of 120
+        // seconds bound a hang; no check depends on how long a batch takes.
+        var result = await container.ExecAsync(
+            [
+                "sh",
+                "-c",
+                "for candidate in /opt/mssql-tools18/bin/sqlcmd /opt/mssql-tools/bin/sqlcmd; do "
+                + "if [ -x \"$candidate\" ]; then client=\"$candidate\"; break; fi; done; "
+                + "if [ -z \"${client:-}\" ]; then echo 'sqlcmd was not found in the image.' >&2; exit 127; fi; "
+                + $"\"$client\" -S localhost -U sa -P '{Password}' -C -b -I -l 120 -t 120 -d {database} -i {file}; "
+                + $"status=$?; rm -f {file}; exit $status",
+            ],
+            cancellationToken);
+
+        // WHY: A client whose exit code the container runtime could not report did not provably succeed.
+        var exitCode = result.ExitCode
+            ?? throw new InvalidOperationException("The container runtime reported no exit code for the client.");
+
+        return new TestProcessResult(checked((int)exitCode), result.Stdout + result.Stderr);
     }
 
     /// <summary>

@@ -182,6 +182,8 @@ public sealed class MySqlRuntimeDiagnosticsAllocationTests
         };
 
         // Act
+        // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+        // ReSharper disable once AccessToDisposedClosure
         var failure = Record.Exception(() => catalog.Build(operation, NativeContext(context, operation)));
         probe.OnMapping = null;
         var recovery = Operation("recovered_items", "recovered_value", 29);
@@ -216,6 +218,9 @@ public sealed class MySqlRuntimeDiagnosticsAllocationTests
             if (ScratchCount(catalog, "_identifierScratch") > 0)
             {
                 probe.OnMapping = null;
+
+                // WHY: OnMapping fires only inside the synchronous Build call below, before the context is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 nestedFailure = Record.Exception(() => catalog.Build(nested, NativeContext(context, nested)));
             }
         };
@@ -328,6 +333,8 @@ public sealed class MySqlRuntimeDiagnosticsAllocationTests
             typeof(MySqlMigrationOperationContext)
                 .GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic));
 
+        // WHY: The reflective constructor call below needs this typed delegate instance, not a method group.
+        // ReSharper disable once ConvertToLocalFunction
         Func<MigrationOperation, IReadOnlyList<MySqlMigrationCommandSpec>> renderer = static _ =>
             [MySqlMigrationCommandSpec.Create("DO 0;", transactionSuppressed: true)];
 

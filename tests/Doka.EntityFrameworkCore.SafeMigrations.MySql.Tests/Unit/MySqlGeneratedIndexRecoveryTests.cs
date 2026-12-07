@@ -104,16 +104,17 @@ public sealed class MySqlGeneratedIndexRecoveryTests
 
         typeof(MySqlSafeMigrationProviderAnalyzer)
             .GetMethod("PrepareGeneratedIndexIdentityCapture", flags)
-            ?.Invoke(analyzer,
-            [
-                builder
-                    .Operations
-                    .Cast<SafeMigrationOperation>()
+            ?.Invoke(
+                analyzer,
+                [
+                    builder
+                        .Operations
+                        .Cast<SafeMigrationOperation>()
 
-                    // WHY: Retain this explicit materialization/copy path and its collection lowering.
-                    // ReSharper disable once UseCollectionExpression
-                    .ToArray(),
-            ]);
+                        // WHY: Retain this explicit materialization/copy path and its collection lowering.
+                        // ReSharper disable once UseCollectionExpression
+                        .ToArray(),
+                ]);
     }
 
     /// <summary>Implicit native index creation expires success and absence but retains known conflicts.</summary>
