@@ -3,9 +3,6 @@
 General contribution rules are in the [Doka Labs contributing guide](https://github.com/doka-labs/.github/blob/main/CONTRIBUTING.md).
 This file adds what applies to Doka.EntityFrameworkCore.SafeMigrations only.
 
-The [engineering standards application](docs/engineering-standards-application.md)
-records how the rules of the organization apply to this repository.
-
 ## Prerequisites
 
 - The exact [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)

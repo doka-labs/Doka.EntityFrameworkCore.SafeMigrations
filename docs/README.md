@@ -49,5 +49,4 @@ describes every public type and member.
 | [Release process](release-process.md) | The stages and guarantees of a release. |
 | [Security design](security/security-design.md) | Threats, controls, assurance cases and deployment requirements. |
 | [Secure development](security/secure-development.md) | The security checks of development. |
-| [Engineering standards application](engineering-standards-application.md) | How the organization's engineering standards apply to this product. |
 | [Decisions](decisions/README.md) | The architecture decisions and their history. |

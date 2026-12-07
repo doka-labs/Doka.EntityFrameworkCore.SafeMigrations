@@ -1,6 +1,6 @@
 # Doka.EntityFrameworkCore.SafeMigrations
 
-[![CI](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/actions/workflows/ci.yml)
+[![CI](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/actions/workflows/ci.yml/badge.svg)](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/actions/workflows/ci.yml)
 [![NuGet Core](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.SafeMigrations.svg?label=NuGet%20Core)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations)
 [![NuGet MySQL / MariaDB](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.SafeMigrations.MySql.svg?label=NuGet%20MySQL%20%2F%20MariaDB)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations.MySql)
 [![NuGet PostgreSQL](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.svg?label=NuGet%20PostgreSQL)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations.PostgreSql)
@@ -1031,10 +1031,8 @@ See [Deployment and recovery](docs/runbooks/deployment-and-recovery.md) and
 
 ## Build and qualification
 
-The SDK is fixed by `global.json`. The
-[engineering standards application](docs/engineering-standards-application.md)
-records project-specific compatibility and authoring decisions; the
-[contributor guide](CONTRIBUTING.md) owns the complete verification procedure.
+The SDK is fixed by `global.json`. The [contributor guide](CONTRIBUTING.md)
+owns the complete verification procedure.
 
 ```bash
 dotnet restore Doka.EntityFrameworkCore.SafeMigrations.slnx
