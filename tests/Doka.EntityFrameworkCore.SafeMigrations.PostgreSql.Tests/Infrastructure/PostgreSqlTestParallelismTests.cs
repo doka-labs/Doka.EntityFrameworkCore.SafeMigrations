@@ -31,10 +31,22 @@ public sealed class PostgreSqlTestParallelismTests
     public void ExclusiveCollections_ContainOnlyProcessTotalAllocationCases()
     {
         // Arrange
-        var classes = typeof(PostgreSqlTestParallelismTests)
+        var collections = typeof(PostgreSqlTestParallelismTests)
             .Assembly
             .GetTypes()
-            .Where(static type => type.GetCustomAttribute<CollectionAttribute>() is not null)
+            .Select(static type => (
+                Type: type,
+                Collection: type
+                    .GetCustomAttributesData()
+                    .Where(static attribute => attribute.AttributeType == typeof(CollectionAttribute))
+                    .Select(static attribute => attribute.ConstructorArguments[0].Value as string)
+                    .SingleOrDefault()))
+            .Where(static entry => entry.Collection is not null)
+            .ToArray();
+
+        var classes = collections
+            .Where(static entry => entry.Collection == ProcessWideTestGroup.Name)
+            .Select(static entry => entry.Type)
             .ToArray();
 
         var columnAttribution = typeof(PostgreSqlColumnAttributionIntegrationTests);
@@ -53,16 +65,12 @@ public sealed class PostgreSqlTestParallelismTests
 
         // Assert
         Assert.Equal(typeof(PostgreSqlModelManagedDataAllocationIntegrationTests), Assert.Single(classes));
+
+        // WHY: The only other collection is the EF Core tooling group, whose classes share one tools run and
+        // must not work in the same project directory at once.
         Assert.All(
-            classes,
-            static type => Assert.Equal(
-                ProcessWideTestGroup.Name,
-                Assert
-                    .Single(
-                        type.GetCustomAttributesData(),
-                        static attribute =>
-                            attribute.AttributeType == typeof(CollectionAttribute))
-                    .ConstructorArguments[0].Value));
+            collections.Where(static entry => entry.Collection != ProcessWideTestGroup.Name),
+            static entry => Assert.Equal(PostgreSqlEfToolingTestGroup.Name, entry.Collection));
 
         Assert.Equal(
             [

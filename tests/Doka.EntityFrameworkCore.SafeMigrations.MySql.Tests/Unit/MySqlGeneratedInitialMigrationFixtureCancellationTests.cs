@@ -258,8 +258,7 @@ public sealed class MySqlGeneratedInitialMigrationFixtureCancellationTests
         null!,
         null!,
         null!,
-        1,
-        static () => throw new NotSupportedException("The observer owns no database context."));
+        1);
 
     /// <summary>Routes one helper without a parseable connection or configured EF provider.</summary>
     /// <param name="operation">The independently tested helper kind.</param>

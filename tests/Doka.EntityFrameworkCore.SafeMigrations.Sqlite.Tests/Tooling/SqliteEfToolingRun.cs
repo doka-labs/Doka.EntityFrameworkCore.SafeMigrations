@@ -33,6 +33,9 @@ internal sealed class SqliteEfToolingRun
     /// <summary>Gets how script generation ended, by mode and by whether an idempotent script was requested.</summary>
     public Dictionary<(string Mode, bool Idempotent), SqliteEfToolingScript> Scripts { get; } = [];
 
+    /// <summary>Gets the root directory of the workspace the tools ran in.</summary>
+    public string WorkspaceRoot { get; set; } = string.Empty;
+
     /// <summary>Gets the state of the checked-out tree before the first tools call.</summary>
     public string SourceTreeBefore { get; set; } = string.Empty;
 

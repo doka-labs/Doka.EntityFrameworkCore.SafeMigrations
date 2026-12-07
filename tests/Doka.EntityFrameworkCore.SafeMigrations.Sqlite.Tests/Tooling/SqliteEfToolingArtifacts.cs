@@ -85,6 +85,7 @@ public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
 
         var workspace = await EfToolingWorkspace.CreateAsync(cancellationToken);
         _workspace = workspace;
+        run.WorkspaceRoot = workspace.Root;
         var databases = Directory
             .CreateDirectory(Path.Combine(workspace.Root, "databases"))
             .FullName;

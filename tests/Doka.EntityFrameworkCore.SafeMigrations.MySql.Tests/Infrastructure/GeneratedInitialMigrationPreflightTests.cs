@@ -1,72 +1,75 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests;
 
 /// <summary>Reports generated lifecycle, discriminator filtering and discriminator writes independently.</summary>
-public sealed class GeneratedInitialMigrationPreflightTests : IClassFixture<GeneratedInitialMigrationFixture>
+[Collection(MySqlEfToolingTestGroup.Name)]
+public sealed class GeneratedInitialMigrationPreflightTests : MySqlIntegrationTestBase
 {
-    private readonly GeneratedInitialMigrationFixture _fixture;
+    private readonly MySqlEfToolingArtifacts _artifacts;
 
-    /// <summary>Uses the once-only schema owner shared by the independent tooling contracts.</summary>
-    /// <param name="fixture">Captures each profile's lifecycle without depending on test-method order.</param>
+    /// <summary>Receives the server and the products of the shared tools run.</summary>
+    /// <param name="fixture">The shared database server.</param>
+    /// <param name="artifacts">The shared tooling artifacts.</param>
     public GeneratedInitialMigrationPreflightTests(
-        GeneratedInitialMigrationFixture fixture
-    )
+        MySqlEngineContainerFixture fixture,
+        MySqlEfToolingArtifacts artifacts
+    ) : base(fixture)
     {
-        _fixture = fixture;
+        _artifacts = artifacts;
     }
 
     /// <summary>Preserves the strict initial application, idempotent replay and verification scenario.</summary>
-    [GeneratedToolingFact("SAFE_MIGRATIONS_GENERATED_STRICT_CONNECTION_STRING")]
+    [Fact]
     public Task StrictGeneratedInitialMigrationConvergesThroughPreflightAndReplay() => VerifyLifecycleAsync(
         legacy: false,
-        cancellationToken: CancellationToken.None);
+        cancellationToken: TestContext.Current.CancellationToken);
 
     /// <summary>Preserves the legacy initial application, idempotent replay and verification scenario.</summary>
-    [GeneratedToolingFact("SAFE_MIGRATIONS_GENERATED_LEGACY_CONNECTION_STRING")]
+    [Fact]
     public Task LegacyGeneratedInitialMigrationConvergesThroughPreflightAndReplay() => VerifyLifecycleAsync(
         legacy: true,
-        cancellationToken: CancellationToken.None);
+        cancellationToken: TestContext.Current.CancellationToken);
 
     /// <summary>Excludes unknown numeric discriminator rows in the strict profile.</summary>
-    [GeneratedToolingFact("SAFE_MIGRATIONS_GENERATED_STRICT_CONNECTION_STRING")]
+    [Fact]
     public Task StrictGeneratedNumericDiscriminatorFiltersUnknownRows() => VerifyNumericFilteringAsync(
         legacy: false,
-        cancellationToken: CancellationToken.None);
+        cancellationToken: TestContext.Current.CancellationToken);
 
     /// <summary>Excludes unknown numeric discriminator rows in the legacy profile.</summary>
-    [GeneratedToolingFact("SAFE_MIGRATIONS_GENERATED_LEGACY_CONNECTION_STRING")]
+    [Fact]
     public Task LegacyGeneratedNumericDiscriminatorFiltersUnknownRows() => VerifyNumericFilteringAsync(
         legacy: true,
-        cancellationToken: CancellationToken.None);
+        cancellationToken: TestContext.Current.CancellationToken);
 
     /// <summary>
     /// Resolves attributed string discriminator values and excludes unknown rows in the strict profile.
     /// </summary>
-    [GeneratedToolingFact("SAFE_MIGRATIONS_GENERATED_STRICT_CONNECTION_STRING")]
+    [Fact]
     public Task StrictGeneratedAttributedDiscriminatorFiltersUnknownRows() => VerifyAttributedFilteringAsync(
         legacy: false,
-        cancellationToken: CancellationToken.None);
+        cancellationToken: TestContext.Current.CancellationToken);
 
     /// <summary>
     /// Resolves attributed string discriminator values and excludes unknown rows in the legacy profile.
     /// </summary>
-    [GeneratedToolingFact("SAFE_MIGRATIONS_GENERATED_LEGACY_CONNECTION_STRING")]
+    [Fact]
     public Task LegacyGeneratedAttributedDiscriminatorFiltersUnknownRows() => VerifyAttributedFilteringAsync(
         legacy: true,
-        cancellationToken: CancellationToken.None);
+        cancellationToken: TestContext.Current.CancellationToken);
 
     /// <summary>Persists converted attributed discriminator values in the strict profile.</summary>
-    [GeneratedToolingFact("SAFE_MIGRATIONS_GENERATED_STRICT_CONNECTION_STRING")]
+    [Fact]
     public Task StrictGeneratedAttributedDiscriminatorWritesConvertedValues() => VerifyAttributedWritesAsync(
         legacy: false,
-        cancellationToken: CancellationToken.None);
+        cancellationToken: TestContext.Current.CancellationToken);
 
     /// <summary>Persists converted attributed discriminator values in the legacy profile.</summary>
-    [GeneratedToolingFact("SAFE_MIGRATIONS_GENERATED_LEGACY_CONNECTION_STRING")]
+    [Fact]
     public Task LegacyGeneratedAttributedDiscriminatorWritesConvertedValues() => VerifyAttributedWritesAsync(
         legacy: true,
-        cancellationToken: CancellationToken.None);
+        cancellationToken: TestContext.Current.CancellationToken);
 
-    /// <summary>Asserts the captured lifecycle without repeating its destructive initial application.</summary>
+    /// <summary>Asserts the lifecycle the scaffolded initial migration went through on an empty database.</summary>
     /// <param name="legacy">Selects the legacy tooling profile instead of the strict profile.</param>
     /// <param name="cancellationToken">The caller's operation cancellation.</param>
     private async Task VerifyLifecycleAsync(
@@ -77,10 +80,10 @@ public sealed class GeneratedInitialMigrationPreflightTests : IClassFixture<Gene
         cancellationToken.ThrowIfCancellationRequested();
 
         // Arrange.
-        var fixture = _fixture;
+        var artifacts = _artifacts;
 
         // Act.
-        var observation = await fixture.GetInitializedAsync(legacy, cancellationToken: cancellationToken);
+        var observation = await artifacts.GetGeneratedLifecycleAsync(Fixture, legacy, cancellationToken);
 
         // Assert.
         var dataAssessment = Assert.Single(
@@ -123,10 +126,12 @@ public sealed class GeneratedInitialMigrationPreflightTests : IClassFixture<Gene
         cancellationToken.ThrowIfCancellationRequested();
 
         // Arrange.
-        var observation = await _fixture.GetInitializedAsync(legacy, cancellationToken: cancellationToken);
-        await using var context = observation.CreateContext();
+        await using var context = await _artifacts.CreateAppliedGeneratedContextAsync(
+            Fixture,
+            legacy,
+            cancellationToken);
 
-        // WHY: Discriminator probes share an expensive generated schema, never committed mutable rows.
+        // WHY: The probe rows stay in a transaction; the database of a mode serves every test of the group.
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         // Act.
@@ -167,8 +172,10 @@ public sealed class GeneratedInitialMigrationPreflightTests : IClassFixture<Gene
         cancellationToken.ThrowIfCancellationRequested();
 
         // Arrange.
-        var observation = await _fixture.GetInitializedAsync(legacy, cancellationToken: cancellationToken);
-        await using var context = observation.CreateContext();
+        await using var context = await _artifacts.CreateAppliedGeneratedContextAsync(
+            Fixture,
+            legacy,
+            cancellationToken);
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         // Act.
@@ -217,8 +224,10 @@ public sealed class GeneratedInitialMigrationPreflightTests : IClassFixture<Gene
         cancellationToken.ThrowIfCancellationRequested();
 
         // Arrange.
-        var observation = await _fixture.GetInitializedAsync(legacy, cancellationToken: cancellationToken);
-        await using var context = observation.CreateContext();
+        await using var context = await _artifacts.CreateAppliedGeneratedContextAsync(
+            Fixture,
+            legacy,
+            cancellationToken);
         await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken);
 
         // Act.
@@ -294,23 +303,5 @@ public sealed class GeneratedInitialMigrationPreflightTests : IClassFixture<Gene
         return Convert.ToInt32(
             await command.ExecuteScalarAsync(cancellationToken),
             CultureInfo.InvariantCulture);
-    }
-}
-
-[AttributeUsage(AttributeTargets.Method)]
-internal sealed class GeneratedToolingFactAttribute : FactAttribute
-{
-    public GeneratedToolingFactAttribute(
-        string connectionVariable,
-        [CallerFilePath] string? sourceFilePath = null,
-        [CallerLineNumber] int sourceLineNumber = -1
-    ) : base(sourceFilePath, sourceLineNumber)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(connectionVariable);
-
-        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(connectionVariable)))
-        {
-            Skip = "The generated-migration preflight is executed by eng/verify-ef-tooling.sh.";
-        }
     }
 }
