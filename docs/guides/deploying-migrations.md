@@ -10,6 +10,67 @@ migrate, verify afterwards.
 [Deployment and recovery](../runbooks/deployment-and-recovery.md) lists what
 must be in place before a deployment and what to do after a failure.
 
+## Operational contract
+
+- Run one migrator per database. Provider migration locks serialize competing
+  replicas against the same database; different databases may migrate in
+  parallel.
+- Keep out-of-band DDL disabled during preflight and migration.
+- Establish a write fence or maintenance window for data-sensitive constraints
+  and backfills.
+- MySQL and MariaDB DDL can commit implicitly. Their guard uses session-local
+  temporary state and prepared DDL, not stored routines, and requires no
+  `CREATE ROUTINE` privilege.
+- PostgreSQL guarded operations participate in the normal EF migration
+  transaction. A baseline generator that emits a transaction-suppressed command
+  for a guarded operation is rejected before that operation executes. Ordinary
+  provider operations and externally executed no-transaction scripts have
+  separate boundaries described in the deployment runbook.
+- PostgreSQL analysis owns one read-only `RepeatableRead` transaction and
+  transaction-scoped advisory lock. If the caller already owns a transaction,
+  it must be read-only and use `RepeatableRead` or `Serializable`; otherwise
+  analysis fails before reading the catalog and leaves that transaction owned
+  by the caller.
+- SQLite safe structural segments that do not rebuild a table use the caller
+  transaction or one local transaction. Rebuild segments reject an existing
+  caller transaction and own a transaction-suppressed foreign-key boundary
+  plus one local transaction. Runtime migration and Migration Bundles are
+  supported. SQL scripts containing safe operations reject before partial
+  output because SQLite cannot encode the required catalog-dependent guards.
+- Always run postflight and retain its report with deployment evidence.
+
+Analyzer work is deterministically bounded at 32 operations per statement that
+the optimizer sees and eight statements per ADO.NET transport batch. MySQL and
+MariaDB capture provider plans in 512-operation windows while retaining the
+complete expected unique-index catalog. Every transport batch remains bounded
+by 16,000 parameters and 4 MiB of UTF-8 payload; MySQL/MariaDB additionally cap
+a batch at half the live `max_allowed_packet`.
+SQL Server additionally splits large direct catalog statements into smaller
+optimizer groups without reducing the supported size of an individual operation;
+see [catalog transport](../sqlserver-behavior.md#catalog-transport-and-opaque-sql).
+Configured EF command timeouts apply to catalog commands and batches. A single
+operation that exceeds a hard payload or parameter limit is rejected before
+query execution; a failed later batch never publishes a partial report. The live server-provider suites
+qualify 100,000 deterministically ordered mixed operations on every supported
+server profile. The workload covers every observed state and planned action across
+tables, columns, indexes, and primary-key, unique, check, and foreign-key
+constraints. Native ADO.NET batching is used only when
+`DbConnection.CanCreateBatch` is true. Compatible connection wrappers without
+batch support execute the same bounded statements sequentially and retain
+timeout, cancellation, ordinal, and report-atomicity guarantees.
+SQLite separately qualifies 50,000 mixed model-managed row transitions and
+budgets live analysis on 1,000 tables carrying indexes and foreign keys. These
+workloads reflect SQLite's in-process catalog and rebuild execution model
+rather than claiming equivalence with the server-provider transport matrix.
+
+Bounded catalog transport does not bound application-row scans or DDL duration.
+Required data scans and DDL can still dominate large-table workloads. See
+[MySQL and MariaDB behavior](../mysql-mariadb-ddl-behavior.md) for resource
+bounds and command-timeout semantics.
+
+See [Deployment and recovery](../runbooks/deployment-and-recovery.md) and
+[Failure codes](../runbooks/failure-codes.md).
+
 ## Preflight
 
 1. Connect with the same provider configuration and migration assembly that

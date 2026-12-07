@@ -13,6 +13,10 @@ describes every public type and member.
 | Document | Purpose |
 | --- | --- |
 | [Upgrade between versions](guides/upgrading.md) | Review what an application must change when it moves to a newer version. |
+| [Register the adapter](guides/provider-registration.md) | Add the adapter of a database to a context, with its connection requirements and derived contexts. |
+| [Scaffold safe migrations](guides/scaffolding.md) | Generate safe operations with the EF Core tools and select the scaffolding mode. |
+| [Converge legacy databases](guides/legacy-convergence.md) | Bring databases with different starting schemas to one model. |
+| [Analyze and verify a migration](guides/preflight-and-postflight.md) | Analyze pending migrations without changing the database and verify the result. |
 | [Migration authoring paths](migration-authoring.md) | Choose between generated strict, generated legacy-convergence and hand-written migrations and review their source. |
 | [Model-managed data ownership](model-managed-data-ownership.md) | Share one database between independent migration lineages. |
 | [Deploy migrations](guides/deploying-migrations.md) | Analyze before the window, migrate and verify one database. |
@@ -31,6 +35,7 @@ describes every public type and member.
 | [Public API guide](api-reference.md) | Inputs, outputs and failure boundaries of the public API. |
 | [Errors and readable migration reports](diagnostics.md) | The diagnostic contract of errors, summaries and report schemas. |
 | [Support and qualification](support-and-qualification.md) | Supported platforms, release lines, maintenance and what the tests cover. |
+| [Supported operations](supported-operations.md) | The operation families and the expression model of their definitions. |
 | [Limitations](limitations.md) | What the packages reject, per database, and what stays with the application. |
 | [MySQL and MariaDB behavior](mysql-mariadb-ddl-behavior.md) | How the adapter classifies and changes MySQL and MariaDB objects. |
 | [PostgreSQL behavior](postgresql-behavior.md) | How the adapter classifies and changes PostgreSQL objects. |
