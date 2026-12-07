@@ -14,7 +14,12 @@ public sealed class PostgreSqlDatabaseIsolationIntegrationTests : PostgreSqlInte
     public async Task ConcurrentDatabaseOwners_RemainIsolatedDuringEagerCleanup()
     {
         // Arrange
+        // WHY: DisposeAsync only releases databases; this synchronous scope disposes the owner's semaphore.
+        // ReSharper disable once UseAwaitUsing
         using var firstOwner = new DatabaseOwner(Fixture);
+
+        // WHY: DisposeAsync only releases databases; this synchronous scope disposes the owner's semaphore.
+        // ReSharper disable once UseAwaitUsing
         using var secondOwner = new DatabaseOwner(Fixture);
         using var cancellation = new CancellationTokenSource();
         var bothWriting = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -32,6 +37,9 @@ public sealed class PostgreSqlDatabaseIsolationIntegrationTests : PostgreSqlInte
 
             await using var survivor = new NpgsqlConnection(connectionStrings[1]);
             await survivor.OpenAsync(cancellation.Token);
+
+            // WHY: This asynchronous release is the tested act; the using scope separately disposes the semaphore.
+            // ReSharper disable once DisposeOnUsingVariable
             await firstOwner.DisposeAsync();
             await using var survivingQuery = survivor.CreateCommand();
             survivingQuery.CommandText = "SELECT value FROM parallel_owner;";
@@ -62,10 +70,14 @@ public sealed class PostgreSqlDatabaseIsolationIntegrationTests : PostgreSqlInte
         {
             try
             {
+                // WHY: This finally releases the owned databases; the using scope separately disposes the semaphore.
+                // ReSharper disable once DisposeOnUsingVariable
                 await firstOwner.DisposeAsync();
             }
             finally
             {
+                // WHY: This finally releases the owned databases; the using scope separately disposes the semaphore.
+                // ReSharper disable once DisposeOnUsingVariable
                 await secondOwner.DisposeAsync();
             }
         }
@@ -93,6 +105,8 @@ public sealed class PostgreSqlDatabaseIsolationIntegrationTests : PostgreSqlInte
 
                 // WHY: Both sessions must be alive after writes before either read is allowed;
                 // the barrier proves overlap without measuring machine-dependent elapsed time.
+                // Both awaited invocations share this counter on purpose; it is read only after they finish.
+                // ReSharper disable once AccessToModifiedClosure
                 if (Interlocked.Increment(ref ready) == 2)
                 {
                     bothWriting.TrySetResult(true);

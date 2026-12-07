@@ -1,0 +1,47 @@
+name: MariaDB and MySQL tests
+
+# Runs the tests of the MySQL adapter once per pinned MariaDB and MySQL server
+# of docker/compose.yml. CI, the release candidate and the weekly maintenance
+# run call it.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs; one server line took nine minutes on a developer machine.
+    timeout-minutes: 75
+    strategy:
+      # WHY: Every row reports its own result instead of stopping at the first failure.
+      fail-fast: false
+      matrix:
+        include:
+          - name: MariaDB 10.11
+            target: mariadb1011
+          - name: MariaDB 11.4
+            target: mariadb114
+          - name: MariaDB 11.8
+            target: mariadb118
+          - name: MariaDB 12.3
+            target: mariadb123
+          - name: MySQL 8.4
+            target: mysql84
+          - name: MySQL 9.7
+            target: mysql97
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the tests
+        uses: $/.github/actions/run-tests
+        with:
+          target: ${{ matrix.target }}
+          artifact: ${{ matrix.target }}

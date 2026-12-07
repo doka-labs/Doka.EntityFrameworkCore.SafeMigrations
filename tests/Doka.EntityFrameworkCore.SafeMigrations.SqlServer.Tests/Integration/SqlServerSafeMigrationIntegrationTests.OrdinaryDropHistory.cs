@@ -34,6 +34,9 @@ public sealed class SqlServerSafeMigrationOrdinaryDropHistoryIntegrationTests : 
         // WHY: No optional preflight may warm analysis caches before either mandatory migration entry point.
         var failure = asynchronous
             ? await Record.ExceptionAsync(() => context.Database.MigrateAsync())
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             : Record.Exception(() => context.Database.Migrate());
 
         var rows = await ScalarIntAsync(
@@ -59,7 +62,8 @@ public sealed class SqlServerSafeMigrationOrdinaryDropHistoryIntegrationTests : 
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(51001,
+        Assert.Equal(
+            51001,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -97,6 +101,7 @@ public sealed class SqlServerSafeMigrationOrdinaryDropHistoryIntegrationTests : 
 
         // Act
         await context.Database.MigrateAsync();
+
         // WHY: This branch deliberately tests the synchronous entry point independently of the async control.
         // ReSharper disable once MethodHasAsyncOverload
         context.Database.Migrate();
@@ -112,7 +117,8 @@ public sealed class SqlServerSafeMigrationOrdinaryDropHistoryIntegrationTests : 
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(51001,
+        Assert.Equal(
+            51001,
             Assert.IsType<SqlException>(firstFailure)
                 .Number);
 
@@ -176,7 +182,8 @@ public sealed class SqlServerSafeMigrationOrdinaryDropHistoryIntegrationTests : 
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(51001,
+        Assert.Equal(
+            51001,
             Assert.IsType<SqlException>(failure)
                 .Number);
 

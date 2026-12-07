@@ -87,7 +87,8 @@ public sealed partial class SqliteSafeMigrationSqlExpressionRendererTests
 
         // Assert
         Assert.Equal("provider_fragment_mismatch", feature);
-        Assert.Contains("another_provider",
+        Assert.Contains(
+            "another_provider",
             Assert.IsType<NotSupportedException>(exception)
                 .Message,
             StringComparison.Ordinal);

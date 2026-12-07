@@ -29,7 +29,8 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         {
             columns.Add(
                 shape == "raw"
-                    ? new ExpectedColumnDefinition("derived",
+                    ? new ExpectedColumnDefinition(
+                        "derived",
                         typeof(int),
                         true,
                         "int",

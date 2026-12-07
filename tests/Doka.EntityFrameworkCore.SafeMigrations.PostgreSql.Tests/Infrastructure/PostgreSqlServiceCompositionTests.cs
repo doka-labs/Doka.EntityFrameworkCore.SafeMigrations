@@ -147,7 +147,8 @@ public sealed class PostgreSqlServiceCompositionTests
         Assert.NotNull(extension);
         Assert.Equal(SafeMigrationScaffoldingMode.LegacyConvergence, extension.ScaffoldingMode);
         Assert.Equal(SafeMigrationPolicy.RepairIfSafe, extension.LegacyConvergencePolicy);
-        Assert.Equal(family == 2
+        Assert.Equal(
+            family == 2
                 ? null
                 : typeof(SafeMigrationDbContext),
             extension.CanonicalContextType);
@@ -244,6 +245,9 @@ public sealed class PostgreSqlServiceCompositionTests
 
         // Act
         var exception = Record.Exception(() =>
+
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
             generator.Generate(operations, context.Model));
 
         // Assert
@@ -328,8 +332,13 @@ public sealed class PostgreSqlServiceCompositionTests
         builder.DropColumnIfExists("legacy", "items");
 
         // Act
+        // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+        // ReSharper disable once AccessToDisposedClosure
         var exception = Record.Exception(() => context
             .GetService<IMigrationsSqlGenerator>()
+
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
             .Generate(builder.Operations, context.Model));
 
         // Assert
@@ -383,7 +392,8 @@ public sealed class PostgreSqlServiceCompositionTests
 
         // Assert
         Assert.Equal(2, commands.Count);
-        Assert.Equal("SELECT 1;",
+        Assert.Equal(
+            "SELECT 1;",
             commands[0]
                 .CommandText
                 .Trim());
@@ -541,7 +551,7 @@ public sealed class PostgreSqlServiceCompositionTests
         using var context = new SafeMigrationDbContext(options.Options);
 
         // Act
-        var failure = Record.Exception(() => context.GetService<IMigrationsAssembly>());
+        var failure = Record.Exception(context.GetService<IMigrationsAssembly>);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(failure);
@@ -575,8 +585,8 @@ public sealed class PostgreSqlServiceCompositionTests
         var originalDescriptors = services.ToArray();
 
         // Act
-        var failure = Record.Exception(() =>
-            services.AddPostgreSqlSafeMigrations<RecordingNpgsqlMigrationsSqlGenerator, SafeMigrationDbContext>());
+        var failure = Record.Exception(
+            services.AddPostgreSqlSafeMigrations<RecordingNpgsqlMigrationsSqlGenerator, SafeMigrationDbContext>);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(failure);

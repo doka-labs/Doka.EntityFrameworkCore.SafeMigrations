@@ -18,14 +18,16 @@ public sealed class PostgreSqlCatalogTailBatchingTests
     {
         // Arrange
         var name = "tail_quote' {$tag$}\r\n"
-            + new string('\u20ac',
+            + new string(
+                '\u20ac',
                 oversized
                     ? 1_400_000
                     : 300_000);
 
         var expected = new[]
         {
-            new SafeMigrationExpectedTableInventory(name,
+            new SafeMigrationExpectedTableInventory(
+                name,
                 null,
                 [new KeyValuePair<string, string?>("id", "integer")],
                 [],
@@ -34,7 +36,8 @@ public sealed class PostgreSqlCatalogTailBatchingTests
                 []),
         };
 
-        await using var connection = new CatalogStatementTestConnection(native,
+        await using var connection = new CatalogStatementTestConnection(
+            native,
             (sql, parameters) => Results(sql, parameters, false));
 
         // Act
@@ -55,11 +58,13 @@ public sealed class PostgreSqlCatalogTailBatchingTests
         {
             Assert.Null(failure);
             Assert.NotEmpty(connection.Submissions);
-            Assert.Contains(connection.Submissions,
+            Assert.Contains(
+                connection.Submissions,
                 submission =>
                     submission.Parameters.Any(parameter => StringComparer.Ordinal.Equals(parameter.Value, name)));
 
-            Assert.All(connection.Submissions,
+            Assert.All(
+                connection.Submissions,
                 submission =>
                 {
                     var actualBytes = Encoding.UTF8.GetByteCount(submission.Sql)
@@ -238,6 +243,8 @@ public sealed class PostgreSqlCatalogTailBatchingTests
             {
                 if (++reads == 2)
                 {
+                    // WHY: BeforeRead runs only inside the awaited read below, before the token source is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     cancellation.Cancel();
                 }
             },

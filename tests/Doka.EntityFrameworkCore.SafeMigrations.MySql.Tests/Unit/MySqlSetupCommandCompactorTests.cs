@@ -63,7 +63,8 @@ public sealed class MySqlSetupCommandCompactorTests
         // Assert
         Assert.Contains(blank, compacted);
         Assert.Equal(string.Concat(setup), string.Concat(compacted));
-        Assert.Equal("setupCommands",
+        Assert.Equal(
+            "setupCommands",
             Assert.IsType<ArgumentException>(exception)
                 .ParamName);
     }

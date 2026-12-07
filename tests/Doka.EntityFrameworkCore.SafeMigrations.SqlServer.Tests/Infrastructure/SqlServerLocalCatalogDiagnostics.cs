@@ -26,7 +26,8 @@ internal static partial class SqlServerLocalCatalogDiagnostics
         };
 
         var output = Environment.GetEnvironmentVariable("SAFE_MIGRATIONS_SQLSERVER_DIAGNOSTIC_OUTPUT")
-            ?? Path.Combine(Path.GetTempPath(),
+            ?? Path.Combine(
+                Path.GetTempPath(),
                 "sm-sqlserver-diagnostics-"
                 + Guid
                     .NewGuid()
@@ -151,6 +152,7 @@ internal static partial class SqlServerLocalCatalogDiagnostics
                         $"attempt={attempt}; elapsed-ms={attemptElapsed:F3}; rows={rows.Count}"));
 
                 rows.Sort(StringComparer.Ordinal);
+
                 // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
                 // ReSharper disable once UseCollectionExpression
                 expectedRows ??= rows.ToArray();
@@ -172,10 +174,9 @@ internal static partial class SqlServerLocalCatalogDiagnostics
 
             // WHY: SqlBatch scopes are provider-owned. A sequential replay alone cannot prove that
             // repeated statement-local variable names and ordinal bindings also survive native dispatch.
-            await using var batch = new SqlBatch(connection)
-            {
-                Timeout = 180,
-            };
+            await using var batch = new SqlBatch(connection);
+            batch.Timeout = 180;
+
             for (var index = 0; index < statements.Count; index++)
             {
                 var command = new SqlBatchCommand(statements[index]);

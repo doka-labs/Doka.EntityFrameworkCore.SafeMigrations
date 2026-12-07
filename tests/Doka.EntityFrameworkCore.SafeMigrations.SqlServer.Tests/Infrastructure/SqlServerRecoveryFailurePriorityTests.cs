@@ -47,9 +47,17 @@ public sealed class SqlServerRecoveryFailurePriorityTests
         Exception? observed;
 
         // Act
-        var execution = Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(
-            context.GetService<IRelationalConnection>(),
-            cancellationToken: cancellationSource.Token));
+        var execution = Record
+            .ExceptionAsync(() => command.ExecuteNonQueryAsync(
+
+                // WHY: The finally block below awaits this stored execution before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
+                context.GetService<IRelationalConnection>(),
+
+                // WHY: The finally block below awaits this execution before the using scope of cancellationSource ends.
+                // ReSharper disable once AccessToDisposedClosure
+                cancellationToken: cancellationSource.Token))
+            .AsTask();
 
         try
         {
@@ -63,6 +71,8 @@ public sealed class SqlServerRecoveryFailurePriorityTests
             observed = await execution;
         }
 
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         var quarantine = Record.Exception(() => analyzer.ValidateContext(context));
 
         // Assert
@@ -71,7 +81,8 @@ public sealed class SqlServerRecoveryFailurePriorityTests
         Assert.Same(original, observed);
         Assert.Equal(1, originalCommand.ExecutionCount);
         Assert.Equal(1, session.CloseCount);
-        Assert.Equal(closeFails
+        Assert.Equal(
+            closeFails
                 ? 1
                 : 0,
             session.ConnectionDisposeCount);
@@ -116,14 +127,20 @@ public sealed class SqlServerRecoveryFailurePriorityTests
             analyzer);
 
         // Act
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         var observed = Record.Exception(() => command.ExecuteNonQuery(context.GetService<IRelationalConnection>()));
+
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         var quarantine = Record.Exception(() => analyzer.ValidateContext(context));
 
         // Assert
         Assert.Same(original, observed);
         Assert.Equal(1, originalCommand.ExecutionCount);
         Assert.Equal(1, session.CloseCount);
-        Assert.Equal(closeFails
+        Assert.Equal(
+            closeFails
                 ? 1
                 : 0,
             session.ConnectionDisposeCount);
@@ -157,22 +174,27 @@ public sealed class SqlServerRecoveryFailurePriorityTests
         Exception? observed;
 
         // Act
-        var execution = Record.ExceptionAsync(async () =>
-        {
-            try
+        var execution = Record
+            .ExceptionAsync(async () =>
             {
-                throw original;
-            }
-            finally
-            {
-                await analyzer.CleanupTemporaryScopeAsync(
-                    session,
-                    null,
-                    "#doka_sm_inventory_00000000000000000000000000000001",
-                    73,
-                    original);
-            }
-        });
+                try
+                {
+                    throw original;
+                }
+                finally
+                {
+                    await analyzer.CleanupTemporaryScopeAsync(
+
+                        // WHY: The finally block below awaits this execution before the using scope of session ends.
+                        // ReSharper disable once AccessToDisposedClosure
+                        session,
+                        null,
+                        "#doka_sm_inventory_00000000000000000000000000000001",
+                        73,
+                        original);
+                }
+            })
+            .AsTask();
 
         try
         {
@@ -186,6 +208,8 @@ public sealed class SqlServerRecoveryFailurePriorityTests
             observed = await execution;
         }
 
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         var quarantine = Record.Exception(() => analyzer.ValidateContext(context));
 
         // Assert
@@ -232,7 +256,6 @@ public sealed class SqlServerRecoveryFailurePriorityTests
     /// <summary>Rejects diagnostic mutation through either a throwing getter or a read-only dictionary.</summary>
     private sealed class HostileProviderException : Exception
     {
-        private readonly IDictionary _data = new Dictionary<string, object?>().AsReadOnly();
         private readonly bool _readOnlyData;
 
         /// <summary>Configures only the diagnostic storage failure mode, not the original work identity.</summary>
@@ -244,15 +267,17 @@ public sealed class SqlServerRecoveryFailurePriorityTests
         }
 
         /// <inheritdoc />
-        public override IDictionary Data => _readOnlyData
-            ? _data
-            : throw new InvalidOperationException("Exception data is unavailable.");
+        public override IDictionary Data
+        {
+            get => _readOnlyData
+                ? field
+                : throw new InvalidOperationException("Exception data is unavailable.");
+        } = new Dictionary<string, object?>().AsReadOnly();
     }
 
     /// <summary>Preserves cancellation identity while independently refusing diagnostic attachments.</summary>
     private sealed class HostileCancellationException : OperationCanceledException
     {
-        private readonly IDictionary _data = new Dictionary<string, object?>().AsReadOnly();
         private readonly bool _readOnlyData;
 
         /// <summary>Retains the exact operation token and selected diagnostic storage failure mode.</summary>
@@ -265,8 +290,11 @@ public sealed class SqlServerRecoveryFailurePriorityTests
         }
 
         /// <inheritdoc />
-        public override IDictionary Data => _readOnlyData
-            ? _data
-            : throw new InvalidOperationException("Exception data is unavailable.");
+        public override IDictionary Data
+        {
+            get => _readOnlyData
+                ? field
+                : throw new InvalidOperationException("Exception data is unavailable.");
+        } = new Dictionary<string, object?>().AsReadOnly();
     }
 }

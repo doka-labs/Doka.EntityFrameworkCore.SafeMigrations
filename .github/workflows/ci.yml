@@ -1,93 +1,131 @@
 name: CI
-run-name: ${{ inputs.maintenance && format('maintenance {0}', inputs.schedule-correlation) || github.event.pull_request.title || github.event.head_commit.message || 'CI' }}
 
+# Checks every pull request, and main once a week or on demand, with the shared
+# Doka Labs workflows and this repository's test matrix. A documentation-only
+# pull request skips the heavy jobs; the required gate judges all of them.
+
+# WHY: A merge lands only a tree that its pull request checked against the
+# current main, and every release run repeats all gates, so a run after each
+# merge would check the same tree again. The weekly run checks main against the
+# current runner and gives the status badge a run on the default branch.
 on:
   pull_request:
+  schedule:
+    - cron: "15 1 * * 4"
   workflow_dispatch:
-    inputs:
-      maintenance:
-        description: Execute this active line's scheduled qualification with exact source binding.
-        required: false
-        default: false
-        type: boolean
-      schedule-correlation:
-        description: Identity issued by the release-line maintenance coordinator.
-        required: false
-        default: ''
-        type: string
-      schedule-source-sha:
-        description: Exact branch head frozen by the maintenance coordinator.
-        required: false
-        default: ''
-        type: string
-      capture-benchmark-evidence:
-        description: Explicitly run native BenchmarkDotNet Dry measurements for all five suites.
-        required: false
-        default: false
-        type: boolean
-      capture-sqlserver-baseline:
-        description: Retain a SQL Server BenchmarkDotNet Short run on the qualification runner.
-        required: false
-        default: false
-        type: boolean
-      dependency-review-pr:
-        description: Review this PR through the shared pipeline from its reviewed same-repository head branch.
-        required: false
-        default: ''
-        type: string
 
 permissions:
   contents: read
 
+# WHY: A new push to the same pull request or branch makes the running checks obsolete.
 concurrency:
-  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ inputs.maintenance && inputs.schedule-correlation || 'normal' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  schedule-identity:
-    name: schedule-identity
-    runs-on: ubuntu-26.04
-    steps:
-      - name: Ordinary feature and PR checks remain nonpublishing
-        if: ${{ !inputs.maintenance }}
-        run: 'true'
-      - name: Checkout the branch-native maintenance guard
-        if: inputs.maintenance
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Verify exact active scheduled source
-        if: inputs.maintenance
-        env:
-          GH_TOKEN: ${{ github.token }}
-          INPUT_MAINTENANCE: ${{ inputs.maintenance }}
-          INPUT_CORRELATION: ${{ inputs.schedule-correlation }}
-          INPUT_SOURCE_SHA: ${{ inputs.schedule-source-sha }}
-        run: python3 -m eng.release.maintenance guard --workflow ci.yml
+  scope:
+    uses: doka-labs/workflows/.github/workflows/change-scope.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
 
-  quality-gates:
-    name: Full qualification
-    needs: schedule-identity
-    uses: ./.github/workflows/quality-gates.yml
+  lint:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: doka-labs/workflows/.github/workflows/workflow-lint.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+
+  policy:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: doka-labs/workflows/.github/workflows/release-policy-check.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+
+  style:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: doka-labs/workflows/.github/workflows/code-style.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+    with:
+      solution: Doka.EntityFrameworkCore.SafeMigrations.slnx
+
+  # WHY: Decision records are documentation, so the check runs for docs pull requests too and is not skippable.
+  decision-records:
+    uses: doka-labs/workflows/.github/workflows/decision-records.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+
+  # WHY: The document describes the code, so the check runs for docs pull requests too and is not skippable.
+  architecture-document:
+    uses: doka-labs/workflows/.github/workflows/architecture-document.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+    with:
+      solution: Doka.EntityFrameworkCore.SafeMigrations.slnx
+
+  unit:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-unit.yml
+
+  sqlite:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-sqlite.yml
+
+  mysql:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-mysql.yml
+
+  postgres:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-postgres.yml
+
+  sqlserver:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/tests-sqlserver.yml
+
+  # WHY: The gate merges the reports of every test job of this run, so it waits for all of them.
+  coverage:
+    needs: [scope, unit, sqlite, mysql, postgres, sqlserver]
+    if: needs.scope.outputs.scope == 'full'
     permissions:
       contents: read
-    with:
-      package-version: 0.0.0-ci.${{ github.run_id }}.${{ github.run_attempt }}
-      artifact-name: safe-migrations-ci-${{ github.run_id }}-${{ github.run_attempt }}
-      artifact-retention-days: 14
-      capture-benchmark-evidence: ${{ github.event_name == 'workflow_dispatch' && inputs.capture-benchmark-evidence }}
-      capture-sqlserver-baseline: ${{ github.event_name == 'workflow_dispatch' && inputs.capture-sqlserver-baseline }}
-
-  dependency-review-startup:
-    name: Dependency review startup
-    # Only a maintainer's explicit dispatch opts in. Normal PR qualification
-    # stays read-only, and this job cannot substitute a skipped required check.
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.dependency-review-pr != '' }}
-    uses: ./.github/workflows/dependency-review-results.yml
-    permissions:
-      contents: write
       actions: read
-      pull-requests: read
-      checks: write
+    uses: doka-labs/workflows/.github/workflows/coverage-gate.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
     with:
-      dependency-review-pr: ${{ inputs.dependency-review-pr }}
+      reports-pattern: coverage-*
+
+  pack:
+    needs: scope
+    if: needs.scope.outputs.scope == 'full'
+    uses: $/.github/workflows/pack.yml
+
+  # WHY: A package problem shows up in the pull request with the candidate's checks, not first in a release.
+  packages:
+    needs: [scope, pack]
+    if: needs.scope.outputs.scope == 'full'
+    permissions:
+      contents: read
+      actions: read
+    uses: doka-labs/workflows/.github/workflows/package-check.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+    with:
+      version: ${{ needs.pack.outputs.version }}
+      packages-artifact: packages
+
+  required:
+    needs: [scope, lint, policy, style, decision-records, architecture-document, unit, sqlite, mysql, postgres,
+      sqlserver, coverage, pack, packages]
+    if: always()
+    uses: doka-labs/workflows/.github/workflows/required-gate.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+    with:
+      results: ${{ toJSON(needs) }}
+      scope: ${{ needs.scope.outputs.scope }}
+      skippable: >-
+        ["lint", "policy", "style", "unit", "sqlite", "mysql", "postgres", "sqlserver", "coverage", "pack", "packages"]
+
+  # WHY: The release qualification later accepts the tested merge tree of a pull request only with this
+  # attestation; it requires the gate job of this run to have succeeded. always() keeps a documentation-only
+  # pull request attested: without it, the skipped jobs before the gate would skip this job too.
+  attest:
+    needs: required
+    if: always() && github.event_name == 'pull_request' && needs.required.result == 'success'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+      attestations: write
+    uses: doka-labs/workflows/.github/workflows/release-pr-attestation.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0

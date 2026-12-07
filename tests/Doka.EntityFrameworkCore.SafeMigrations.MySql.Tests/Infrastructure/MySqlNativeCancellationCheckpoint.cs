@@ -44,7 +44,8 @@ internal static class MySqlNativeCancellationCheckpoint
             while (true)
             {
                 RequirePendingOperation(operation);
-                if (Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken),
+                if (Convert.ToInt32(
+                        await command.ExecuteScalarAsync(cancellationToken),
                         CultureInfo.InvariantCulture)
                     == 1)
                 {

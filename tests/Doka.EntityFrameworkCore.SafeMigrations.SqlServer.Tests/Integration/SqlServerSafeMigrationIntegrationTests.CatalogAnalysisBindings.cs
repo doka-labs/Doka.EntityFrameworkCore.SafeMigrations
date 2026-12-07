@@ -61,7 +61,8 @@ public sealed class SqlServerSafeMigrationCatalogAnalysisBindingsIntegrationTest
         }
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(analyses)
                 .ObservedState);
 
@@ -198,14 +199,16 @@ public sealed class SqlServerSafeMigrationCatalogAnalysisBindingsIntegrationTest
             SafeMigrationModelManagedRowState.Source,
             Assert.Single(initial.ModelManagedDataEvidence!.RowStates));
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(after)
                 .ObservedState);
 
         Assert.Equal(
             SafeMigrationModelManagedRowState.Target,
-            Assert.Single(Assert.Single(after)
-                .ModelManagedDataEvidence!.RowStates));
+            Assert.Single(
+                Assert.Single(after)
+                    .ModelManagedDataEvidence!.RowStates));
 
         Assert.Equal(60, offset);
     }
@@ -281,7 +284,8 @@ public sealed class SqlServerSafeMigrationCatalogAnalysisBindingsIntegrationTest
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(before)
                 .ObservedState);
 
@@ -358,12 +362,14 @@ public sealed class SqlServerSafeMigrationCatalogAnalysisBindingsIntegrationTest
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(analyses)
                 .ObservedState);
 
-        Assert.False(Assert.Single(analyses)
-            .PostconditionSatisfied);
+        Assert.False(
+            Assert.Single(analyses)
+                .PostconditionSatisfied);
 
         Assert.Equal(0, rows);
     }
@@ -465,12 +471,14 @@ public sealed class SqlServerSafeMigrationCatalogAnalysisBindingsIntegrationTest
 
         // Assert
         Assert.True(Assert.Single(absent));
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(results)
                 .ObservedState);
 
-        Assert.False(Assert.Single(results)
-            .PostconditionSatisfied);
+        Assert.False(
+            Assert.Single(results)
+                .PostconditionSatisfied);
     }
 
     /// <summary>Missing-table fast paths retain invalid collation and inline-FK rejection.</summary>

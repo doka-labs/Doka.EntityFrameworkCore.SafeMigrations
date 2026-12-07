@@ -1,340 +1,152 @@
-# Secure development and vulnerability handling
+# Secure development
 
-## Contribution and review contract
+## Review the boundary that changed
 
-Follow [CONTRIBUTING.md](../../CONTRIBUTING.md) for reproducible setup and the
-complete verification commands. Review every change at its actual trust
-boundary using the [security design](security-design.md): input validation,
-SQL roles, fail-closed decisions, context/history ownership, resource bounds,
-privacy, and release identity. An AI review can assist but is not independent
-human review or proof of developer training.
+A pull request that changes a trust boundary of the
+[security design](security-design.md#trust-boundaries) updates the threats,
+controls and assurance cases there and the invariants in
+[SECURITY.md](../../SECURITY.md) in the same pull request; the review checks
+that the controls still hold. Every pull request needs one approval and
+resolved review threads under the ruleset `main` before it can be merged.
 
-For every security or correctness fix:
+A fix of a security or correctness defect reproduces the cause with synthetic
+input, adds a test that fails on the old behavior and one for the legitimate
+case on every affected database line, and corrects the owning code; it does
+not suppress a diagnostic, loosen a policy or lower a threshold.
 
-1. Reproduce the root cause with synthetic inputs and identify affected paths.
-2. Add a negative regression that fails on the old behavior and a positive
-   control for legitimate behavior; include every affected engine/profile.
-3. Correct the owning implementation rather than suppressing diagnostics,
-   loosening policy, or bypassing a failed gate.
-4. Re-run affected tests and the complete qualification required for release.
-5. Record the reviewed revision, commands, outcomes, residual limits, and
-   dependency impact. Private findings stay in the private disclosure record.
+## Developer knowledge
 
-Test additions and behavior changes require a brief evidence summary in the
-pull request. Thresholds or budgets must not be raised just to make CI green.
-Small contributor tasks must be genuine current issues with scope and
-acceptance criteria, not invented labels or an empty template.
+The [contributing guide](../../CONTRIBUTING.md) lists the product rules, the
+[architecture decisions](../decisions/README.md) record the reasons behind
+each contract, and the security design names the threats a change must keep
+in mind.
 
-## Analysis and dependencies
+## Input validation
 
-[Directory.Build.props](../../Directory.Build.props) enables nullable analysis,
-warnings-as-errors, the SDK's recommended .NET analyzers, and NuGet audit of all
-dependencies. All 24 default source-mode projects inherit CI locked restore
-from that root after CI identity is established. SDK code-analysis
-rules are separate from compiler warnings. The shared quality workflow
-additionally runs public API, style/import, architecture, coverage, performance,
-engineering, package, and SBOM checks. Record the SDK and enabled rules with
-analysis evidence; a build command name alone does not establish which analysis
-ran.
-
-All 24 committed default-profile lockfiles retain reviewed graphs and content
-hashes. Dependabot proposes declaration and every affected lock update through
-ordinary pull requests. Shipping providers declare their own security floors
-explicitly without shipping transitive promotion; matching-Core constraints
-protect the own-package private ABI. The complete workflow tests these graphs. Dependency Review separates PR-owned resolution
-from trusted data validation and publication:
-
-- The unprivileged PR workflow resolves the exact base/head revisions in separate
-  read-only jobs using each revision's SDK, then emits its completion signal.
-  Fork and Dependabot PRs use the same path. Native `cache-mode: none` denies
-  cache reads/writes independently of the read-only repository token; MSBuild
-  hooks never execute in the privileged receiver or manual dispatch context.
-- Only historical base capture keeps NU1901-NU1904 as visible warnings, allowing
-  a corrective PR to compare against an already affected dependency graph.
-  Both captures retain audited locked restore; advisory retrieval and unrelated
-  restore failures remain fatal. Head capture keeps all advisory severities
-  fatal. No warning is hidden and no final review policy is waived.
-- The default-branch `workflow_run` receiver validates the source run, attempt,
-  workflow, repository, current PR, completed source producer jobs and the two
-  unique, nonexpired artifact identities. The five committed product locks remain
-  enforced; engineering graphs resolve the central declarations. Artifacts from
-  contributor execution are untrusted data, never executable receiver code.
-
-The receiver obtains immutable IDs from the authenticated source-run inventory,
-not contributor-provided job outputs. Submission jobs download by exact run and
-artifact ID, never by a mutable name another job could replace. Fresh trusted
-code revalidates bounded, data-only metadata before the
-SHA-pinned official action runs; no restore or contributor code runs with write
-access. Received data stays outside the trusted checkout and the Action's cwd.
-Its explicit `MSBuildBinaryLog` filter reads the sanitized PackageReference
-assets; binlogs, `.env`, NuGet configuration, targets, props and executables are
-not accepted as artifact inputs. Source manifests must match Git blob identities
-from the exact revision tree, and committed lock inventories/hashes must match
-assets. Projects without committed locks do not gain an invented lock guarantee.
-Both revisions use the same detector/correlator and explicit commit/ref inputs;
-original absolute restore paths preserve unchanged manifest identities. The
-receiver publishes the required `dependency-review` check on the validated PR
-head, not on its own default-branch SHA. Failed, cancelled, stale, ambiguous or
-incomplete capture/submission cannot produce a successful review.
-
-Failed-job retries retain each successful producer's original attempt-bound
-artifact; a later failed or skipped producer cannot borrow an earlier success.
-The current source run/attempt and PR identities are still rechecked, and an
-invalid new producer/artifact set must leave an explicit failed PR-head check.
-
-The receiver rechecks head, base and run attempt before publishing success.
-The repository's strict up-to-date required-check policy covers later changes
-to `main`; keep that policy enabled or use an equivalent merge-queue contract.
-This workflow does not change repository settings. GitHub only activates the
-automatic `workflow_run` receiver once it is on `main`. For its first deployment,
-a maintainer can dispatch the existing CI workflow from the reviewed,
-same-repository PR head branch:
-
-```bash
-gh workflow run ci.yml --ref <reviewed-pr-branch> -f dependency-review-pr=<pr-number>
-```
-
-This calls the same data-only receiver, not a reduced review or replacement status.
-It consumes the already completed matching PR run's exact artifacts and never
-repeats contributor restore hooks under manual-dispatch cache authority. Its
-helper requires the selected branch, executing commit and workflow commit to
-match the current open PR head. The original dispatch input and authoritative
-source/receiver run identities must agree; stale or mismatched runs cannot
-publish success. The normal full qualification still runs with read-only
-permissions. Only merge after the actual `dependency-review`, all other required
-checks and reviews pass for the current commit; never disable a required check,
-create a substitute success or grant contributor restore jobs write access.
-A changed PR head requires a new dispatch from its newly reviewed commit.
-This manual entry deliberately rejects fork heads; after deployment to `main`,
-ordinary PR, Dependabot and fork runs use the automatic path and require no
-manual snapshot repair.
-GitHub's own first-time fork approval policy remains in force; this handoff does
-not bypass it.
-
-GitHub's independent automatic submission may still run, but is not the
-authority for whether a particular base/head pair has matching snapshots.
-Explicit snapshots also outrank automatic submission in the default-branch
-graph. The protected-main `dependency-graph.yml` workflow therefore refreshes
-the same detector/correlator on every main push, with a main-only manual entry
-for recovery. Read-only, cache-denied restore emits an immutable data artifact;
-a separate writer revalidates the exact source tree and live protected main.
-PR and main snapshot writers share a retained branch-keyed queue. A queued
-PR-base writer must still match the live default-branch tip before submission,
-so it cannot replace a newer main graph with an obsolete comparison baseline.
-A successful submission is not proof of alert closure: verify the authoritative
-GitHub graph and subsequent alert reconciliation before declaring resolution.
-This workflow-only correction requires no NuGet version or consumer update and
-never dismisses a vulnerability alert manually.
-
-The capture restore keeps existing advisories as visible warnings rather than
-failing on them. A main revision that still carries an advisory must remain
-able to publish its accurate graph; a fatal audit there would preserve the
-stale snapshot it is meant to replace. This is not an audit exception for the
-product: advisory retrieval failure, locked-restore failure and every other
-warning stay fatal here, the release-line maintenance audit still reports the
-advisory, and the pull-request head snapshot keeps its strict fatal audit.
-
-After this workflow is merged, the push refresh runs automatically. A maintainer
-can request the same protected-main path again with:
-
-```bash
-gh workflow run dependency-graph.yml --ref main
-```
-
-Dispatching from another branch cannot publish a snapshot. Neither a stale run
-nor a failed capture can update the graph. This is not a package publisher.
-
-Explicit submissions have precedence per manifest; the hosted warning header
-must still be empty before success is claimed. The comparison job reviews the
-pull-request delta with the official action, rejects new high-or-critical
-vulnerabilities and dependencies outside the approved SPDX license set or the
-two exact [package exceptions](#sql-server-dependency-license-exceptions), and
-runs its bounded snapshot retry. The pinned action proceeds after its timeout
-even if a warning remains, so the workflow then checks the same GitHub compare
-endpoint and requires the snapshot-warning header to be present and empty.
-GitHub's public REST reference did not specify that response header when
-retrieved on 2026-08-28; the immutable action source is the primary evidence
-for its name and base64 encoding. A missing header deliberately blocks the
-pull request until the vendor contract is reverified and any workflow change is
-reviewed. Configuration alone is not evidence that hosted alerts, code
-scanning, automatic submission, or security updates actually ran. Review
-affected production, development, action, and container dependencies against
-primary advisories. Triage relevant alerts to resolution with release impact,
-never by treating a successful restore or empty delta as proof that no
-vulnerability exists.
-
-The approved SPDX set includes `PostgreSQL`, used by the existing Npgsql packages.
-It does not approve unknown licenses. Doka declares MIT; missing hosted license
-metadata remains visible under the pinned review action's existing behavior,
-without a Doka-specific package waiver, downloader or second license verifier.
-The official submission action currently downloads the latest Microsoft
-Component Detection executable; its action SHA alone does not pin that tool.
-Record the actual detector version with hosted evidence. Local fixture tests
-and source configuration do not prove GitHub accepted the snapshots or that a
-fork completed the hosted handoff; the hosted comparison gate remains mandatory.
-
-An EF Design or Tools update also crosses the source-generation trust boundary.
-Re-run strict and legacy scaffolding for every provider, compile the generated
-source, exercise the direct-Design, Tools-only, runtime-only, and excluded
-SafeMigrations-build-assets package profiles, and retain negative tests for
-unexpected generator shapes and unmodeled provider annotations.
-
-Do not add a library, GitHub Action, scanner, or documentation tool merely to
-improve a badge signal. New dependencies require review of purpose, authority,
-license, maintenance, supply-chain exposure, and versioned verification. Use
-the [upgrade contract](../efcore-provider-upgrade-risk.md).
-
-### SQL Server dependency-license exceptions
-
-Only the following versions have a repository-specific license exception:
-
-| NuGet package | Approved version | Reviewed vendor terms |
+| Untrusted input | Where it is checked | Evidence |
 | --- | --- | --- |
-| Microsoft.Data.SqlClient.SNI.runtime | 6.0.3 | [Package license](https://www.nuget.org/packages/Microsoft.Data.SqlClient.SNI.runtime/6.0.3/License) |
-| Microsoft.Identity.Client.NativeInterop | 0.20.6 | [Package license](https://www.nuget.org/packages/Microsoft.Identity.Client.NativeInterop/0.20.6/License) |
+| Definitions of a migration: names, types, facets and policies | validated when the operation is built; an invalid definition throws before any SQL exists | [definition tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.Tests/Unit/SafeMigrationDefinitionTests.cs) |
+| SQL expressions of defaults, computed columns and CHECK constraints | a bounded parser that accepts the modeled grammar and reports everything else as unsupported | [expression parser tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.Tests/Unit/Expressions/SafeMigrationSqlExpressionParserTests.cs) |
+| Object names and values read from a database catalog | never concatenated into analysis SQL: they stay parameters, and identifiers of a command pass the SQL generation helper of the provider | [catalog probe tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.Tests/Unit/Analysis/SafeMigrationCatalogProbeBatchTests.cs), [property tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.Tests/Properties/SafeMigrationContractPropertyTests.cs) |
+| Provider annotations of a column or an index | an allowlist of modeled annotations; an unknown, malformed or contradictory one is rejected | [column annotation tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests/Unit/MySqlSafeMigrationColumnAnnotationTests.cs) |
+| Migration operations that the design-time tools receive from EF Core | only the documented operation shapes are rewritten; an unknown shape stops the scaffolding | [scaffolding tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.Tests/Unit/Scaffolding/SafeMigrationScaffoldingTests.Annotations.cs) |
 
-The 2026-10-20 EF Core 10.0.13 update resolves SqlClient 6.1.7 and SNI 6.0.3.
-The SNI 6.0.3 package's `LICENSE.txt` is byte-identical to the previously
-reviewed 6.0.2 file; both have SHA-256
-`9335e8bad875dd7be4eebd55d2335eb6433d1cea61aadb3817af7807bef8932a`.
-Only the exact SNI version changes; the exception's use and package-shape
-boundaries below remain unchanged. The earlier version is not retained as a
-second allowed version.
+Each check accepts what is valid and rejects the rest; none is a list of
+forbidden values. Raw SQL and ordinary EF Core operations of a migration are
+not input of the packages and are not checked.
 
-The 10.6.1 SafeMigrations servicing baseline promotes SqlClient to 6.1.8.
-SNI.runtime remains 6.0.3 and Broker still resolves NativeInterop 0.20.6;
-neither exact exception nor the use/package-shape boundary is expanded.
+## Hardening
 
-These transitive dependencies belong to the EF Core SQL Server / SqlClient
-stack, not Core or the other providers. Their vendor terms allow the
-repository's development and testing use. SafeMigrations publishes its own
-MIT-licensed code and dependency references; its SQL Server package does not
-bundle either vendor's managed or native binaries. This approval is for that
-use and package shape, not a grant of consumer binary-redistribution rights.
-Consumers remain subject to the terms of the SQL Server stack they choose.
-No vendor license text or binaries are added to the SafeMigrations package.
+| Mechanism | Where it is turned on |
+| --- | --- |
+| Nullable reference types, analyzers at `latest-Recommended` and warnings as errors | `Directory.Build.props` |
+| Public API files, so that every change of the public API is visible | `src/Directory.Build.props` |
+| No `unsafe` code in the packages | no project sets `AllowUnsafeBlocks` |
+| An unknown or unproven database state is never treated as a match | [assurance case](security-design.md#unknown-state-authorizes-no-convergence) |
+| A safe operation without its adapter stops before target DDL | [assurance case](security-design.md#analysis-and-history-keep-separate-authority) |
+| Bounded catalog queries and explicit cancellation | [assurance case](security-design.md#resource-and-failure-bounds-stay-explicit) |
+| Telemetry without credentials, SQL, object names or row values | [assurance case](security-design.md#telemetry-carries-no-protected-content) |
 
-The pinned Dependency Review action compares exception package names while
-ignoring PURL versions. Therefore the required job additionally runs
-`eng/verify-dependency-license-exceptions.py` over every page of the hosted
-dependency comparison. Added packages must match the approved name, ecosystem,
-version, and decoded PURL; other versions or inconsistent metadata block the
-job. The guard recognizes the action's permissively parsed names before
-enforcing consistent metadata; percent-encoded or malformed PURLs cannot
-bypass the version check.
-Removing an older version does not require a new exception. Product lockfiles
-and positive/negative regression cases are checked by the engineering gate.
-A version change requires a new review of the exact package's terms and an
-explicit policy update; it is not automatically approved by this exception.
+The packages make no trimming or NativeAOT promise, so the trim and AOT
+analyzers are not enabled.
 
-The global SPDX allowlist, high/critical vulnerability rejection, visible
-Scorecard warnings, complete-snapshot requirement, and all other quality gates
-remain unchanged. `LicenseRef-scancode-unknown` is not globally approved. A
-local test pass is not a hosted Dependency Review verdict.
+## Static analysis and dependency review
 
-Primary implementation evidence, retrieved 2026-10-01:
+| Check | Where it runs | What it blocks |
+| --- | --- | --- |
+| .NET analyzers at `latest-Recommended` with warnings as errors, and the public API files | every build, locally and in CI | a build with an analyzer warning or an undeclared public API change |
+| Code style (`code-style.yml`) | `.github/workflows/ci.yml` | the required check `required / Required` |
+| Architecture document (`architecture-document.yml`), which holds the package boundaries against the code | `.github/workflows/ci.yml` | the required check `required / Required` |
+| CodeQL default setup for C# and GitHub Actions | GitHub code scanning on pull requests and weekly | a merge with an error or a high or critical security alert (ruleset `main`) |
+| Workflow lint: actionlint, zizmor and shellcheck (`workflow-lint.yml`) | `.github/workflows/ci.yml` | the required check `required / Required` |
+| Dependency review (`dependency-review.yml`) | `.github/workflows/dependency-review.yml` on pull requests | the required check `dependency-review / Review` for a new dependency with an advisory of high or critical severity or with a license outside the allowed set |
+| NuGet audit of every project for direct and transitive advisories of every severity (`dependency-audit.yml`) | `.github/workflows/dependency-audit.yml`, every night | nothing in regular builds, which show an advisory as a warning; the audit run fails and shows the advisory |
+| Locked restore of the committed `packages.lock.json` files | every CI build | a build whose resolved packages differ from the reviewed lock files |
+| Dependabot updates for NuGet, the .NET SDK, GitHub Actions and the database images | `.github/dependabot.yml` | nothing; each update runs the CI |
+| OpenSSF Scorecard | `.github/workflows/scorecard.yml`, every week | nothing; the results appear in code scanning |
 
-- [Pinned action's version-independent PURL matcher](https://github.com/actions/dependency-review-action/blob/a1d282b36b6f3519aa1f3fc636f609c47dddb294/src/purl.ts).
-- [GitHub dependency comparison response](https://docs.github.com/en/rest/dependency-graph/dependency-review#get-a-diff-of-the-dependencies-between-commits).
-- [GitHub CLI pagination and slurp contract](https://cli.github.com/manual/gh_api).
+The audit covers known NuGet advisories for the dependency graphs of the
+projects. It does not find unknown vulnerabilities, and it does not cover the
+installed SDK and runtime, the implementations of GitHub Actions or the
+operating system of the database images; those follow the advisories of their
+vendors and the Dependabot updates.
 
-Snapshot and handoff sources, verified 2026-10-21:
+The dependency review allows the licenses Apache-2.0, BSD-2-Clause,
+BSD-3-Clause, CC0-1.0, ISC, MIT, MIT-0, PostgreSQL and Unlicense. Two packages
+of the SQL Server driver stack have a reviewed license file instead of such an
+expression and are allowed at exactly one version each:
+`Microsoft.Data.SqlClient.SNI.runtime` 6.0.3 and
+`Microsoft.Identity.Client.NativeInterop` 0.20.6. Any other version of them
+fails the review until its license is reviewed. The SQL Server package
+references these packages and bundles none of their binaries.
 
-- [GitHub dependency submission identity and API](https://docs.github.com/en/rest/dependency-graph/dependency-submission).
-- [Dependency graph source precedence](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-graph-data).
-- [Pinned official submission action](https://github.com/actions/component-detection-dependency-submission-action/tree/98beaea5a1227f3db476e4c9ca959a0cacd7ac4f).
-- [GitHub workflow_run event and default-branch requirement](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_run).
-- [Manual workflow execution and branch selection](https://cli.github.com/manual/gh_workflow_run).
-- [Reusable workflow caller context and permissions](https://docs.github.com/en/actions/reference/workflows-and-actions/reusing-workflow-configurations).
-- [Executing commit, ref and workflow-commit variables](https://docs.github.com/en/actions/reference/workflows-and-actions/variables).
-- [GitHub Actions secure-use guidance](https://docs.github.com/en/actions/reference/security/secure-use).
-- [Pinned review action's license resolution](https://github.com/actions/dependency-review-action/blob/a1d282b36b6f3519aa1f3fc636f609c47dddb294/src/licenses.ts).
+An update of the EF Core design or tools packages also changes the source
+that the scaffolder generates; the EF Core tooling tests and the package
+consumer tests run the strict and the legacy scaffolding of every adapter
+against it.
 
-Cache authority and source-artifact isolation, verified 2026-10-25:
+For each finding of an audit:
 
-- [Native job cache access and scoped-token enforcement](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idcache-mode).
-- [Cache access for low-trust triggers and explicit denial](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching#controlling-cache-access-with-cache-mode).
-- [Artifact identities, expiry and workflow-run metadata](https://docs.github.com/en/rest/actions/artifacts).
+1. Identify the exact package and version, the advisory and the direct or
+   transitive dependency path in the report.
+2. Distinguish a real advisory from unavailable data or an incomplete
+   restore; a result counts as clean only when the advisory source was
+   reachable.
+3. Review a compatible update or a higher package floor. Do not silence the
+   audit or add a blanket suppression.
+4. Run the audit and the tests again. A passing audit alone is no evidence of
+   compatibility.
 
-## Dynamic and coverage evidence
+A failed audit is visible in GitHub Actions; it opens no issue and no pull
+request.
 
-Provider tests execute real Testcontainers databases and cover hostile
-identifiers, conflicting definitions/data, partial failures, retries, and
-cancellation. FsCheck adds generated and automatically shrunk properties for
-Core fingerprint ordering and canonical form, structured-expression
-equivalence and identifier rewriting, provider identifier rendering, catalog
-normalization, and fail-closed rejection of foreign provider fragments. These
-properties run as part of the ordinary test assemblies and do not claim
-coverage-guided or continuous fuzzing. Fixed-seed generated state cases remain
-separate deterministic matrix tests. Read the
-[coverage policy](../support-and-qualification.md#coverage-gate) and preserve
-per-release results; a percentage alone does not prove the security boundary.
+## Dynamic analysis evidence
 
-OpenSSF's ordinary-test-suite alternative for dynamic analysis needs at least
-80% branch coverage. The Passing assessment uses the actual scoped results from
-[CI run 33079411038](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/actions/runs/33079411038):
-84.29% for Core, 85.34% for MySQL/MariaDB, and 86.88% for PostgreSQL. The
-configured 75% MySQL/MariaDB floor alone does not preserve that evidence;
-reassess a measured qualified run after relevant changes. Memory-safe C# does
-not eliminate SQL injection, logic, availability, lifecycle, or supply-chain
-risks.
+The adapter tests run against real servers of every database line in
+containers and cover conflicting definitions and data, failures in the
+middle of a migration, retries and cancellation. Property tests with FsCheck
+generate and shrink inputs for the order and canonical form of fingerprints,
+the equivalence of structured expressions, the rendering of identifiers and
+the rejection of fragments of another provider. The EF Core tooling tests
+scaffold migrations, build them and apply their scripts and bundles to a
+server. The
+[test ownership](../support-and-qualification.md#test-ownership) lists the
+projects. No fuzzing runs.
 
-## Private report workflow
+## Cryptographic boundary
 
-Use the [security reporting policy](../../SECURITY.md#reporting-a-vulnerability). The security
-responder keeps an access-restricted record of receipt, acknowledgement,
-reproduction, impact, severity, affected/fixed versions, upstream coordination,
-mitigations, tests, publication date, and agreed credit. Retain only information
-needed for response; redact credentials and unrelated personal data.
+The packages encrypt and decrypt nothing and handle no passwords or keys;
+the driver of each provider owns TLS and authentication. The core uses
+SHA-256 from the base class library for the model fingerprint and the
+operation contract fingerprint, and the SQL Server adapter uses it for the
+fingerprint of a constraint contract. These hashes detect a changed
+definition; they protect no secret. Signing of tags, packages and
+attestations happens in the release workflows, not in the libraries.
 
-Published advisories and release notes identify known fixed vulnerabilities
-and actionable mitigations. A private coordination target does not prove a
-past response time or authorize ignoring a public vulnerability. Measure actual
-response/fix dates for OpenSSF assessment. If ownership is upstream, coordinate
-with the reporter rather than forwarding private details without permission.
+## Reports, advisories, and credentials
 
-## Secrets and incident evidence
-
-Before public exposure, review all reachable Git refs and working-tree content
-for secrets and sensitive artifacts; repeat on relevant changes. A scanner
-needs synthetic positive and negative controls. Findings need human triage;
-absence of detections is not a secret-free guarantee. Test credentials must
-be disposable and restricted to test resources, never production identities.
-
-If a real credential is exposed, revoke or rotate it at its issuer, assess
-access, preserve incident evidence, and coordinate history/artifact cleanup
-with the owner. Deleting a line or rewriting history does not revoke a key.
-Do not upload sensitive scan results to public workflow artifacts.
-
-An incident involving source, signing, NuGet ownership, or CI credentials stops
-publication until affected authority is re-established. Read back hosted
-controls and requalify source/artifacts; do not reuse ambiguous provenance.
-Restoring repository access is distinct from restoring a consumer database.
+- Vulnerabilities are reported privately as the
+  [security policy](../../SECURITY.md) describes; private vulnerability
+  reporting is enabled for the repository.
+- A finding of the dependency audit is handled as the list under
+  [Static analysis and dependency review](#static-analysis-and-dependency-review)
+  describes.
+- Secret scanning with push protection is enabled for the repository.
+- The repository holds no credentials of a real system. The database
+  services of `docker/compose.yml` use known test passwords and listen on
+  the IPv4 loopback address only. The release obtains a short-lived nuget.org
+  API key through Trusted Publishing in the publish job; the only stored
+  secret is the nuget.org user name `NUGET_USER` of the `nuget` environment.
+- If a real credential is exposed, it is revoked at its issuer first;
+  deleting a line or rewriting history does not revoke a key. An incident
+  that involves source, signing, nuget.org ownership or CI credentials stops
+  publication until the affected authority is established again.
 
 ## Primary sources
 
-- [.NET code analysis](https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview),
-  retrieved 2026-08-26.
-- [FsCheck running tests](https://fscheck.github.io/FsCheck/RunningTests.html),
-  retrieved 2026-08-28; properties generate and shrink arguments, and an
-  exhausted property fails rather than silently passing.
-- [GitHub Automatic Dependency Submission](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/submit-dependencies-automatically),
-  retrieved 2026-08-28.
-- [GitHub Dependency Review](https://docs.github.com/en/code-security/concepts/supply-chain-security/dependency-review),
-  retrieved 2026-08-28.
-- [GitHub dependency-review REST endpoint](https://docs.github.com/en/rest/dependency-graph/dependency-review#get-a-diff-of-the-dependencies-between-commits),
-  retrieved 2026-08-28; the published response contract does not specify the
-  snapshot-warning header consumed by the official action.
-- [Dependency Review Action v5.0.0](https://github.com/actions/dependency-review-action/tree/a1d282b36b6f3519aa1f3fc636f609c47dddb294),
-  retrieved 2026-08-28; the historical workflow used the exact tagged commit and checked
-  the comparison warning header read in the pinned
-  `src/dependency-graph.ts` implementation after its bounded retry.
-- [Action v5.0.1](https://github.com/actions/dependency-review-action/tree/bbc44d14a204704ccc493733616cd1e93a0321ec),
-  retrieved 2026-11-20; the current workflow uses this tagged commit. Its
-  PURL comparison still ignores versions and its retry can retain snapshot
-  warnings, so the independent exact-license and completeness guards remain.
-- [OpenSSF Passing criteria](https://www.bestpractices.dev/en/criteria/0),
-  retrieved 2026-08-28; analysis and response evidence must be measured.
-- [GitHub private vulnerability reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository),
-  retrieved 2026-08-26; enabling the feature and responder notifications is
-  an operator action, not a property created by this document.
+- [GitHub: About code scanning with CodeQL](https://docs.github.com/en/code-security/code-scanning/introduction-to-code-scanning/about-code-scanning-with-codeql)
+- [GitHub: About dependency review](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review)
+- [NuGet: Auditing package dependencies](https://learn.microsoft.com/nuget/concepts/auditing-packages)
+- [GitHub: About secret scanning](https://docs.github.com/en/code-security/secret-scanning/introduction/about-secret-scanning)
+- [NuGet: Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)
+- [FsCheck: Running tests](https://fscheck.github.io/FsCheck/RunningTests.html)

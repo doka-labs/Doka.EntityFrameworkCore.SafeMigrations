@@ -100,8 +100,14 @@ public sealed class SqlServerModelManagedDataLiteralContracts : SqlServerIntegra
                 cancellationToken: CancellationToken.None);
 
         var generationFailure = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate(invalid.Operations, context.Model));
 
         var rowCount = await ScalarIntAsync(
@@ -115,11 +121,13 @@ public sealed class SqlServerModelManagedDataLiteralContracts : SqlServerIntegra
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(validReport.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(invalidReport.Assessments)
                 .ObservedState);
 
@@ -212,7 +220,8 @@ public sealed class SqlServerModelManagedDataLiteralContracts : SqlServerIntegra
         if (supported)
         {
             Assert.Null(mutationFailure);
-            Assert.Equal(SafeMigrationObservedState.Missing,
+            Assert.Equal(
+                SafeMigrationObservedState.Missing,
                 Assert.Single(report.Assessments)
                     .ObservedState);
 
@@ -221,11 +230,13 @@ public sealed class SqlServerModelManagedDataLiteralContracts : SqlServerIntegra
         }
         else
         {
-            Assert.Equal(SafeMigrationObservedState.Unsupported,
+            Assert.Equal(
+                SafeMigrationObservedState.Unsupported,
                 Assert.Single(report.Assessments)
                     .ObservedState);
 
-            Assert.Equal(51002,
+            Assert.Equal(
+                51002,
                 Assert.IsType<SqlException>(mutationFailure)
                     .Number);
 
@@ -291,7 +302,8 @@ public sealed class SqlServerModelManagedDataLiteralContracts : SqlServerIntegra
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(report.Assessments)
                 .ObservedState);
 

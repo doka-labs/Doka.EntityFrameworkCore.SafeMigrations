@@ -67,12 +67,11 @@ public sealed class SqlServerSafeMigrationDdlStructuralDeferralIntegrationTests 
             new ExpectedColumnDefinition("Value", typeof(int), false, "int"),
             SafeMigrationPolicy.RepairIfSafe);
 
-        SafeMigrationRunReport report;
         Exception? failure;
         int observedDependency;
 
         // Act
-        report = await context
+        var report = await context
             .GetService<ISafeMigrationRunner>()
             .AnalyzeAsync(
                 context,
@@ -146,7 +145,8 @@ public sealed class SqlServerSafeMigrationDdlStructuralDeferralIntegrationTests 
                 typeof(SafeMigrationOperation),
                 migrationId: null);
 
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }

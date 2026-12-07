@@ -39,8 +39,9 @@ public sealed partial class SafeMigrationScaffoldingTests
         // Assert
         var operation = Assert.IsType<SafeMigrationOperation>(Assert.Single(operations));
         var definition = inline
-            ? Assert.Single(Assert.IsType<EnsureTableIntent>(operation.Intent)
-                .Definition.CheckConstraints)
+            ? Assert.Single(
+                Assert.IsType<EnsureTableIntent>(operation.Intent)
+                    .Definition.CheckConstraints)
             : Assert.IsType<EnsureCheckConstraintIntent>(operation.Intent)
                 .Definition;
 

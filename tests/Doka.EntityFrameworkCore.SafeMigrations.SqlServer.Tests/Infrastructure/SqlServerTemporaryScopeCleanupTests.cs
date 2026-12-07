@@ -38,6 +38,9 @@ public sealed class SqlServerTemporaryScopeCleanupTests
 
         // Act
         await analyzer.CleanupTemporaryScopeAsync(connection, transaction, temporaryTable, callerTimeout, original);
+
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         var validationFailure = Record.Exception(() => analyzer.ValidateContext(context));
 
         // Assert
@@ -79,13 +82,15 @@ public sealed class SqlServerTemporaryScopeCleanupTests
         await using var connection = new CleanupConnection
         {
             CleanupFailure = new InvalidOperationException("Injected cleanup SQL failure."),
-            CloseFailuresRemaining = closeFails
-                ? 1
-                : 0,
-            DisposeFailuresRemaining = disposeFails
-                ? 1
-                : 0,
         };
+
+        connection.CloseFailuresRemaining = closeFails
+            ? 1
+            : 0;
+
+        connection.DisposeFailuresRemaining = disposeFails
+            ? 1
+            : 0;
 
         await using var transaction = new CleanupTransaction(connection);
         Exception original = cancellation
@@ -110,6 +115,8 @@ public sealed class SqlServerTemporaryScopeCleanupTests
             }
         });
 
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         var quarantineFailure = Record.Exception(() => analyzer.ValidateContext(context));
 
         // Assert
@@ -152,13 +159,15 @@ public sealed class SqlServerTemporaryScopeCleanupTests
         await using var connection = new CleanupConnection
         {
             CleanupFailure = cleanupFailure,
-            CloseFailuresRemaining = closeFails
-                ? 1
-                : 0,
-            DisposeFailuresRemaining = disposeFails
-                ? 1
-                : 0,
         };
+
+        connection.CloseFailuresRemaining = closeFails
+            ? 1
+            : 0;
+
+        connection.DisposeFailuresRemaining = disposeFails
+            ? 1
+            : 0;
 
         // Act
         var observed = await Record.ExceptionAsync(() => analyzer.CleanupTemporaryScopeAsync(
@@ -209,10 +218,13 @@ public sealed class SqlServerTemporaryScopeCleanupTests
         var observed = await Record.ExceptionAsync(() =>
             analyzer.CleanupTemporaryScopeAsync(connection, null, temporaryTable, null, null));
 
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         var validationFailure = Record.Exception(() => analyzer.ValidateContext(context));
 
         // Assert
-        Assert.Equal("temporaryTable",
+        Assert.Equal(
+            "temporaryTable",
             Assert.IsType<ArgumentException>(observed)
                 .ParamName);
 
@@ -251,6 +263,8 @@ public sealed class SqlServerTemporaryScopeCleanupTests
 
         var failures = new[]
         {
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             Record.Exception(() => analyzer.ValidateContext(context)),
             await Record.ExceptionAsync(() => analyzer.GetEnvironmentAsync(
                 context,
@@ -268,6 +282,8 @@ public sealed class SqlServerTemporaryScopeCleanupTests
                 cancellationToken: CancellationToken.None)),
         };
 
+        // WHY: Record.Exception completes this callback before the using scope of replacementContext ends.
+        // ReSharper disable once AccessToDisposedClosure
         var replacementFailure = Record.Exception(() => replacement.ValidateContext(replacementContext));
 
         // Assert
@@ -305,12 +321,11 @@ public sealed class SqlServerTemporaryScopeCleanupTests
             CloseFailuresRemaining = 1,
         };
 
-        await using var transaction = new CleanupTransaction(connection)
-        {
-            DisposeFailuresRemaining = callerOwnsTransaction
-                ? 0
-                : 1,
-        };
+        await using var transaction = new CleanupTransaction(connection);
+
+        transaction.DisposeFailuresRemaining = callerOwnsTransaction
+            ? 0
+            : 1;
 
         connection.Transaction = transaction;
         var options = new DbContextOptionsBuilder<SafeMigrationDbContext>();

@@ -372,8 +372,9 @@ public sealed class MySqlRuntimeDiagnosticsTests
             }
         }
 
-        Assert.False(context.GetService<MySqlSafeMigrationPlanCapture>()
-            .HasGenerationContract);
+        Assert.False(
+            context.GetService<MySqlSafeMigrationPlanCapture>()
+                .HasGenerationContract);
     }
 
     /// <summary>

@@ -45,8 +45,9 @@ public static partial class SafeMigrationModelFingerprint
             return;
         }
 
-        writer.Add(value.GetType()
-            .FullName);
+        writer.Add(
+            value.GetType()
+                .FullName);
 
         switch (value)
         {
@@ -225,7 +226,8 @@ public static partial class SafeMigrationModelFingerprint
     /// <summary>Formats type metadata without invoking an annotation object's string conversion.</summary>
     private static string DisplayAnnotationType(
         object value
-    ) => SafeMigrationDiagnosticMessages.BoundForDisplay(value.GetType()
+    ) => SafeMigrationDiagnosticMessages.BoundForDisplay(
+        value.GetType()
             .FullName
         ?? value.GetType()
             .Name);

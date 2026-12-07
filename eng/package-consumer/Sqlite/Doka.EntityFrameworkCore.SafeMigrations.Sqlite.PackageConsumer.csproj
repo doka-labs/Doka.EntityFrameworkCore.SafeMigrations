@@ -1,10 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup Label="Engineering">
     <AssemblyName>Doka.EntityFrameworkCore.SafeMigrations.Sqlite.PackageConsumer</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.SafeMigrations.Sqlite.PackageConsumer</RootNamespace>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Label="Linked sources">
     <Compile Include="../GeneratedExpressionConsumerContract.cs" Link="GeneratedExpressionConsumerContract.cs" />
   </ItemGroup>
 
@@ -79,4 +80,5 @@
                      And '$(SafeMigrationsEfToolingReference)' != 'None'">
     <Error Text="SafeMigrationsEfToolingReference must be Design, DesignWithoutSafeBuildAssets, Tools, or None." />
   </Target>
+
 </Project>

@@ -202,7 +202,8 @@ public sealed class SqlServerSafeMigrationCascadeSafetyIntegrationTests : SqlSer
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing,
+        Assert.Equal(
+            SafeMigrationAction.RejectPrerequisiteMissing,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -368,7 +369,8 @@ public sealed class SqlServerSafeMigrationCascadeSafetyIntegrationTests : SqlSer
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing,
+        Assert.Equal(
+            SafeMigrationAction.RejectPrerequisiteMissing,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -479,7 +481,8 @@ public sealed class SqlServerSafeMigrationCascadeSafetyIntegrationTests : SqlSer
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing,
+        Assert.Equal(
+            SafeMigrationAction.RejectPrerequisiteMissing,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -585,7 +588,8 @@ public sealed class SqlServerSafeMigrationCascadeSafetyIntegrationTests : SqlSer
             static error => error.Number == 1785);
 
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing,
+        Assert.Equal(
+            SafeMigrationAction.RejectPrerequisiteMissing,
             Assert.Single(report.Assessments)
                 .Action);
 

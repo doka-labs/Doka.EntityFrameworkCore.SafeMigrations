@@ -124,10 +124,10 @@ public sealed class SqlServerGuardScopeTests
     )
     {
         // Arrange
-        var decode = () => SqlServerGuardedSqlTestContract.DecodeScope(command);
+        string Decode() => SqlServerGuardedSqlTestContract.DecodeScope(command);
 
         // Act
-        var failure = Record.Exception(() => decode());
+        var failure = Record.Exception(Decode);
 
         // Assert
         Assert.IsType<InvalidOperationException>(failure);

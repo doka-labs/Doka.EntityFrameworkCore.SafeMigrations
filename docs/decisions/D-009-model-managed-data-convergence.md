@@ -1,7 +1,7 @@
 ---
 id: D-009
 status: implemented
-date: 2026-11-19
+date: 2026-12-07
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -140,7 +140,7 @@ mutable, secret, environment-specific, or large data belongs in `UseSeeding`,
 - Run MySQL 8.4/9.7, MariaDB 10.11/11.4/11.8/12.3, and PostgreSQL 14-18 live
   model-managed suites, including positive, negative, concurrency, trigger,
   cancellation, composite-key, dependency-action, retry, and replay cases.
-- Run `eng/verify-ef-tooling.sh` and require safe generated calls, no raw
+- Run the EF tooling tests and require safe generated calls, no raw
   HasData-derived calls, ready initial-deployment preflight, identical generated
   operation replay, successful scripts/bundles, and exact history.
 - Run package-only consumers and public API/package-content qualification.
@@ -219,7 +219,8 @@ adds row/cell limits and value non-disclosure.
   slices; automatic EF tooling integration; guarded execution; bounded
   projection; privacy controls; public API and documentation; positive,
   negative, replay, concurrency, resource, and package qualification.
-- 2026-09-02: Status changed from accepted to implemented. Hosted release
+- 2026-09-02: Status changed from accepted to implemented.
+- 2026-09-02: Hosted release
   qualification and public package readback remain publication gates.
 - 2026-09-05: Unified MySQL/MariaDB catalog-parameter and inline-literal mapping
   through EF's CLR/store-type mapping and provider converter contract.
@@ -236,6 +237,9 @@ adds row/cell limits and value non-disclosure.
   and source/navigation format with the current documentation profile. Retained
   the recorded status and historical approval evidence; this migration grants no
   new architectural acceptance or publication authority.
+- 2026-12-07: Implementation references and verification commands updated to the
+  tests and workflows that replaced the removed engineering scripts. The decision
+  is unchanged.
 
 ### Implementation References
 
@@ -246,7 +250,7 @@ adds row/cell limits and value non-disclosure.
 - [PostgreSQL slice](../../src/Doka.EntityFrameworkCore.SafeMigrations.PostgreSql/Features/ModelManagedData)
 - [SQLite analyzer](../../src/Doka.EntityFrameworkCore.SafeMigrations.Sqlite/Analysis/SqliteSafeMigrationProviderAnalyzer.cs)
 - [SQLite runtime command](../../src/Doka.EntityFrameworkCore.SafeMigrations.Sqlite/SqlGeneration/SqliteSafeMigrationCommand.cs)
-- [Real EF tooling qualification](../../eng/verify-ef-tooling.sh)
+- [Real EF tooling tests](../../tests/Shared/Database/Tooling/EfToolingSession.cs)
 - [Deployment and recovery](../runbooks/deployment-and-recovery.md)
 
 ### Sources

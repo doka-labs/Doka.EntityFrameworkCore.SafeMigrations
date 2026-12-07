@@ -52,8 +52,11 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
         try
         {
             await using var context = CreateContext(connectionString);
-            await context.Database.OpenConnectionAsync();
-            await context.Database.ExecuteSqlAsync($"SELECT pg_catalog.set_config('role', {role}, false);");
+            await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+            await context.Database.ExecuteSqlAsync(
+                $"SELECT pg_catalog.set_config('role', {role}, false);",
+                cancellationToken: TestContext.Current.CancellationToken);
+
             var builder = new MigrationBuilder(context.Database.ProviderName!);
             if (mixed)
             {
@@ -65,21 +68,20 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
             var commands = 0;
             using var scope = new Activity("generated-drop-command-count").Start();
             var traceId = scope.TraceId;
-            using var listener = new ActivityListener
+            using var listener = new ActivityListener();
+            listener.ShouldListenTo = static source => source.Name == "Npgsql";
+            listener.Sample = (ref options)
+                => options.TraceId == traceId
+                    ? ActivitySamplingResult.AllData
+                    : ActivitySamplingResult.None;
+
+            listener.ActivityStopped = activity =>
             {
-                ShouldListenTo = static source => source.Name == "Npgsql",
-                Sample = (ref options)
-                    => options.TraceId == traceId
-                        ? ActivitySamplingResult.AllData
-                        : ActivitySamplingResult.None,
-                ActivityStopped = activity =>
+                if (activity.TraceId == traceId
+                    && activity.GetTagItem("db.query.text") is string)
                 {
-                    if (activity.TraceId == traceId
-                        && activity.GetTagItem("db.query.text") is string)
-                    {
-                        Interlocked.Increment(ref commands);
-                    }
-                },
+                    Interlocked.Increment(ref commands);
+                }
             };
 
             ActivitySource.AddActivityListener(listener);
@@ -91,6 +93,8 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
                 new SafeMigrationRunOptions("generated-drop-metadata-visibility"),
                 CancellationToken.None);
 
+            // WHY: Listening must end before the execution below; the using scope only covers earlier failures.
+            // ReSharper disable once DisposeOnUsingVariable
             listener.Dispose();
             scope.Stop();
             var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
@@ -119,7 +123,8 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
             if (exists && !readable)
             {
                 Assert.Equal("generated_column_drop_unproven", report.Assessments[^1].AnalysisCode);
-                Assert.Equal("P1002",
+                Assert.Equal(
+                    "P1002",
                     Assert.IsType<PostgresException>(failure)
                         .SqlState);
 
@@ -185,8 +190,11 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
         try
         {
             await using var context = CreateContext(connectionString);
-            await context.Database.OpenConnectionAsync();
-            await context.Database.ExecuteSqlAsync($"SELECT pg_catalog.set_config('role', {role}, false);");
+            await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+            await context.Database.ExecuteSqlAsync(
+                $"SELECT pg_catalog.set_config('role', {role}, false);",
+                cancellationToken: TestContext.Current.CancellationToken);
+
             var builder = new MigrationBuilder(context.Database.ProviderName!);
             builder.DropColumnIfExists("source", "drop_visibility");
             var runner = context.GetService<ISafeMigrationRunner>();
@@ -233,21 +241,25 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
             await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
 
             // Assert
-            Assert.Equal(SafeMigrationAction.Apply,
+            Assert.Equal(
+                SafeMigrationAction.Apply,
                 Assert.Single(initial.Assessments)
                     .Action);
 
-            Assert.Equal("P1002",
+            Assert.Equal(
+                "P1002",
                 Assert.IsType<PostgresException>(failure)
                     .SqlState);
 
-            Assert.Equal(SafeMigrationAction.RejectUnsupported,
+            Assert.Equal(
+                SafeMigrationAction.RejectUnsupported,
                 Assert.Single(repeated.Assessments)
                     .Action);
 
             Assert.Equal("generated_column_drop_unproven", repeated.Assessments[0].AnalysisCode);
             Assert.Equal("2:9", protectedRows);
-            Assert.Equal(SafeMigrationAction.Apply,
+            Assert.Equal(
+                SafeMigrationAction.Apply,
                 Assert.Single(restored.Assessments)
                     .Action);
 

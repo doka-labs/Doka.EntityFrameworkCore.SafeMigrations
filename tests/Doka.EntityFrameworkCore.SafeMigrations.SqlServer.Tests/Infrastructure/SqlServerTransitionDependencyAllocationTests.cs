@@ -53,7 +53,8 @@ public sealed class SqlServerTransitionDependencyAllocationTests
         var uncapturedResult = current.ValidateProjectedOperation(uncaptured, blocked, columns);
 
         // Assert
-        Assert.All(currentResults.Concat(formerResults),
+        Assert.All(
+            currentResults.Concat(formerResults),
             result =>
             {
                 Assert.Equal(SafeMigrationObservedState.Different, result.ObservedState);

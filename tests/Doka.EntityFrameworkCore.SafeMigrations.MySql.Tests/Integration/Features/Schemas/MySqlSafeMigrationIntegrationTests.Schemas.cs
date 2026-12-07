@@ -63,12 +63,14 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
     }
@@ -253,12 +255,14 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(preflight.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -368,28 +372,34 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(createReport.Assessments)
                 .Action);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replayReport.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Blocked, driftReport.Status);
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(driftReport.Assessments)
                 .Action);
 
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(renameReport.Assessments)
                 .Action);
 
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(dropReport.Assessments)
                 .Action);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(dropReplayReport.Assessments)
                 .Action);
 
@@ -510,12 +520,14 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(preflight.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 

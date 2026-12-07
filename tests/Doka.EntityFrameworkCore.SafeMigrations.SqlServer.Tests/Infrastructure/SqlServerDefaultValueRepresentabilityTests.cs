@@ -37,8 +37,14 @@ public sealed class SqlServerDefaultValueRepresentabilityTests
             .Build(operation);
 
         var failure = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([operation], context.Model));
 
         // Assert
@@ -139,8 +145,14 @@ public sealed class SqlServerDefaultValueRepresentabilityTests
             .Build(operation);
 
         var failure = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([operation], context.Model));
 
         // Assert
@@ -252,8 +264,14 @@ public sealed class SqlServerDefaultValueRepresentabilityTests
             .Build(operation);
 
         var failure = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([operation], context.Model));
 
         // Assert
@@ -495,6 +513,7 @@ public sealed class SqlServerDefaultValueRepresentabilityTests
             Enumerable
                 .Range(0, count)
                 .Select(static value => SafeMigrationSql.Literal(value))
+
                 // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
                 // ReSharper disable once UseCollectionExpression
                 .ToArray());

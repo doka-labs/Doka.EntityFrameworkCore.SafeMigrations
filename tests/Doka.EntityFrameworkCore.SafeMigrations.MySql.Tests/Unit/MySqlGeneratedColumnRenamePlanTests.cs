@@ -153,7 +153,8 @@ public sealed class MySqlGeneratedColumnRenamePlanTests
 
         // Assert
         Assert.Equal(2, plans.Length);
-        Assert.Equal(isMariaDb,
+        Assert.Equal(
+            isMariaDb,
             plans[0]
                 .StateExpression
                 .Contains("native_source", StringComparison.Ordinal));

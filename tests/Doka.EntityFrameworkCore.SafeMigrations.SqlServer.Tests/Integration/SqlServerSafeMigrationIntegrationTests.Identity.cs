@@ -61,7 +61,8 @@ public sealed class SqlServerSafeMigrationIdentityIntegrationTests : SqlServerSa
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.NotEqual(SafeMigrationObservedState.Missing,
+        Assert.NotEqual(
+            SafeMigrationObservedState.Missing,
             Assert.Single(report.Assessments)
                 .ObservedState);
     }

@@ -13,10 +13,10 @@ public sealed class MySqlSafeMigrationConnectionValidatorTests
     )
     {
         // Arrange
-        var validate = () => MySqlSafeMigrationConnectionValidator.Validate(connectionString);
+        void Validate() => MySqlSafeMigrationConnectionValidator.Validate(connectionString);
 
         // Act
-        var exception = Record.Exception(validate);
+        var exception = Record.Exception(Validate);
 
         // Assert
         Assert.Null(exception);
@@ -32,10 +32,10 @@ public sealed class MySqlSafeMigrationConnectionValidatorTests
     )
     {
         // Arrange
-        var validate = () => MySqlSafeMigrationConnectionValidator.Validate(connectionString);
+        void Validate() => MySqlSafeMigrationConnectionValidator.Validate(connectionString);
 
         // Act
-        var capturedException = Record.Exception(validate);
+        var capturedException = Record.Exception(Validate);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(capturedException);
@@ -59,6 +59,9 @@ public sealed class MySqlSafeMigrationConnectionValidatorTests
         // Act
         _ = interceptor.NonQueryExecuting(ordinaryCommand, eventData: null!, default);
         var capturedException = Record.Exception(() =>
+
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
             interceptor.NonQueryExecuting(safeCommand, eventData: null!, default));
 
         // Assert

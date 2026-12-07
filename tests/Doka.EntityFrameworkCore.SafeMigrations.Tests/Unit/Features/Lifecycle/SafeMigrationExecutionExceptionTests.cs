@@ -73,7 +73,8 @@ public sealed class SafeMigrationExecutionExceptionTests
             new SafeMigrationExecutionException(operation, guardCode, 0, nativeFailure));
 
         // Assert
-        Assert.Equal("guardCode",
+        Assert.Equal(
+            "guardCode",
             Assert.IsType<ArgumentException>(exception)
                 .ParamName);
     }
@@ -91,7 +92,8 @@ public sealed class SafeMigrationExecutionExceptionTests
             new SafeMigrationExecutionException(operation, "doka_sm_data_blocked", -1, nativeFailure));
 
         // Assert
-        Assert.Equal("operationOrdinal",
+        Assert.Equal(
+            "operationOrdinal",
             Assert.IsType<ArgumentOutOfRangeException>(exception)
                 .ParamName);
     }
@@ -108,7 +110,8 @@ public sealed class SafeMigrationExecutionExceptionTests
             new SafeMigrationExecutionException(operation, "doka_sm_data_blocked", 0, null!));
 
         // Assert
-        Assert.Equal("innerException",
+        Assert.Equal(
+            "innerException",
             Assert.IsType<ArgumentNullException>(exception)
                 .ParamName);
     }
@@ -159,7 +162,8 @@ public sealed class SafeMigrationExecutionExceptionTests
                 nativeFailure));
 
         // Assert
-        Assert.Equal("context",
+        Assert.Equal(
+            "context",
             Assert.IsType<ArgumentException>(exception)
                 .ParamName);
     }

@@ -16,7 +16,7 @@ body:
         database, backup, or unredacted SafeMigrationRunReport.
 
   - type: textarea
-    id: summary
+    id: defect
     attributes:
       label: Defect and impact
       description: Explain the incorrect behavior and its impact on migration safety or availability.
@@ -24,7 +24,7 @@ body:
       required: true
 
   - type: textarea
-    id: versions
+    id: version
     attributes:
       label: Exact package and runtime versions
       description: >-
@@ -134,6 +134,24 @@ body:
         Replace sensitive values consistently so the behavior remains reproducible.
       render: text
 
+  - type: dropdown
+    id: regression
+    attributes:
+      label: Regression
+      description: Did this work in an earlier version?
+      options:
+        - "Yes"
+        - "No"
+        - Unknown
+    validations:
+      required: true
+
+  - type: input
+    id: last-working-version
+    attributes:
+      label: Last working version
+      description: The last version or revision that behaved correctly, if this is a regression.
+
   - type: checkboxes
     id: readiness
     attributes:
@@ -147,5 +165,5 @@ body:
           required: true
         - label: >-
             I agree to follow the
-            [Code of Conduct](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/blob/main/CODE_OF_CONDUCT.md).
+            [Code of Conduct](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md).
           required: true

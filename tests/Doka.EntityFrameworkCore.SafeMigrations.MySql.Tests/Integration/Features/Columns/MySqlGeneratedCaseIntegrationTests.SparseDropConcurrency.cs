@@ -55,15 +55,18 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(preflight.Assessments)
                 .Action);
 
-        Assert.Equal("doka_sm_unsupported",
+        Assert.Equal(
+            "doka_sm_unsupported",
             Assert.IsType<SafeMigrationExecutionException>(failure)
                 .GuardCode);
 
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(after.Assessments)
                 .Action);
 
@@ -125,8 +128,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         var execution = ExecuteOperationsAsync(context, builder.Operations, executionCancellation.Token);
 
-        Exception? failure = null;
-        Exception? coordinationFailure = null;
+        Exception? failure;
+        Exception? knownFailure = null;
         bool observed;
         bool mutated;
         try
@@ -139,17 +142,18 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
             mutated = true;
             await ReleaseSparseDropGateAsync(writer, gateName);
             failure = await Record.ExceptionAsync(() => execution);
+            knownFailure = failure;
         }
         catch (Exception exception)
         {
-            coordinationFailure = exception;
+            knownFailure = exception;
 
             throw;
         }
         finally
         {
             await OwnedTestOperationCleanup.CompleteAsync(
-                coordinationFailure ?? failure,
+                knownFailure,
                 execution,
                 () => ReleaseSparseDropGateAsync(writer, gateName),
                 executionCancellation);
@@ -188,7 +192,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         Assert.DoesNotContain("doka_sm_", native.Message, StringComparison.Ordinal);
         Assert.Equal(1, unrelated);
         Assert.Equal(2, retained);
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(after.Assessments)
                 .Action);
     }

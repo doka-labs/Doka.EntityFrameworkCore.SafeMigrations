@@ -143,7 +143,8 @@ internal static partial class SqlServerLocalCatalogDiagnostics
                     intent is not UpdateModelManagedDataIntent,
                     cancellationToken: cancellationToken);
 
-                evidence.Add(intent.GetType()
+                evidence.Add(
+                    intent.GetType()
                         .Name
                     + ": verified");
             }
@@ -210,6 +211,7 @@ internal static partial class SqlServerLocalCatalogDiagnostics
                     ["int", "bigint"],
                     new object?[,] { { 1, 2L } },
                     null,
+
                     // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
                     // ReSharper disable once UseCollectionExpression
                     foreignKeys.ToArray());

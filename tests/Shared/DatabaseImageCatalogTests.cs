@@ -9,10 +9,10 @@ public sealed class DatabaseImageCatalogTests
     [Theory]
     [InlineData("mysql84", "mysql:8.4.13")]
     [InlineData("mysql97", "mysql:9.7.4")]
-    [InlineData("mariadb1011", "mariadb:10.11.19")]
-    [InlineData("mariadb114", "mariadb:11.4.13")]
-    [InlineData("mariadb118", "mariadb:11.8.9")]
-    [InlineData("mariadb123", "mariadb:12.3.3")]
+    [InlineData("mariadb1011", "mariadb:10.11.20")]
+    [InlineData("mariadb114", "mariadb:11.4.14")]
+    [InlineData("mariadb118", "mariadb:11.8.10")]
+    [InlineData("mariadb123", "mariadb:12.3.4")]
     [InlineData("postgres14", "postgres:14.25")]
     [InlineData("postgres15", "postgres:15.20")]
     [InlineData("postgres16", "postgres:16.16")]
@@ -35,7 +35,8 @@ public sealed class DatabaseImageCatalogTests
         // Assert
         Assert.StartsWith(prefix, image, StringComparison.Ordinal);
         Assert.Equal(prefix.Length + 64, image.Length);
-        Assert.All(image[prefix.Length..],
+        Assert.All(
+            image[prefix.Length..],
             static character =>
                 Assert.True(character is >= '0' and <= '9' or >= 'a' and <= 'f'));
     }
@@ -67,7 +68,7 @@ public sealed class DatabaseImageCatalogTests
         var expected = configuredImage.Trim();
 
         // Act
-        var image = DatabaseImageCatalog.Resolve("mariadb", "12.3.3", configuredImage);
+        var image = DatabaseImageCatalog.Resolve("mariadb", "12.3.4", configuredImage);
 
         // Assert
         Assert.Equal(expected, image);
@@ -87,7 +88,7 @@ public sealed class DatabaseImageCatalogTests
         var expected = DatabaseImageCatalog.GetImage("mariadb123");
 
         // Act
-        var image = DatabaseImageCatalog.Resolve("mariadb", "12.3.3", configuredImage);
+        var image = DatabaseImageCatalog.Resolve("mariadb", "12.3.4", configuredImage);
 
         // Assert
         Assert.Equal(expected, image);
@@ -107,13 +108,17 @@ public sealed class DatabaseImageCatalogTests
         Assert.Equal("postgres:99.0.1", image);
     }
 
-    /// <summary>Comments and line endings do not manufacture targets or change image identity.</summary>
+    /// <summary>Comments, line endings, other keys and other sections do not create targets or change an image.</summary>
     [Fact]
-    public void Parse_CommentsAndWhitespacePreserveOnlyDeclaredTargets()
+    public void Parse_CommentsOtherKeysAndOtherSectionsPreserveOnlyDeclaredTargets()
     {
         // Arrange
         var image = "mysql:8.4.13@sha256:" + new string('a', 64);
-        using var reader = new StringReader($"# FROM hidden AS hidden\r\n\r\n FROM {image} AS mysql84\r\n");
+        using var reader = new StringReader(
+            "name: product\r\n\r\n# services:\r\n#   hidden:\r\n#     image: hidden\r\n"
+            + "services:\r\n  mysql84:\r\n    # image: commented\r\n"
+            + $"    image: {image}\r\n    environment:\r\n      image: \"a value named image\"\r\n"
+            + "volumes:\r\n  mysql84-data:\r\n");
 
         // Act
         var images = DatabaseImageCatalog.Parse(reader);
@@ -124,29 +129,40 @@ public sealed class DatabaseImageCatalogTests
         Assert.Equal(image, entry.Value);
     }
 
-    /// <summary>Every malformed suffix invalidates a catalog even after a valid selected prefix.</summary>
-    /// <param name="invalid">An unsupported declaration or reference.</param>
+    /// <summary>Every malformed service invalidates the file even after a valid service.</summary>
+    /// <param name="invalid">The lines of a service that must be rejected.</param>
     [Theory]
-    [InlineData("RUN echo hidden")]
-    [InlineData("FROM mysql:9.7.4 AS mysql97")]
-    [InlineData("FROM mysql@sha256:"
-        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa AS mysql97")]
-    [InlineData("FROM mysql:9.7.4@sha256:"
-        + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA AS mysql97")]
-    [InlineData("FROM mysql:9.7.4@sha256:"
-        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa AS mysql97")]
-    [InlineData("FROM mysql:9.7.4@sha256:"
-        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa AS invalid_name")]
-    [InlineData("FROM mysql:9.7.4@sha256:"
-        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa AS mysql97 EXTRA")]
-    [InlineData("FROM mysql:9.7.4@sha256:"
-        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa AS mysql97 # note")]
-    public void Parse_InvalidEntryCannotHideBehindValidPrefix(
+    [InlineData("  mysql97:\n    command: [--verbose]\n")]
+    [InlineData("  mysql97:\n    image: mysql:9.7.4\n")]
+    [InlineData(
+        "  mysql97:\n    image: mysql@sha256:"
+        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")]
+    [InlineData(
+        "  mysql97:\n    image: mysql:9.7.4@sha256:"
+        + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n")]
+    [InlineData(
+        "  mysql97:\n    image: mysql:9.7.4@sha256:"
+        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")]
+    [InlineData(
+        "  invalid_name:\n    image: mysql:9.7.4@sha256:"
+        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")]
+    [InlineData(
+        "  mysql97:\n    image: mysql:9.7.4@sha256:"
+        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa # note\n")]
+    [InlineData(
+        "  mysql97:\n    image: mysql:9.7.4@sha256:"
+        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n    image: mysql:9.7.4@sha256:"
+        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")]
+    [InlineData(
+        "  mysql97:\n    build:\n      target: mysql97\n    image: mysql:9.7.4@sha256:"
+        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")]
+    [InlineData("  mysql97\n")]
+    public void Parse_InvalidServiceCannotHideBehindValidService(
         string invalid
     )
     {
         // Arrange
-        var valid = "FROM mysql:8.4.13@sha256:" + new string('b', 64) + " AS mysql84\n";
+        var valid = "services:\n  mysql84:\n    image: mysql:8.4.13@sha256:" + new string('b', 64) + "\n";
         using var reader = new StringReader(valid + invalid);
 
         // Act
@@ -158,13 +174,13 @@ public sealed class DatabaseImageCatalogTests
         Assert.IsType<InvalidOperationException>(failure);
     }
 
-    /// <summary>Duplicate target identities are rejected even when their image references are equal.</summary>
+    /// <summary>A service name that occurs twice is rejected even when both pin the same image.</summary>
     [Fact]
-    public void Parse_DuplicateTargetRejectsCatalog()
+    public void Parse_DuplicateServiceRejectsFile()
     {
         // Arrange
-        var declaration = "FROM mysql:8.4.13@sha256:" + new string('a', 64) + " AS mysql84\n";
-        using var reader = new StringReader(declaration + declaration);
+        var service = "  mysql84:\n    image: mysql:8.4.13@sha256:" + new string('a', 64) + "\n";
+        using var reader = new StringReader("services:\n" + service + service);
 
         // Act
         // WHY: Record.Exception finishes the parser callback before this method disposes its reader.
@@ -175,17 +191,21 @@ public sealed class DatabaseImageCatalogTests
         Assert.IsType<InvalidOperationException>(failure);
     }
 
-    /// <summary>An empty or comment-only manifest cannot establish an image inventory.</summary>
-    /// <param name="manifest">The candidate empty catalog.</param>
+    /// <summary>A file without a pinned service cannot establish an image inventory.</summary>
+    /// <param name="file">The candidate file without a service.</param>
     [Theory]
     [InlineData("")]
-    [InlineData("# No targets\n\n")]
-    public void Parse_EmptyCatalogRejectsInventory(
-        string manifest
+    [InlineData("# No services\n\n")]
+    [InlineData("services:\n")]
+    [InlineData(
+        "volumes:\n  mysql84:\n    image: mysql:8.4.13@sha256:"
+        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")]
+    public void Parse_FileWithoutServiceRejectsInventory(
+        string file
     )
     {
         // Arrange
-        using var reader = new StringReader(manifest);
+        using var reader = new StringReader(file);
 
         // Act
         // WHY: The synchronous parser callback cannot survive Record.Exception or reach the reader after disposal.

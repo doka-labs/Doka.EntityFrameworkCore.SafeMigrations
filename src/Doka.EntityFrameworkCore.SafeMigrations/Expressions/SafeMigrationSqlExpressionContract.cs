@@ -417,7 +417,8 @@ internal static class SafeMigrationSqlExpressionContract
             return;
         }
 
-        writer.Add(value.GetType()
+        writer.Add(
+            value.GetType()
                 .FullName
             ?? value.GetType()
                 .Name);

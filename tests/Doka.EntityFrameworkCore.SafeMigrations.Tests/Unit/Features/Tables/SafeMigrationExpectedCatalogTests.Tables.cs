@@ -113,7 +113,8 @@ public sealed partial class SafeMigrationExpectedCatalogTests
 
         Assert.Equal("items", index.Table);
         Assert.Equal("app", index.Schema);
-        Assert.Equal("code",
+        Assert.Equal(
+            "code",
             Assert.Single(index.Keys)
                 .Column);
 
@@ -360,7 +361,8 @@ public sealed partial class SafeMigrationExpectedCatalogTests
 
         Assert.Equal(["id"], inventory.Columns);
         Assert.Equal("ix_items_id", Assert.Single(inventory.Indexes));
-        Assert.Equal("ix_items_id",
+        Assert.Equal(
+            "ix_items_id",
             Assert.Single(inventory.IndexDefinitions)
                 .Key);
     }

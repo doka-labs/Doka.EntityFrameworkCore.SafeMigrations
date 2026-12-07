@@ -1,5 +1,5 @@
 {
-  "parallelizeAssembly": true,
-  "parallelizeTestCollections": true,
-  "parallelAlgorithm": "conservative"
+  "$schema": "https://xunit.net/schema/current/xunit.runner.schema.json",
+  "parallelMode": "collections",
+  "preEnumerateTheories": true
 }

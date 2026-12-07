@@ -34,7 +34,8 @@ public sealed class SafeMigrationCatalogProbeBatchTests
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(Enumerable
+        Assert.Equal(
+            Enumerable
                 .Range(0, 257)
                 .Select(index => index * 2 + 501),
             values);
@@ -248,7 +249,8 @@ public sealed class SafeMigrationCatalogProbeBatchTests
         else
         {
             Assert.Null(failure);
-            Assert.Equal(Enumerable
+            Assert.Equal(
+                Enumerable
                     .Range(0, 9)
                     .Select(index => index * 2 + 501),
                 values);
@@ -485,6 +487,8 @@ public sealed class SafeMigrationCatalogProbeBatchTests
 
                 // WHY: Cancel inside the consumed-result callback before the transport can advance to the next result.
                 // ReSharper disable once MethodHasAsyncOverload
+                // WHY: The awaited read completes this callback before the using scope of cancellation ends.
+                // ReSharper disable once AccessToDisposedClosure
                 cancellation.Cancel();
             },
             transaction,
@@ -511,7 +515,8 @@ public sealed class SafeMigrationCatalogProbeBatchTests
             connection.CommandExecutions);
 
         Assert.Equal([0], consumedOffsets);
-        Assert.Equal(Enumerable
+        Assert.Equal(
+            Enumerable
                 .Range(0, 32)
                 .Select(index => index * 2 + 501),
             values);
@@ -571,7 +576,8 @@ public sealed class SafeMigrationCatalogProbeBatchTests
         int parameterPayload
     )
     {
-        command.CommandText = string.Join(",",
+        command.CommandText = string.Join(
+            ",",
             Enumerable
                 .Range(offset, count)
                 .Select(index => index * 2 + 501));

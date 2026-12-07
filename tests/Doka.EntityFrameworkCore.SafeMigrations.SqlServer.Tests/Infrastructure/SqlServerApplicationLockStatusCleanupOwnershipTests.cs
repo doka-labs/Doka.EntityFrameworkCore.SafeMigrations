@@ -46,7 +46,8 @@ public sealed class SqlServerApplicationLockStatusCleanupOwnershipTests
         Assert.IsType<InvalidOperationException>(observed);
         Assert.Equal(1, connection.LockAcquisitionCount);
         Assert.Equal(0, connection.LockReleaseCount);
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? 0
                 : 1,
             connection.Transaction.DisposeCount);
@@ -143,8 +144,9 @@ public sealed class SqlServerApplicationLockStatusCleanupOwnershipTests
         await using var connection = new SqlServerCleanupOwnershipConnection
         {
             AcquisitionResult = nativeStatus,
-            ReleaseResult = nativeStatus,
         };
+
+        connection.ReleaseResult = nativeStatus;
 
         await using var context = SqlServerCleanupOwnershipTests.CreateContext(connection);
         await using var callerTransaction = borrowed
@@ -173,12 +175,14 @@ public sealed class SqlServerApplicationLockStatusCleanupOwnershipTests
         // Assert
         Assert.Null(quarantine);
         Assert.Equal(2, connection.LockAcquisitionCount);
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? 2
                 : 0,
             connection.LockReleaseCount);
 
-        Assert.Equal(borrowed
+        Assert.Equal(
+            borrowed
                 ? 0
                 : 2,
             connection.Transaction.DisposeCount);

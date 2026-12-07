@@ -20,22 +20,26 @@ public sealed class SqlServerSourceExpressionRoleTests
         using var context = new SafeMigrationDbContext(
             "Server=localhost;Database=default_roles;Integrated Security=true;");
 
-        var catalog = new SqlServerSafeMigrationCatalogSqlBuilder(context.GetService<IRelationalTypeMappingSource>(),
+        var catalog = new SqlServerSafeMigrationCatalogSqlBuilder(
+            context.GetService<IRelationalTypeMappingSource>(),
             context.GetService<ISqlGenerationHelper>());
 
-        var definition = SafeMigrationExpectedDefinitionFactory.From(new AddColumnOperation
-        {
-            Name = "value",
-            Table = "default_roles",
-            ClrType = typeof(int),
-            ColumnType = "int",
-            IsNullable = false,
-            DefaultValueSql = sql,
-        });
+        var definition = SafeMigrationExpectedDefinitionFactory.From(
+            new AddColumnOperation
+            {
+                Name = "value",
+                Table = "default_roles",
+                ClrType = typeof(int),
+                ColumnType = "int",
+                IsNullable = false,
+                DefaultValueSql = sql,
+            });
 
         // Act
-        var plan = catalog.Build(new SafeMigrationOperation(new EnsureColumnIntent("default_roles", definition),
-            SafeMigrationPolicy.ThrowIfDifferent));
+        var plan = catalog.Build(
+            new SafeMigrationOperation(
+                new EnsureColumnIntent("default_roles", definition),
+                SafeMigrationPolicy.ThrowIfDifferent));
 
         // Assert
         Assert.Equal(unsupported, plan.IsStaticallyUnsupported);

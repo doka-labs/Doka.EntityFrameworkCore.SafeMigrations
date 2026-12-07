@@ -140,7 +140,8 @@ public sealed class SqlServerGeneratedHistoryScriptTests
         Assert.Equal(expected, payloads.Select(NormalizePrivateIdentifier));
         Assert.Contains("IF NOT EXISTS", script, StringComparison.Ordinal);
         Assert.DoesNotContain("before\n    GO", script, StringComparison.Ordinal);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -185,7 +186,8 @@ public sealed class SqlServerGeneratedHistoryScriptTests
                 SqlServerMultilineUpgradeMigration.ColumnName,
                 StringComparison.Ordinal));
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -231,14 +233,17 @@ public sealed class SqlServerGeneratedHistoryScriptTests
 
         // Assert
         Assert.NotEmpty(payloads);
-        Assert.Contains(payloads,
+        Assert.Contains(
+            payloads,
             payload => payload.Contains("[" + columnName + "]", StringComparison.Ordinal)
                 && payload.Contains(expectedDefault, StringComparison.Ordinal));
 
-        Assert.Contains(commands,
+        Assert.Contains(
+            commands,
             static command => command.CommandText.Contains("DECLARE @doka_script_payload", StringComparison.Ordinal));
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

@@ -64,12 +64,15 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         string stage
     ) =>
     [
-        new(stage.StartsWith("index_", StringComparison.Ordinal)
-                ? new EnsureIndexIntent(new ExpectedIndexDefinition(
-                    "ix_value",
+        new(
+            stage.StartsWith("index_", StringComparison.Ordinal)
+                ? new EnsureIndexIntent(
+                    new ExpectedIndexDefinition(
+                        "ix_value",
+                        "items",
+                        [new ExpectedIndexKeyDefinition("value")]))
+                : new EnsureColumnIntent(
                     "items",
-                    [new ExpectedIndexKeyDefinition("value")]))
-                : new EnsureColumnIntent("items",
                     new ExpectedColumnDefinition(
                         "value",
                         typeof(string),
@@ -86,7 +89,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
     private static CatalogStatementTestConnection CreateMetadataCleanupCommands(
         string stage,
         Exception? laterFailure = null
-    ) => new(native: false,
+    ) => new(
+        native: false,
         (sql, _) =>
         {
             var table = new DataTable { Locale = CultureInfo.InvariantCulture };

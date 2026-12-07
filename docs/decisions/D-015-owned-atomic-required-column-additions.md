@@ -1,7 +1,7 @@
 ---
 id: D-015
 status: proposed
-date: 2026-11-19
+date: 2026-12-07
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -313,7 +313,7 @@ Live database qualification:
 
 Hosted and human evidence:
 
-- The required [quality matrix](../../.github/workflows/quality-gates.yml),
+- The required [quality matrix](../../.github/workflows/ci.yml),
   package/tooling and coverage checks remain blocking. Local live tests or source
   review do not replace a required cell. Native SQL Server live qualification
   still needs its supported x86-64 host; ARM skips do not prove shared-Core parity.
@@ -408,6 +408,9 @@ manual data replacement or bypass of the protected release environment.
   and source/navigation format with the current documentation profile. Retained
   the recorded status and historical approval evidence; this migration grants no
   new architectural acceptance or publication authority.
+- 2026-12-07: Implementation references and verification commands updated to the
+  tests and workflows that replaced the removed engineering scripts. The decision
+  is unchanged.
 
 ### Implementation References
 

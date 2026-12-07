@@ -142,8 +142,9 @@ public sealed class PostgreSqlPlaceholderReplacementContractTests
         var error = Record.Exception(() => resolve.Invoke(values, [kind]));
 
         // Assert
-        Assert.IsType<InvalidOperationException>(Assert.IsType<TargetInvocationException>(error)
-            .InnerException);
+        Assert.IsType<InvalidOperationException>(
+            Assert.IsType<TargetInvocationException>(error)
+                .InnerException);
     }
 
     /// <summary>Reuses the original string when only quoted marker text is present.</summary>

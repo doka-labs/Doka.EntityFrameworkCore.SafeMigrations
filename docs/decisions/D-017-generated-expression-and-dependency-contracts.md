@@ -195,8 +195,8 @@ authorized by this record.
 
 ### Decision History
 
-- 2026-10-20: Decision recorded with status proposed. The maintainer authorized
-  implementation and explicitly selected strict non-NULL proof, targeted SQL
+- 2026-10-20: Decision recorded with status proposed.
+- 2026-10-20: The maintainer authorized implementation and explicitly selected strict non-NULL proof, targeted SQL
   Server identity refusal and additional DROP checks during this task. The
   maintainer also selected targeted PostgreSQL refusal rather than rights or
   isolation changes after native lock/snapshot counterprobes, and authorized

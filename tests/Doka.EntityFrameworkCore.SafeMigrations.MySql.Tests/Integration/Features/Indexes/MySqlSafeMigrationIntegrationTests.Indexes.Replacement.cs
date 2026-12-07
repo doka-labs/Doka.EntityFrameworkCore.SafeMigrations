@@ -371,7 +371,8 @@ public sealed class MySqlIndexesReplacementIntegrationTests : MySqlSafeMigration
             static unexpected => unexpected.ObjectKind == SafeMigrationDatabaseObjectKind.Index);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(postflight.Assessments)
                 .Action);
 

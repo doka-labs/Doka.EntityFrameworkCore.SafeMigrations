@@ -233,17 +233,17 @@
       "doka.entityframeworkcore.safemigrations.mysql": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[10.7.0, 10.8.0)",
-          "Doka.EntityFrameworkCore.SafeMigrations": "[10.7.2-dev, )",
+          "Doka.EntityFrameworkCore.MySql": "[10.7.1, 10.8.0)",
+          "Doka.EntityFrameworkCore.SafeMigrations": "[10.7.3-dev, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.15, 10.1.0)",
           "MySqlConnector": "[2.6.2, )"
         }
       },
       "Doka.EntityFrameworkCore.MySql": {
         "type": "CentralTransitive",
-        "requested": "[10.7.0, 10.8.0)",
-        "resolved": "10.7.0",
-        "contentHash": "g3tBEhmwc+w28+8Gv4loQoRWBf5AHWja26ss7a+WAOlj/PgiPwC8U64ARCr0+Q2ljhflh8LmgxjAH/GNW0GB7A==",
+        "requested": "[10.7.1, 10.8.0)",
+        "resolved": "10.7.1",
+        "contentHash": "6bPLIawipBAeryQjiNQfnUcgxBxfPrPSU7nZMIFHEezVcpTi704BjGJFOZM7N2lMpyPOQPTZSu4+xCWs5Jb7UA==",
         "dependencies": {
           "Microsoft.EntityFrameworkCore.Relational": "[10.0.8, 10.1.0)",
           "MySqlConnector": "[2.6.1, 4.0.0)",

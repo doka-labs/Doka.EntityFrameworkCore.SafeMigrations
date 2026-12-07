@@ -197,7 +197,8 @@ public sealed class MySqlModelManagedDataIntegrationTests : MySqlSafeMigrationIn
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(uniqueReport.Assessments)
                 .ObservedState);
 
@@ -206,7 +207,8 @@ public sealed class MySqlModelManagedDataIntegrationTests : MySqlSafeMigrationIn
             Assert.Single(missingReport.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(engineReport.Assessments)
                 .ObservedState);
 
@@ -445,12 +447,14 @@ public sealed class MySqlModelManagedDataIntegrationTests : MySqlSafeMigrationIn
 
         // Assert.
         Assert.Equal(SafeMigrationReportStatus.Ready, ensurePreflight.Status);
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(ensurePreflight.Assessments)
                 .ObservedState);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, ensureReplay.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(ensureReplay.Assessments)
                 .Action);
 
@@ -524,7 +528,10 @@ public sealed class MySqlModelManagedDataIntegrationTests : MySqlSafeMigrationIn
 
         Assert.Equal(SafeMigrationReportStatus.Blocked, driftPreflight.Status);
         Assert.Equal(SafeMigrationObservedState.Different, driftAssessment.ObservedState);
-        Assert.Equal("model_managed_row_content", Assert.Single(driftAssessment.Differences).Facet);
+        Assert.Equal(
+            "model_managed_row_content",
+            Assert.Single(driftAssessment.Differences)
+                .Facet);
 
         Assert.Equal(
             1,

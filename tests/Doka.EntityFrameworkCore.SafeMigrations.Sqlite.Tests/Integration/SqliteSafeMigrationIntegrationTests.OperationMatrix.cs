@@ -284,7 +284,8 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -332,7 +333,8 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 

@@ -1,375 +1,350 @@
-# Release publication operations
-
-Use this runbook for every RC and stable release. The workflow qualifies an
-untagged authorized source-line commit first, then waits at the protected `nuget` environment.
-Only after that wait begins does the operator create the signed tag and approve
-publication. Run every command separately and stop on the first failure.
-
-The release target is stable 10.7.3 for all five package IDs, retaining the
-inventory introduced in 10.4.6. Review the
-[10.7.3 compatibility notes](../../CHANGELOG.md#1073---2026-11-20) and
-[upgrade procedure](../support-and-qualification.md#upgrade-to-1073), including
-asynchronous ownership/cleanup corrections, exact matching Core dependencies,
-unchanged public APIs and the Doka 10.7.0, MySqlConnector 2.6.2, EF/DI 10.0.15,
-SqlClient 6.1.8 and SQL Server-only PKCS 10.0.15 floors. Explicit connector
-3.0.0 remains supported; strict release audits are unchanged. Review the
-[transport rollout boundaries](../efcore-provider-upgrade-risk.md#sql-server-boundary),
-including corrected explicit certificate-name validation.
-Applications upgrading from before 10.7.2 must also review its
-[expression/catalog corrections and affected numeric-default approvals](../support-and-qualification.md#upgrade-to-1072).
-Applications upgrading from before 10.7.0 must also review its
-[explicit-token source break and approved SemVer exception](../support-and-qualification.md#upgrade-to-1070).
-Applications upgrading from before 10.6.0 must also review its
-[computed/CHECK approval requirements](../support-and-qualification.md#upgrade-to-1060).
-Historical migration source, policies, report schemas, relational model-
-fingerprint format, history, concurrency and recovery guards remain. Timing
-evidence is informational; functional and
-evidence failures remain blocking. Do not publish a subset or treat preparation,
-earlier engine runs or native ARM skips as proof that this candidate's complete
-qualification or public readback has succeeded.
-
-As of 2026-11-20, 10.7.3 is the local release target, not a completed publication.
-Public NuGet and GitHub readback identify 10.7.2 as the latest stable release.
-The changelog date identifies release notes, not qualification or public readback.
-Functional evidence at source `335d914e9f87` covers Core/SQLite, native MariaDB
-12.3.3, MySQL 8.4.13, PostgreSQL 18.7 and managed SQL Server tests on ARM.
-The additional packaged-byte MariaDB run qualifies explicit MySqlConnector 3.0.0
-for that pre-metadata source. These results precede the 10.7.3 release changes
-and do not qualify its final stable package bytes or every supported server
-version. Build and qualify fresh 10.7.3 packages, including their embedded README,
-exact matching Core dependency and isolated consumers. Retain local evidence
-under `artifacts/release-10.7.3`; do not reuse an earlier package hash or native
-run as evidence for a new artifact.
-
-Local 10.7.3 preparation completed strict locked restore, a warning-free Release
-build, style/import verification, 501 engineering tests and 775 local Markdown
-link/anchor checks. Fresh Core/SQLite/ARM-managed SQL Server suites passed
-8,995 cases, with 376 native SQL Server platform skips. All five primary/symbol
-package pairs passed byte-identical double-pack, contents, isolation and
-design/scaffolding consumer checks. An additional isolated consumer of these
-10.7.3 packages with explicit MySqlConnector 3.0.0 also passed. Logs, TRXs and
-package hashes are retained under `artifacts/release-10.7.3`. This evidence
-describes the local, uncommitted release-metadata candidate, not a published or
-hosted-qualified commit.
-
-Local success does not complete the required hosted matrix, native x64 SQL Server
-2019/2022/2025, merged coverage, SBOM, attestations or public readback. No candidate
-workflow or publication is started by this preparation. The complete candidate
-workflow must succeed with its exact committed source and package identities.
-Do not publish until the final committed candidate passes those checks and
-the rest of the required workflow. Recheck unused version/tag identity at
-admission; local preparation does not reserve a release. Record actual
-qualification and publication status in the candidate run's
-release evidence, including the source commit, exact package identities,
-completed checks and public readback. Product version references describe the
-contract, not the workflow's current state.
+# Release publication
 
 ## One-time configuration
 
-Configure these controls before the first release:
+Each item is checked with the command after it.
 
-- protect each authorized publication branch and require its own successful CI;
-- protect `v*` tags against update and deletion;
-- enable immutable GitHub Releases;
-- retain the existing environment `nuget`, maintainer reviewers, self-review and
-  administrator-bypass policy; restrict deployment to the reviewed protected
-  active refs and store only the NuGet profile name as `NUGET_USER`;
-- configure one NuGet Trusted Publishing policy with repository owner
-  `doka-labs`, repository `Doka.EntityFrameworkCore.SafeMigrations`, workflow
-  file `release-candidate.yml`, and environment `nuget`; and
-- register the release operator's SSH signing key with GitHub and in
-  [allowed-signers](../../eng/release/allowed-signers).
+- Git signs tags with an SSH key and verifies them against a signer file. The
+  commands print the signature format, the key Git signs with and the signer
+  file:
 
-Do not configure a long-lived NuGet API key. The protected job exchanges its
-GitHub OIDC token for a short-lived key immediately before publication.
-Only main/10 is active. The registered maintenance/10.x line remains inactive;
-this implementation creates no branch, grant or .NET 11 support. Additional
-line preparation/activation requires the separate review in
-[Release lines](release-lines.md). It does not require a new environment or
-credential generation.
+  ```sh
+  git config --get gpg.format
+  git config --get user.signingkey
+  git config --get gpg.ssh.allowedSignersFile
+  ```
+
+  Expected: `ssh`, the path of a `.pub` file, and the path of a file that
+  lists the maintainer's key. If a value is missing, set it with
+  `git config --global gpg.format ssh`,
+  `git config --global user.signingkey ~/.ssh/id_ed25519.pub` and
+  `git config --global gpg.ssh.allowedSignersFile ~/.config/git/allowed_signers`,
+  with the paths of the maintainer's own files.
+- The public key of that signing key is listed in `.github/allowed_signers`.
+  The command looks up the key part of the `.pub` file in the list;
+  `--path` expands a leading `~` in the configured path:
+
+  ```sh
+  grep -F "$(cut -d' ' -f2 "$(git config --get --path user.signingkey)")" .github/allowed_signers
+  ```
+
+  Expected: one line with the principal and the key. No line means the key
+  must be added to `.github/allowed_signers` in a pull request first.
+- `gh` is signed in, because `./eng/pre-tag-check.sh` reads the repository
+  through it. The command shows the signed-in account:
+
+  ```sh
+  gh auth status
+  ```
+
+  Expected: `Logged in to github.com account` and the account of the
+  maintainer.
+- The `nuget` environment, `NUGET_USER`, GitHub Pages and the nuget.org
+  Trusted Publishing policy are set as
+  [Repository settings](repository-settings.md) lists them.
 
 ## Publication procedure
 
-### 1. Prepare the reviewed source line
+`release_version` never has a leading `v`; `release_tag` is the same version
+with it. `./eng/pre-tag-check.sh` and the `Tag check` job use the version of
+`doka-labs/workflows` that `.github/workflows/release-candidate.yml` of the
+checked-out release line pins, so no checkout of `doka-labs/workflows` is
+needed, also when several release lines pin different versions.
 
-Merge the complete release preparation through its protected authorized branch. The source
-must contain the intended `VersionPrefix`, one dated changelog entry for the
-full version, current package metadata, API baselines, dependencies, and
-support documentation. Then run:
+Run the steps in this order.
 
-```bash
-release_branch='main'
-git fetch origin "$release_branch" --tags
-git switch "$release_branch"
-git merge --ff-only "origin/$release_branch"
-git status --porcelain --untracked-files=all
+### Prepare the version
 
-release_commit="$(git rev-parse HEAD)"
-test "${release_commit}" = "$(git rev-parse "origin/$release_branch")"
-```
+In a pull request into `main`, add the dated section of the version, for
+example `## [10.7.4] - 2026-12-10`, with its link reference to
+`CHANGELOG.md`, and set `version` and `date-released` in `CITATION.cff`.
+For a stable version, move the accumulated declarations of every
+`PublicAPI.Unshipped.txt` to its `PublicAPI.Shipped.txt` in the same pull
+request; a pre-release keeps new declarations in `PublicAPI.Unshipped.txt`.
+Merge it on GitHub after `required / Required` passed. Then, in the clone of
+Doka.EntityFrameworkCore.SafeMigrations, set the version, update `main` and record the
+candidate commit:
 
-`git status --porcelain --untracked-files=all` must print nothing. Its stable
-machine-readable output is unaffected by optional branch-status display
-configuration. Keep this terminal and checkout unchanged until the tag is
-pushed.
-
-### 2. Verify local pre-tag readiness
-
-```bash
-./eng/pre-tag-check.sh
-```
-
-This confirms an eligible exact line, its clean current source, no existing semantic release tag on the
-candidate, and usable SSH tag-signing configuration. It creates no tag and
-does not request publication credentials. A successful run prints one
-`[PASS]` row for the branch, working tree, source commit, release tag, and tag
-signing before it says that the Release candidate workflow can be started. A
-`[FAIL]` row identifies the condition to correct; stop there and do not start
-the workflow.
-
-### 3. Start the untagged candidate and wait
-
-In GitHub Actions, start **Release candidate**. Select the authorized source
-branch (`main` in the current active configuration) and enter:
-
-```text
-version: <release_version>
-qualification-only: false
-```
-
-`release_version` never includes a leading `v`. Wait until these jobs are
-green:
-
-1. `Validate untagged candidate`;
-2. every job below `Full reversible qualification`; and
-3. `Attest qualified packages`, including portable SLSA provenance
-   materialization and artifact upload.
-
-The final `Verify tag and publish` job must show **Waiting** for approval on
-environment `nuget`. Confirm that the run SHA equals `release_commit`. Do not
-approve it yet.
-
-For a prepared line or a nonpublishing rehearsal, set qualification-only true.
-Only this mode may select an unused canonical same-major version without a
-matching source patch/changelog entry; see the
-[maintenance bootstrap procedure](release-lines.md#prepare-and-activate-a-maintenance-line).
-The selected version still binds the qualified package and evidence bytes,
-and all tag/package absence and protected-source checks remain mandatory.
-The complete reversible qualification and attestation run, but the publisher job
-is skipped before requesting its environment or NuGet credentials. Do not create
-a tag or perform steps 4/5 for that run.
-
-### 4. Create the signed immutable identity
-
-Only after the protected wait is visible, run:
-
-```bash
-release_version="<release_version>"
+```sh
+release_version='10.7.4'
 release_tag="v${release_version}"
 
+git switch main
+git pull --rebase
+release_commit="$(git rev-parse HEAD)"
+```
+
+Expected: `git pull` updates `main` to the merge commit of the pull request,
+and `release_commit` is that commit.
+
+### Start the candidate
+
+On GitHub, open **Actions** > **Release Candidate**, choose **Run workflow**,
+select the branch `main`, enter `release_version` without `v` as `version`
+and start it. The run builds and tests the candidate and stores it as a
+draft release.
+
+Expected: every job up to `candidate / Tag check` succeeded, and `publish`
+waits for its approval. The summary of `candidate / Tag check` shows
+`All 7 checks passed.` It checks the changelog section, the tag and the
+version unused and no other tag on the commit, and that the draft holds this
+run's candidate and passes the verification the `publish` job runs. If a job
+failed, see
+[Candidate failed or draft incomplete](#candidate-failed-or-draft-incomplete).
+Do not approve `publish` yet.
+
+### Check before tagging
+
+Run the local check of the release line:
+
+```sh
+./eng/pre-tag-check.sh "${release_version}"
+```
+
+The check writes nothing. It fetches `doka-labs/workflows` at the commit the
+line pins into a temporary directory and checks the changelog section, the
+repository, immutable releases, a clean checkout on the current head of
+`main`, the tag and the version still unused on GitHub and nuget.org, no other
+version tag on the commit, the pull request qualification of the commit, and
+the signing setup of [One-time configuration](#one-time-configuration).
+Expected: `All 13 checks passed.` A `FAIL` line names its remedy; fix it
+before the tag is created.
+
+### Create and push the signed tag
+
+Create one signed, annotated tag on the candidate commit:
+
+```sh
 test "$(git rev-parse HEAD)" = "${release_commit}"
-test "$(git rev-parse "origin/$release_branch")" = "${release_commit}"
-git tag -s "${release_tag}" "${release_commit}" \
-  -m "Doka.EntityFrameworkCore.SafeMigrations ${release_version}"
+test "$(git branch --show-current)" = main
+git fetch origin main
+git merge-base --is-ancestor "${release_commit}" origin/main
+git tag -s "${release_tag}" "${release_commit}" -m "Doka.EntityFrameworkCore.SafeMigrations ${release_version}"
 git tag -v "${release_tag}"
 test "$(git rev-list -n 1 "${release_tag}")" = "${release_commit}"
 git push origin "refs/tags/${release_tag}"
 ```
 
-Push only that tag. Never use `git push --tags`, move a release tag, reuse a
-published version, or create the tag before reversible qualification succeeds.
+`git tag -v` prints
+`Good "git" signature for 54367198+kdominic89@users.noreply.github.com with ED25519 key SHA256:...`.
+If it prints `No principal matched` or `no signature found` instead, do not
+push: delete the local tag with `git tag -d "${release_tag}"`, fix the
+signing setup from [One-time configuration](#one-time-configuration) and
+create it again.
 
-### 5. Approve the same waiting run
+Push only that tag; never use `git push --tags`. The push succeeds with the
+notice
+`Bypassed rule violations for refs/tags/v10.7.4: Cannot create ref due to creations being restricted.`;
+the ruleset `release-tags` lets only organization admins create tags and
+records the bypass. The tag push starts no second workflow. From the push on,
+the version is taken; if the publication then cannot complete, see
+[Tag pushed, publication not possible](#tag-pushed-publication-not-possible).
 
-Return to the exact run checked in step 3. Approve `Verify tag and publish` for
-environment `nuget`. The job then:
+### Approve the publication
 
-1. verifies the tag is annotated, identifies the qualified SHA, and has an
-   authorized SSH signature;
-2. verifies the downloaded package checksums and package contract again;
-3. validates the portable Sigstore envelope, SLSA v1 predicate, and exact
-   twelve-subject inventory, then cryptographically verifies every subject
-   against the release workflow and qualified commit;
-4. creates or resumes a metadata-matching GitHub Release draft, uploads the
-   exact thirteen release assets, and verifies every asset name and SHA-256
-   digest;
-5. checks the public state of all five primary packages with bounded retries,
-   then obtains a short-lived NuGet key through Trusted Publishing only after
-   the complete draft has been read back;
-6. publishes missing primary packages in dependency order (Core, MySQL,
-   PostgreSQL, SQLite, SQL Server), then publishes all five symbol packages with duplicate
-   tolerance;
-7. reads all primary packages back from NuGet.org, verifies their repository
-   signatures, and compares their content with the qualified packages; and
-8. publishes the prepared draft and waits for the immutable Release plus every
-   Release-asset attestation through a bounded five-minute readback window.
+In the run, choose **Review deployments**, select `nuget` and **Approve and
+deploy**. Expected: the `publish` job starts, checks the signed tag again and
+publishes. If it ends with the readback pending, see
+[Publication waits for the nuget.org readback](#publication-waits-for-the-nugetorg-readback).
 
-Before public draft state, NuGet credentials and final publication, the same
-publisher checks current protected-main line authority and the original
-admission, qualified artifact identities and exact bytes. All lines share its
-non-cancelling queue. A lower stable major/patch can publish without displacing
-a higher stable Latest; prereleases never become Latest.
+### Confirm completion
 
-No package is rebuilt after qualification. A same-run retry skips primary
-packages already visible on NuGet.org and safely repeats duplicate-tolerant
-symbol pushes. The subsequent signed-content readback is the acceptance gate,
-not the status check or push response alone. A new workflow dispatch is not a
-recovery path because the candidate preflight requires an unused version.
+The first command shows the state and the assets of the release, the second
+lets GitHub verify the release attestation:
 
-### 6. Confirm completion
-
-Require the complete workflow run to be green. Then inspect:
-
-```bash
-gh release view "${release_tag}" \
-  --json tagName,isDraft,isImmutable,isPrerelease,assets,url
+```sh
+gh release view "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --json isDraft,isPrerelease,isImmutable,assets --jq '{isDraft, isPrerelease, isImmutable, assets: [.assets[].name]}'
+gh release verify "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations
 ```
 
-The release must be published and immutable, target the exact tag, have the
-correct prerelease state, and contain exactly:
+Expected: `isDraft` false, `isImmutable` true, `isPrerelease` true exactly
+for a version with a suffix, the candidate assets, and
+`Release v10.7.4 verified!`. All five packages show the version on
+nuget.org, for example
+`https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations`, and the
+`api-reference` job published the site. If that job failed for a reason
+outside the repository, re-run it as in
+[Candidate failed or draft incomplete](#candidate-failed-or-draft-incomplete).
+Verify the release as a consumer with
+[Verify a release](../security/release-verification.md).
 
-- five `.nupkg` files;
-- five `.snupkg` files;
-- `SHA256SUMS`; and
-- `manifest.spdx.json`; and
-- `release-provenance.intoto.jsonl`.
+### Build the site again
 
-Download the Release into an empty directory and verify every selected subject
-against the portable bundle using the exact repository, signer-workflow,
-signer-digest, source-ref, source-digest, and hosted-runner restrictions in
-[Release verification](../security/release-verification.md). A matching
-filename without successful cryptographic verification is not evidence.
+The site is built from the release assets and from
+`.github/quality-dashboard.json` on `main`. After a change to that file, build
+the site of the highest stable release again:
 
-Confirm all five package pages and symbol validation status on NuGet.org.
-Indexing can lag after the upload; a pending package is not a failed upload,
-but the workflow's bounded signed-package readback must already have passed.
+```sh
+gh workflow run api-reference.yml --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --ref main -f tag="${release_tag}"
+```
+
+Expected: the run of `.github/workflows/api-reference.yml` builds and deploys
+the site; its Quality section and the badge images under `quality/badges/`
+follow the settings on `main`.
 
 ## Failure and recovery
 
-- Before a tag exists, fix the source or workflow through review and start a
-  new candidate run. No release identity has been consumed.
-- After the tag exists, never move or delete it to hide a failure. Rerun only
-  the failed publication job in the same workflow run when that original code
-  can resume safely. A rerun retains its original SHA/ref; merging corrected
-  controls into main does not replace code inside the old run. If the original
-  publisher itself is broken after uploads, use the completion-only procedure
-  below rather than a new candidate dispatch or rebuilt package.
-- If draft staging fails, no NuGet credential has been requested and no package
-  has been pushed. The same job may resume only matching draft assets.
-- Missing, malformed, ambiguous, or cryptographically invalid portable
-  provenance fails before draft creation and NuGet credential exchange. Rerun
-  the failed job only after the reviewed workflow or source correction; never
-  fabricate or manually attach a replacement bundle.
-- The publish job skips primary packages already visible on NuGet.org and
-  repeats symbol pushes with `--skip-duplicate`, then verifies signed primary
-  content. A conflicting public package or immutable Release asset fails
-  closed.
-- A failed GitHub asset upload may leave a draft. The same job resumes only a
-  draft with the expected tag, prerelease state, asset names, and SHA-256
-  digests. It uploads missing assets and never overwrites a mismatch. The
-  separately verified signed tag remains the commit identity; GitHub's
-  `targetCommitish` metadata is not used as a second identity.
-- GitHub generates an immutable-release attestation when the draft is
-  published, but its verification readback can lag the publish response. The
-  job retries the complete Release-and-asset verification set up to 30 times
-  at ten-second intervals. Exhaustion leaves the run red and requires a
-  same-job retry; it does not invalidate matching public NuGet bytes or permit
-  verification to be skipped.
-- If qualification artifacts expired or the original run can no longer be
-  rerun, stop for maintainer recovery. Do not rebuild under the same tag.
-- Retain the original frozen-line and admission workflow artifacts. A failed-job
-  retry verifies their original run, producer attempt, archive digest and exact
-  candidate bytes; it must not infer original identities from the new attempt.
-  Missing/expired admission after a write may have started cannot be replaced.
-  Re-run all jobs is not an exact-byte retry if it rebuilds the candidate.
-- Complete an affected publication before deactivating/reassigning its line.
-  A frozen qualification is not a fallback for missing current authorization.
+The commands use `release_tag` from [Prepare the version](#prepare-the-version) and `RUN_ID`, the number at the end
+of the run's address on GitHub, for example `RUN_ID=45412041265`.
 
-Stable releases use the same procedure. A stable package is independently
-qualified for its own version; an RC package is never renamed into a stable
-package.
+### Candidate failed or draft incomplete
 
-## Complete an existing publication without uploading packages
+**Detect.** A job up to `Tag check` failed, or `Tag check` reports the draft as
+incomplete or not publishable.
 
-This mode is available only after its reviewed controls reach protected main.
-It is a new control run, not a new package release. The original run remains
-unchanged, including its failed conclusion. A successful completion receipt
-links that run and its original source/admission/artifacts to the new verified
-completion. It does not relabel an old failure as successful qualification.
+**Collect evidence.** The first command prints the log of the failed jobs, the
+second the assets of the draft, if one exists:
 
-Before starting it, confirm the public symbol validation status for all five
-packages in NuGet.org, as required for normal publication. Successful upload
-steps prove acceptance, not completed symbol indexing. If validation failed,
-stop; this mode cannot repair or re-upload symbols. Review the failed publisher,
-the exact signed tag and the original qualified source. Do not rebuild or move
-the tag. Original line, admission, package and provenance artifacts must still
-exist and be unexpired. A missing admission after uploads cannot be replaced.
-
-In **Release candidate**, select the reviewed current **main** and enter:
-
-```text
-version: 10.7.1
-qualification-only: false
-finalize-run-id: 42767338686
+```sh
+gh run view --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --log-failed "${RUN_ID}"
+gh release view "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --json isDraft,assets --jq '[.assets[].name]'
 ```
 
-These values identify the interrupted 10.7.1 publication; substitute independently
-verified identities when completing another release. Leave finalize-run-id empty
-for ordinary new releases. Combining it with qualification-only is rejected
-before requesting the protected environment. Starting this workflow and approving
-it are operator actions; preparation or local tests do not authorize either.
+**Act.**
 
-The completion job retains the existing nuget review gate and the shared
-non-cancelling publication lock. It has no OIDC write permission, NuGet login,
-package build/pack, primary or symbol upload, tag write or asset staging step.
-It can only finalize one existing Release ID with the complete original assets:
+1. Fix the cause in a pull request into `main`, or, if the cause was outside
+   the repository, re-run the failed jobs, the same as **Re-run failed jobs**
+   in the run:
 
-1. Authenticate the actual control run at current protected main. Independently
-   restore the original publication admission and frozen source-line identity,
-   checking archive digests and original repository, run, source and version.
-2. Require every original matrix cell, preflight and attestation producer to have
-   succeeded at its own admitted attempt. Require all five original symbol-upload
-   steps to have succeeded. A failed aggregate publisher alone does not invalidate
-   its successful qualification; missing or skipped producers do.
-3. Download original package/provenance artifact IDs. Check the unchanged signed
-   tag with the currently trusted signers, original package contract/checksums,
-   exact thirteen-asset manifest and cryptographic portable provenance
-   pinned to the original signer workflow, source ref and commit.
-4. Read all five public primary packages, require valid repository signatures and
-   compare all contents with the originals, excluding only the repository
-   signature entry. The shared NuGet wait is one hour; timeout is not permission
-   to accept a missing package or skip verification. The 90-minute job budget
-   leaves time for the remaining evidence checks.
-5. Recheck current authority, original evidence, candidate bytes and the exact
-   existing Release ID immediately before completion. Verify the tag again and
-   use release notes from the original signed source. Never create a missing
-   release, fill missing assets, overwrite a mismatch or replace original admission.
-6. Publish only that complete draft, then verify immutable Release state and
-   every asset attestation. Repeating completion on a matching immutable release
-   verifies it without another edit. Retain line/admission/finalization evidence
-   under safe-migrations-finalization-RUN-ATTEMPT; completion.json is written only
-   after all final checks succeed. A retained preparation receipt alone is not
-   proof of successful completion.
+   ```sh
+   gh run rerun --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --failed "${RUN_ID}"
+   ```
 
-Any foreign, expired, ambiguous, replaced or revoked evidence is blocking. Stop
-for maintainer recovery if the original evidence is unavailable. Do not disable
-identity checks, change GITHUB_SHA/GITHUB_RUN_ID to impersonate the old run,
-publish replacement bytes under the same version, or manually mark the old run
-successful. The normal signed-content and immutable-release acceptance gates
-remain mandatory.
+   A re-run of a failed `candidate / Stage` job uploads the same attested files
+   that `candidate / Candidate` built. A re-run keeps the
+   `doka-labs/workflows` version of the run's first attempt, so a fix in the
+   shared workflows needs a new run.
+
+2. If the fix changed the commit or the `doka-labs/workflows` pin, or
+   `candidate / Stage` reports that an asset of the draft differs from the
+   candidate or is neither uploaded nor an empty starter, delete the draft,
+   which is not yet public. A new run refuses a draft without `candidate.json`,
+   so an empty draft is deleted as well:
+
+   ```sh
+   gh release delete "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --yes
+   ```
+
+3. Start the candidate again.
+
+**Verify.** `Tag check` prints `OK` for every check.
+
+### Publication waits for the nuget.org readback
+
+**Detect.** The `publish` job succeeded with the warning that the readback is
+pending, and the job summary says
+`Published to nuget.org, readback pending`.
+
+**Collect evidence.** The job summary and the package pages on nuget.org.
+
+**Act.**
+
+1. Wait until nuget.org lists all five packages of the version.
+2. Re-run the `publish` job; it continues at the readback and publishes the
+   release. The first command reads the ID of the `publish` job, the second
+   re-runs that job only:
+
+   ```sh
+   JOB_ID="$(gh run view "${RUN_ID}" --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --json jobs --jq '.jobs[] | select(.name == "publish") | .databaseId')"
+   gh run rerun --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --job "${JOB_ID}"
+   ```
+
+   A re-run of a job also re-runs the jobs that need it, so `api-reference`
+   deploys the site after the release is published.
+
+**Verify.** The steps of [Confirm completion](#confirm-completion) give the
+expected output.
+
+### Tag pushed, publication not possible
+
+**Detect.** The tag of the version exists, but the publication fails for a
+reason that a re-run does not fix, for example a defect found in the
+candidate.
+
+**Collect evidence.** The first command shows the tag on GitHub, the second
+whether its release is still a draft:
+
+```sh
+git ls-remote --tags origin "${release_tag}"
+gh release view "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --json isDraft
+```
+
+**Act.**
+
+1. Leave the tag in place; the version is taken.
+2. Fix the cause in a pull request with the next version in `CHANGELOG.md`,
+   for example `10.7.5`.
+3. Publish the next version with this procedure.
+
+**Verify.** The next version passes [Confirm completion](#confirm-completion).
+
+### Faulty version on nuget.org
+
+**Detect.** A published version has a defect that applications must not get.
+
+**Collect evidence.** The issue or advisory that describes the defect and the
+affected versions.
+
+**Act.**
+
+1. On nuget.org, deprecate all five packages of the version with the reason and
+   the version to use, or unlist them.
+2. Add ` [YANKED]` to the heading of the version in `CHANGELOG.md`.
+3. Publish a fixed version with this procedure.
+
+**Verify.** nuget.org shows the version as deprecated or unlisted, and the
+fixed version is the newest one.
+
+### Signing key compromised
+
+**Detect.** A signing key in `.github/allowed_signers` is lost or known to
+others.
+
+**Collect evidence.** The key fingerprint and the tags it signed. With the
+public key of the compromised key in `compromised-key.pub`, the first command
+reads its fingerprint, the loop prints every tag whose signature names it:
+
+```sh
+fingerprint="$(ssh-keygen -lf compromised-key.pub | cut -d' ' -f2)"
+git for-each-ref refs/tags --format='%(refname:short)' | while read -r tag; do
+  git -c gpg.ssh.allowedSignersFile=.github/allowed_signers verify-tag "$tag" 2>&1 | grep -q "$fingerprint" && echo "$tag"
+done
+```
+
+**Act.**
+
+1. Remove the key from `.github/allowed_signers` and add a new one in a pull
+   request into every release line.
+2. Check each tag the key signed against its immutable release and its
+   provenance with [Verify a release](../security/release-verification.md).
+3. Report a tag that does not match through the
+   [security policy](../../SECURITY.md).
+
+**Verify.** `git verify-tag` accepts a tag signed with the new key, and every
+earlier release passes its verification.
+
+### Repository settings lost
+
+**Detect.** A step fails because an environment, ruleset, secret, Pages or the
+Trusted Publishing policy is missing or changed.
+
+**Collect evidence.** The output of the commands under
+[Read-only confirmation](repository-settings.md#read-only-confirmation).
+
+**Act.**
+
+1. Restore every setting that differs from
+   [Repository settings](repository-settings.md).
+2. Re-run the failed job.
+
+**Verify.** Every command of the read-only confirmation shows its expected
+output.
 
 ## Primary sources
 
-- [GitHub environments and required reviewers](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), retrieved 2026-08-26.
-- [GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations), retrieved 2026-08-26.
-- [`actions/attest` bundle output](https://github.com/actions/attest#outputs), retrieved 2026-08-29.
-- [GitHub offline attestation verification](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/verify-attestations-offline), retrieved 2026-08-29.
-- [OpenSSF Signed-Releases check](https://github.com/ossf/scorecard/blob/main/docs/checks.md#signed-releases), retrieved 2026-08-29.
-- [GitHub immutable Releases](https://docs.github.com/en/enterprise-cloud@latest/code-security/concepts/supply-chain-security/immutable-releases), retrieved 2026-08-29.
-- [GitHub REST release inventory](https://docs.github.com/en/rest/releases/releases?apiVersion=2022-11-28#list-releases), retrieved 2026-08-29.
-- [GitHub immutable Releases and `gh release create`](https://cli.github.com/manual/gh_release_create), retrieved 2026-08-26.
-- [GitHub Release asset upload](https://cli.github.com/manual/gh_release_upload), retrieved 2026-08-26.
-- [GitHub Release verification](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/verify-release-integrity), retrieved 2026-08-26.
-- [NuGet Trusted Publishing](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing), retrieved 2026-08-26.
-- [`dotnet nuget push`](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-nuget-push), retrieved 2026-08-26.
-- [NuGet symbol package publication](https://learn.microsoft.com/en-us/nuget/create-packages/symbol-packages-snupkg), retrieved 2026-08-26.
+- [GitHub: Reviewing deployments](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/reviewing-deployments)
+- [GitHub: Immutable releases](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases)
+- [Git: Signing with SSH keys](https://git-scm.com/docs/git-config#Documentation/git-config.txt-gpgformat)
+- [Git: git verify-tag](https://git-scm.com/docs/git-verify-tag)
+- [NuGet: Trusted Publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing)
+- [NuGet: Deprecating packages](https://learn.microsoft.com/nuget/nuget-org/deprecate-packages)

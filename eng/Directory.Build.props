@@ -1,10 +1,15 @@
 <Project>
+
+  <!-- WHY: MSBuild stops at the nearest Directory.Build.props; engineering projects must still inherit the root
+       settings. Packing and XML documentation stay disabled by the root defaults. -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
-  <PropertyGroup Label="Engineering">
+  <PropertyGroup Label="Engineering project defaults">
     <OutputType>Exe</OutputType>
     <IsTestProject>false</IsTestProject>
-    <IsPackable>false</IsPackable>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!-- WHY: Engineering projects use the centrally reviewed versions for transitive packages as well. -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
+
 </Project>

@@ -216,7 +216,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         var precision = definition.Precision ?? mapping.Precision ?? 0;
         if (open >= 0
             && (storeType[^1] != ')'
-                || !int.TryParse(storeType[(open + 1)..^1]
+                || !int.TryParse(
+                    storeType[(open + 1)..^1]
                         .Trim(),
                     NumberStyles.None,
                     CultureInfo.InvariantCulture,

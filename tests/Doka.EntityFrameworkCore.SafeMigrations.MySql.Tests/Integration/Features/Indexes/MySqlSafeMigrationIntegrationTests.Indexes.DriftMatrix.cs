@@ -132,7 +132,8 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
         Assert.Equal(SafeMigrationObservedState.Missing, assessment.ObservedState);
         Assert.Equal(SafeMigrationAction.Apply, assessment.Action);
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(postflight.Assessments)
                 .Action);
     }
@@ -608,7 +609,8 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
         Assert.Contains("doka_sm_unsupported", exception.Message, StringComparison.OrdinalIgnoreCase);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, ready.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(ready.Assessments)
                 .Action);
 
@@ -949,7 +951,8 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
         if (Fixture.IsMariaDb)
         {
             Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-            Assert.Equal(SafeMigrationObservedState.Unsupported,
+            Assert.Equal(
+                SafeMigrationObservedState.Unsupported,
                 Assert.Single(report.Assessments)
                     .ObservedState);
 
@@ -959,12 +962,14 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
         Assert.NotNull(matching);
         Assert.NotNull(different);
         Assert.Equal(SafeMigrationReportStatus.Ready, matching.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(matching.Assessments)
                 .ObservedState);
 
         Assert.Equal(SafeMigrationReportStatus.Blocked, different.Status);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(different.Assessments)
                 .ObservedState);
     }

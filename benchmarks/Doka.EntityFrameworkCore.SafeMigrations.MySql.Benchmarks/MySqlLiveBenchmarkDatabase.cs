@@ -350,15 +350,17 @@ internal sealed class MySqlLiveBenchmarkDatabase : IAsyncDisposable
 
             // WHY: Native MariaDB values can be ON strings rather than numeric flags.
             // Keep the actual settings, never change them to make a diagnostic workload faster.
-            Console.WriteLine("// MySqlNativeFixture: "
-                + JsonSerializer.Serialize(new
-                {
-                    ServerVersion = ServerVersion.ToString(),
-                    FlushLogAtTransactionCommit = reader.GetValue(0),
-                    Doublewrite = reader.GetValue(1),
-                    BufferPoolBytes = reader.GetValue(2),
-                    BinaryLogging = reader.GetValue(3),
-                }));
+            Console.WriteLine(
+                "// MySqlNativeFixture: "
+                + JsonSerializer.Serialize(
+                    new
+                    {
+                        ServerVersion = ServerVersion.ToString(),
+                        FlushLogAtTransactionCommit = reader.GetValue(0),
+                        Doublewrite = reader.GetValue(1),
+                        BufferPoolBytes = reader.GetValue(2),
+                        BinaryLogging = reader.GetValue(3),
+                    }));
         }
         catch (Exception exception)
         {

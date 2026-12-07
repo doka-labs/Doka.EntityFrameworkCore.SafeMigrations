@@ -54,7 +54,8 @@ public sealed class MySqlFunctionalIndexCatalogIdentityTests : MySqlSafeMigratio
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             """
             CREATE TABLE `functional_catalog` (`id` int PRIMARY KEY, `value` varchar(30)
             NULL) ENGINE=InnoDB; INSERT INTO `functional_catalog` VALUES (42,
@@ -79,7 +80,8 @@ public sealed class MySqlFunctionalIndexCatalogIdentityTests : MySqlSafeMigratio
         await using var context = CreateContext(connectionString);
         var nativeDisplay = Fixture.IsMariaDb
             ? "unsupported"
-            : await ScalarStringAsync(connectionString,
+            : await ScalarStringAsync(
+                connectionString,
                 """
                 SELECT HEX(EXPRESSION) FROM INFORMATION_SCHEMA.STATISTICS
                 WHERE TABLE_SCHEMA=DATABASE()
@@ -89,32 +91,40 @@ public sealed class MySqlFunctionalIndexCatalogIdentityTests : MySqlSafeMigratio
                 CancellationToken.None);
 
         var operations = new MigrationBuilder(context.Database.ProviderName!);
-        operations.EnsureIndex(new ExpectedIndexDefinition("ix_functional_value",
+        operations.EnsureIndex(
+            new ExpectedIndexDefinition(
+                "ix_functional_value",
                 "functional_catalog",
                 [
-                    new ExpectedIndexKeyDefinition(structuredExpression: SafeMigrationSql.Function("CONCAT",
-                        SafeMigrationSql.Identifier("value"),
-                        SafeMigrationSql.Literal(expected))),
+                    new ExpectedIndexKeyDefinition(
+                        structuredExpression: SafeMigrationSql.Function(
+                            "CONCAT",
+                            SafeMigrationSql.Identifier("value"),
+                            SafeMigrationSql.Literal(expected))),
                 ]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
         var runner = context.GetService<ISafeMigrationRunner>();
-        var report = await runner.AnalyzeAsync(context,
+        var report = await runner.AnalyzeAsync(
+            context,
             operations.Operations,
             new SafeMigrationRunOptions("functional-native-identity"),
             CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(context,
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
             operations.Operations,
             CancellationToken.None));
 
-        var replay = await runner.AnalyzeAsync(context,
+        var replay = await runner.AnalyzeAsync(
+            context,
             operations.Operations,
             new SafeMigrationRunOptions("functional-native-replay"),
             CancellationToken.None);
 
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM `functional_catalog` WHERE `id`=42 AND `value`='retained';",
             CancellationToken.None);
 
@@ -126,12 +136,14 @@ public sealed class MySqlFunctionalIndexCatalogIdentityTests : MySqlSafeMigratio
             (false, false) => SafeMigrationObservedState.Different,
         };
 
-        Assert.True(expectedState
+        Assert.True(
+            expectedState
             == Assert.Single(report.Assessments)
                 .ObservedState,
             $"Expected {expectedState}; native catalog UTF-8 bytes: {nativeDisplay}");
 
-        Assert.Equal(expectedState,
+        Assert.Equal(
+            expectedState,
             Assert.Single(replay.Assessments)
                 .ObservedState);
 

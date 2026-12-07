@@ -1,7 +1,7 @@
 ---
 id: D-008
 status: implemented
-date: 2026-11-19
+date: 2026-12-07
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -184,8 +184,8 @@ legacy method selection, unchanged delegation when disabled, single/composite
 index selection, fail-closed rollback, immutable annotation capture, and
 rejection of mutable annotation values.
 
-Run `eng/verify-ef-tooling.sh` for every qualified MySQL, MariaDB, and
-PostgreSQL cell. It must scaffold strict and legacy migrations with real
+Run the EF tooling tests of the MySQL and PostgreSQL test projects for every
+qualified MySQL, MariaDB, and PostgreSQL cell. They must scaffold strict and legacy migrations with real
 `dotnet ef`, inspect positive and negative source tokens, verify provider
 identity annotations, and compile the generated migrations before continuing
 through update, script, idempotent script, and bundle gates.
@@ -274,7 +274,8 @@ when they were authored; nothing reinterprets them at analysis or execution.
 - 2026-08-27: Decision recorded with status proposed.
 - 2026-08-27: Dominic Kalkbrenner selected automatic strict-by-default scaffolding with explicit legacy convergence and source-frozen behavior.
 - 2026-08-27: Status changed from proposed to accepted.
-- 2026-08-27: Status changed from accepted to implemented. Core, provider, tooling, and package qualification surfaces were added.
+- 2026-08-27: Status changed from accepted to implemented.
+- 2026-08-27: Core, provider, tooling, and package qualification surfaces were added.
 - 2026-08-29: Doka 10.1.1 `ClientGuid` annotations were classified as catalog-neutral while remaining part of immutable definitions, fingerprints, and provider replay; unsupported provider annotations remain fail-closed.
 - 2026-08-29: Added source-frozen legacy `RepairIfSafe` selection and the
   provider-verified mutable column repair allowlist.
@@ -315,6 +316,9 @@ when they were authored; nothing reinterprets them at analysis or execution.
   and source/navigation format with the current documentation profile. Retained
   the recorded status and historical approval evidence; this migration grants no
   new architectural acceptance or publication authority.
+- 2026-12-07: Implementation references and verification commands updated to the
+  tests and workflows that replaced the removed engineering scripts. The decision
+  is unchanged.
 
 ### Implementation References
 
@@ -329,10 +333,10 @@ when they were authored; nothing reinterprets them at analysis or execution.
 - [Scaffolding unit tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.Tests/Unit/Scaffolding/SafeMigrationScaffoldingTests.cs)
 - [MySQL/MariaDB identity integration](../../tests/Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests/Integration/Features/Columns/MySqlSafeMigrationIntegrationTests.Columns.Scaffolding.cs)
 - [PostgreSQL identity integration](../../tests/Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests/Integration/Features/Columns/PostgreSqlSafeMigrationIntegrationTests.Columns.Scaffolding.cs)
-- [Real EF tooling qualification](../../eng/verify-ef-tooling.sh)
-- [Package-only consumer qualification](../../eng/verify-package-consumer.sh)
+- [Real EF tooling tests](../../tests/Shared/Database/Tooling/EfToolingSession.cs)
+- [Package-only consumer tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.PackageConsumer.Tests/PackageConsumerTests.cs)
 - [SQLite design-time package asset](../../src/Doka.EntityFrameworkCore.SafeMigrations.Sqlite/buildTransitive/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.props)
-- [SQLite EF tooling gate](../../eng/verify-sqlite-ef-tooling.sh)
+- [SQLite EF tooling tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests/Tooling/SqliteEfToolingArtifacts.cs)
 
 ### Sources
 

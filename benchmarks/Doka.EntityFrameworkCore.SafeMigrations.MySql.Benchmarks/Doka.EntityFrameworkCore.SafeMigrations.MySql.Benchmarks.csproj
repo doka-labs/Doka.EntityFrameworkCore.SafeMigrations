@@ -1,13 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <AssemblyName>Doka.EntityFrameworkCore.SafeMigrations.MySql.Benchmarks</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.SafeMigrations.MySql.Benchmarks</RootNamespace>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Label="Linked sources">
     <!-- WHY: Reuse the real native workload and its observer without referencing a test assembly or xUnit. -->
     <Compile Include="..\..\tests\Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests\Infrastructure\MySqlLiveBenchmarkWorkload.cs"
              Link="Infrastructure\MySqlLiveBenchmarkWorkload.cs" />
+
     <Compile Include="..\..\tests\Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests\Infrastructure\MySqlRuntimePerformanceDbContext.cs"
              Link="Infrastructure\MySqlRuntimePerformanceDbContext.cs" />
     <Compile Include="..\..\tests\Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests\Infrastructure\MySqlRuntimeCommandInterceptor.cs"
@@ -16,7 +18,11 @@
              Link="Features\Columns\ColumnBenchmarkWorkload.cs" />
     <Compile Include="..\Doka.EntityFrameworkCore.SafeMigrations.Benchmarks\Features\ModelManagedData\ModelManagedDataBenchmarkWorkload.cs"
              Link="Features\ModelManagedData\ModelManagedDataBenchmarkWorkload.cs" />
+  </ItemGroup>
+
+  <ItemGroup Label="Project references">
     <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations\Doka.EntityFrameworkCore.SafeMigrations.csproj" />
     <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations.MySql\Doka.EntityFrameworkCore.SafeMigrations.MySql.csproj" />
   </ItemGroup>
+
 </Project>

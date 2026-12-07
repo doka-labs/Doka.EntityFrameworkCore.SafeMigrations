@@ -64,7 +64,8 @@ public sealed class SqlServerConstraintDropCandidateTests
             key || check || kind == "foreign",
             classification.Contains(".name=N'candidate'", StringComparison.Ordinal));
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

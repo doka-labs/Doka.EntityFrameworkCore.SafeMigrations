@@ -61,7 +61,8 @@ public sealed class SqlServerSafeMigrationKeyLimitsIntegrationTests : SqlServerS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -117,7 +118,8 @@ public sealed class SqlServerSafeMigrationKeyLimitsIntegrationTests : SqlServerS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 

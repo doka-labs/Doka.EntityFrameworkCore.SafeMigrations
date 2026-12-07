@@ -436,9 +436,10 @@ public sealed class MySqlRequiredColumnAddGenerationTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         var sql = command.CommandText;
 
@@ -551,9 +552,10 @@ public sealed class MySqlRequiredColumnAddGenerationTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         var alterations = Payloads(command.CommandText)
             .Where(static sql => sql.StartsWith(
@@ -622,11 +624,13 @@ public sealed class MySqlRequiredColumnAddGenerationTests
         var sql = command.CommandText;
 
         Assert.Equal(2, rendered.Count);
-        Assert.True(Assert.IsType<AddColumnOperation>(rendered[0])
-            .IsNullable);
+        Assert.True(
+            Assert.IsType<AddColumnOperation>(rendered[0])
+                .IsNullable);
 
-        Assert.False(Assert.IsType<AlterColumnOperation>(rendered[1])
-            .IsNullable);
+        Assert.False(
+            Assert.IsType<AlterColumnOperation>(rendered[1])
+                .IsNullable);
 
         Assert.False(authored.IsNullable);
         Assert.True(Assert.IsType<bool>(authored["Doka:MySql:RequiresExplicitBackfill"]));
@@ -723,9 +727,10 @@ public sealed class MySqlRequiredColumnAddGenerationTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         var alterations = Payloads(command.CommandText)
             .Where(static sql => sql.StartsWith(
@@ -835,9 +840,10 @@ public sealed class MySqlRequiredColumnAddGenerationTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         var alterations = Payloads(command.CommandText)
             .Where(static sql => sql.StartsWith(
@@ -884,9 +890,10 @@ public sealed class MySqlRequiredColumnAddGenerationTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var command = Assert.Single(context
-            .GetService<IMigrationsSqlGenerator>()
-            .Generate([operation], context.Model));
+        var command = Assert.Single(
+            context
+                .GetService<IMigrationsSqlGenerator>()
+                .Generate([operation], context.Model));
 
         var payloads = Payloads(command.CommandText);
 

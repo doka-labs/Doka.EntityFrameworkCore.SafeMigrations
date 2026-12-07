@@ -140,6 +140,7 @@ internal static class SqlitePendingTargetModel
 
 [DbContext(typeof(SqlitePendingTargetModelContext))]
 [Migration(MigrationIdentifier)]
+
 // WHY: EF migration discovery constructs this fixture from its attributed migration identity.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 internal sealed class SqliteFirstTargetModelMigration : Migration
@@ -172,6 +173,7 @@ internal sealed class SqliteFirstTargetModelMigration : Migration
 
 [DbContext(typeof(SqlitePendingTargetModelContext))]
 [Migration(MigrationIdentifier)]
+
 // WHY: EF migration discovery constructs this fixture from its attributed migration identity.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 internal sealed class SqliteSecondTargetModelMigration : Migration
@@ -203,6 +205,7 @@ internal sealed class SqliteSecondTargetModelMigration : Migration
 }
 
 [DbContext(typeof(SqlitePendingTargetModelContext))]
+
 // WHY: EF discovers this target-model snapshot through its DbContext attribute.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 internal sealed class SqlitePendingTargetModelSnapshot : ModelSnapshot

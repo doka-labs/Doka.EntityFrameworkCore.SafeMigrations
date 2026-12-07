@@ -81,7 +81,8 @@ public sealed class SqliteSafeMigrationIndexRenameNamespaceIntegrationTests : Sq
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.Equal("rename_source",
+        Assert.Equal(
+            "rename_source",
             Assert.Single(snapshot.Tables["namespace_source"].Indexes)
                 .Name);
 
@@ -152,7 +153,8 @@ public sealed class SqliteSafeMigrationIndexRenameNamespaceIntegrationTests : Sq
         var renamedIndex = Assert.Single(snapshot.Tables["namespace_source"].Indexes);
 
         Assert.Equal("rename_destination", renamedIndex.Name);
-        Assert.Equal("Code",
+        Assert.Equal(
+            "Code",
             Assert.Single(renamedIndex.Keys, key => key.IsKey)
                 .Column);
 
@@ -225,14 +227,16 @@ public sealed class SqliteSafeMigrationIndexRenameNamespaceIntegrationTests : Sq
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.Equal("rename_source",
+        Assert.Equal(
+            "rename_source",
             Assert.Single(snapshot.Tables["namespace_source"].Indexes)
                 .Name);
 
         var recreatedIndex = Assert.Single(snapshot.Tables["namespace_other"].Indexes);
 
         Assert.Equal("rename_destination", recreatedIndex.Name);
-        Assert.Equal("Code",
+        Assert.Equal(
+            "Code",
             Assert.Single(recreatedIndex.Keys, key => key.IsKey)
                 .Column);
 

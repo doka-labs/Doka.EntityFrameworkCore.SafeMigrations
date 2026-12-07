@@ -42,7 +42,8 @@ public sealed class PostgreSqlColumnsScaffoldingIntegrationTests : PostgreSqlSaf
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -102,7 +103,8 @@ public sealed class PostgreSqlColumnsScaffoldingIntegrationTests : PostgreSqlSaf
         // Assert
         var exception = Assert.IsType<PostgresException>(failure);
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -150,7 +152,8 @@ public sealed class PostgreSqlColumnsScaffoldingIntegrationTests : PostgreSqlSaf
         // Assert
         var exception = Assert.IsType<PostgresException>(failure);
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -196,7 +199,8 @@ public sealed class PostgreSqlColumnsScaffoldingIntegrationTests : PostgreSqlSaf
         // Assert
         var exception = Assert.IsType<PostgresException>(failure);
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 

@@ -123,7 +123,8 @@ public sealed class SqlServerSafeMigrationDmlStructuralDeferralIntegrationTests 
 
         if (different)
         {
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
 

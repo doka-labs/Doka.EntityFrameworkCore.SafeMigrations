@@ -550,7 +550,8 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
             // DATE/TIME/INTERVAL keyword form. Only this already validated
             // immutable literal is evaluated; no catalog SQL or application row.
             FlushText();
-            _parts.Add("(pg_catalog.quote_literal(("
+            _parts.Add(
+                "(pg_catalog.quote_literal(("
                 + sqlLiteral
                 + ")::pg_catalog.text) "
                 + "OPERATOR(pg_catalog.||) "

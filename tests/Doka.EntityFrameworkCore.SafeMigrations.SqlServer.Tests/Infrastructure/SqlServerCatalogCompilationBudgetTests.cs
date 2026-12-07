@@ -18,14 +18,14 @@ public sealed class SqlServerCatalogCompilationBudgetTests
         await using var context = new SafeMigrationDbContext(
             "Server=127.0.0.1,1433;Database=compiler;User ID=sa;Password=unused;TrustServerCertificate=True");
 
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
-        {
-            TransformOrdinals = static ordinals => ordinals
-                .Reverse()
-                // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
-                // ReSharper disable once UseCollectionExpression
-                .ToArray(),
-        };
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+
+        connection.TransformOrdinals = static ordinals => ordinals
+            .Reverse()
+
+            // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
+            // ReSharper disable once UseCollectionExpression
+            .ToArray();
 
         var catalog = new SqlServerSafeMigrationCatalogSqlBuilder(
             context.GetService<IRelationalTypeMappingSource>(),
@@ -518,26 +518,25 @@ public sealed class SqlServerCatalogCompilationBudgetTests
     {
         // Arrange
         var injected = false;
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+
+        connection.TransformOrdinals = ordinals =>
         {
-            TransformOrdinals = ordinals =>
+            if (ordinals[0] != 4)
             {
-                if (ordinals[0] != 4)
-                {
-                    return ordinals;
-                }
+                return ordinals;
+            }
 
-                injected = true;
+            injected = true;
 
-                return fault switch
-                {
-                    "missing" => [ordinals[0]],
-                    "duplicate" => [ordinals[0], ordinals[0]],
-                    "foreign" => [9999, ordinals[1]],
-                    "extra" => [.. ordinals, 9999],
-                    _ => throw new ArgumentOutOfRangeException(nameof(fault)),
-                };
-            },
+            return fault switch
+            {
+                "missing" => [ordinals[0]],
+                "duplicate" => [ordinals[0], ordinals[0]],
+                "foreign" => [9999, ordinals[1]],
+                "extra" => [.. ordinals, 9999],
+                _ => throw new ArgumentOutOfRangeException(nameof(fault)),
+            };
         };
 
         var plans = Enumerable
@@ -571,7 +570,8 @@ public sealed class SqlServerCatalogCompilationBudgetTests
             StringComparison.Ordinal);
 
         Assert.True(connection.RecordedStatements.Count >= 3);
-        Assert.Equal(Enumerable
+        Assert.Equal(
+            Enumerable
                 .Range(0, 4)
                 .Select(State),
             results

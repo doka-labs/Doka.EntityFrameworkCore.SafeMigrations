@@ -86,10 +86,12 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
         Assert.False(providerAssessment.RequiresLiveDataProof);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(replay.Assessments)
                 .ObservedState);
 
@@ -240,9 +242,8 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
             ColumnType = "character varying(20)",
             IsNullable = true,
             MaxLength = 20,
+            ["Npgsql:ValueGenerationStrategy"] = NpgsqlValueGenerationStrategy.None,
         };
-
-        column["Npgsql:ValueGenerationStrategy"] = NpgsqlValueGenerationStrategy.None;
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
@@ -286,7 +287,8 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
             assessment.Differences,
             static difference => difference.Facet is "column_default_kind" or "column_value_generation");
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(replay.Assessments)
                 .ObservedState);
     }
@@ -501,14 +503,17 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
         Assert.Equal(SafeMigrationAction.Repair, assessment.Action);
         Assert.Equal("5", lengthDifference.Expected);
         Assert.Equal("unbounded", lengthDifference.Actual);
-        Assert.True(Assert.Single(providerAnalysis)
-            .RequiresLiveDataProof);
+        Assert.True(
+            Assert.Single(providerAnalysis)
+                .RequiresLiveDataProof);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 

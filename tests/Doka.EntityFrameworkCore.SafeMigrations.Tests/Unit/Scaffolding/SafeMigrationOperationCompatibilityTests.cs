@@ -143,8 +143,8 @@ public sealed class SafeMigrationOperationCompatibilityTests
     /// <summary>
     /// Gets provider-owned operations lacking a complete lossless SafeMigrations reconstruction contract.
     /// </summary>
-    public static TheoryData<MigrationOperation> UnsupportedOperations => new()
-    {
+    public static TheoryData<MigrationOperation> UnsupportedOperations =>
+    [
         new AlterDatabaseOperation(),
         new AlterTableOperation { Name = "items" },
         new CreateSequenceOperation { Name = "item_ids" },
@@ -181,7 +181,7 @@ public sealed class SafeMigrationOperationCompatibilityTests
             KeyColumns = ["id"],
             KeyValues = new object[,] { { 1 } },
         },
-    };
+    ];
 
     /// <summary>Normalizes each complete ordinary EF operation without losing its exact intent family.</summary>
     /// <param name="operation">The ordinary EF operation carrying the complete structural contract.</param>

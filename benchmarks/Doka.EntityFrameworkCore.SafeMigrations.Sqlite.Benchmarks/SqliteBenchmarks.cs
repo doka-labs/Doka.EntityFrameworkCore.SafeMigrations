@@ -1,6 +1,7 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Benchmarks;
 
 /// <summary>Measures SQLite column SQL generation at the retained operation counts.</summary>
+
 // WHY: BenchmarkDotNet discovers methods, assigns parameters, and generates derived benchmark hosts.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public class SqliteGenerationBenchmarks : IDisposable
@@ -56,6 +57,7 @@ public class SqliteGenerationBenchmarks : IDisposable
 }
 
 /// <summary>Measures the retained SQLite canonical, repair and model-managed-data SQL workloads.</summary>
+
 // WHY: BenchmarkDotNet discovers methods, assigns parameters, and generates derived benchmark hosts.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public class SqliteMigrationBenchmarks : IDisposable
@@ -126,6 +128,7 @@ public class SqliteMigrationBenchmarks : IDisposable
 }
 
 /// <summary>Measures native SQLite model-managed-data analysis across the retained catalog sizes.</summary>
+
 // WHY: BenchmarkDotNet discovers methods, assigns parameters, and generates derived benchmark hosts.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public class SqliteModelManagedDataAnalysisBenchmarks : IDisposable, IAsyncDisposable

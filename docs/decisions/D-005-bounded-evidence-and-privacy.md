@@ -1,7 +1,7 @@
 ---
 id: D-005
 status: implemented
-date: 2026-11-19
+date: 2026-12-07
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -246,8 +246,10 @@ stamps therefore gate proof reuse; they are neither report fields nor log payloa
 - 2026-08-26: Existing resource and evidence contracts documented retrospectively without reconstructing historical approval.
 - 2026-08-26: Doka-format revision adds numerical boundaries, measurable confirmation, privacy distinctions, and non-constant-memory limits.
 - 2026-08-26: Maintainer designated @doka-labs/core-maintainers as the informed audience.
-- 2026-08-26: Status changed from proposed to accepted. Dominic Kalkbrenner confirmed the recorded decision and its existing implementation.
-- 2026-08-26: Status changed from accepted to implemented. Bounded catalog work, immutable definitions, fingerprints, reports, and telemetry privacy are implemented with the referenced regression coverage and measurement boundaries.
+- 2026-08-26: Status changed from proposed to accepted.
+- 2026-08-26: Dominic Kalkbrenner confirmed the recorded decision and its existing implementation.
+- 2026-08-26: Status changed from accepted to implemented.
+- 2026-08-26: Bounded catalog work, immutable definitions, fingerprints, reports, and telemetry privacy are implemented with the referenced regression coverage and measurement boundaries.
 - 2026-08-26: Clarified the existing fingerprint boundary for ordinary provider operations; their content identity requires the deployment artifact digest and separate review.
 - 2026-08-31: Added the public `IColumn` facet path for property-less JSON container columns while retaining the established scalar property-mapping path and its allocation profile.
 - 2026-09-02: Bounded optimizer-visible statements independently from ADO.NET transport batches, propagated EF command timeouts to raw catalog work, and added 100,000-operation mixed-state live qualification.
@@ -298,6 +300,8 @@ stamps therefore gate proof reuse; they are neither report fields nor log payloa
   and source/navigation format with the current documentation profile. Retained
   the recorded status and historical approval evidence; this migration grants no
   new architectural acceptance or publication authority.
+- 2026-12-07: Reference to the native benchmark commands updated; they moved
+  to the benchmarks readme. The decision is unchanged.
 
 ### Implementation References
 
@@ -322,8 +326,8 @@ stamps therefore gate proof reuse; they are neither report fields nor log payloa
 - [JSON writer](../../src/Doka.EntityFrameworkCore.SafeMigrations/Analysis/SafeMigrationReportJson.cs)
 - [Run-contract tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.Tests/Unit/Features/Lifecycle/SafeMigrationRunContractTests.cs)
 - [Telemetry implementation](../../src/Doka.EntityFrameworkCore.SafeMigrations/Diagnostics/SafeMigrationTelemetry.cs)
-- [Native benchmark commands](../../CONTRIBUTING.md#native-catalog-and-migration-measurements)
-- [Benchmark workloads and evidence](../support-and-qualification.md#performance-and-memory)
+- [Native benchmark commands](../../benchmarks/README.md#providers-and-resource-ownership)
+- [Benchmark workloads and evidence](../../benchmarks/README.md)
 - [Observability and measurement boundaries](../runbooks/observability.md)
 
 ### Sources

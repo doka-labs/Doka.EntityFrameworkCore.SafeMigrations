@@ -125,7 +125,8 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(connectionString, CreateNative(scenario, consumer), CancellationToken.None);
         await using var context = CreateContext(connectionString);
-        var builder = Build(context,
+        var builder = Build(
+            context,
             scenario,
             consumer,
             typed,
@@ -138,17 +139,20 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         var failure = await Record.ExceptionAsync(() =>
             ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM temporal_expression WHERE id=42;",
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationReportStatus.Ready
                 : SafeMigrationReportStatus.Blocked,
             report.Status);
 
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
@@ -182,7 +186,8 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         // Arrange
         var scenario = Scenario(kind);
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             $"""
             CREATE TABLE temporal_expression(id integer, source {scenario.StoreType}); INSERT INTO
             temporal_expression VALUES(42,
@@ -197,7 +202,8 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
         var report = await Analyze(context, builder, CancellationToken.None);
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM temporal_expression WHERE id=42"
             + (consumer == "generated"
                 ? $" AND v={scenario.Native};"
@@ -206,7 +212,8 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -226,7 +233,8 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         // Arrange
         var scenario = Scenario(kind);
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             $"""
             CREATE TABLE temporal_expression(id integer, source {scenario.StoreType}); INSERT INTO
             temporal_expression VALUES(42,
@@ -240,7 +248,8 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
 
         // Act
         var report = await Analyze(context, builder, CancellationToken.None);
-        var native = await ScalarStringAsync(connectionString,
+        var native = await ScalarStringAsync(
+            connectionString,
             "SELECT pg_get_expr(conbin,conrelid) FROM pg_constraint WHERE conname='ck_temporal';",
             CancellationToken.None);
 
@@ -262,7 +271,8 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
     )
     {
         // Arrange
-        var value = new DateTime(2026,
+        var value = new DateTime(
+            2026,
             11,
             10,
             12,
@@ -270,14 +280,16 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
             0,
             DateTimeKind.Unspecified);
 
-        var scenario = new TemporalScenario(typeof(DateTime),
+        var scenario = new TemporalScenario(
+            typeof(DateTime),
             "timestamp(6) with time zone",
             value,
             value,
             "TIMESTAMPTZ '2026-11-10 12:00:00+00'");
 
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             """
             CREATE TABLE temporal_expression(id integer PRIMARY KEY, source timestamp(6) with time zone);
             INSERT INTO temporal_expression VALUES(42,
@@ -290,8 +302,10 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         if (consumer is "literal_default" or "expression_default")
         {
             builder.Operations.Clear();
-            builder.EnsureColumn("temporal_expression",
-                new ExpectedColumnDefinition("v",
+            builder.EnsureColumn(
+                "temporal_expression",
+                new ExpectedColumnDefinition(
+                    "v",
                     typeof(DateTime),
                     true,
                     storeType: scenario.StoreType,
@@ -303,15 +317,18 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         else if (consumer == "seed")
         {
             builder.Operations.Clear();
-            builder.Operations.Add(new SafeMigrationOperation(new EnsureModelManagedDataIntent("temporal_expression",
-                    ["id"],
-                    ["integer"],
-                    ["id", "source"],
-                    ["integer", scenario.StoreType],
-                    new object?[,] { { 42, value } },
-                    schema: null,
-                    uniqueKeys: null),
-                SafeMigrationPolicy.ThrowIfDifferent));
+            builder.Operations.Add(
+                new SafeMigrationOperation(
+                    new EnsureModelManagedDataIntent(
+                        "temporal_expression",
+                        ["id"],
+                        ["integer"],
+                        ["id", "source"],
+                        ["integer", scenario.StoreType],
+                        new object?[,] { { 42, value } },
+                        schema: null,
+                        uniqueKeys: null),
+                    SafeMigrationPolicy.ThrowIfDifferent));
         }
 
         // Act
@@ -319,13 +336,15 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         var failure = await Record.ExceptionAsync(() =>
             ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM temporal_expression WHERE id=42 AND source=TIMESTAMPTZ '2026-11-10 12:00:00+00';",
             CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -350,7 +369,8 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
             "span_date" => TimeSpan.FromHours(2),
             "date_array" => new DateOnly(2026, 11, 10),
             "clock_array" => new TimeOnly(12, 0),
-            _ => new DateTime(2026,
+            _ => new DateTime(
+                2026,
                 11,
                 10,
                 12,
@@ -372,7 +392,8 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         };
 
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             $"""
             CREATE TABLE temporal_expression(id integer PRIMARY KEY, source {storeType});
             INSERT INTO temporal_expression(id) VALUES(42);
@@ -380,7 +401,8 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
             CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        var builder = Build(context,
+        var builder = Build(
+            context,
             new TemporalScenario(targetType, storeType, value, value, "NULL"),
             consumer,
             true,
@@ -389,8 +411,10 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         if (consumer is "literal_default" or "expression_default")
         {
             builder.Operations.Clear();
-            builder.EnsureColumn("temporal_expression",
-                new ExpectedColumnDefinition("v",
+            builder.EnsureColumn(
+                "temporal_expression",
+                new ExpectedColumnDefinition(
+                    "v",
                     consumer == "literal_default"
                         ? value.GetType()
                         : targetType,
@@ -404,15 +428,18 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         else if (consumer == "seed")
         {
             builder.Operations.Clear();
-            builder.Operations.Add(new SafeMigrationOperation(new EnsureModelManagedDataIntent("temporal_expression",
-                    ["id"],
-                    ["integer"],
-                    ["id", "source"],
-                    ["integer", storeType],
-                    new[,] { { 42, value } },
-                    schema: null,
-                    uniqueKeys: null),
-                SafeMigrationPolicy.ThrowIfDifferent));
+            builder.Operations.Add(
+                new SafeMigrationOperation(
+                    new EnsureModelManagedDataIntent(
+                        "temporal_expression",
+                        ["id"],
+                        ["integer"],
+                        ["id", "source"],
+                        ["integer", storeType],
+                        new[,] { { 42, value } },
+                        schema: null,
+                        uniqueKeys: null),
+                    SafeMigrationPolicy.ThrowIfDifferent));
         }
 
         // Act
@@ -420,13 +447,15 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         var failure = await Record.ExceptionAsync(() =>
             ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM temporal_expression WHERE id=42;",
             CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -444,7 +473,8 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         object value
     )
     {
-        var literal = SafeMigrationSql.Literal(value,
+        var literal = SafeMigrationSql.Literal(
+            value,
             typed
                 ? scenario.StoreType
                 : null);
@@ -452,8 +482,10 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         if (consumer == "generated")
         {
-            builder.EnsureColumn("temporal_expression",
-                new ExpectedColumnDefinition("v",
+            builder.EnsureColumn(
+                "temporal_expression",
+                new ExpectedColumnDefinition(
+                    "v",
                     scenario.ClrType,
                     true,
                     storeType: scenario.StoreType,
@@ -463,16 +495,21 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         }
         else if (consumer == "check")
         {
-            builder.EnsureCheckConstraint(ExpectedCheckConstraintDefinition.FromExpression("ck_temporal",
+            builder.EnsureCheckConstraint(
+                ExpectedCheckConstraintDefinition.FromExpression(
+                    "ck_temporal",
                     "temporal_expression",
-                    SafeMigrationSql.Binary(SafeMigrationSql.Identifier("source"),
+                    SafeMigrationSql.Binary(
+                        SafeMigrationSql.Identifier("source"),
                         SafeMigrationSqlBinaryOperator.Equal,
                         literal)),
                 SafeMigrationPolicy.ThrowIfDifferent);
         }
         else
         {
-            builder.EnsureIndex(new ExpectedIndexDefinition("ix_temporal",
+            builder.EnsureIndex(
+                new ExpectedIndexDefinition(
+                    "ix_temporal",
                     "temporal_expression",
                     [new ExpectedIndexKeyDefinition(structuredExpression: literal)]),
                 SafeMigrationPolicy.ThrowIfDifferent);
@@ -504,7 +541,8 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         CancellationToken cancellationToken
     ) => context
         .GetService<ISafeMigrationRunner>()
-        .AnalyzeAsync(context,
+        .AnalyzeAsync(
+            context,
             builder.Operations,
             new SafeMigrationRunOptions("temporal-expression-identity"),
             cancellationToken);
@@ -514,46 +552,55 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
         string kind
     ) => kind switch
     {
-        "interval" => new TemporalScenario(typeof(TimeSpan),
+        "interval" => new TemporalScenario(
+            typeof(TimeSpan),
             "interval",
             new TimeSpan(2, 1, 2, 3).Add(TimeSpan.FromTicks(1_234_560)),
             new TimeSpan(2, 1, 2, 3),
             "INTERVAL '2 days 01:02:03.123456'"),
-        "negative_interval" => new TemporalScenario(typeof(TimeSpan),
+        "negative_interval" => new TemporalScenario(
+            typeof(TimeSpan),
             "interval",
             new TimeSpan(-2, -1, -2, -3).Subtract(TimeSpan.FromTicks(1_234_560)),
             new TimeSpan(-2, -1, -2, -3),
             "INTERVAL '-2 days -01:02:03.123456'"),
-        "interval_precision" => new TemporalScenario(typeof(TimeSpan),
+        "interval_precision" => new TemporalScenario(
+            typeof(TimeSpan),
             "interval(3)",
             new TimeSpan(2, 1, 2, 3).Add(TimeSpan.FromTicks(1_234_560)),
             new TimeSpan(2, 1, 2, 3).Add(TimeSpan.FromTicks(1_244_560)),
             "INTERVAL '2 days 01:02:03.123'"),
-        "clock" => new TemporalScenario(typeof(TimeOnly),
+        "clock" => new TemporalScenario(
+            typeof(TimeOnly),
             "time(6) without time zone",
             new TimeOnly(12, 0).Add(TimeSpan.FromTicks(1_234_560)),
             new TimeOnly(12, 0),
             "TIME '12:00:00.123456'"),
-        "endpoint" => new TemporalScenario(typeof(TimeSpan),
+        "endpoint" => new TemporalScenario(
+            typeof(TimeSpan),
             "time(6) without time zone",
             TimeSpan.FromDays(1),
             TimeSpan.Zero,
             "TIME '24:00:00'"),
-        "clock_precision" => new TemporalScenario(typeof(TimeOnly),
+        "clock_precision" => new TemporalScenario(
+            typeof(TimeOnly),
             "time(3) without time zone",
             new TimeOnly(12, 0).Add(TimeSpan.FromTicks(1_234_560)),
             new TimeOnly(12, 0).Add(TimeSpan.FromTicks(1_244_560)),
             "TIME '12:00:00.123'"),
-        "timestamp" => new TemporalScenario(typeof(DateTimeOffset),
+        "timestamp" => new TemporalScenario(
+            typeof(DateTimeOffset),
             "timestamp(6) with time zone",
-            new DateTimeOffset(2026,
+            new DateTimeOffset(
+                2026,
                 11,
                 10,
                 12,
                 0,
                 0,
                 TimeSpan.Zero).AddTicks(1_234_560),
-            new DateTimeOffset(2026,
+            new DateTimeOffset(
+                2026,
                 11,
                 10,
                 12,
@@ -561,16 +608,19 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
                 0,
                 TimeSpan.Zero),
             "TIMESTAMPTZ '2026-11-10 12:00:00.123456+00'"),
-        "timestamp_utc" => new TemporalScenario(typeof(DateTime),
+        "timestamp_utc" => new TemporalScenario(
+            typeof(DateTime),
             "timestamp(6) with time zone",
-            new DateTime(2026,
+            new DateTime(
+                2026,
                 11,
                 10,
                 12,
                 0,
                 0,
                 DateTimeKind.Utc).AddTicks(1_234_560),
-            new DateTime(2026,
+            new DateTime(
+                2026,
                 11,
                 10,
                 12,
@@ -578,21 +628,25 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
                 0,
                 DateTimeKind.Utc),
             "TIMESTAMPTZ '2026-11-10 12:00:00.123456+00'"),
-        "timestamp_plain" => new TemporalScenario(typeof(DateTime),
+        "timestamp_plain" => new TemporalScenario(
+            typeof(DateTime),
             "timestamp(6) without time zone",
             new DateTime(2026, 11, 10, 12, 0, 0).AddTicks(1_234_560),
             new DateTime(2026, 11, 10, 12, 0, 0),
             "TIMESTAMP '2026-11-10 12:00:00.123456'"),
-        "timetz" => new TemporalScenario(typeof(DateTimeOffset),
+        "timetz" => new TemporalScenario(
+            typeof(DateTimeOffset),
             "time(6) with time zone",
-            new DateTimeOffset(2026,
+            new DateTimeOffset(
+                2026,
                 11,
                 10,
                 12,
                 0,
                 0,
                 TimeSpan.FromHours(2)).AddTicks(1_234_560),
-            new DateTimeOffset(2026,
+            new DateTimeOffset(
+                2026,
                 11,
                 10,
                 12,
@@ -600,12 +654,14 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
                 0,
                 TimeSpan.FromHours(2)),
             "TIMETZ '12:00:00.123456+02'"),
-        "date" => new TemporalScenario(typeof(DateOnly),
+        "date" => new TemporalScenario(
+            typeof(DateOnly),
             "date",
             new DateOnly(2026, 11, 10),
             new DateOnly(2026, 11, 9),
             "DATE '2026-11-10'"),
-        "infinity" => new TemporalScenario(typeof(DateOnly),
+        "infinity" => new TemporalScenario(
+            typeof(DateOnly),
             "date",
             DateOnly.MaxValue,
             new DateOnly(9999, 12, 30),

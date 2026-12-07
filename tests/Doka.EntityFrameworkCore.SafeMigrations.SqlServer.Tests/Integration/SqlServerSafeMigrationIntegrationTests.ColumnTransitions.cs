@@ -177,7 +177,8 @@ public sealed class SqlServerSafeMigrationColumnTransitionsIntegrationTests : Sq
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -329,7 +330,8 @@ public sealed class SqlServerSafeMigrationColumnTransitionsIntegrationTests : Sq
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(analyses)
                 .ObservedState);
 

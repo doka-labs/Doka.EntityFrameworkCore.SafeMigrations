@@ -16,13 +16,15 @@ public sealed class SafeMigrationLiteralOwnershipTests
         byte[] input = [1, 2, 3];
         var literal = new SafeMigrationSqlLiteralExpression(input);
         var definition = ExpectedCheckConstraintDefinition.FromExpression("ck_payload", "items", literal);
-        var equivalent = ExpectedCheckConstraintDefinition.FromExpression("ck_payload",
+        var equivalent = ExpectedCheckConstraintDefinition.FromExpression(
+            "ck_payload",
             "items",
             SafeMigrationSql.Literal(new byte[] { 1, 2, 3 }));
 
         var comparer = SafeMigrationSemanticDefinitionComparers.CheckConstraint;
         var definitions = new HashSet<ExpectedCheckConstraintDefinition>(comparer) { definition };
-        var operation = new SafeMigrationOperation(new EnsureCheckConstraintIntent(definition),
+        var operation = new SafeMigrationOperation(
+            new EnsureCheckConstraintIntent(definition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var before = SafeMigrationContractFingerprint.Create([operation]);

@@ -160,6 +160,7 @@ public class CoreEvidenceBenchmarks
     public int CaptureOrdinaryColumnIdentities()
     {
         var count = 0;
+
         // WHY: Preserve the prepared array's direct traversal rather than adding a projection and aggregation pipeline.
         // ReSharper disable once LoopCanBeConvertedToQuery
         foreach (var operation in _ordinaryColumns)

@@ -98,9 +98,10 @@ internal ref struct SqlServerTestSqlReader
         }
         else if (character is '\'' or '"' or '[')
         {
-            ReadDelimited(character == '['
-                ? ']'
-                : character);
+            ReadDelimited(
+                character == '['
+                    ? ']'
+                    : character);
         }
         else if (IsWordCharacter(character))
         {
@@ -132,7 +133,8 @@ internal ref struct SqlServerTestSqlReader
                 continue;
             }
 
-            if (!candidate.Token.Equals(expected,
+            if (!candidate.Token.Equals(
+                expected,
                 ignoreCase
                     ? StringComparison.OrdinalIgnoreCase
                     : StringComparison.Ordinal))
@@ -163,7 +165,8 @@ internal ref struct SqlServerTestSqlReader
 
         while (expected.Read())
         {
-            if (!candidate.TryRead(expected.Token,
+            if (!candidate.TryRead(
+                expected.Token,
                 ignoreCase: expected.Token[0] is not ('@' or '[' or '"' or '\'')))
             {
                 return false;

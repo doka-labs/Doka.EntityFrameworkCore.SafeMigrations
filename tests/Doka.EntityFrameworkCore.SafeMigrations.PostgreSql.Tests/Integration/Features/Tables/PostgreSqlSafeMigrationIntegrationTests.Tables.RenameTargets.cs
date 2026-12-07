@@ -175,7 +175,8 @@ public sealed class PostgreSqlTablesRenameTargetsIntegrationTests : PostgreSqlSa
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -227,11 +228,13 @@ public sealed class PostgreSqlTablesRenameTargetsIntegrationTests : PostgreSqlSa
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
 

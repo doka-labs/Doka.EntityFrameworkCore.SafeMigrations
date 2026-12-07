@@ -970,7 +970,8 @@ public sealed class PostgreSqlLifecycleEdgeCasesIntegrationTests : PostgreSqlSaf
                 Assert.Equal(SafeMigrationAction.RejectDifferent, assessment.Action);
             });
 
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(failure)
                 .SqlState);
 

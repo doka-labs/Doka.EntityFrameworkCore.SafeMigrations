@@ -23,6 +23,14 @@ body:
     validations:
       required: true
 
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The exact package version, or the source revision for an unpublished build.
+    validations:
+      required: true
+
   - type: dropdown
     id: engine
     attributes:
@@ -51,7 +59,7 @@ body:
       required: true
 
   - type: textarea
-    id: context
+    id: configuration
     attributes:
       label: Minimal configuration and initial schema
       description: >-
@@ -82,5 +90,5 @@ body:
           required: true
         - label: >-
             I agree to follow the
-            [Code of Conduct](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/blob/main/CODE_OF_CONDUCT.md).
+            [Code of Conduct](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md).
           required: true

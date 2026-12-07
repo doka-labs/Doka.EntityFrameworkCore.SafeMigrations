@@ -386,7 +386,8 @@ public sealed class SqlServerDmlStructuralFreshnessTests
                 [new ExpectedIndexKeyDefinition("Value")])),
         SafeMigrationPolicy.ThrowIfDifferent);
 
-    private static SafeMigrationProviderAnalysis Matching() => new(SafeMigrationObservedState.Matching,
+    private static SafeMigrationProviderAnalysis Matching() => new(
+        SafeMigrationObservedState.Matching,
         SafeMigrationRepairCapability.None,
         true,
         "classified_matching");

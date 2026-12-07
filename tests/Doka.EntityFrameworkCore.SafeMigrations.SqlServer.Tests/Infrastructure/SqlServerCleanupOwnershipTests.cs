@@ -94,8 +94,9 @@ public sealed class SqlServerCleanupOwnershipTests
         await using var connection = new SqlServerCleanupOwnershipConnection
         {
             CleanupFailure = executionFailure,
-            CommandDisposeFailure = disposalFailure,
         };
+
+        connection.CommandDisposeFailure = disposalFailure;
 
         await using var context = CreateContext(connection);
         var analyzer = CreateAnalyzer(context);
@@ -121,10 +122,9 @@ public sealed class SqlServerCleanupOwnershipTests
     {
         // Arrange
         var disposalFailure = new InvalidOperationException("Cleanup disposal failed.");
-        await using var connection = new SqlServerCleanupOwnershipConnection
-        {
-            CommandDisposeFailure = disposalFailure,
-        };
+        await using var connection = new SqlServerCleanupOwnershipConnection();
+        connection.CommandDisposeFailure = disposalFailure;
+
         await using var context = CreateContext(connection);
         var analyzer = CreateAnalyzer(context);
         Exception? original = hasOriginalFailure
@@ -135,6 +135,8 @@ public sealed class SqlServerCleanupOwnershipTests
         var observed = await Record.ExceptionAsync(() =>
             analyzer.CleanupTemporaryScopeAsync(connection, null, TemporaryTable, null, original));
 
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         var quarantine = Record.Exception(() => analyzer.ValidateContext(context));
 
         // Assert
@@ -180,10 +182,11 @@ public sealed class SqlServerCleanupOwnershipTests
         await using var connection = new SqlServerCleanupOwnershipConnection
         {
             AcquisitionFailure = original,
-            CommandDisposeFailure = commandDisposalAlsoFails
-                ? commandDisposeFailure
-                : null,
         };
+
+        connection.CommandDisposeFailure = commandDisposalAlsoFails
+            ? commandDisposeFailure
+            : null;
 
         connection.Transaction.DisposeFailure = secondary;
         await using var context = CreateContext(connection);
@@ -222,6 +225,7 @@ public sealed class SqlServerCleanupOwnershipTests
         {
             AcquisitionFailure = original,
         };
+
         await using var context = CreateContext(connection);
         var analyzer = CreateAnalyzer(context);
 
@@ -241,8 +245,9 @@ public sealed class SqlServerCleanupOwnershipTests
     /// <summary>Builds the actual provider services without opening a native server connection.</summary>
     internal static DbContext CreateContext(
         DbConnection connection
-    ) => new(new DbContextOptionsBuilder().UseSqlServer(connection)
-        .Options);
+    ) => new(
+        new DbContextOptionsBuilder().UseSqlServer(connection)
+            .Options);
 
     /// <summary>Uses real provider type-mapping and SQL-helper dependencies around the controlled transport.</summary>
     internal static SqlServerSafeMigrationProviderAnalyzer CreateAnalyzer(

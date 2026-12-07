@@ -217,7 +217,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         "ck_case_literal",
         Table,
         SqlBinary(
-            SafeMigrationSql.Collate(StringCaseColumn(result, source)
+            SafeMigrationSql.Collate(
+                StringCaseColumn(result, source)
                     .ComputedExpression!,
                 "utf8mb4_bin"),
             SafeMigrationSqlBinaryOperator.Equal,

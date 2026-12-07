@@ -58,7 +58,8 @@ public sealed partial class SafeMigrationDefinitionTests
         });
 
         // Assert
-        Assert.Equal("scale",
+        Assert.Equal(
+            "scale",
             Assert.IsType<ArgumentException>(exception)
                 .ParamName);
     }
@@ -156,7 +157,8 @@ public sealed partial class SafeMigrationDefinitionTests
 
         var target = facet switch
         {
-            "lossless" => RepairColumn(isNullable: false,
+            "lossless" => RepairColumn(
+                isNullable: false,
                 comment: "canonical",
                 defaultValue: SafeMigrationDefaultValue.Literal(1m)),
             "name" => RepairColumn(name: "other", isNullable: true, comment: "legacy"),
@@ -169,7 +171,8 @@ public sealed partial class SafeMigrationDefinitionTests
             "precision" => RepairColumn(precision: 11, isNullable: true, comment: "legacy"),
             "scale" => RepairColumn(scale: 3, isNullable: true, comment: "legacy"),
             "collation" => RepairColumn(collation: "other", isNullable: true, comment: "legacy"),
-            "computed" => RepairColumn(computedColumnSql: "1 + 1",
+            "computed" => RepairColumn(
+                computedColumnSql: "1 + 1",
                 isNullable: true,
                 comment: "legacy",
                 isStored: true),
@@ -197,7 +200,8 @@ public sealed partial class SafeMigrationDefinitionTests
     {
         // Arrange
         var baseline = RepairColumn(isNullable: true, comment: "legacy");
-        var target = RepairColumn(isNullable: false,
+        var target = RepairColumn(
+            isNullable: false,
             comment: "canonical",
             defaultValue: SafeMigrationDefaultValue.Literal(1m));
 
@@ -242,7 +246,8 @@ public sealed partial class SafeMigrationDefinitionTests
 
         var definition = facet switch
         {
-            "lossless" => RepairColumn(isNullable: false,
+            "lossless" => RepairColumn(
+                isNullable: false,
                 comment: "canonical",
                 defaultValue: SafeMigrationDefaultValue.Literal(1m)),
             "row_version" => RepairColumn(isRowVersion: true),

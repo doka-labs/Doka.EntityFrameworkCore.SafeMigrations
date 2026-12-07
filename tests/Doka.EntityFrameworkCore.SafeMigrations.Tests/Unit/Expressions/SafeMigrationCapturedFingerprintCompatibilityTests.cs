@@ -129,7 +129,8 @@ public sealed class SafeMigrationCapturedFingerprintCompatibilityTests
             "numeric_default" => new EnsureColumnIntent("items", CaptureColumn(defaultSql: "00001")),
             "structured_default" => new EnsureColumnIntent(
                 "items",
-                new ExpectedColumnDefinition("computed_value",
+                new ExpectedColumnDefinition(
+                    "computed_value",
                     typeof(long),
                     true,
                     defaultValue: SafeMigrationDefaultValue.Sql(SafeMigrationSql.Literal(1)))),

@@ -44,12 +44,15 @@ public sealed class MySqlInnoDbTableScaffoldingTests
 
         // Act
         generator.Generate("migrationBuilder", [operation], builder);
-        var normalized = Assert.IsType<SafeMigrationOperation>(Assert.Single(Reload(builder.ToString())
-            .Operations));
+        var normalized = Assert.IsType<SafeMigrationOperation>(
+            Assert.Single(
+                Reload(builder.ToString())
+                    .Operations));
 
         // Assert
         Assert.Equal("InnoDB", operation["Doka:MySql:StorageEngine"]);
-        Assert.Equal(operation.GetType(),
+        Assert.Equal(
+            operation.GetType(),
             SafeMigrationStandardOperationFactory
                 .Create(normalized.Intent)
                 .GetType());
@@ -84,7 +87,8 @@ public sealed class MySqlInnoDbTableScaffoldingTests
         // Assert
         Assert.Equal(operation.GetType(), reconstructed.GetType());
         Assert.Empty(safe.GetAnnotations());
-        Assert.Equal(3,
+        Assert.Equal(
+            3,
             operation
                 .GetAnnotations()
                 .Count());
@@ -161,19 +165,21 @@ public sealed class MySqlInnoDbTableScaffoldingTests
         // Assert
         Assert.IsType<EnsureTableIntent>(up.Intent);
         Assert.IsType<DropTableIntent>(down.Intent);
-        Assert.Equal("InnoDB",
+        Assert.Equal(
+            "InnoDB",
             SafeMigrationStandardOperationFactory
                 .Create(up.Intent)
                 ["Doka:MySql:StorageEngine"]);
 
-        Assert.False(context
-            .GetService<IMigrationsModelDiffer>()
-            .HasDifferences(
-                snapshotModel.GetRelationalModel(),
-                context
-                    .GetService<IDesignTimeModel>()
-                    .Model
-                    .GetRelationalModel()));
+        Assert.False(
+            context
+                .GetService<IMigrationsModelDiffer>()
+                .HasDifferences(
+                    snapshotModel.GetRelationalModel(),
+                    context
+                        .GetService<IDesignTimeModel>()
+                        .Model
+                        .GetRelationalModel()));
     }
 
     /// <summary>Real model annotations survive scaffolding in either runtime-registration order.</summary>
@@ -271,11 +277,13 @@ public sealed class MySqlInnoDbTableScaffoldingTests
             .Single(candidate => candidate.Intent is EnsureTableIntent);
 
         // Assert
-        Assert.Contains(".Annotation(\"Doka:MySql:StorageEngine\", \"InnoDB\")",
+        Assert.Contains(
+            ".Annotation(\"Doka:MySql:StorageEngine\", \"InnoDB\")",
             source,
             StringComparison.Ordinal);
 
-        Assert.Contains(mode == SafeMigrationScaffoldingMode.Strict
+        Assert.Contains(
+            mode == SafeMigrationScaffoldingMode.Strict
                 ? ".CreateTableIfNotExists("
                 : ".ConvergeTableFromModel(",
             source,
@@ -299,13 +307,15 @@ public sealed class MySqlInnoDbTableScaffoldingTests
     [Theory]
     [InlineData(SafeMigrationScaffoldingMode.Strict, SafeMigrationPolicy.ThrowIfDifferent, false, null)]
     [InlineData(SafeMigrationScaffoldingMode.Strict, SafeMigrationPolicy.ThrowIfDifferent, true, "")]
-    [InlineData(SafeMigrationScaffoldingMode.Strict,
+    [InlineData(
+        SafeMigrationScaffoldingMode.Strict,
         SafeMigrationPolicy.ThrowIfDifferent,
         false,
         "} )\nconstraints: table =>\n.CreateTable(\n.Annotation(\"quoted\", \\\"value\\\")")]
     [InlineData(SafeMigrationScaffoldingMode.LegacyConvergence, SafeMigrationPolicy.ThrowIfDifferent, false, null)]
     [InlineData(SafeMigrationScaffoldingMode.LegacyConvergence, SafeMigrationPolicy.RepairIfSafe, true, "")]
-    [InlineData(SafeMigrationScaffoldingMode.LegacyConvergence,
+    [InlineData(
+        SafeMigrationScaffoldingMode.LegacyConvergence,
         SafeMigrationPolicy.RepairIfSafe,
         false,
         "} )\r\nconstraints: table =>\r\n.CreateTable(\r\n.Annotation(\"quoted\", \\\"value\\\")")]
@@ -324,15 +334,16 @@ public sealed class MySqlInnoDbTableScaffoldingTests
             original.PrimaryKey = null;
         }
 
-        original.Columns.Add(new AddColumnOperation
-        {
-            Name = "class",
-            Table = original.Name,
-            ClrType = typeof(string),
-            ColumnType = "varchar(255)",
-            IsNullable = false,
-            DefaultValue = "literal ) } .CreateTable( .Annotation( constraints: table => \\value\"",
-        });
+        original.Columns.Add(
+            new AddColumnOperation
+            {
+                Name = "class",
+                Table = original.Name,
+                ClrType = typeof(string),
+                ColumnType = "varchar(255)",
+                IsNullable = false,
+                DefaultValue = "literal ) } .CreateTable( .Annotation( constraints: table => \\value\"",
+            });
 
         using var services = CreateServices();
         var generator = CreateGenerator(services, mode, policy);
@@ -363,7 +374,8 @@ public sealed class MySqlInnoDbTableScaffoldingTests
 
         if (mode == SafeMigrationScaffoldingMode.LegacyConvergence)
         {
-            Assert.All(reloaded
+            Assert.All(
+                reloaded
                     .Operations
                     .OfType<SafeMigrationOperation>()
                     .Where(operation => operation != safe),
@@ -409,14 +421,15 @@ public sealed class MySqlInnoDbTableScaffoldingTests
     )
     {
         var operation = new CreateTableOperation { Name = "EngineNodes" };
-        operation.Columns.Add(new AddColumnOperation
-        {
-            Name = "Id",
-            Table = operation.Name,
-            ClrType = typeof(long),
-            ColumnType = "bigint",
-            IsNullable = false,
-        });
+        operation.Columns.Add(
+            new AddColumnOperation
+            {
+                Name = "Id",
+                Table = operation.Name,
+                ClrType = typeof(long),
+                ColumnType = "bigint",
+                IsNullable = false,
+            });
 
         operation.PrimaryKey = new AddPrimaryKeyOperation
         {
@@ -473,7 +486,8 @@ public sealed class MySqlInnoDbTableScaffoldingTests
         using var design = services.BuildServiceProvider();
         var scaffold = design
             .GetRequiredService<IMigrationsScaffolder>()
-            .ScaffoldMigration("EngineLifetime",
+            .ScaffoldMigration(
+                "EngineLifetime",
                 "GeneratedEngineLifetime",
                 subNamespace: null,
                 language: "C#",
@@ -572,7 +586,8 @@ public sealed class MySqlInnoDbTableScaffoldingTests
     {
         var builder = new DbContextOptionsBuilder();
         builder.UseInternalServiceProvider(services);
-        builder.UseMySql("Server=localhost;Database=engine_scaffolding;User ID=test;",
+        builder.UseMySql(
+            "Server=localhost;Database=engine_scaffolding;User ID=test;",
             MySqlServerVersion.MariaDb(new Version(12, 3, 3)));
 
         builder.UseMySqlSafeMigrations();

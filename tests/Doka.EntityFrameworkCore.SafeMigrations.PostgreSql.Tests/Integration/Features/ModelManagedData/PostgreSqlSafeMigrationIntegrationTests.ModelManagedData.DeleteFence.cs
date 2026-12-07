@@ -49,25 +49,28 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
-        await using var migrationTransaction = await context.Database.BeginTransactionAsync(isolationLevel);
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await using var migrationTransaction = await context.Database.BeginTransactionAsync(
+            isolationLevel,
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var migrationConnection = (NpgsqlConnection)context.Database.GetDbConnection();
         var migrationPid = migrationConnection.ProcessID;
         var deletion = ModelDeleteFenceOperation(context.Database.ProviderName!);
         await using var writer = new NpgsqlConnection(connectionString);
-        await writer.OpenAsync();
-        await using var writerTransaction = await writer.BeginTransactionAsync();
+        await writer.OpenAsync(TestContext.Current.CancellationToken);
+        await using var writerTransaction = await writer.BeginTransactionAsync(TestContext.Current.CancellationToken);
         await ExecuteModelDeleteFenceSqlAsync(
             writer,
             "INSERT INTO model_fence_users VALUES (11, 1);",
             cancellationToken: CancellationToken.None);
 
         await using var observer = new NpgsqlConnection(connectionString);
-        await observer.OpenAsync();
+        await observer.OpenAsync(TestContext.Current.CancellationToken);
         using var cancellation = new CancellationTokenSource();
         var writerCommitted = false;
-        Exception? failure = null;
-        Exception? primaryFailure = null;
+        Exception? failure;
+        Exception? knownFailure = null;
 
         // Act
         var deletionTask = ExecuteOperationsAsync(
@@ -87,20 +90,24 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
             await writerTransaction.CommitAsync(cancellation.Token);
             writerCommitted = true;
             failure = await Record.ExceptionAsync(() => deletionTask);
+            knownFailure = failure;
         }
         catch (Exception primaryException)
         {
-            primaryFailure = primaryException;
+            knownFailure = primaryException;
 
             throw;
         }
         finally
         {
             await OwnedTestOperationCleanup.CompleteAsync(
-                primaryFailure ?? failure,
+                knownFailure,
                 deletionTask,
                 writerCommitted
                     ? null
+
+                    // WHY: CompleteAsync awaits this rollback before returning; the transaction is still owned here.
+                    // ReSharper disable once AccessToDisposedClosure
                     : () => writerTransaction.RollbackAsync(CancellationToken.None),
                 cancellation,
                 () => migrationTransaction.RollbackAsync(CancellationToken.None));
@@ -183,12 +190,14 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
 
         await using var context = CreateContext(connectionString);
         var deletion = ModelDeleteFenceOperation(context.Database.ProviderName!);
-        await using var transaction = await context.Database.BeginTransactionAsync(isolationLevel);
+        await using var transaction = await context.Database.BeginTransactionAsync(
+            isolationLevel,
+            cancellationToken: TestContext.Current.CancellationToken);
 
         // Act
         await ExecuteOperationsAsync(context, deletion.Operations, CancellationToken.None);
         await ExecuteOperationsAsync(context, deletion.Operations, CancellationToken.None);
-        await transaction.CommitAsync();
+        await transaction.CommitAsync(TestContext.Current.CancellationToken);
 
         // Assert
         Assert.Equal(
@@ -285,7 +294,7 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
         var migrationConnection = (NpgsqlConnection)context.Database.GetDbConnection();
         var deletion = ModelDeleteFenceOperation(context.Database.ProviderName!);
         var bypassSql = bypass switch
@@ -454,7 +463,8 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
         await ExecuteOperationsAsync(context, deletion.Operations, CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.TransitionReady,
+        Assert.Equal(
+            SafeMigrationObservedState.TransitionReady,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -517,7 +527,8 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
 
         // Assert
         Assert.Equal(0, nativeConstraints);
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -557,24 +568,27 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
-        await using var migrationTransaction = await context.Database.BeginTransactionAsync(isolationLevel);
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await using var migrationTransaction = await context.Database.BeginTransactionAsync(
+            isolationLevel,
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var migrationConnection = (NpgsqlConnection)context.Database.GetDbConnection();
         var deletion = ModelDeleteFenceOperation(context.Database.ProviderName!);
         await using var writer = new NpgsqlConnection(connectionString);
-        await writer.OpenAsync();
-        await using var writerTransaction = await writer.BeginTransactionAsync();
+        await writer.OpenAsync(TestContext.Current.CancellationToken);
+        await using var writerTransaction = await writer.BeginTransactionAsync(TestContext.Current.CancellationToken);
         await ExecuteModelDeleteFenceSqlAsync(
             writer,
             "UPDATE model_fence_roles SET name = 'concurrent' WHERE id = 1;",
             cancellationToken: CancellationToken.None);
 
         await using var observer = new NpgsqlConnection(connectionString);
-        await observer.OpenAsync();
+        await observer.OpenAsync(TestContext.Current.CancellationToken);
         using var cancellation = new CancellationTokenSource();
         var writerCommitted = false;
-        Exception? failure = null;
-        Exception? primaryFailure = null;
+        Exception? failure;
+        Exception? knownFailure = null;
 
         // Act
         var deletionTask = ExecuteOperationsAsync(
@@ -594,20 +608,24 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
             await writerTransaction.CommitAsync(cancellation.Token);
             writerCommitted = true;
             failure = await Record.ExceptionAsync(() => deletionTask);
+            knownFailure = failure;
         }
         catch (Exception primaryException)
         {
-            primaryFailure = primaryException;
+            knownFailure = primaryException;
 
             throw;
         }
         finally
         {
             await OwnedTestOperationCleanup.CompleteAsync(
-                primaryFailure ?? failure,
+                knownFailure,
                 deletionTask,
                 writerCommitted
                     ? null
+
+                    // WHY: CompleteAsync awaits this rollback before returning; the transaction is still owned here.
+                    // ReSharper disable once AccessToDisposedClosure
                     : () => writerTransaction.RollbackAsync(CancellationToken.None),
                 cancellation,
                 () => migrationTransaction.RollbackAsync(CancellationToken.None));
@@ -645,12 +663,12 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
         var migrationConnection = (NpgsqlConnection)context.Database.GetDbConnection();
         var deletion = ModelDeleteFenceOperation(context.Database.ProviderName!, includeForeignKey: false);
         await using var writer = new NpgsqlConnection(connectionString);
-        await writer.OpenAsync();
-        await using var writerTransaction = await writer.BeginTransactionAsync();
+        await writer.OpenAsync(TestContext.Current.CancellationToken);
+        await using var writerTransaction = await writer.BeginTransactionAsync(TestContext.Current.CancellationToken);
         await ExecuteModelDeleteFenceSqlAsync(
             writer,
             """
@@ -661,11 +679,11 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
             cancellationToken: CancellationToken.None);
 
         await using var observer = new NpgsqlConnection(connectionString);
-        await observer.OpenAsync();
+        await observer.OpenAsync(TestContext.Current.CancellationToken);
         using var cancellation = new CancellationTokenSource();
         var writerCommitted = false;
-        Exception? failure = null;
-        Exception? primaryFailure = null;
+        Exception? failure;
+        Exception? knownFailure = null;
 
         // Act
         var deletionTask = ExecuteOperationsAsync(
@@ -685,20 +703,24 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
             await writerTransaction.CommitAsync(cancellation.Token);
             writerCommitted = true;
             failure = await Record.ExceptionAsync(() => deletionTask);
+            knownFailure = failure;
         }
         catch (Exception primaryException)
         {
-            primaryFailure = primaryException;
+            knownFailure = primaryException;
 
             throw;
         }
         finally
         {
             await OwnedTestOperationCleanup.CompleteAsync(
-                primaryFailure ?? failure,
+                knownFailure,
                 deletionTask,
                 writerCommitted
                     ? null
+
+                    // WHY: CompleteAsync awaits this rollback before returning; the transaction is still owned here.
+                    // ReSharper disable once AccessToDisposedClosure
                     : () => writerTransaction.RollbackAsync(CancellationToken.None),
                 cancellation,
                 afterDrain: null);
@@ -735,22 +757,22 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
         var migrationConnection = (NpgsqlConnection)context.Database.GetDbConnection();
         var deletion = ModelDeleteFenceOperation(context.Database.ProviderName!);
         await using var writer = new NpgsqlConnection(connectionString);
-        await writer.OpenAsync();
-        await using var writerTransaction = await writer.BeginTransactionAsync();
+        await writer.OpenAsync(TestContext.Current.CancellationToken);
+        await using var writerTransaction = await writer.BeginTransactionAsync(TestContext.Current.CancellationToken);
         await ExecuteModelDeleteFenceSqlAsync(
             writer,
             "INSERT INTO model_fence_users VALUES (11, 1);",
             cancellationToken: CancellationToken.None);
 
         await using var observer = new NpgsqlConnection(connectionString);
-        await observer.OpenAsync();
+        await observer.OpenAsync(TestContext.Current.CancellationToken);
         using var cancellation = new CancellationTokenSource();
-        Exception? failure = null;
-        Exception? primaryFailure = null;
+        Exception? failure;
+        Exception? knownFailure = null;
 
         // Act
         var deletionTask = ExecuteOperationsAsync(context, deletion.Operations, cancellation.Token);
@@ -766,17 +788,18 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
 
             await cancellation.CancelAsync();
             failure = await Record.ExceptionAsync(() => deletionTask);
+            knownFailure = failure;
         }
         catch (Exception primaryException)
         {
-            primaryFailure = primaryException;
+            knownFailure = primaryException;
 
             throw;
         }
         finally
         {
             await OwnedTestOperationCleanup.CompleteAsync(
-                primaryFailure ?? failure,
+                knownFailure,
                 deletionTask,
                 () => writerTransaction.RollbackAsync(CancellationToken.None),
                 cancellation,
@@ -836,26 +859,26 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
         var migrationConnection = (NpgsqlConnection)context.Database.GetDbConnection();
         var deletion = ModelDeleteFenceOperation(context.Database.ProviderName!);
         await using var controller = new NpgsqlConnection(connectionString);
-        await controller.OpenAsync();
+        await controller.OpenAsync(TestContext.Current.CancellationToken);
         await ExecuteModelDeleteFenceSqlAsync(
             controller,
             "SELECT pg_catalog.pg_advisory_lock(" + rendezvous + ");",
             cancellationToken: CancellationToken.None);
 
         await using var writer = new NpgsqlConnection(connectionString);
-        await writer.OpenAsync();
+        await writer.OpenAsync(TestContext.Current.CancellationToken);
         await using var observer = new NpgsqlConnection(connectionString);
-        await observer.OpenAsync();
+        await observer.OpenAsync(TestContext.Current.CancellationToken);
         using var cancellation = new CancellationTokenSource();
         var released = false;
         Task? insertionTask = null;
-        Exception? deletionFailure = null;
-        Exception? insertionFailure = null;
-        Exception? primaryFailure = null;
+        Exception? deletionFailure;
+        Exception? insertionFailure;
+        Exception? knownFailure = null;
 
         // Act
         var deletionTask = ExecuteOperationsAsync(
@@ -891,24 +914,29 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
 
             released = true;
             deletionFailure = await Record.ExceptionAsync(() => deletionTask);
+            knownFailure = deletionFailure;
             insertionFailure = await Record.ExceptionAsync(() => insertionTask);
+            knownFailure ??= insertionFailure;
         }
         catch (Exception primaryException)
         {
-            primaryFailure = primaryException;
+            knownFailure = primaryException;
 
             throw;
         }
         finally
         {
             await OwnedTestOperationCleanup.CompleteAsync(
-                primaryFailure ?? deletionFailure ?? insertionFailure,
+                knownFailure,
                 insertionTask is null
                     ? deletionTask
                     : Task.WhenAll(deletionTask, insertionTask),
                 released
                     ? null
                     : () => ExecuteModelDeleteFenceSqlAsync(
+
+                        // WHY: CompleteAsync awaits this release before returning; the controller is still owned here.
+                        // ReSharper disable once AccessToDisposedClosure
                         controller,
                         "SELECT pg_catalog.pg_advisory_unlock(" + rendezvous + ");",
                         cancellationToken: CancellationToken.None),
@@ -954,25 +982,27 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
-        await using var migrationTransaction = await context.Database.BeginTransactionAsync();
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await using var migrationTransaction =
+            await context.Database.BeginTransactionAsync(TestContext.Current.CancellationToken);
+
         var migrationConnection = (NpgsqlConnection)context.Database.GetDbConnection();
         var deletion = ModelDeleteFenceOperation(context.Database.ProviderName!);
         await using var writer = new NpgsqlConnection(connectionString);
-        await writer.OpenAsync();
-        await using var writerTransaction = await writer.BeginTransactionAsync();
+        await writer.OpenAsync(TestContext.Current.CancellationToken);
+        await using var writerTransaction = await writer.BeginTransactionAsync(TestContext.Current.CancellationToken);
         await ExecuteModelDeleteFenceSqlAsync(
             writer,
             "INSERT INTO model_fence_users VALUES (11, 1);",
             cancellationToken: CancellationToken.None);
 
         await using var observer = new NpgsqlConnection(connectionString);
-        await observer.OpenAsync();
+        await observer.OpenAsync(TestContext.Current.CancellationToken);
         using var cancellation = new CancellationTokenSource();
         var migrationCommitted = false;
         Task? writerCommitTask = null;
-        Exception? failure = null;
-        Exception? primaryFailure = null;
+        Exception? failure;
+        Exception? knownFailure = null;
 
         // Act
         try
@@ -989,20 +1019,24 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
             await migrationTransaction.CommitAsync(cancellation.Token);
             migrationCommitted = true;
             failure = await Record.ExceptionAsync(() => writerCommitTask);
+            knownFailure = failure;
         }
         catch (Exception primaryException)
         {
-            primaryFailure = primaryException;
+            knownFailure = primaryException;
 
             throw;
         }
         finally
         {
             await OwnedTestOperationCleanup.CompleteAsync(
-                primaryFailure ?? failure,
+                knownFailure,
                 writerCommitTask,
                 migrationCommitted
                     ? null
+
+                    // WHY: CompleteAsync awaits this rollback before returning; the transaction is still owned here.
+                    // ReSharper disable once AccessToDisposedClosure
                     : () => migrationTransaction.RollbackAsync(CancellationToken.None),
                 cancellation);
         }
@@ -1052,7 +1086,7 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
         var migrationConnection = (NpgsqlConnection)context.Database.GetDbConnection();
         var deletion = ModelDeleteFenceOperation(context.Database.ProviderName!);
 

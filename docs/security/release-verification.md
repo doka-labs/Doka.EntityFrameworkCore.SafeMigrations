@@ -1,178 +1,132 @@
-# Verify a SafeMigrations release
+# Verify a release
 
-Use this procedure after a release is public. It performs read-only downloads
-and verification; it does not dispatch workflows, create tags, request OIDC
-credentials, or publish packages.
+## Prerequisites
 
-The five-package inventory below applies beginning with 10.4.6, SQL Server's
-first package version, and remains unchanged in version 10.7.3. Releases
-10.4.2 through 10.4.5 contain four packages and no SQL Server artifact; earlier
-stable releases contain three packages. Verify a historical release with its
-matching reviewed source and inventory rather than the current five-package
-readback script.
+- `git` 2.34 or later, for SSH signature verification, with OpenSSH 8.8 or
+  later.
+- `gh` 2.81.0 or later, for `gh attestation verify`, `gh release verify` and
+  `gh release verify-asset`.
+- `dotnet` 10, for `dotnet nuget verify`.
 
-## Verify the signed source identity
+Only public read access is needed; no account or token beyond an anonymous
+`gh` is required for a public repository.
 
-Start from an independently approved version, commit, and copy of the
-allowed-signers policy:
+The checks prove different properties: the signed tag proves who released the
+source, the provenance binds every artifact to the release workflow and the
+commit, and the repository signature protects the copies that nuget.org
+distributes. Passing one is not evidence for the others; a checksum alone
+shows that bytes are unchanged, not who authorized them.
 
-```bash
-release_tag='vYOUR_APPROVED_VERSION'
-expected_commit='YOUR_APPROVED_40_CHARACTER_COMMIT'
-expected_source_ref='refs/heads/main'
-trusted_signers='/absolute/path/to/allowed-signers'
+This guide applies to the releases published after `v10.7.3`. `v10.7.3` and
+earlier releases have another asset set; verify them with
+`docs/security/release-verification.md` of their signed tag. Releases before
+10.4.6 have four packages, without
+`Doka.EntityFrameworkCore.SafeMigrations.SqlServer`. A complete release stays
+verifiable after its line ended or another release became Latest.
 
-git cat-file -t "refs/tags/$release_tag"
-git rev-parse "refs/tags/$release_tag^{commit}"
-git -c gpg.format=ssh \
-  -c gpg.ssh.allowedSignersFile="$trusted_signers" \
-  verify-tag "$release_tag"
+## Verify the source identity
+
+The commands read the version from `VERSION`.
+
+```sh
+VERSION=10.7.4
+git clone https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations.git
+cd Doka.EntityFrameworkCore.SafeMigrations
+git fetch --tags origin
+git show "v$VERSION^{commit}:.github/allowed_signers" > allowed_signers
+git -c gpg.ssh.allowedSignersFile=allowed_signers verify-tag "v$VERSION"
 ```
 
-Require an annotated tag, an authorized signature, and exact equality between
-the peeled commit and `expected_commit`. A key downloaded only alongside the
-release is not an independent trust root.
+Expected: `Good "git" signature for 54367198+kdominic89@users.noreply.github.com with ED25519 key SHA256:...`.
+A key that is not in the list prints `No principal matched.` and the command
+fails.
 
-Pin expected_source_ref to the independently reviewed original publication
-branch, not to the latest active policy or an untrusted field copied from the
-downloaded bundle. Historical main-only releases retain refs/heads/main;
-separately activated maintained releases use their exact original branch.
-Historical verification does not require continued active publication rights
-or GitHub Latest status. See [Release lines](../operations/release-lines.md).
+## Download the release assets
 
-## Verify immutable Release assets
-
-```bash
-release_repo='doka-labs/Doka.EntityFrameworkCore.SafeMigrations'
-verification_dir="$(mktemp -d)"
-
-gh release view "$release_tag" --repo "$release_repo" \
-  --json tagName,isDraft,isImmutable,isPrerelease,assets,url
-gh release verify "$release_tag" --repo "$release_repo"
-gh release download "$release_tag" --repo "$release_repo" \
-  --dir "$verification_dir"
+```sh
+mkdir release && gh release download "v$VERSION" --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --dir release
 ```
 
-GitHub creates the immutable-release attestation during publication. Its API
-readback can become visible after the publish response, so the repository
-publication workflow uses a bounded retry. An independent verifier may repeat
-the same command for the same immutable tag; never treat a missing attestation
-as success or disable verification.
+Expected: the five `.nupkg` and `.snupkg` files, their `.spdx.json` SBOMs,
+`release-notes.md`, `symbol-probes.json` and `candidate.json`.
 
-Require exactly five `.nupkg`, five `.snupkg`, `SHA256SUMS`,
-`manifest.spdx.json`, and `release-provenance.intoto.jsonl`. Then verify each
-downloaded asset against the immutable Release:
+## Verify build provenance
 
-```bash
-for asset in "$verification_dir"/*; do
-  gh release verify-asset "$release_tag" "$asset" --repo "$release_repo"
+| Expectation | Value |
+| --- | --- |
+| Source repository | `doka-labs/Doka.EntityFrameworkCore.SafeMigrations` |
+| Workflow and builder identity | `doka-labs/workflows/.github/workflows/release-candidate.yml`, called by `.github/workflows/release-candidate.yml` |
+| Tag | `v$VERSION` |
+| Commit | the commit of the tag |
+
+```sh
+for asset in release/*.nupkg release/*.snupkg release/candidate.json; do
+  gh attestation verify "$asset" -R doka-labs/Doka.EntityFrameworkCore.SafeMigrations \
+    --signer-workflow doka-labs/workflows/.github/workflows/release-candidate.yml \
+    --source-digest "$(git rev-parse "v$VERSION^{commit}")"
+done
+for package in release/*.nupkg; do
+  gh attestation verify "$package" -R doka-labs/Doka.EntityFrameworkCore.SafeMigrations \
+    --signer-workflow doka-labs/workflows/.github/workflows/release-candidate.yml \
+    --predicate-type https://spdx.dev/Document/v2.2
 done
 ```
 
-Verify the qualified package checksums from the download directory. On Linux:
+Expected: `Verification succeeded!` for each asset.
 
-```bash
-cd "$verification_dir"
-sha256sum --check SHA256SUMS
-```
+## Verify the NuGet packages
 
-On macOS, use `shasum -a 256 --check SHA256SUMS` instead.
-
-## Verify portable build provenance
-
-The portable bundle must bind the ten packages, `SHA256SUMS`, and the SPDX
-manifest. Verify each subject while pinning the repository, signer workflow,
-workflow commit, source ref, source commit, and hosted-runner requirement:
-
-```bash
-provenance_bundle="$verification_dir/release-provenance.intoto.jsonl"
-
-for artifact in \
-  "$verification_dir"/*.nupkg \
-  "$verification_dir"/*.snupkg \
-  "$verification_dir/SHA256SUMS" \
-  "$verification_dir/manifest.spdx.json"; do
-  gh attestation verify "$artifact" \
-    --bundle "$provenance_bundle" \
-    --repo "$release_repo" \
-    --signer-workflow "$release_repo/.github/workflows/release-candidate.yml" \
-    --signer-digest "$expected_commit" \
-    --source-ref "$expected_source_ref" \
-    --source-digest "$expected_commit" \
-    --deny-self-hosted-runners
+```sh
+mkdir nuget
+for id in Doka.EntityFrameworkCore.SafeMigrations Doka.EntityFrameworkCore.SafeMigrations.MySql \
+  Doka.EntityFrameworkCore.SafeMigrations.PostgreSql Doka.EntityFrameworkCore.SafeMigrations.Sqlite \
+  Doka.EntityFrameworkCore.SafeMigrations.SqlServer; do
+  curl --fail --location --output "nuget/$id.$VERSION.nupkg" \
+    "https://www.nuget.org/api/v2/package/$id/$VERSION"
+  dotnet nuget verify --all "nuget/$id.$VERSION.nupkg"
+  unzip -p "nuget/$id.$VERSION.nupkg" "$id.nuspec" | grep '<repository'
 done
 ```
 
-`--repo` alone is insufficient because it would accept another authorized
-workflow in the same repository. The additional signer and source constraints
-bind the bundle to the reviewed release workflow and signed commit. The bundle
-is portable, but an independently protected trusted root is still required for
-fully offline verification; obtain it separately with
-`gh attestation trusted-root` and provide it through `--custom-trusted-root`.
+Expected: `Successfully verified package` for each package, and a repository
+element with `url="https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations"` and
+the commit of the tag as `commit`.
 
-The repository validator intentionally accepts only
-`application/vnd.dev.sigstore.bundle.v0.3+json`, the exact media type emitted
-by the pinned `actions/attest` producer. The Sigstore bundle schema also
-requires clients to understand older parameterized media types. This release
-gate is deliberately narrower: a producer-format change fails closed and
-requires an explicit review instead of silently broadening accepted evidence.
+Run the signature check against the copies from nuget.org, not against the
+packages of the GitHub release: those are the candidate bytes that were
+attested before publication, and nuget.org adds its repository signature to
+its own copy. A missing or untrusted signing or timestamp chain is a failure
+to investigate, not a reason to turn the check off. Every package has its own
+signature; a verified core package does not stand for an adapter package.
 
-For each package's separately published SBOM attestation, repeat the online
-verification without `--bundle` and select the SPDX predicate while retaining
-every signer and source constraint:
+## Verify the GitHub release
 
-```bash
-for artifact in "$verification_dir"/*.nupkg "$verification_dir"/*.snupkg; do
-  gh attestation verify "$artifact" \
-    --repo "$release_repo" \
-    --signer-workflow "$release_repo/.github/workflows/release-candidate.yml" \
-    --signer-digest "$expected_commit" \
-    --source-ref "$expected_source_ref" \
-    --source-digest "$expected_commit" \
-    --predicate-type https://spdx.dev/Document/v2.2 \
-    --deny-self-hosted-runners
-done
+```sh
+gh release verify "v$VERSION" --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations
+gh release view "v$VERSION" --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --json isImmutable --jq .isImmutable
+for asset in release/*; do gh release verify-asset "v$VERSION" "$asset" --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations; done
 ```
 
-## Verify NuGet repository signatures and content
+Expected: `Release v$VERSION verified!`, `true`, and a verified line for
+each asset.
 
-Use Linux or Windows because NuGet signed-package verification is not supported
-on macOS. Download and verify each public primary package with:
+## Accept the release only when
 
-```bash
-dotnet nuget verify /absolute/path/to/public-package.nupkg --all
-```
-
-From reviewed repository source, the same bounded comparison used by the
-publication job is:
-
-```bash
-package_version='YOUR_APPROVED_VERSION_WITHOUT_V'
-bash eng/readback-nuget.sh \
-  --package-dir "$verification_dir" \
-  --version "$package_version" \
-  --timeout-seconds 3600
-```
-
-It requires valid NuGet repository signatures and compares every public
-package entry with the qualified Release asset after excluding only
-`.signature.p7s`. NuGet.org separately validates and indexes the submitted
-`.snupkg` files; confirm the public symbol status for all five package IDs.
-
-Stop on an unknown signer, source mismatch, missing or unexpected asset,
-invalid attestation, invalid NuGet signature, content difference, or failed
-symbol validation. Do not weaken a verification option to make a release pass.
+- the tag carries a good signature of a key in `.github/allowed_signers` of
+  its commit ([source identity](#verify-the-source-identity));
+- every asset was downloaded from the release
+  ([download](#download-the-release-assets));
+- every package, symbol package and the manifest has provenance from the
+  release workflow at the commit of the tag, and every package an SBOM
+  ([build provenance](#verify-build-provenance));
+- the packages on nuget.org carry a valid repository signature and name the
+  repository and commit of the tag ([NuGet packages](#verify-the-nuget-packages));
+- the release is immutable and holds exactly the verified assets
+  ([GitHub release](#verify-the-github-release)).
 
 ## Primary sources
 
-- [GitHub release asset verification](https://cli.github.com/manual/gh_release_verify-asset), retrieved 2026-08-26.
-- [GitHub immutable Release verification](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/verify-release-integrity), retrieved 2026-08-26.
-- [GitHub immutable Releases](https://docs.github.com/en/enterprise-cloud@latest/code-security/concepts/supply-chain-security/immutable-releases), retrieved 2026-08-29.
-- [GitHub attestation verification](https://cli.github.com/manual/gh_attestation_verify), retrieved 2026-08-26.
-- [GitHub offline attestation verification](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/verify-attestations-offline), retrieved 2026-08-29.
-- [`actions/attest` bundle output](https://github.com/actions/attest#outputs), retrieved 2026-08-29.
-- [Sigstore bundle media-type contract](https://github.com/sigstore/protobuf-specs/blob/main/protos/sigstore_bundle.proto), retrieved 2026-08-30.
-- [OpenSSF Signed-Releases check](https://github.com/ossf/scorecard/blob/main/docs/checks.md#signed-releases), retrieved 2026-08-29.
-- [`dotnet nuget verify`](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-nuget-verify), retrieved 2026-08-26.
-- [NuGet signed-package verification](https://learn.microsoft.com/en-us/dotnet/core/tools/nuget-signed-package-verification), retrieved 2026-08-26.
-- [NuGet symbol package validation](https://learn.microsoft.com/en-us/nuget/create-packages/symbol-packages-snupkg), retrieved 2026-08-26.
+- [GitHub CLI: gh attestation verify](https://cli.github.com/manual/gh_attestation_verify)
+- [GitHub CLI: gh release verify](https://cli.github.com/manual/gh_release_verify)
+- [NuGet: dotnet nuget verify](https://learn.microsoft.com/dotnet/core/tools/dotnet-nuget-verify)
+- [SLSA 1.2: Verifying artifacts](https://slsa.dev/spec/v1.2/verifying-artifacts)

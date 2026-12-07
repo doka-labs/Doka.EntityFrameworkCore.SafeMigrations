@@ -38,9 +38,11 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
                 Assert.IsType<SafeMigrationSqlIdentifierExpression>(predicate.Left)
                     .Parts));
 
-        Assert.Equal(0,
-            Assert.IsType<int>(Assert.IsType<SafeMigrationSqlLiteralExpression>(predicate.Right)
-                .Value));
+        Assert.Equal(
+            0,
+            Assert.IsType<int>(
+                Assert.IsType<SafeMigrationSqlLiteralExpression>(predicate.Right)
+                    .Value));
 
         var foreignKey = Assert.Single(constraints.ForeignKeys);
         Assert.Equal("FK_constraint_contract_rows_constraint_contract_rows_ParentId", foreignKey.Name);
@@ -92,11 +94,13 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         // Assert
         Assert.NotNull(constraints);
         Assert.Equal("PK_constraint_contract_rows", constraints.PrimaryKey?.Name);
-        Assert.Equal("AK_constraint_contract_rows_TenantId_Code",
+        Assert.Equal(
+            "AK_constraint_contract_rows_TenantId_Code",
             Assert.Single(constraints.UniqueConstraints)
                 .Name);
 
-        Assert.Equal("CK_constraint_contract_rows_TenantId",
+        Assert.Equal(
+            "CK_constraint_contract_rows_TenantId",
             Assert.Single(constraints.CheckConstraints)
                 .Name);
 
@@ -115,6 +119,9 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
 
         // Act
         var exception = Record.Exception(() => SafeMigrationExpectedTableConstraints.FromModel(
+
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
             context.Model,
             "constraint_contract_rows",
             schema: null));

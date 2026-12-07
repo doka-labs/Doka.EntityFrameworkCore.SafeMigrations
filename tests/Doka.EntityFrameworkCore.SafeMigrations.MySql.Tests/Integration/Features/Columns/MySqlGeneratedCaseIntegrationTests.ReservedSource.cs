@@ -157,12 +157,14 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
                 CancellationToken.None);
 
         // Assert
-        Assert.Equal(1064,
+        Assert.Equal(
+            1064,
             Assert.IsType<MySqlException>(nativeFailure)
                 .Number);
 
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -312,7 +314,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         // Assert
         Assert.Null(nativeFailure);
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal("classified_missing",
+        Assert.Equal(
+            "classified_missing",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
     }

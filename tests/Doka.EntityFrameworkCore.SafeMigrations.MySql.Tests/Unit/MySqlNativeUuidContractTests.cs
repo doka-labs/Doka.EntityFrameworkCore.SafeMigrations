@@ -71,7 +71,7 @@ public sealed class MySqlNativeUuidContractTests : IDisposable
         var definition = SafeMigrationExpectedDefinitionFactory.From(operation);
 
         // Act
-        var exception = Record.Exception(() => operation.GetMySqlMigrationMetadata());
+        var exception = Record.Exception(operation.GetMySqlMigrationMetadata);
         var supported = MySqlSafeMigrationColumnMetadata.TryCreate(definition, out _);
 
         // Assert
@@ -143,14 +143,15 @@ public sealed class MySqlNativeUuidContractTests : IDisposable
                 .Select(static command => command.CommandText));
 
         // Assert
-        Assert.Equal(DokaMySqlGuidFormat.Uuid,
+        Assert.Equal(
+            DokaMySqlGuidFormat.Uuid,
             original.GetMySqlMigrationMetadata()
                 .GuidFormat);
 
         Assert.Contains(inferredColumn, nativeSql, StringComparison.Ordinal);
         Assert.Contains(Convert.ToHexString(Encoding.UTF8.GetBytes(inferredColumn)), safeSql, StringComparison.Ordinal);
         Assert.DoesNotContain(
-            Convert.ToHexString(Encoding.UTF8.GetBytes("`native_id` uuid")),
+            Convert.ToHexString("`native_id` uuid"u8),
             safeSql,
             StringComparison.Ordinal);
     }
@@ -208,17 +209,20 @@ public sealed class MySqlNativeUuidContractTests : IDisposable
 
         // Assert
         Assert.Equal("binary(16)", implicitProperty.GetColumnType());
-        Assert.Equal(DokaMySqlGuidFormat.Binary16,
+        Assert.Equal(
+            DokaMySqlGuidFormat.Binary16,
             implicitProperty.FindAnnotation("Doka:MySql:GuidFormat")
                 ?.Value);
 
         Assert.Equal("binary(16)", binaryProperty.GetColumnType());
-        Assert.Equal(DokaMySqlGuidFormat.Binary16,
+        Assert.Equal(
+            DokaMySqlGuidFormat.Binary16,
             binaryProperty.FindAnnotation("Doka:MySql:GuidFormat")
                 ?.Value);
 
         Assert.Equal("char(36)", characterProperty.GetColumnType());
-        Assert.Equal(DokaMySqlGuidFormat.Char36,
+        Assert.Equal(
+            DokaMySqlGuidFormat.Char36,
             characterProperty.FindAnnotation("Doka:MySql:GuidFormat")
                 ?.Value);
     }
@@ -238,17 +242,20 @@ public sealed class MySqlNativeUuidContractTests : IDisposable
 
         // Assert
         Assert.Equal("uuid", implicitProperty.GetColumnType());
-        Assert.Equal(DokaMySqlGuidFormat.Uuid,
+        Assert.Equal(
+            DokaMySqlGuidFormat.Uuid,
             implicitProperty.FindAnnotation("Doka:MySql:GuidFormat")
                 ?.Value);
 
         Assert.Equal("binary(16)", binaryProperty.GetColumnType());
-        Assert.Equal(DokaMySqlGuidFormat.Binary16,
+        Assert.Equal(
+            DokaMySqlGuidFormat.Binary16,
             binaryProperty.FindAnnotation("Doka:MySql:GuidFormat")
                 ?.Value);
 
         Assert.Equal("char(36)", characterProperty.GetColumnType());
-        Assert.Equal(DokaMySqlGuidFormat.Char36,
+        Assert.Equal(
+            DokaMySqlGuidFormat.Char36,
             characterProperty.FindAnnotation("Doka:MySql:GuidFormat")
                 ?.Value);
     }

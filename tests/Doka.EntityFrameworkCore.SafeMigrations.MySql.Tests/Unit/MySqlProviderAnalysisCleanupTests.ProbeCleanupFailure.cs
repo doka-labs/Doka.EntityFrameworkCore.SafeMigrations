@@ -39,6 +39,9 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
             DisposalFailure = secondary,
             CommandAfterReaderFailure = tertiary,
             BeforeWork = canceled
+
+                // WHY: BeforeWork runs only inside the awaited analysis below, before the token source is disposed.
+                // ReSharper disable once AccessToDisposedClosure
                 ? _ => cancellation.Cancel()
                 : null,
         };
@@ -46,12 +49,14 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         await using var commands = CreateInventoryCleanupCommands();
         await using var connection = new EnvironmentCleanupFailureConnection
         {
+            // WHY: The connection is disposed before this command source, so its factory cannot outlive it.
+            // ReSharper disable once AccessToDisposedClosure
             CommandFactory = () => new ProbeCleanupFailureCommand(commands.CreateCommand(), state),
         };
 
         if (initiallyOpen)
         {
-            connection.Open();
+            await connection.OpenAsync(TestContext.Current.CancellationToken);
         }
 
         await using var context = CreateContext(connection);
@@ -90,7 +95,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         if (canceled)
         {
             Assert.True(cancellation.IsCancellationRequested);
-            Assert.Equal(cancellation.Token,
+            Assert.Equal(
+                cancellation.Token,
                 Assert.IsType<OperationCanceledException>(failure)
                     .CancellationToken);
         }
@@ -123,12 +129,14 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         await using var commands = CreateInventoryCleanupCommands();
         await using var connection = new EnvironmentCleanupFailureConnection
         {
+            // WHY: The connection is disposed before this command source, so its factory cannot outlive it.
+            // ReSharper disable once AccessToDisposedClosure
             CommandFactory = () => new ProbeCleanupFailureCommand(commands.CreateCommand(), state),
         };
 
         if (initiallyOpen)
         {
-            connection.Open();
+            await connection.OpenAsync(TestContext.Current.CancellationToken);
         }
 
         await using var context = CreateContext(connection);
@@ -183,6 +191,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         await using var commands = CreateInventoryCleanupCommands();
         await using var connection = new EnvironmentCleanupFailureConnection
         {
+            // WHY: The connection is disposed before this command source, so its factory cannot outlive it.
+            // ReSharper disable once AccessToDisposedClosure
             CommandFactory = () => new ProbeCleanupFailureCommand(commands.CreateCommand(), state),
         };
 
@@ -194,8 +204,13 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         Exception? failure;
 
         // Act
-        var attempt = Record.ExceptionAsync(() =>
-            analyzer.FindUnexpectedObjectsAsync(context, [], CancellationToken.None));
+        var attempt = Record
+            .ExceptionAsync(() =>
+
+                // WHY: The finally block below awaits this attempt before the context is disposed.
+                // ReSharper disable once AccessToDisposedClosure
+                analyzer.FindUnexpectedObjectsAsync(context, [], CancellationToken.None))
+            .AsTask();
 
         try
         {
@@ -278,8 +293,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         /// <summary>Gets the actual token forwarded to the selected native operation.</summary>
         internal CancellationToken WorkToken { get; private set; }
 
-        /// <summary>Gets or sets the number of completed selected native disposal attempts.</summary>
-        internal int TargetDisposals { get; set; }
+        /// <summary>Gets the number of completed selected native disposal attempts.</summary>
+        internal int TargetDisposals { get; private set; }
 
         /// <summary>Gets observed actual reader/command completion order, including failing native attempts.</summary>
         internal List<string> CompletedStages { get; } = [];

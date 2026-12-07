@@ -133,7 +133,8 @@ public sealed class MySqlLiveBenchmarkWorkloadTests
         var failure = Record.Exception(() => MySqlLiveBenchmarkWorkload.BuildLegacyRuntimeTable(state, ordinal));
 
         // Assert
-        Assert.Equal("initialState",
+        Assert.Equal(
+            "initialState",
             Assert.IsType<ArgumentException>(failure)
                 .ParamName);
     }
@@ -338,7 +339,8 @@ public sealed class MySqlLiveBenchmarkWorkloadTests
         var safe = MySqlLiveBenchmarkWorkload.ProtectFailure(original);
 
         // Assert
-        Assert.Equal(cancellation.Token,
+        Assert.Equal(
+            cancellation.Token,
             Assert.IsType<OperationCanceledException>(safe)
                 .CancellationToken);
 

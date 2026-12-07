@@ -232,8 +232,9 @@ public sealed class SafeMigrationRunnerDiagnosticsTests
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Null(Assert.Single(report.Assessments)
-            .MigrationId);
+        Assert.Null(
+            Assert.Single(report.Assessments)
+                .MigrationId);
 
         Assert.Equal("202610140099_Target", report.TargetMigrationId);
     }
@@ -374,11 +375,12 @@ public sealed class SafeMigrationRunnerDiagnosticsTests
         Assert.Equal("provider_owned_not_analyzed", assessment.Code);
         Assert.Equal("provider_owned_not_analyzed", assessment.Explanation.ReasonCode);
         Assert.Contains("owner=<unavailable>", text, StringComparison.Ordinal);
-        Assert.False(document
-            .RootElement
-            .GetProperty("assessments")[0]
-            .GetProperty("identityKnown")
-            .GetBoolean());
+        Assert.False(
+            document
+                .RootElement
+                .GetProperty("assessments")[0]
+                .GetProperty("identityKnown")
+                .GetBoolean());
     }
 
     /// <summary>Builds an expected structural column without data payloads.</summary>

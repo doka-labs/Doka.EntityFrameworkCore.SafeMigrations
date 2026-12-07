@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup Label="Engineering">
     <AssemblyName>Doka.EntityFrameworkCore.SafeMigrations.MySql.SplitTarget</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.SafeMigrations.MySql.SplitTarget</RootNamespace>
@@ -21,4 +22,5 @@
         Condition="'$(SafeMigrationsSplitBuildAssets)' == 'Disabled'">build;buildTransitive</ExcludeAssets>
     </PackageReference>
   </ItemGroup>
+
 </Project>

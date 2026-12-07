@@ -802,7 +802,7 @@ retains the command-local unqualified path fence and certified command-free
 controls rather than treating every operation as an identity mutation.
 An unrelated named PK drop also cannot supersede the real key through a generic
 singleton identity; name independence requires the provider's explicit contract.
-The [postflight runbook](runbooks/deployment-and-recovery.md#postflight) owns
+The [postflight runbook](guides/deploying-migrations.md#postflight) owns
 these checks. Reports are immutable and can be streamed through a caller-owned
 `Utf8JsonWriter` without reflection or an intermediate DTO graph.
 
@@ -1410,7 +1410,7 @@ Numeric results cannot fail qualification;
 invalid configuration, generated-build/execution errors, missing/failed selected
 cases and missing/invalid evidence still fail. Full measurement runs and old
 thread-local reports have different methodologies; see
-[performance and memory](support-and-qualification.md#performance-and-memory).
+[performance and memory](../benchmarks/README.md).
 
 Provider integration tests verify the clean/noisy pooled-runner contract once
 per state against 100 expected tables and 1,000 foreign tables with columns and

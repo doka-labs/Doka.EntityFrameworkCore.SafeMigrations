@@ -179,7 +179,6 @@ internal sealed class CatalogProbeTestConnection : DbConnection
     private sealed class ProbeTransaction : DbTransaction
     {
         private readonly CatalogProbeTestConnection _connection;
-        private readonly IsolationLevel _isolationLevel;
         private bool _disposed;
 
         /// <summary>Initializes the transaction probe with its owner and authored isolation level.</summary>
@@ -191,11 +190,11 @@ internal sealed class CatalogProbeTestConnection : DbConnection
         )
         {
             _connection = connection;
-            _isolationLevel = isolationLevel;
+            IsolationLevel = isolationLevel;
         }
 
         /// <inheritdoc />
-        public override IsolationLevel IsolationLevel => _isolationLevel;
+        public override IsolationLevel IsolationLevel { get; }
 
         /// <inheritdoc />
         protected override DbConnection DbConnection => _connection;
@@ -278,7 +277,7 @@ internal sealed class CatalogProbeTestConnection : DbConnection
         public override int ExecuteNonQuery() => throw new NotSupportedException();
 
         /// <inheritdoc />
-        public override object? ExecuteScalar() => throw new NotSupportedException();
+        public override object ExecuteScalar() => throw new NotSupportedException();
 
         /// <inheritdoc />
         protected override DbDataReader ExecuteDbDataReader(
@@ -399,7 +398,7 @@ internal sealed class CatalogProbeTestConnection : DbConnection
         ) => throw new NotSupportedException();
 
         /// <inheritdoc />
-        public override object? ExecuteScalar() => throw new NotSupportedException();
+        public override object ExecuteScalar() => throw new NotSupportedException();
 
         /// <inheritdoc />
         public override Task<object?> ExecuteScalarAsync(

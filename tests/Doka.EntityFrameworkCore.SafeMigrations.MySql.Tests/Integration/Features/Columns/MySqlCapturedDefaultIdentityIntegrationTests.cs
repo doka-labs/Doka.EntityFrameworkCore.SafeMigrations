@@ -26,7 +26,8 @@ public sealed class MySqlCapturedDefaultIdentityIntegrationTests : MySqlSafeMigr
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             "CREATE TABLE `captured_defaults` (`id` int PRIMARY KEY);",
             CancellationToken.None);
 
@@ -36,7 +37,9 @@ public sealed class MySqlCapturedDefaultIdentityIntegrationTests : MySqlSafeMigr
             : "ABS(1)";
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddColumnIfNotExistsFromModel(operation => operation.AddColumn<int>(name: "value",
+        builder.AddColumnIfNotExistsFromModel(
+            operation => operation.AddColumn<int>(
+                name: "value",
                 table: "captured_defaults",
                 type: "int",
                 nullable: false,
@@ -45,7 +48,8 @@ public sealed class MySqlCapturedDefaultIdentityIntegrationTests : MySqlSafeMigr
 
         // Act
         var runner = context.GetService<ISafeMigrationRunner>();
-        var report = await runner.AnalyzeAsync(context,
+        var report = await runner.AnalyzeAsync(
+            context,
             builder.Operations,
             new SafeMigrationRunOptions("captured-default-roles"),
             CancellationToken.None);
@@ -56,11 +60,13 @@ public sealed class MySqlCapturedDefaultIdentityIntegrationTests : MySqlSafeMigr
             {
                 var commands = context
                     .GetService<IMigrationsSqlGenerator>()
-                    .Generate(builder.Operations,
+                    .Generate(
+                        builder.Operations,
                         context.Model,
                         MigrationsSqlGenerationOptions.Script);
 
-                await ExecuteMigrationScriptAsync(connectionString,
+                await ExecuteMigrationScriptAsync(
+                    connectionString,
                     string.Join(Environment.NewLine, commands.Select(static command => command.CommandText)),
                     CancellationToken.None);
             }
@@ -69,14 +75,16 @@ public sealed class MySqlCapturedDefaultIdentityIntegrationTests : MySqlSafeMigr
                 await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
             }
 
-            await ExecuteSqlAsync(connectionString,
+            await ExecuteSqlAsync(
+                connectionString,
                 "INSERT INTO `captured_defaults` (`id`) VALUES (42);",
                 CancellationToken.None);
 
             await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
         });
 
-        var columns = await ScalarIntAsync(connectionString,
+        var columns = await ScalarIntAsync(
+            connectionString,
             """
             SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
             WHERE TABLE_SCHEMA=DATABASE()
@@ -87,17 +95,20 @@ public sealed class MySqlCapturedDefaultIdentityIntegrationTests : MySqlSafeMigr
 
         var values = quoted
             ? 0
-            : await ScalarIntAsync(connectionString,
+            : await ScalarIntAsync(
+                connectionString,
                 "SELECT COUNT(*) FROM `captured_defaults` WHERE `id`=42 AND `value`=1;",
                 CancellationToken.None);
 
         // Assert
-        Assert.Equal(quoted
+        Assert.Equal(
+            quoted
                 ? SafeMigrationReportStatus.Blocked
                 : SafeMigrationReportStatus.Ready,
             report.Status);
 
-        Assert.Equal(quoted
+        Assert.Equal(
+            quoted
                 ? SafeMigrationObservedState.Unsupported
                 : SafeMigrationObservedState.Missing,
             Assert.Single(report.Assessments)

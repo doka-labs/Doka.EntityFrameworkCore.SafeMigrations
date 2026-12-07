@@ -108,10 +108,12 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
         Assert.False(providerAssessment.RequiresLiveDataProof);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(replay.Assessments)
                 .ObservedState);
 
@@ -230,10 +232,12 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
         Assert.Equal(SafeMigrationOperationalImpact.TableRewritePossible, assessment.OperationalImpact);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -320,11 +324,13 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.True(Assert.Single(providerAnalysis)
-            .RequiresLiveDataProof);
+        Assert.True(
+            Assert.Single(providerAnalysis)
+                .RequiresLiveDataProof);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(preflight.Assessments)
                 .Action);
 
@@ -1187,13 +1193,24 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
         using var cancellation = new CancellationTokenSource();
 
         // Act
-        var analysis = Record.ExceptionAsync(() => context
-            .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(
-                context,
-                builder.Operations,
-                new SafeMigrationRunOptions("varchar-narrowing-cancellation"),
-                cancellation.Token));
+        var analysis = Record
+
+            // WHY: CancelWhenDispatchedAsync drains this operation before its context and token source are disposed.
+            // ReSharper disable once AccessToDisposedClosure
+            .ExceptionAsync(() => context
+                .GetService<ISafeMigrationRunner>()
+                .AnalyzeAsync(
+
+                    // WHY: CancelWhenDispatchedAsync drains this operation before context and token source disposal.
+                    // ReSharper disable once AccessToDisposedClosure
+                    context,
+                    builder.Operations,
+                    new SafeMigrationRunOptions("varchar-narrowing-cancellation"),
+
+                    // WHY: CancelWhenDispatchedAsync drains this operation before context and token source disposal.
+                    // ReSharper disable once AccessToDisposedClosure
+                    cancellation.Token))
+            .AsTask();
 
         var exception = await MySqlNativeCancellationCheckpoint.CancelWhenDispatchedAsync(
             connectionString,
@@ -1838,7 +1855,8 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(blocked.Assessments)
                 .ObservedState);
 

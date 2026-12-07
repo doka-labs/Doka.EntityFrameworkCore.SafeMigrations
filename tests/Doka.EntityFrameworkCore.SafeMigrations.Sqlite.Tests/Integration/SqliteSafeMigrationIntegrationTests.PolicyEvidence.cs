@@ -68,7 +68,8 @@ public sealed class SqliteSafeMigrationPolicyEvidenceIntegrationTests : SqliteSa
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.Equal("TEXT",
+        Assert.Equal(
+            "TEXT",
             snapshot
                 .Tables["projection_column"]
                 .Columns["Value"].StoreType);

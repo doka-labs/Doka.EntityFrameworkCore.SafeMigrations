@@ -45,7 +45,14 @@ public sealed class SqlServerCatalogParameterBindingTests
         "decimal-scale20" => 123456789.12345678901234567890m,
         "decimal-scale28" => 1.0000000000000000000000000000m,
         "datetime" => new DateTime(2026, 1, 2, 3, 4, 5).AddTicks(1234567),
-        "datetimeoffset" => new DateTimeOffset(2026, 1, 2, 3, 4, 5, TimeSpan.FromHours(5.5)).AddTicks(1234567),
+        "datetimeoffset" => new DateTimeOffset(
+            2026,
+            1,
+            2,
+            3,
+            4,
+            5,
+            TimeSpan.FromHours(5.5)).AddTicks(1234567),
         "time" => new TimeSpan(123456789),
         "guid" => new Guid("13572468-2468-1357-2468-135724681357"),
         "date" => new DateOnly(2026, 1, 2),
@@ -459,13 +466,11 @@ public sealed class SqlServerCatalogParameterBindingTests
         var parameters = Assert.Single(connection.RecordedParameters);
         Assert.Contains(
             parameters,
-            parameter => parameter.ParameterName == "@doka_source0_0"
-                && Equals(parameter.Value, 1));
+            parameter => parameter is { ParameterName: "@doka_source0_0", Value: 1 });
 
         Assert.Contains(
             parameters,
-            parameter => parameter.ParameterName == "@doka_source1_0"
-                && Equals(parameter.Value, 2));
+            parameter => parameter is { ParameterName: "@doka_source1_0", Value: 2 });
 
         Assert.Equal(93, Assert.Single(connection.ObservedTimeouts));
     }
@@ -550,6 +555,7 @@ public sealed class SqlServerCatalogParameterBindingTests
             columns,
             Enumerable
                 .Repeat("int", columns.Length)
+
                 // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
                 // ReSharper disable once UseCollectionExpression
                 .ToArray(),
@@ -809,7 +815,8 @@ public sealed class SqlServerCatalogParameterBindingTests
         var plan = catalog.Build((SafeMigrationOperation)builder.Operations[0]);
 
         // Assert
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             Assert.Single(bindings.Values)
                 .Value);
 

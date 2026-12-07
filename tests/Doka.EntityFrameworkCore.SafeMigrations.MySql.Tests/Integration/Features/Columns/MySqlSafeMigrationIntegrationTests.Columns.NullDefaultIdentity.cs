@@ -95,7 +95,8 @@ public sealed class MySqlColumnsNullDefaultIdentityIntegrationTests : MySqlSafeM
                 catalog);
         }
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(after)
                 .ObservedState);
 
@@ -183,7 +184,8 @@ public sealed class MySqlColumnsNullDefaultIdentityIntegrationTests : MySqlSafeM
         Assert.Equal(SafeMigrationObservedState.Different, analysis.ObservedState);
         Assert.Equal(SafeMigrationRepairCapability.None, analysis.RepairCapability);
         Assert.False(analysis.RequiresLiveDataProof);
-        Assert.Contains("doka_sm_different",
+        Assert.Contains(
+            "doka_sm_different",
             AssertOwnedGuardFailure(failure)
                 .Message,
             StringComparison.Ordinal);
@@ -318,7 +320,8 @@ public sealed class MySqlColumnsNullDefaultIdentityIntegrationTests : MySqlSafeM
         {
             // WHY: MariaDB rejects this required-column expression at CREATE;
             // only MySQL can expose it to the catalog identity matcher.
-            Assert.Equal(1067,
+            Assert.Equal(
+                1067,
                 Assert.IsType<MySqlException>(creationFailure)
                     .Number);
 
@@ -328,7 +331,8 @@ public sealed class MySqlColumnsNullDefaultIdentityIntegrationTests : MySqlSafeM
         else
         {
             Assert.Null(creationFailure);
-            Assert.Equal(SafeMigrationObservedState.Different,
+            Assert.Equal(
+                SafeMigrationObservedState.Different,
                 Assert.Single(results)
                     .ObservedState);
 
@@ -357,7 +361,7 @@ public sealed class MySqlColumnsNullDefaultIdentityIntegrationTests : MySqlSafeM
         var defaultValue = SafeMigrationDefaultValue.Literal(null);
 
         // Act
-        var action = () => new ExpectedColumnDefinition(
+        ExpectedColumnDefinition CreateColumn() => new(
             "value",
             typeof(string),
             false,
@@ -365,7 +369,7 @@ public sealed class MySqlColumnsNullDefaultIdentityIntegrationTests : MySqlSafeM
             defaultValue: defaultValue);
 
         // Assert
-        var failure = Assert.Throws<ArgumentException>(action);
+        var failure = Assert.Throws<ArgumentException>(CreateColumn);
         Assert.Equal("defaultValue", failure.ParamName);
     }
 

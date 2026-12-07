@@ -493,7 +493,8 @@ public sealed class SqlServerRuntimeDiagnosticTests
             SqlServerSafeMigrationsSqlGenerator.BuildGuardedSql(operation, plan, [], []));
 
         // Assert
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             sql.Split(expression)
                 .Length
             - 1);
@@ -692,6 +693,9 @@ public sealed class SqlServerRuntimeDiagnosticTests
     }
 
     /// <summary>Provides a direct scalar fixture without extra metadata or delayed binding.</summary>
-    internal static SqlServerSafeMigrationRuntimePlan Plan()
-        => new("N'matching'", "1", SafeMigrationRepairCapability.None, "0");
+    internal static SqlServerSafeMigrationRuntimePlan Plan() => new(
+        "N'matching'",
+        "1",
+        SafeMigrationRepairCapability.None,
+        "0");
 }

@@ -33,7 +33,8 @@ public sealed class SqliteTableRetirementContractTests
     {
         // Arrange
         var foreignKey = new SafeMigrationOperation(
-            new DropForeignKeyIntent("fk_owner_principal",
+            new DropForeignKeyIntent(
+                "fk_owner_principal",
                 "owner",
                 variant == "qualified-fk"
                     ? "attached"
@@ -48,7 +49,8 @@ public sealed class SqliteTableRetirementContractTests
         };
 
         var drop = new SafeMigrationOperation(
-            new DropTableIntent(droppedOwner,
+            new DropTableIntent(
+                droppedOwner,
                 variant == "qualified-drop"
                     ? "attached"
                     : null),
@@ -80,7 +82,8 @@ public sealed class SqliteTableRetirementContractTests
                 operations.Insert(1, new SqlOperation { Sql = "SELECT 1;" });
                 break;
             case "insert":
-                operations.Insert(1,
+                operations.Insert(
+                    1,
                     new InsertDataOperation
                     {
                         Table = "unrelated",
@@ -90,7 +93,8 @@ public sealed class SqliteTableRetirementContractTests
 
                 break;
             case "rename-source":
-                operations.Insert(1,
+                operations.Insert(
+                    1,
                     new RenameTableOperation
                     {
                         Name = "owner",
@@ -99,7 +103,8 @@ public sealed class SqliteTableRetirementContractTests
 
                 break;
             case "rename-target":
-                operations.Insert(1,
+                operations.Insert(
+                    1,
                     new RenameTableOperation
                     {
                         Name = "unrelated",
@@ -114,7 +119,8 @@ public sealed class SqliteTableRetirementContractTests
                 operations.Add(new CreateTableOperation { Name = "owner" });
                 break;
             case "owner-column":
-                operations.Insert(1,
+                operations.Insert(
+                    1,
                     new DropColumnOperation
                     {
                         Table = "owner",
@@ -123,7 +129,8 @@ public sealed class SqliteTableRetirementContractTests
 
                 break;
             case "independent-column":
-                operations.Insert(1,
+                operations.Insert(
+                    1,
                     new AddColumnOperation
                     {
                         Table = "other",
@@ -217,14 +224,16 @@ public sealed class SqliteTableRetirementContractTests
             new SafeMigrationOperation(new DropTableIntent("parent"), SafeMigrationPolicy.ThrowIfDifferent),
         ];
 
-        var tables = new CountingTables(new Dictionary<string, SqliteTableSnapshot>(SqliteIdentifierComparer.Instance)
-        {
-            ["parent"] = NativeTable("parent", "child"),
-            ["child"] = NativeTable("child", "parent"),
-        });
+        var tables = new CountingTables(
+            new Dictionary<string, SqliteTableSnapshot>(SqliteIdentifierComparer.Instance)
+            {
+                ["parent"] = NativeTable("parent", "child"),
+                ["child"] = NativeTable("child", "parent"),
+            });
 
         var firstSnapshot = new SqliteCatalogSnapshot("3.46.1", true, false, tables, []);
-        var changedSnapshot = new SqliteCatalogSnapshot("3.46.1",
+        var changedSnapshot = new SqliteCatalogSnapshot(
+            "3.46.1",
             true,
             false,
             tables,
@@ -258,24 +267,28 @@ public sealed class SqliteTableRetirementContractTests
     public void FailedNativeIndexCaptureDoesNotPoisonRetryEvidence()
     {
         // Arrange
-        var key = new SafeMigrationOperation(new DropForeignKeyIntent("fk_parent_child", "parent"),
+        var key = new SafeMigrationOperation(
+            new DropForeignKeyIntent("fk_parent_child", "parent"),
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        var contract = SqliteRebuildArtifactContract.FromModel(null,
-        [
-            key,
-            new SafeMigrationOperation(new DropTableIntent("child"), SafeMigrationPolicy.ThrowIfDifferent),
-            new SafeMigrationOperation(new DropTableIntent("parent"), SafeMigrationPolicy.ThrowIfDifferent),
-        ]);
+        var contract = SqliteRebuildArtifactContract.FromModel(
+            null,
+            [
+                key,
+                new SafeMigrationOperation(new DropTableIntent("child"), SafeMigrationPolicy.ThrowIfDifferent),
+                new SafeMigrationOperation(new DropTableIntent("parent"), SafeMigrationPolicy.ThrowIfDifferent),
+            ]);
 
-        var tables = new CountingTables(new Dictionary<string, SqliteTableSnapshot>(SqliteIdentifierComparer.Instance)
-        {
-            ["parent"] = NativeTable("parent", "child"),
-            ["child"] = NativeTable("child", "parent"),
-        });
+        var tables = new CountingTables(
+            new Dictionary<string, SqliteTableSnapshot>(SqliteIdentifierComparer.Instance)
+            {
+                ["parent"] = NativeTable("parent", "child"),
+                ["child"] = NativeTable("child", "parent"),
+            });
 
         var original = new SqliteCatalogSnapshot("3.46.1", true, false, tables, []);
-        var changed = new SqliteCatalogSnapshot("3.46.1",
+        var changed = new SqliteCatalogSnapshot(
+            "3.46.1",
             true,
             false,
             tables,
@@ -289,7 +302,8 @@ public sealed class SqliteTableRetirementContractTests
 
         // Assert
         Assert.Null(originalCode);
-        Assert.Equal("synthetic-catalog-read-failure",
+        Assert.Equal(
+            "synthetic-catalog-read-failure",
             Assert.IsType<InvalidOperationException>(failure)
                 .Message);
 
@@ -302,7 +316,8 @@ public sealed class SqliteTableRetirementContractTests
         SqliteRebuildArtifactContract contract,
         SqliteCatalogSnapshot snapshot,
         SafeMigrationOperation operation
-    ) => contract.GetUnsupportedRebuildFeature(snapshot,
+    ) => contract.GetUnsupportedRebuildFeature(
+        snapshot,
         ((DropForeignKeyIntent)operation.Intent).Table,
         static (_, _) => true,
         static (_, _) => true,
@@ -312,7 +327,8 @@ public sealed class SqliteTableRetirementContractTests
     private static SqliteTableSnapshot NativeTable(
         string owner,
         string principal
-    ) => new(owner,
+    ) => new(
+        owner,
         $"""
         CREATE TABLE {owner} (
             id INTEGER PRIMARY KEY,
@@ -321,7 +337,8 @@ public sealed class SqliteTableRetirementContractTests
         """,
         new Dictionary<string, SqliteColumnSnapshot>(SqliteIdentifierComparer.Instance)
         {
-            ["id"] = new(0,
+            ["id"] = new(
+                0,
                 "id",
                 "INTEGER",
                 false,
@@ -335,7 +352,8 @@ public sealed class SqliteTableRetirementContractTests
         },
         [],
         [
-            new SqliteForeignKeySnapshot(0,
+            new SqliteForeignKeySnapshot(
+                0,
                 $"fk_{owner}_{principal}",
                 principal,
                 ["principal_id"],

@@ -42,6 +42,8 @@ public sealed class SafeMigrationCatalogCleanupFailureTests
                 observedToken = callbackCancellationToken;
                 if (canceled)
                 {
+                    // WHY: The awaited batch completes this callback before the using scope of cancellation ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     cancellation.Cancel();
                 }
 
@@ -56,7 +58,8 @@ public sealed class SafeMigrationCatalogCleanupFailureTests
         Assert.Equal(1, connection.ReaderDisposals);
         if (canceled)
         {
-            Assert.Equal(cancellation.Token,
+            Assert.Equal(
+                cancellation.Token,
                 Assert.IsType<OperationCanceledException>(failure)
                     .CancellationToken);
         }

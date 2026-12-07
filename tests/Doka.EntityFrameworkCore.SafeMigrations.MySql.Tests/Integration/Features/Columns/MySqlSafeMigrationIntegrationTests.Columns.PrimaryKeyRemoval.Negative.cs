@@ -55,7 +55,8 @@ public sealed partial class MySqlColumnsPrimaryKeyRemovalNegativeIntegrationTest
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -228,7 +229,8 @@ public sealed partial class MySqlColumnsPrimaryKeyRemovalNegativeIntegrationTest
                 CancellationToken.None);
 
         preflight.ThrowIfBlocked();
-        await ExecuteOperationsAsync(context,
+        await ExecuteOperationsAsync(
+            context,
             operations
                 .Take(3)
 

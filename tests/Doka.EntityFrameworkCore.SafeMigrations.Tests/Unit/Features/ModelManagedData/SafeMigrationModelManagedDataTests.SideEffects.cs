@@ -28,7 +28,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
                 projection,
                 Operation(
                     new EnsureTableIntent(
-                        new ExpectedTableDefinition("other_roles",
+                        new ExpectedTableDefinition(
+                            "other_roles",
                             RoleTable()
                                 .Columns),
                         SafeMigrationTableMode.ConvergenceContainer)),

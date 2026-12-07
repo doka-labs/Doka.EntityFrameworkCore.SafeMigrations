@@ -335,7 +335,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             .Append(BuildRequiredColumnAddOwnerMatches("supporting_index.TABLE_SCHEMA", "DATABASE()"))
             .Append(" AND ")
             .Append(BuildRequiredColumnAddOwnerMatches("supporting_index.TABLE_NAME", renderedTable))
-            .Append(" "
+            .Append(
+                " "
                 + """
                 AND supporting_index.INDEX_TYPE = 'BTREE' GROUP BY supporting_index.INDEX_NAME,
                 CAST(supporting_index.INDEX_NAME AS BINARY) HAVING COUNT(*) >=

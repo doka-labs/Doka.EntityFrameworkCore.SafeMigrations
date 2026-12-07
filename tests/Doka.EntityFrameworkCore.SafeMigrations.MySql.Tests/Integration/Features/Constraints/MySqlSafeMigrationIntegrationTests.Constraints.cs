@@ -199,7 +199,8 @@ public sealed class MySqlConstraintsIntegrationTests : MySqlSafeMigrationIntegra
             });
 
         Assert.Equal(builder.Operations.Count, failures.Count);
-        Assert.All(failures,
+        Assert.All(
+            failures,
             exception =>
                 Assert.Contains("doka_sm_different", exception.Message, StringComparison.OrdinalIgnoreCase));
     }
@@ -291,7 +292,8 @@ public sealed class MySqlConstraintsIntegrationTests : MySqlSafeMigrationIntegra
             assessment => Assert.Equal(SafeMigrationObservedState.DataBlocked, assessment.ObservedState));
 
         Assert.Equal(builder.Operations.Count, failures.Count);
-        Assert.All(failures,
+        Assert.All(
+            failures,
             exception =>
                 Assert.Contains("doka_sm_data_blocked", exception.Message, StringComparison.OrdinalIgnoreCase));
 

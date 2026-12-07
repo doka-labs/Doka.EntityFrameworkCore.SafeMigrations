@@ -69,9 +69,10 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         var aliases = Enumerable
             .Range(0, primaryColumns.Count)
             .Select(static index => $"k{index}")
-            .Concat(Enumerable
-                .Range(0, uniqueColumns.Count)
-                .Select(static index => $"u{index}"))
+            .Concat(
+                Enumerable
+                    .Range(0, uniqueColumns.Count)
+                    .Select(static index => $"u{index}"))
             .Concat(filterColumns.Values)
 
             // WHY: Retain this explicit fluent snapshot instead of a collection-spread rewrite.
@@ -348,12 +349,14 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         }
 
         var declared = Delimited("r") + ", " + string.Join(", ", aliases.Select(Delimited));
-        var primary = string.Join(", ",
+        var primary = string.Join(
+            ", ",
             aliases
                 .Take(primaryColumns.Count)
                 .Select(Delimited));
 
-        var unique = string.Join(", ",
+        var unique = string.Join(
+            ", ",
             aliases
                 .Skip(primaryColumns.Count)
                 .Take(uniqueColumns.Count)

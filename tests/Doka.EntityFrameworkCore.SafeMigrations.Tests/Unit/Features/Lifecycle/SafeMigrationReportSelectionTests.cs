@@ -58,25 +58,29 @@ public sealed class SafeMigrationReportSelectionTests
 
         var deferredOrigin = deferred.GetProperty("deferredOrigin");
 
-        Assert.Equal("20260925000002_DataPreparation",
+        Assert.Equal(
+            "20260925000002_DataPreparation",
             deferredOrigin
                 .GetProperty("migrationId")
                 .GetString());
 
-        Assert.Equal(1,
+        Assert.Equal(
+            1,
             deferredOrigin
                 .GetProperty("operationOrdinal")
                 .GetInt32());
 
-        Assert.Equal(typeof(SqlOperation).FullName,
+        Assert.Equal(
+            typeof(SqlOperation).FullName,
             deferredOrigin
                 .GetProperty("operationType")
                 .GetString());
 
-        Assert.Empty(blockingOnly
-            .RootElement
-            .GetProperty("assessments")
-            .EnumerateArray());
+        Assert.Empty(
+            blockingOnly
+                .RootElement
+                .GetProperty("assessments")
+                .EnumerateArray());
 
         Assert.Null(blockedFailure);
     }
@@ -117,42 +121,50 @@ public sealed class SafeMigrationReportSelectionTests
         var root = document.RootElement;
         var sourceReport = root.GetProperty("sourceReport");
 
-        Assert.Equal(3,
+        Assert.Equal(
+            3,
             root
                 .GetProperty("schemaVersion")
                 .GetInt32());
 
-        Assert.Equal("safe_migration_report_view",
+        Assert.Equal(
+            "safe_migration_report_view",
             root
                 .GetProperty("documentKind")
                 .GetString());
 
-        Assert.Equal("complete",
+        Assert.Equal(
+            "complete",
             root
                 .GetProperty("selection")
                 .GetString());
 
-        Assert.Equal(report.SchemaVersion,
+        Assert.Equal(
+            report.SchemaVersion,
             sourceReport
                 .GetProperty("schemaVersion")
                 .GetInt32());
 
-        Assert.Equal(report.InstanceId,
+        Assert.Equal(
+            report.InstanceId,
             sourceReport
                 .GetProperty("instanceId")
                 .GetString());
 
-        Assert.Equal(report.TargetMigrationId,
+        Assert.Equal(
+            report.TargetMigrationId,
             sourceReport
                 .GetProperty("targetMigrationId")
                 .GetString());
 
-        Assert.Equal(report.ModelFingerprint,
+        Assert.Equal(
+            report.ModelFingerprint,
             sourceReport
                 .GetProperty("modelFingerprint")
                 .GetString());
 
-        Assert.Equal(report.ContractFingerprint,
+        Assert.Equal(
+            report.ContractFingerprint,
             sourceReport
                 .GetProperty("contractFingerprint")
                 .GetString());
@@ -164,7 +176,8 @@ public sealed class SafeMigrationReportSelectionTests
                 .GetProperty("serverVersion")
                 .GetString());
 
-        Assert.Equal(report.Assessments.Count,
+        Assert.Equal(
+            report.Assessments.Count,
             sourceReport
                 .GetProperty("totalAssessmentCount")
                 .GetInt32());
@@ -175,12 +188,14 @@ public sealed class SafeMigrationReportSelectionTests
                 .GetProperty("totalUnexpectedObjectCount")
                 .GetInt32());
 
-        Assert.Equal(3,
+        Assert.Equal(
+            3,
             root
                 .GetProperty("includedAssessmentCount")
                 .GetInt32());
 
-        Assert.Equal(2,
+        Assert.Equal(
+            2,
             root
                 .GetProperty("includedUnexpectedObjectCount")
                 .GetInt32());
@@ -194,7 +209,8 @@ public sealed class SafeMigrationReportSelectionTests
                     .GetProperty("ordinal")
                     .GetInt32()));
 
-        Assert.Equal(2,
+        Assert.Equal(
+            2,
             root
                 .GetProperty("unexpectedObjects")
                 .GetArrayLength());
@@ -202,7 +218,8 @@ public sealed class SafeMigrationReportSelectionTests
         Assert.Equal(bytes, stream.ToArray());
 
         Assert.False(canonicalDocument.RootElement.TryGetProperty("documentKind", out _));
-        Assert.Equal(report.SchemaVersion,
+        Assert.Equal(
+            report.SchemaVersion,
             canonicalDocument
                 .RootElement
                 .GetProperty("schemaVersion")
@@ -237,17 +254,20 @@ public sealed class SafeMigrationReportSelectionTests
         // Assert
         var root = document.RootElement;
 
-        Assert.Equal("non_matching",
+        Assert.Equal(
+            "non_matching",
             root
                 .GetProperty("selection")
                 .GetString());
 
-        Assert.Equal(4,
+        Assert.Equal(
+            4,
             root
                 .GetProperty("includedAssessmentCount")
                 .GetInt32());
 
-        Assert.Equal(2,
+        Assert.Equal(
+            2,
             root
                 .GetProperty("includedUnexpectedObjectCount")
                 .GetInt32());
@@ -296,17 +316,20 @@ public sealed class SafeMigrationReportSelectionTests
         // Assert
         var root = document.RootElement;
 
-        Assert.Equal("blocking_only",
+        Assert.Equal(
+            "blocking_only",
             root
                 .GetProperty("selection")
                 .GetString());
 
-        Assert.Equal(4,
+        Assert.Equal(
+            4,
             root
                 .GetProperty("includedAssessmentCount")
                 .GetInt32());
 
-        Assert.Equal(0,
+        Assert.Equal(
+            0,
             root
                 .GetProperty("includedUnexpectedObjectCount")
                 .GetInt32());
@@ -320,9 +343,10 @@ public sealed class SafeMigrationReportSelectionTests
                     .GetProperty("ordinal")
                     .GetInt32()));
 
-        Assert.Empty(root
-            .GetProperty("unexpectedObjects")
-            .EnumerateArray());
+        Assert.Empty(
+            root
+                .GetProperty("unexpectedObjects")
+                .EnumerateArray());
     }
 
     /// <summary>
@@ -393,14 +417,16 @@ public sealed class SafeMigrationReportSelectionTests
         // Assert
         var root = document.RootElement;
 
-        Assert.Equal(0,
+        Assert.Equal(
+            0,
             root
                 .GetProperty("includedAssessmentCount")
                 .GetInt32());
 
-        Assert.Empty(root
-            .GetProperty("assessments")
-            .EnumerateArray());
+        Assert.Empty(
+            root
+                .GetProperty("assessments")
+                .EnumerateArray());
 
         Assert.Contains((byte)'\n', stream.ToArray());
     }
@@ -462,13 +488,15 @@ public sealed class SafeMigrationReportSelectionTests
         // Assert
         var root = document.RootElement;
 
-        Assert.Equal(assessmentCount,
+        Assert.Equal(
+            assessmentCount,
             root
                 .GetProperty("sourceReport")
                 .GetProperty("totalAssessmentCount")
                 .GetInt32());
 
-        Assert.Equal(4,
+        Assert.Equal(
+            4,
             root
                 .GetProperty("includedAssessmentCount")
                 .GetInt32());
@@ -503,6 +531,9 @@ public sealed class SafeMigrationReportSelectionTests
             SafeMigrationReportJson.SerializeToUtf8Bytes(report, SafeMigrationReportSelection.BlockingOnly));
 
         var writeFailure = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of writer ends.
+            // ReSharper disable once AccessToDisposedClosure
             SafeMigrationReportJson.Write(writer, report, SafeMigrationReportSelection.BlockingOnly));
 
         // Assert
@@ -544,6 +575,9 @@ public sealed class SafeMigrationReportSelectionTests
             SafeMigrationReportJson.SerializeToUtf8Bytes(report, selection));
 
         var writeFailure = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of writer ends.
+            // ReSharper disable once AccessToDisposedClosure
             SafeMigrationReportJson.Write(writer, report, selection));
 
         // Assert
@@ -581,6 +615,9 @@ public sealed class SafeMigrationReportSelectionTests
         {
             0 => () => SafeMigrationReportJson.SerializeToUtf8Bytes(null!, SafeMigrationReportSelection.Complete),
             1 => () => SafeMigrationReportJson.Write(null!, report, SafeMigrationReportSelection.Complete),
+
+            // WHY: Record.Exception below runs the selected delegate before the using scope of writer ends.
+            // ReSharper disable once AccessToDisposedClosure
             2 => () => SafeMigrationReportJson.Write(writer, null!, SafeMigrationReportSelection.Complete),
             _ => throw new ArgumentOutOfRangeException(nameof(input)),
         };
@@ -589,7 +626,8 @@ public sealed class SafeMigrationReportSelectionTests
         var failure = Record.Exception(render);
 
         // Assert
-        Assert.Equal(expectedParameter,
+        Assert.Equal(
+            expectedParameter,
             Assert.IsType<ArgumentNullException>(failure)
                 .ParamName);
 

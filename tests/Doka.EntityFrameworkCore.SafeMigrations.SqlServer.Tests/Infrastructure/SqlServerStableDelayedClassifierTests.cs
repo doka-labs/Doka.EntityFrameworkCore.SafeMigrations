@@ -77,18 +77,17 @@ public sealed class SqlServerStableDelayedClassifierTests
     )
     {
         // Arrange
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+
+        connection.TransformResultSets = sets => corruption switch
         {
-            TransformResultSets = sets => corruption switch
-            {
-                "empty_then_two" => [[], [sets[0][0], sets[1][0]]],
-                "merged" => [[sets[0][0], sets[1][0]]],
-                "extra_set" => [.. sets, []],
-                "missing_set" => [sets[0]],
-                "duplicate" => [sets[0], sets[0]],
-                "reversed" => [sets[1], sets[0]],
-                _ => throw new ArgumentOutOfRangeException(nameof(corruption)),
-            },
+            "empty_then_two" => [[], [sets[0][0], sets[1][0]]],
+            "merged" => [[sets[0][0], sets[1][0]]],
+            "extra_set" => [.. sets, []],
+            "missing_set" => [sets[0]],
+            "duplicate" => [sets[0], sets[0]],
+            "reversed" => [sets[1], sets[0]],
+            _ => throw new ArgumentOutOfRangeException(nameof(corruption)),
         };
 
         var first = new SqlServerSafeMigrationRuntimePlan("N'missing'", "0", SafeMigrationRepairCapability.None, "0")
@@ -193,19 +192,18 @@ public sealed class SqlServerStableDelayedClassifierTests
     )
     {
         // Arrange
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+
+        connection.TransformClassifierTable = table =>
         {
-            TransformClassifierTable = table =>
+            if (extraField)
             {
-                if (extraField)
-                {
-                    table.Columns.Add("unexpected", typeof(int));
-                }
-                else
-                {
-                    table.Columns.RemoveAt(table.Columns.Count - 1);
-                }
-            },
+                table.Columns.Add("unexpected", typeof(int));
+            }
+            else
+            {
+                table.Columns.RemoveAt(table.Columns.Count - 1);
+            }
         };
 
         var plan = new SqlServerSafeMigrationRuntimePlan("N'missing'", "0", SafeMigrationRepairCapability.None, "0")
@@ -254,10 +252,8 @@ public sealed class SqlServerStableDelayedClassifierTests
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
-        {
-            AfterNextResult = () => cancellation.Cancel(),
-        };
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+        connection.AfterNextResult = cancellation.Cancel;
 
         var first = new SqlServerSafeMigrationRuntimePlan("N'missing'", "0", SafeMigrationRepairCapability.None, "0")
         {

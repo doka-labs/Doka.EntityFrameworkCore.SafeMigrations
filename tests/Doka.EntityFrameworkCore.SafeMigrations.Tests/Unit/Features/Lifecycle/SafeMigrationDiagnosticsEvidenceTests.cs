@@ -312,11 +312,13 @@ public sealed class SafeMigrationDiagnosticsEvidenceTests
         Assert.Equal(objectName, assessment.ObjectName);
         Assert.Equal(analysisCode, assessment.AnalysisCode);
         Assert.Equal(decisionCode, assessment.DecisionCode);
-        Assert.Equal(expected,
+        Assert.Equal(
+            expected,
             Assert.Single(assessment.Differences)
                 .Expected);
 
-        Assert.Equal(actual,
+        Assert.Equal(
+            actual,
             Assert.Single(assessment.Differences)
                 .Actual);
     }

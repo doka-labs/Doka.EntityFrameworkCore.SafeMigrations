@@ -25,7 +25,7 @@ public sealed class PostgreSqlIndexDataProbeTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(1);
         var results = Analyses(1, state);
@@ -75,7 +75,7 @@ public sealed class PostgreSqlIndexDataProbeTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(290);
         var results = Analyses(operations.Length, SafeMigrationObservedState.Missing);
@@ -130,7 +130,7 @@ public sealed class PostgreSqlIndexDataProbeTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(2);
         var results = Analyses(operations.Length, SafeMigrationObservedState.Missing);

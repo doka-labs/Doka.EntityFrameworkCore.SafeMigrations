@@ -186,7 +186,8 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(action,
+        Assert.Equal(
+            action,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -331,8 +332,11 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
-        await context.Database.ExecuteSqlRawAsync("SET search_path = public, pg_catalog;");
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await context.Database.ExecuteSqlRawAsync(
+            "SET search_path = public, pg_catalog;",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.AddColumnIfNotExistsFromModel(operationBuilder => operationBuilder.AddColumn<long>(
             "result",
@@ -367,7 +371,8 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
         }
         else
         {
-            Assert.Equal(SafeMigrationAction.NoOp,
+            Assert.Equal(
+                SafeMigrationAction.NoOp,
                 Assert.Single(report.Assessments)
                     .Action);
         }
@@ -399,8 +404,11 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
-        await context.Database.ExecuteSqlRawAsync("SET search_path = public, pg_catalog;");
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await context.Database.ExecuteSqlRawAsync(
+            "SET search_path = public, pg_catalog;",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.AddColumnIfNotExistsFromModel(operationBuilder => operationBuilder.AddColumn<int>(
             "result",
@@ -431,7 +439,8 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -480,8 +489,11 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
         }
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
-        await context.Database.ExecuteSqlRawAsync("SET search_path = public, pg_catalog;");
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await context.Database.ExecuteSqlRawAsync(
+            "SET search_path = public, pg_catalog;",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.AddColumnIfNotExistsFromModel(operationBuilder => operationBuilder.AddColumn<int>(
             "result",
@@ -520,12 +532,14 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(report.Assessments)
                 .Action);
 
         Assert.Equal("opaque_sql_expression", report.Assessments[0].AnalysisCode);
-        Assert.Equal("P1002",
+        Assert.Equal(
+            "P1002",
             Assert.IsType<PostgresException>(failure)
                 .SqlState);
 
@@ -588,7 +602,8 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -635,8 +650,11 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
-        await context.Database.ExecuteSqlRawAsync("SET search_path = public, pg_catalog;");
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await context.Database.ExecuteSqlRawAsync(
+            "SET search_path = public, pg_catalog;",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         var source = constant
             ? "ABS(-1)"
@@ -710,7 +728,8 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
 
         if (shadowed)
         {
-            Assert.Equal("P1002",
+            Assert.Equal(
+                "P1002",
                 Assert.IsType<PostgresException>(rejection)
                     .SqlState);
         }
@@ -769,11 +788,13 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectUnsupported,
+        Assert.Equal(
+            SafeMigrationAction.RejectUnsupported,
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal("42P17",
+        Assert.Equal(
+            "42P17",
             Assert.IsType<PostgresException>(nativeFailure)
                 .SqlState);
 
@@ -830,8 +851,11 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
-        await context.Database.ExecuteSqlRawAsync("SET search_path = public, pg_catalog;");
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+        await context.Database.ExecuteSqlRawAsync(
+            "SET search_path = public, pg_catalog;",
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         var predicate = metadataSignature
             ? "value = 'x'"
@@ -879,7 +903,8 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
 
         if (shadowed)
         {
-            Assert.Equal("P1002",
+            Assert.Equal(
+                "P1002",
                 Assert.IsType<PostgresException>(rejection)
                     .SqlState);
         }
@@ -968,7 +993,8 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -1131,7 +1157,8 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -1277,7 +1304,8 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -1327,11 +1355,13 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(failure)
                 .SqlState);
 
@@ -1393,7 +1423,8 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 

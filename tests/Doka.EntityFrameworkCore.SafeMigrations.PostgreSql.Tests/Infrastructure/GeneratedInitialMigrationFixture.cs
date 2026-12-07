@@ -1,35 +1,12 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests;
 
-/// <summary>Applies each externally provisioned tooling schema once without imposing test-method order.</summary>
-[UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class GeneratedInitialMigrationFixture
+/// <summary>Runs the lifecycle of each scaffolded initial migration once without imposing test-method order.</summary>
+internal sealed class GeneratedInitialMigrationFixture
 {
     private readonly Lazy<Task<GeneratedInitialMigrationObservation>> _legacy;
     private readonly Lazy<Task<GeneratedInitialMigrationObservation>> _strict;
 
-    /// <summary>
-    /// Creates once-only initializers owned by the shared fixture rather than any one observing fact.
-    /// </summary>
-    public GeneratedInitialMigrationFixture()
-    {
-        // WHY: An observer can stop waiting, but shared schema mutation must retain one owner
-        // until completion; another fact must not restart a partially applied initial migration.
-        _strict = new Lazy<Task<GeneratedInitialMigrationObservation>>(() => InitializeAsync(
-            "SAFE_MIGRATIONS_GENERATED_STRICT_CONNECTION_STRING",
-            "StrictScaffoldingProbe",
-            static connectionString => new StrictSafeMigrationScaffoldingDbContext(connectionString),
-            CancellationToken.None));
-
-        _legacy = new Lazy<Task<GeneratedInitialMigrationObservation>>(() => InitializeAsync(
-            "SAFE_MIGRATIONS_GENERATED_LEGACY_CONNECTION_STRING",
-            "LegacyScaffoldingProbe",
-            static connectionString => new LegacySafeMigrationScaffoldingDbContext(connectionString),
-            CancellationToken.None));
-    }
-
-    /// <summary>
-    /// Injects a resource-free initializer for observer-cancellation and shared-ownership counterprobes.
-    /// </summary>
+    /// <summary>Creates the fixture around the once-only initializer of a mode.</summary>
     /// <param name="initialize">The once-only profile initializer and its independent fixture-owned token.</param>
     internal GeneratedInitialMigrationFixture(
         Func<bool, CancellationToken, Task<GeneratedInitialMigrationObservation>> initialize
@@ -65,26 +42,24 @@ public sealed class GeneratedInitialMigrationFixture
             : initialization;
     }
 
-    /// <summary>Captures the original lifecycle before independent discriminator probes add mutable rows.</summary>
-    /// <param name="connectionVariable">The fixture's connectionVariable input.</param>
-    /// <param name="migrationName">The fixture's migrationName input.</param>
-    /// <param name="createContext">The fixture's createContext input.</param>
-    /// <param name="cancellationToken">Cancels the owned operation before and during asynchronous work.</param>
-    /// <returns>The asynchronous fixture operation or observation.</returns>
-    private static async Task<GeneratedInitialMigrationObservation> InitializeAsync(
-        string connectionVariable,
+    /// <summary>Analyzes, applies, replays and verifies a scaffolded initial migration on an empty database.</summary>
+    /// <param name="connectionString">The empty database the migration was scaffolded for.</param>
+    /// <param name="migrationName">The scaffolded migration, used to name the runs.</param>
+    /// <param name="operations">The operations of the scaffolded migration.</param>
+    /// <param name="createContext">Creates the context of the mode, owned and disposed by this method.</param>
+    /// <param name="cancellationToken">Cancels the analysis and the execution.</param>
+    /// <returns>The reports of the first analysis, the replay and the verification.</returns>
+    internal static async Task<GeneratedInitialMigrationObservation> ObserveAsync(
+        string connectionString,
         string migrationName,
+        IReadOnlyList<MigrationOperation> operations,
         Func<string, DbContext> createContext,
         CancellationToken cancellationToken
     )
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var connectionString = Environment.GetEnvironmentVariable(connectionVariable)
-            ?? throw new InvalidOperationException($"{connectionVariable} is required by the tooling gate.");
-
         await using var context = createContext(connectionString);
-        var operations = GeneratedOperations(context, migrationName);
         var runner = context.GetService<ISafeMigrationRunner>();
         var preflight = await runner.AnalyzeAsync(
             context,
@@ -119,26 +94,7 @@ public sealed class GeneratedInitialMigrationFixture
             preflight,
             replay,
             postflight,
-            seedCount,
-            () => createContext(connectionString));
-    }
-
-    /// <summary>Finds the real freshly scaffolded migration for the selected tooling profile.</summary>
-    private static IReadOnlyList<MigrationOperation> GeneratedOperations(
-        DbContext context,
-        string migrationName
-    )
-    {
-        var migrationsAssembly = context.GetService<IMigrationsAssembly>();
-        var migration = Assert.Single(
-            migrationsAssembly.Migrations,
-            entry => StringComparer.Ordinal.Equals(
-                migrationsAssembly.FindMigrationId(migrationName),
-                entry.Key));
-
-        return migrationsAssembly
-            .CreateMigration(migration.Value, context.Database.ProviderName!)
-            .UpOperations;
+            seedCount);
     }
 
     /// <summary>Reports every blocking operation instead of hiding setup failure behind a dependent query.</summary>
@@ -175,7 +131,7 @@ public sealed class GeneratedInitialMigrationFixture
     /// <param name="operations">The ordered fixture migration operations.</param>
     /// <param name="cancellationToken">Cancels the owned operation before and during asynchronous work.</param>
     /// <returns>The asynchronous fixture operation or observation.</returns>
-    private static async Task ExecuteOperationsAsync(
+    internal static async Task ExecuteOperationsAsync(
         DbContext context,
         IReadOnlyList<MigrationOperation> operations,
         CancellationToken cancellationToken
@@ -222,17 +178,15 @@ public sealed class GeneratedInitialMigrationFixture
 }
 
 /// <summary>
-/// Retains immutable lifecycle evidence and creates isolated contexts for later query/write contracts.
+/// Retains the immutable evidence of one lifecycle of a scaffolded initial migration.
 /// </summary>
 /// <param name="Preflight">The initial analysis before schema application.</param>
 /// <param name="Replay">The matching analysis after initial application.</param>
 /// <param name="Postflight">The verification after an idempotent replay.</param>
 /// <param name="SeedCount">The count of the expected source-controlled seed row.</param>
-/// <param name="CreateContext">Creates a new context against the fixture-owned profile.</param>
 internal sealed record GeneratedInitialMigrationObservation(
     SafeMigrationRunReport Preflight,
     SafeMigrationRunReport Replay,
     SafeMigrationRunReport Postflight,
-    int SeedCount,
-    Func<DbContext> CreateContext
+    int SeedCount
 );

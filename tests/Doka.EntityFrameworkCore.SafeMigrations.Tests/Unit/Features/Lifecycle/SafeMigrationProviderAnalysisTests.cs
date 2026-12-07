@@ -58,7 +58,8 @@ public sealed class SafeMigrationProviderAnalysisTests
         Assert.Equal(existingProof || additionalProof, copy.RequiresLiveDataProof);
         Assert.Equal(existingProof, original.RequiresLiveDataProof);
         Assert.Equal(differences, copy.Differences);
-        Assert.Equal("column_max_length",
+        Assert.Equal(
+            "column_max_length",
             Assert.Single(original.Differences)
                 .Facet);
 
@@ -149,7 +150,8 @@ public sealed class SafeMigrationProviderAnalysisTests
             original.WithDifferences(null!, requiresLiveDataProof: false));
 
         // Assert
-        Assert.Equal("differences",
+        Assert.Equal(
+            "differences",
             Assert.IsType<ArgumentNullException>(exception)
                 .ParamName);
 
@@ -171,7 +173,8 @@ public sealed class SafeMigrationProviderAnalysisTests
             original.WithDifferences(differences, requiresLiveDataProof: false));
 
         // Assert
-        Assert.Equal("differences",
+        Assert.Equal(
+            "differences",
             Assert.IsType<ArgumentException>(exception)
                 .ParamName);
 
@@ -195,7 +198,8 @@ public sealed class SafeMigrationProviderAnalysisTests
             original.WithDifferences(differences, requiresLiveDataProof: false));
 
         // Assert
-        Assert.Equal("differences",
+        Assert.Equal(
+            "differences",
             Assert.IsType<ArgumentException>(exception)
                 .ParamName);
 

@@ -114,7 +114,8 @@ public sealed class SafeMigrationDefaultProofStackTests
         [
             SafeMigrationSql.Binary(unknown, SafeMigrationSqlBinaryOperator.Add, SafeMigrationSql.Literal(1)),
             SafeMigrationSql.Cast(unknown, "int"),
-            new SafeMigrationSqlCaseExpression([
+            new SafeMigrationSqlCaseExpression(
+            [
                 new SafeMigrationSqlCaseWhenClause(unknown, SafeMigrationSql.Literal(1)),
             ]),
             SafeMigrationSql.Function("UNPROVEN", unknown),

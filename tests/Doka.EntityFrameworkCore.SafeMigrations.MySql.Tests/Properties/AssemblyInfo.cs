@@ -1,8 +1,10 @@
+using Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests;
+using Xunit.v3;
+
 [assembly: DesignTimeServicesReference(
     "Doka.EntityFrameworkCore.SafeMigrations.MySql.MySqlSafeMigrationDesignTimeServices, "
     + "Doka.EntityFrameworkCore.SafeMigrations.MySql",
     "Doka.EntityFrameworkCore.MySql")]
-[assembly: TestFramework(
-    "Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests.MySqlTestFramework",
-    "Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests")]
-[assembly: CollectionBehavior(CollectionBehavior.CollectionPerClass, MaxParallelThreads = 4)]
+[assembly: AssemblyFixture(typeof(MySqlEngineContainerFixture))]
+[assembly: CollectionBehavior(CollectionBehavior.CollectionPerClass)]
+[assembly: Parallelization(MaxThreads = 4)]

@@ -1,3 +1,5 @@
+using Xunit.v3;
+
 namespace Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests;
 
 /// <summary>Guards discovery boundaries and independently owned native state without timing assumptions.</summary>
@@ -25,8 +27,9 @@ public sealed class SqliteParallelTestContractTests : SqliteIntegrationTestBase
             exclusive.GetCustomAttributesData(),
             attribute => attribute.AttributeType == typeof(CollectionAttribute));
 
-        var collectionName = Assert.IsType<string>(Assert.Single(exclusiveRegistration.ConstructorArguments)
-            .Value);
+        var collectionName = Assert.IsType<string>(
+            Assert.Single(exclusiveRegistration.ConstructorArguments)
+                .Value);
 
         var definition = typeof(ProcessWideTestGroup).GetCustomAttribute<CollectionDefinitionAttribute>();
 
@@ -34,14 +37,15 @@ public sealed class SqliteParallelTestContractTests : SqliteIntegrationTestBase
         Assert.NotNull(behavior);
         Assert.Equal(
             (int)CollectionBehavior.CollectionPerClass,
-            Convert.ToInt32(Assert.Single(registration.ConstructorArguments)
+            Convert.ToInt32(
+                Assert.Single(registration.ConstructorArguments)
                     .Value,
                 CultureInfo.InvariantCulture));
 
-        Assert.False(behavior.DisableTestParallelization);
-        Assert.Equal(0, behavior.MaxParallelThreads);
+        Assert.Null(assembly.GetCustomAttribute<ParallelizationAttribute>());
         Assert.Equal(22, features.Length);
-        Assert.Equal(21,
+        Assert.Equal(
+            21,
             ordinary
                 .Select(type => type.FullName)
                 .Distinct(StringComparer.Ordinal)
@@ -262,6 +266,7 @@ public sealed class SqliteParallelTestContractTests : SqliteIntegrationTestBase
         .GetTypes()
         .Where(type => type is { IsClass: true, IsAbstract: false }
             && typeof(SqliteSafeMigrationCatalogIntegrationTests).IsAssignableFrom(type))
+
         // WHY: Retain explicit fluent materialization and invocation-owned snapshot semantics.
         // ReSharper disable once UseCollectionExpression
         .ToArray();

@@ -128,7 +128,8 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
             Assert.Single(provider)
                 .RequiresLiveDataProof);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -185,7 +186,8 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationObservedState.DataBlocked, assessment.ObservedState);
         Assert.Equal("varchar_narrowing_value_too_long", assessment.AnalysisCode);
-        Assert.Equal("P1003",
+        Assert.Equal(
+            "P1003",
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
 
@@ -281,7 +283,8 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
         Assert.Equal(SafeMigrationRepairCapability.None, invalidAnalysis.RepairCapability);
         Assert.False(invalidAnalysis.RequiresLiveDataProof);
         Assert.Equal(validAnalysis.ObservedState, analyses[2].ObservedState);
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(invalidException)
                 .SqlState);
 
@@ -373,14 +376,17 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.False(Assert.Single(provider)
-            .RequiresLiveDataProof);
+        Assert.False(
+            Assert.Single(provider)
+                .RequiresLiveDataProof);
 
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
 
@@ -448,7 +454,8 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
 
         if (containsNull)
         {
-            Assert.Equal("P1003",
+            Assert.Equal(
+                "P1003",
                 Assert.IsType<PostgresException>(exception)
                     .SqlState);
         }
@@ -529,7 +536,8 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
         }
         else
         {
-            Assert.Equal("P1001",
+            Assert.Equal(
+                "P1001",
                 Assert.IsType<PostgresException>(exception)
                     .SqlState);
         }
@@ -572,7 +580,8 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal("0A000",
+        Assert.Equal(
+            "0A000",
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
 
@@ -610,7 +619,8 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationRepairCapability.Safe,
+        Assert.Equal(
+            SafeMigrationRepairCapability.Safe,
             Assert.Single(analysis)
                 .RepairCapability);
 
@@ -678,7 +688,8 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
                 : SafeMigrationAction.Repair,
             report.Assessments[^1].Action);
 
-        Assert.Equal("P1003",
+        Assert.Equal(
+            "P1003",
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
 

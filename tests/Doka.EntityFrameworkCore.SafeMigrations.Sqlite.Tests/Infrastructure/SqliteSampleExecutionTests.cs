@@ -58,12 +58,14 @@ public sealed class SqliteSampleExecutionTests : IDisposable
 
         // Assert
 
-        Assert.Equal(initialKinds,
+        Assert.Equal(
+            initialKinds,
             scenario.InitialOperations.Select(operation =>
                 Assert.IsType<SafeMigrationOperation>(operation)
                     .Intent.Kind));
 
-        Assert.Equal(maintenanceKinds,
+        Assert.Equal(
+            maintenanceKinds,
             scenario.MaintenanceOperations.Select(operation =>
                 Assert.IsType<SafeMigrationOperation>(operation)
                     .Intent.Kind));
@@ -242,7 +244,8 @@ public sealed class SqliteSampleExecutionTests : IDisposable
     )
     {
         var generator = context.GetService<IMigrationsSqlGenerator>();
-        var commands = generator.Generate(operations,
+        var commands = generator.Generate(
+            operations,
             context.GetService<IDesignTimeModel>()
                 .Model);
 

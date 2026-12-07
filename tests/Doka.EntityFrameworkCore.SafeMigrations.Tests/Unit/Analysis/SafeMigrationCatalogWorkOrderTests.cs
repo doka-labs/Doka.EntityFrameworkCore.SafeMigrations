@@ -126,6 +126,9 @@ public sealed class SafeMigrationCatalogWorkOrderTests
         var exception = Record.Exception(() => SafeMigrationCatalogWorkOrder.Create(
             count,
             _ => ++calls > 0,
+
+            // WHY: Record.Exception completes this callback before the using scope of cancellation ends.
+            // ReSharper disable once AccessToDisposedClosure
             cancellation.Token));
 
         // Assert
@@ -149,11 +152,16 @@ public sealed class SafeMigrationCatalogWorkOrderTests
                 calls++;
                 if (ordinal == 7)
                 {
+                    // WHY: Record.Exception completes this callback before the using scope of cancellation ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     cancellation.Cancel();
                 }
 
                 return true;
             },
+
+            // WHY: Record.Exception completes this callback before the using scope of cancellation ends.
+            // ReSharper disable once AccessToDisposedClosure
             cancellation.Token));
 
         // Assert
@@ -175,10 +183,16 @@ public sealed class SafeMigrationCatalogWorkOrderTests
             _ =>
             {
                 calls++;
+
+                // WHY: Record.Exception completes this callback before the using scope of cancellation ends.
+                // ReSharper disable once AccessToDisposedClosure
                 cancellation.Cancel();
 
                 return true;
             },
+
+            // WHY: Record.Exception completes this callback before the using scope of cancellation ends.
+            // ReSharper disable once AccessToDisposedClosure
             cancellation.Token));
 
         // Assert

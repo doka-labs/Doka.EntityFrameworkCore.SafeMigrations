@@ -3,8 +3,8 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.Tests;
 public sealed partial class SafeMigrationScaffoldingTests
 {
     /// <summary>Gets the ordinary EF operations delegated by disabled scaffolding.</summary>
-    public static TheoryData<MigrationOperation> DisabledUnsupportedOperations => new()
-    {
+    public static TheoryData<MigrationOperation> DisabledUnsupportedOperations =>
+    [
         new AlterTableOperation { Name = "items" },
         new CreateSequenceOperation
         {
@@ -24,11 +24,11 @@ public sealed partial class SafeMigrationScaffoldingTests
             StartValue = 42,
         },
         new SqlOperation { Sql = "SELECT 1;" },
-    };
+    ];
 
     /// <summary>Gets the standard operations that enabled safe scaffolding must reject.</summary>
-    public static TheoryData<MigrationOperation> UnsupportedScaffoldingOperations => new()
-    {
+    public static TheoryData<MigrationOperation> UnsupportedScaffoldingOperations =>
+    [
         new AlterDatabaseOperation(),
         new AlterTableOperation { Name = "items" },
         new CreateSequenceOperation { Name = "item_ids" },
@@ -45,7 +45,7 @@ public sealed partial class SafeMigrationScaffoldingTests
             StartValue = 42,
         },
         new SqlOperation { Sql = "SELECT 1;" },
-    };
+    ];
 
     /// <summary>Creates the operation generator with explicit mode, adapter and index-projector ownership.</summary>
     private static SafeMigrationCSharpMigrationOperationGenerator CreateOperationGenerator(

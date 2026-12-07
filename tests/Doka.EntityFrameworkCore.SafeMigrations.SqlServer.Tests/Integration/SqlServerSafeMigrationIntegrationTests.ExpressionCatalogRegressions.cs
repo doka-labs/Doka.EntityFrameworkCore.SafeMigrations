@@ -24,13 +24,16 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             "CREATE TABLE dbo.default_roles(Id int NOT NULL);",
             CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddColumnIfNotExistsFromModel(operation => operation.AddColumn<int>(name: "Value",
+        builder.AddColumnIfNotExistsFromModel(
+            operation => operation.AddColumn<int>(
+                name: "Value",
                 table: "default_roles",
                 type: "int",
                 nullable: false,
@@ -40,16 +43,19 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 builder.Operations,
                 new SafeMigrationRunOptions("captured-default-roles"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(context,
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
             builder.Operations,
             CancellationToken.None));
 
-        var columns = await ScalarIntAsync(connectionString,
+        var columns = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM sys.columns WHERE object_id=OBJECT_ID(N'dbo.default_roles') AND name=N'Value';",
             CancellationToken.None);
 
@@ -58,36 +64,42 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
         if (!unsupported)
         {
             await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
-            await ExecuteSqlAsync(connectionString,
+            await ExecuteSqlAsync(
+                connectionString,
                 "INSERT INTO dbo.default_roles(Id) VALUES(1);",
                 CancellationToken.None);
 
-            value = await ScalarIntAsync(connectionString,
+            value = await ScalarIntAsync(
+                connectionString,
                 "SELECT Value FROM dbo.default_roles;",
                 CancellationToken.None);
 
             replay = await context
                 .GetService<ISafeMigrationRunner>()
-                .AnalyzeAsync(context,
+                .AnalyzeAsync(
+                    context,
                     builder.Operations,
                     new SafeMigrationRunOptions("captured-default-replay"),
                     CancellationToken.None);
         }
 
         // Assert
-        Assert.Equal(unsupported
+        Assert.Equal(
+            unsupported
                 ? SafeMigrationReportStatus.Blocked
                 : SafeMigrationReportStatus.Ready,
             report.Status);
 
-        Assert.Equal(unsupported
+        Assert.Equal(
+            unsupported
                 ? 0
                 : 1,
             columns);
 
         if (unsupported)
         {
-            Assert.Equal(SafeMigrationObservedState.Unsupported,
+            Assert.Equal(
+                SafeMigrationObservedState.Unsupported,
                 Assert.Single(report.Assessments)
                     .ObservedState);
 
@@ -98,7 +110,8 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
             Assert.Null(failure);
             Assert.Equal(1, value);
             Assert.NotNull(replay);
-            Assert.Equal(SafeMigrationObservedState.Matching,
+            Assert.Equal(
+                SafeMigrationObservedState.Matching,
                 Assert.Single(replay.Assessments)
                     .ObservedState);
         }
@@ -128,7 +141,8 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             """
             CREATE TABLE dbo.scalar_roles(Id int NOT NULL PRIMARY KEY, Value int NULL);
             INSERT INTO dbo.scalar_roles VALUES(1,-1),(2,NULL),(3,1);
@@ -144,8 +158,10 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
         var expression = ScalarExpression(kind);
         var integer = kind is "cast" or "arithmetic";
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureColumn("scalar_roles",
-            new ExpectedColumnDefinition("Result",
+        builder.EnsureColumn(
+            "scalar_roles",
+            new ExpectedColumnDefinition(
+                "Result",
                 integer
                     ? typeof(int)
                     : typeof(bool),
@@ -160,33 +176,39 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
         var runner = context.GetService<ISafeMigrationRunner>();
 
         // Act
-        var report = await runner.AnalyzeAsync(context,
+        var report = await runner.AnalyzeAsync(
+            context,
             builder.Operations,
             new SafeMigrationRunOptions("scalar-roles"),
             CancellationToken.None);
 
         await ApplyScalarOperationsAsync(context, builder.Operations, script, CancellationToken.None);
         await ApplyScalarOperationsAsync(context, builder.Operations, script, CancellationToken.None);
-        var replay = await runner.AnalyzeAsync(context,
+        var replay = await runner.AnalyzeAsync(
+            context,
             builder.Operations,
             new SafeMigrationRunOptions("scalar-replay"),
             CancellationToken.None);
 
-        var actualNegative = await ScalarIntAsync(connectionString,
+        var actualNegative = await ScalarIntAsync(
+            connectionString,
             "SELECT COALESCE(CONVERT(int,Result),-1) FROM dbo.scalar_roles WHERE Id=1;",
             CancellationToken.None);
 
-        var actualUnknown = await ScalarIntAsync(connectionString,
+        var actualUnknown = await ScalarIntAsync(
+            connectionString,
             "SELECT COALESCE(CONVERT(int,Result),-1) FROM dbo.scalar_roles WHERE Id=2;",
             CancellationToken.None);
 
-        var actualPositive = await ScalarIntAsync(connectionString,
+        var actualPositive = await ScalarIntAsync(
+            connectionString,
             "SELECT COALESCE(CONVERT(int,Result),-1) FROM dbo.scalar_roles WHERE Id=3;",
             CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(replay.Assessments)
                 .ObservedState);
 
@@ -213,13 +235,16 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await using var context = CreateContext(connectionString);
-        var check = SafeMigrationExpectedDefinitionFactory.CheckConstraint("ck_quotes",
+        var check = SafeMigrationExpectedDefinitionFactory.CheckConstraint(
+            "ck_quotes",
             "quote_roles",
             "[Value]>0 AND LEN('" + literal + "')=1",
             null);
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureTable(new ExpectedTableDefinition("quote_roles",
+        builder.EnsureTable(
+            new ExpectedTableDefinition(
+                "quote_roles",
                 [
                     new ExpectedColumnDefinition("Value", typeof(int), false, "int"),
                     new ExpectedColumnDefinition("Payload", typeof(int), true, "int"),
@@ -228,7 +253,8 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
             SafeMigrationTableMode.StrictDefinition,
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        builder.RenameColumnIfExists(dependent
+        builder.RenameColumnIfExists(
+            dependent
                 ? "Value"
                 : "Payload",
             "quote_roles",
@@ -237,12 +263,14 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 builder.Operations,
                 new SafeMigrationRunOptions("quoted-check-rename"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(context,
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
             builder.Operations,
             CancellationToken.None));
 
@@ -253,17 +281,20 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
             await ExecuteOperationsAsync(context, replay.Operations, CancellationToken.None);
         }
 
-        var destination = await ScalarIntAsync(connectionString,
+        var destination = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM sys.columns WHERE object_id=OBJECT_ID(N'dbo.quote_roles') AND name=N'Other';",
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(dependent
+        Assert.Equal(
+            dependent
                 ? SafeMigrationReportStatus.Blocked
                 : SafeMigrationReportStatus.Ready,
             report.Status);
 
-        Assert.Equal(dependent
+        Assert.Equal(
+            dependent
                 ? 0
                 : 1,
             destination);
@@ -271,7 +302,8 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
         if (dependent)
         {
             Assert.Equal("projected_check_source_dependency", report.Assessments[^1].AnalysisCode);
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }
@@ -296,19 +328,23 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             "CREATE TABLE dbo.binding_owner(Id int NOT NULL, Value int NULL);",
             CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        var predicate = SafeMigrationSql.Binary(SafeMigrationSql.Identifier("Value"),
+        var predicate = SafeMigrationSql.Binary(
+            SafeMigrationSql.Identifier("Value"),
             SafeMigrationSqlBinaryOperator.GreaterThan,
             SafeMigrationSql.Literal(0));
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         if (filteredIndex)
         {
-            builder.EnsureIndex(new ExpectedIndexDefinition("ix_binding",
+            builder.EnsureIndex(
+                new ExpectedIndexDefinition(
+                    "ix_binding",
                     "binding_owner",
                     [new ExpectedIndexKeyDefinition(column: "Id")],
                     structuredFilter: predicate),
@@ -324,7 +360,8 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
         if (disabled)
         {
-            await ExecuteSqlAsync(connectionString,
+            await ExecuteSqlAsync(
+                connectionString,
                 filteredIndex
                     ? "ALTER INDEX ix_binding ON dbo.binding_owner DISABLE;"
                     : "ALTER TABLE dbo.binding_owner NOCHECK CONSTRAINT ck_binding;",
@@ -332,31 +369,36 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
         }
 
         // Act
-        var failure = await Record.ExceptionAsync(() => ExecuteSqlAsync(connectionString,
+        var failure = await Record.ExceptionAsync(() => ExecuteSqlAsync(
+            connectionString,
             "EXEC sys.sp_rename N'dbo.binding_owner.Value',N'OldValue',N'COLUMN'; "
             + "ALTER TABLE dbo.binding_owner ADD Value int NULL;",
             CancellationToken.None));
 
         if (disabled)
         {
-            await ExecuteSqlAsync(connectionString,
+            await ExecuteSqlAsync(
+                connectionString,
                 filteredIndex
                     ? "ALTER INDEX ix_binding ON dbo.binding_owner REBUILD;"
                     : "ALTER TABLE dbo.binding_owner WITH CHECK CHECK CONSTRAINT ck_binding;",
                 CancellationToken.None);
         }
 
-        var source = await ScalarIntAsync(connectionString,
+        var source = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM sys.columns WHERE object_id=OBJECT_ID(N'dbo.binding_owner') AND name=N'Value';",
             CancellationToken.None);
 
-        var destination = await ScalarIntAsync(connectionString,
+        var destination = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM sys.columns WHERE object_id=OBJECT_ID(N'dbo.binding_owner') AND name=N'OldValue';",
             CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 builder.Operations,
                 new SafeMigrationRunOptions("native-binding-preserved"),
                 CancellationToken.None);
@@ -369,7 +411,8 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
         Assert.Equal(1, source);
         Assert.Equal(0, destination);
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(report.Assessments)
                 .ObservedState);
     }
@@ -379,7 +422,8 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
         string role
     )
     {
-        var predicate = SafeMigrationSql.Binary(SafeMigrationSql.Identifier("Value"),
+        var predicate = SafeMigrationSql.Binary(
+            SafeMigrationSql.Identifier("Value"),
             SafeMigrationSqlBinaryOperator.GreaterThan,
             SafeMigrationSql.Literal(0));
 
@@ -388,13 +432,16 @@ public sealed class SqlServerExpressionCatalogIntegrationTests : SqlServerIntegr
             "null-test" => SafeMigrationSql.IsNull(SafeMigrationSql.Identifier("Value")),
             "cast" => SafeMigrationSql.Cast(predicate, "int"),
             "coalesce" => SafeMigrationSql.Function("COALESCE", predicate, SafeMigrationSql.Literal(false)),
-            "comparison" => SafeMigrationSql.Binary(predicate,
+            "comparison" => SafeMigrationSql.Binary(
+                predicate,
                 SafeMigrationSqlBinaryOperator.Equal,
                 SafeMigrationSql.Literal(true)),
-            "arithmetic" => SafeMigrationSql.Binary(predicate,
+            "arithmetic" => SafeMigrationSql.Binary(
+                predicate,
                 SafeMigrationSqlBinaryOperator.Add,
                 SafeMigrationSql.Literal(1)),
-            "between" => SafeMigrationSql.Between(predicate,
+            "between" => SafeMigrationSql.Between(
+                predicate,
                 SafeMigrationSql.Literal(false),
                 SafeMigrationSql.Literal(true)),
             "in" => SafeMigrationSql.In(SafeMigrationSql.Literal(true), [predicate]),

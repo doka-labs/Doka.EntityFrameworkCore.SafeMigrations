@@ -57,7 +57,8 @@ public sealed class MySqlDeferredSetupFragmentTests
 
         // Assert
         Assert.Equal(expected, new string(destination, 2, length));
-        Assert.All(destination
+        Assert.All(
+            destination
                 .AsSpan(0, 2)
 
                 // WHY: Retain this explicit materialization/copy path and its collection lowering.
@@ -65,7 +66,8 @@ public sealed class MySqlDeferredSetupFragmentTests
                 .ToArray(),
             character => Assert.Equal('#', character));
 
-        Assert.All(destination
+        Assert.All(
+            destination
                 .AsSpan(length + 2)
                 .ToArray(),
             character => Assert.Equal('#', character));
@@ -277,7 +279,7 @@ public sealed class MySqlDeferredSetupFragmentTests
             "SET @sql = 0x", MySqlSafeMigrationSetupFragment.Part.Hex("SELECT 1;"), ";",
         ];
 
-        var expected = "SET @sql = 0x" + Convert.ToHexString(Encoding.UTF8.GetBytes("SELECT 1;")) + ";";
+        var expected = "SET @sql = 0x" + Convert.ToHexString("SELECT 1;"u8) + ";";
 
         // Act
         var fragment = MySqlSafeMigrationSetupFragment.Compose(parts);
@@ -371,7 +373,7 @@ public sealed class MySqlDeferredSetupFragmentTests
             MySqlSafeMigrationSetupFragment.Part.Hex("SELECT '\u20ac';"),
             ";");
 
-        var expected = "SET @sql = 0x" + Convert.ToHexString(Encoding.UTF8.GetBytes("SELECT '\u20ac';")) + ";";
+        var expected = "SET @sql = 0x" + Convert.ToHexString("SELECT '\u20ac';"u8) + ";";
         var destination = Enumerable
             .Repeat('#', expected.Length + spareLength + 1)
 

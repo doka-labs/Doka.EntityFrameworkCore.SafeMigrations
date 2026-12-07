@@ -486,6 +486,7 @@ public sealed partial class SqliteSafeMigrationConstraintShapeIdentityIntegratio
                 (name is null
                     ? string.Empty
                     : "CONSTRAINT " + name + " ")
+
                 // WHY: This fixture accepts only its declared constraint families; every other operation must reject.
                 // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
                 + kind switch
@@ -611,15 +612,16 @@ public sealed partial class SqliteSafeMigrationConstraintShapeIdentityIntegratio
         SqliteTableSnapshot table,
         SafeMigrationOperationKind kind
     ) =>
+
         // WHY: This fixture accepts only its declared constraint families; every other operation must reject.
         // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
         kind switch
-    {
-        SafeMigrationOperationKind.EnsureUniqueConstraint => table.UniqueConstraints.Select(value => value.Name),
-        SafeMigrationOperationKind.EnsureCheckConstraint => table.Checks.Select(value => value.Name),
-        SafeMigrationOperationKind.EnsureForeignKey => table.ForeignKeys.Select(value => value.Name),
-        _ => throw new ArgumentOutOfRangeException(nameof(kind)),
-    };
+        {
+            SafeMigrationOperationKind.EnsureUniqueConstraint => table.UniqueConstraints.Select(value => value.Name),
+            SafeMigrationOperationKind.EnsureCheckConstraint => table.Checks.Select(value => value.Name),
+            SafeMigrationOperationKind.EnsureForeignKey => table.ForeignKeys.Select(value => value.Name),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+        };
 
     /// <summary>Maps an ensure family to its native catalog identity kind.</summary>
     /// <param name="kind">The ensure operation family.</param>
@@ -627,15 +629,16 @@ public sealed partial class SqliteSafeMigrationConstraintShapeIdentityIntegratio
     private static SafeMigrationDatabaseObjectKind ConstraintShapeObjectKind(
         SafeMigrationOperationKind kind
     ) =>
+
         // WHY: This fixture accepts only its declared constraint families; every other operation must reject.
         // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
         kind switch
-    {
-        SafeMigrationOperationKind.EnsureUniqueConstraint => SafeMigrationDatabaseObjectKind.UniqueConstraint,
-        SafeMigrationOperationKind.EnsureCheckConstraint => SafeMigrationDatabaseObjectKind.CheckConstraint,
-        SafeMigrationOperationKind.EnsureForeignKey => SafeMigrationDatabaseObjectKind.ForeignKey,
-        _ => throw new ArgumentOutOfRangeException(nameof(kind)),
-    };
+        {
+            SafeMigrationOperationKind.EnsureUniqueConstraint => SafeMigrationDatabaseObjectKind.UniqueConstraint,
+            SafeMigrationOperationKind.EnsureCheckConstraint => SafeMigrationDatabaseObjectKind.CheckConstraint,
+            SafeMigrationOperationKind.EnsureForeignKey => SafeMigrationDatabaseObjectKind.ForeignKey,
+            _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+        };
 
     /// <summary>
     /// Selects fixed model types so EF's model cache cannot reuse a different family's constraint contract.
@@ -647,21 +650,23 @@ public sealed partial class SqliteSafeMigrationConstraintShapeIdentityIntegratio
         DbConnection connection,
         SafeMigrationOperationKind kind
     ) =>
+
         // WHY: This fixture accepts only its declared constraint families; every other operation must reject.
         // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
         kind switch
-    {
-        SafeMigrationOperationKind.EnsureUniqueConstraint =>
-            new SqliteUniqueConstraintShapeContext(connection, _constraintShapeServices.Provider),
-        SafeMigrationOperationKind.EnsureCheckConstraint =>
-            new SqliteCheckConstraintShapeContext(connection, _constraintShapeServices.Provider),
-        SafeMigrationOperationKind.EnsureForeignKey =>
-            new SqliteForeignKeyConstraintShapeContext(connection, _constraintShapeServices.Provider),
-        _ => throw new ArgumentOutOfRangeException(nameof(kind)),
-    };
+        {
+            SafeMigrationOperationKind.EnsureUniqueConstraint =>
+                new SqliteUniqueConstraintShapeContext(connection, _constraintShapeServices.Provider),
+            SafeMigrationOperationKind.EnsureCheckConstraint =>
+                new SqliteCheckConstraintShapeContext(connection, _constraintShapeServices.Provider),
+            SafeMigrationOperationKind.EnsureForeignKey =>
+                new SqliteForeignKeyConstraintShapeContext(connection, _constraintShapeServices.Provider),
+            _ => throw new ArgumentOutOfRangeException(nameof(kind)),
+        };
 }
 
 /// <summary>Owns one provider for independently cached constraint identity and projected-FK CLR models.</summary>
+
 // WHY: xUnit constructs and disposes this class fixture through test discovery.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public sealed class SqliteConstraintShapeServiceFixture : IDisposable

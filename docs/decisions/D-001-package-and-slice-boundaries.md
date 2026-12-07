@@ -1,7 +1,7 @@
 ---
 id: D-001
 status: implemented
-date: 2026-11-19
+date: 2026-12-07
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -173,8 +173,10 @@ the folder layout itself is not performance evidence.
 - 2026-08-26: Existing package and vertical-slice implementation documented retrospectively; no earlier approval date is inferred.
 - 2026-08-26: Record aligned with Doka MADR Enterprise Profile 1.0 and expanded with alternatives, boundaries, and confirmation evidence.
 - 2026-08-26: Maintainer designated @doka-labs/core-maintainers as the informed audience.
-- 2026-08-26: Status changed from proposed to accepted. Dominic Kalkbrenner confirmed the recorded decision and its existing implementation.
-- 2026-08-26: Status changed from accepted to implemented. Package boundaries and vertical slices are present and verified by project references, package consumers, and provider tests.
+- 2026-08-26: Status changed from proposed to accepted.
+- 2026-08-26: Dominic Kalkbrenner confirmed the recorded decision and its existing implementation.
+- 2026-08-26: Status changed from accepted to implemented.
+- 2026-08-26: Package boundaries and vertical slices are present and verified by project references, package consumers, and provider tests.
 - 2026-09-18: D-013 added the SQLite provider and documented a bounded
   provider-wide composition exception for catalog capture, rebuild
   authorization, and command execution that jointly materialize multiple Core
@@ -186,6 +188,9 @@ the folder layout itself is not performance evidence.
   and source/navigation format with the current documentation profile. Retained
   the recorded status and historical approval evidence; this migration grants no
   new architectural acceptance or publication authority.
+- 2026-12-07: Implementation references and verification commands updated to the
+  tests and workflows that replaced the removed engineering scripts. The decision
+  is unchanged.
 
 ### Implementation References
 
@@ -199,8 +204,8 @@ the folder layout itself is not performance evidence.
 - [PostgreSQL features](../../src/Doka.EntityFrameworkCore.SafeMigrations.PostgreSql/Features)
 - [SQLite provider](../../src/Doka.EntityFrameworkCore.SafeMigrations.Sqlite)
 - [SQL Server provider](../../src/Doka.EntityFrameworkCore.SafeMigrations.SqlServer)
-- [Package qualification](../../eng/qualify-packages.sh)
-- [Benchmark workloads and evidence](../support-and-qualification.md#performance-and-memory)
+- [Package consumer tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.PackageConsumer.Tests/PackageConsumerTests.cs)
+- [Benchmark workloads and evidence](../../benchmarks/README.md)
 
 ### Sources
 

@@ -320,8 +320,7 @@ public sealed class SqlServerTableColumnSetSqlTests
     {
         // Arrange
         using var context = new SafeMigrationDbContext(ConnectionString);
-        var annotationSource = new AddColumnOperation();
-        annotationSource["SqlServer:Identity"] = identity;
+        var annotationSource = new AddColumnOperation { ["SqlServer:Identity"] = identity };
         var column = new ExpectedColumnDefinition("Id", typeof(long), false, "bigint")
         {
             ProviderAnnotations = SafeMigrationProviderAnnotation.Capture(annotationSource),
@@ -433,8 +432,7 @@ public sealed class SqlServerTableColumnSetSqlTests
     {
         // Arrange
         using var context = new SafeMigrationDbContext(ConnectionString);
-        var annotations = new AddColumnOperation();
-        annotations["SqlServer:Identity"] = "1, 1";
+        var annotations = new AddColumnOperation { ["SqlServer:Identity"] = "1, 1" };
         var identity = new ExpectedColumnDefinition("Id", typeof(int), false, "int")
         {
             ProviderAnnotations = SafeMigrationProviderAnnotation.Capture(annotations),

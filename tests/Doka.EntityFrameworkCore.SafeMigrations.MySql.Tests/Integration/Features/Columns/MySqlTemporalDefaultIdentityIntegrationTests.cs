@@ -46,7 +46,8 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
         await ExecuteSqlAsync(connectionString, sql, CancellationToken.None);
         await using var context = CreateContext(connectionString);
         var operations = new MigrationBuilder(context.Database.ProviderName!);
-        operations.EnsureColumn("duration_defaults",
+        operations.EnsureColumn(
+            "duration_defaults",
             DurationDefinition(TimeSpan.ParseExact(expected, "c", CultureInfo.InvariantCulture), precision),
             SafeMigrationPolicy.ThrowIfDifferent);
 
@@ -55,27 +56,32 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 operations.Operations,
                 new SafeMigrationRunOptions("duration-identity"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(context,
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
             operations.Operations,
             CancellationToken.None));
 
         var after = await ReadDefaultAsync(connectionString, CancellationToken.None);
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM `duration_defaults` WHERE `id`=42;",
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationReportStatus.Ready
                 : SafeMigrationReportStatus.Blocked,
             report.Status);
 
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
@@ -129,8 +135,10 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
         await ExecuteSqlAsync(connectionString, sql, CancellationToken.None);
         await using var context = CreateContext(connectionString);
         var operations = new MigrationBuilder(context.Database.ProviderName!);
-        operations.EnsureColumn("clock_defaults",
-            new ExpectedColumnDefinition("value",
+        operations.EnsureColumn(
+            "clock_defaults",
+            new ExpectedColumnDefinition(
+                "value",
                 typeof(TimeOnly),
                 false,
                 $"time({precision})",
@@ -141,7 +149,8 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
                     TimeOnly.Parse(expected, CultureInfo.InvariantCulture))),
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        var nativeDefault = await ScalarStringAsync(connectionString,
+        var nativeDefault = await ScalarStringAsync(
+            connectionString,
             """
             SELECT HEX(COLUMN_DEFAULT) FROM INFORMATION_SCHEMA.COLUMNS
             WHERE TABLE_SCHEMA=DATABASE()
@@ -152,21 +161,25 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
 
         // Act
         var runner = context.GetService<ISafeMigrationRunner>();
-        var report = await runner.AnalyzeAsync(context,
+        var report = await runner.AnalyzeAsync(
+            context,
             operations.Operations,
             new SafeMigrationRunOptions("typed-time-identity"),
             CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(context,
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
             operations.Operations,
             CancellationToken.None));
 
-        var replay = await runner.AnalyzeAsync(context,
+        var replay = await runner.AnalyzeAsync(
+            context,
             operations.Operations,
             new SafeMigrationRunOptions("typed-time-replay"),
             CancellationToken.None);
 
-        var rows = await ScalarIntAsync(connectionString,
+        var rows = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM `clock_defaults` WHERE `id`=42;",
             CancellationToken.None);
 
@@ -175,12 +188,14 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
             ? SafeMigrationObservedState.Matching
             : SafeMigrationObservedState.Different;
 
-        Assert.True(expectedState
+        Assert.True(
+            expectedState
             == Assert.Single(report.Assessments)
                 .ObservedState,
             $"Expected {expectedState}; native default UTF-8 bytes: {nativeDefault}");
 
-        Assert.Equal(expectedState,
+        Assert.Equal(
+            expectedState,
             Assert.Single(replay.Assessments)
                 .ObservedState);
 
@@ -256,7 +271,8 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
             ? $", `value` datetime({precision}) NOT NULL DEFAULT '{persisted}'"
             : string.Empty;
 
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             $"""
             CREATE TABLE `datetime_defaults` (`id` int NOT NULL PRIMARY KEY{columnSql})
             ENGINE=InnoDB; INSERT INTO `datetime_defaults` (`id`) VALUES (42);
@@ -279,13 +295,16 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
             await command.ExecuteNonQueryAsync(CancellationToken.None);
         }
 
-        var expected = DateTime.ParseExact("2020-01-01 12:00:00." + fraction,
+        var expected = DateTime.ParseExact(
+            "2020-01-01 12:00:00." + fraction,
             "yyyy-MM-dd HH:mm:ss.ffffff",
             CultureInfo.InvariantCulture);
 
         var operations = new MigrationBuilder(context.Database.ProviderName!);
-        operations.EnsureColumn("datetime_defaults",
-            new ExpectedColumnDefinition("value",
+        operations.EnsureColumn(
+            "datetime_defaults",
+            new ExpectedColumnDefinition(
+                "value",
                 typeof(DateTime),
                 false,
                 $"datetime({precision})",
@@ -297,21 +316,25 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
 
         // Act
         var runner = context.GetService<ISafeMigrationRunner>();
-        var report = await runner.AnalyzeAsync(context,
+        var report = await runner.AnalyzeAsync(
+            context,
             operations.Operations,
             new SafeMigrationRunOptions("datetime-native-precision"),
             CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(context,
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
             operations.Operations,
             CancellationToken.None));
 
-        var replay = await runner.AnalyzeAsync(context,
+        var replay = await runner.AnalyzeAsync(
+            context,
             operations.Operations,
             new SafeMigrationRunOptions("datetime-native-replay"),
             CancellationToken.None);
 
-        var value = await ScalarStringAsync(connectionString,
+        var value = await ScalarStringAsync(
+            connectionString,
             "SELECT CAST(`value` AS CHAR) FROM `datetime_defaults` WHERE `id`=42;",
             CancellationToken.None);
 
@@ -322,11 +345,13 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Different;
 
-        Assert.Equal(expectedInitial,
+        Assert.Equal(
+            expectedInitial,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Different,
             Assert.Single(replay.Assessments)
@@ -350,7 +375,8 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             """
             CREATE TABLE `duration_defaults` (`id` int NOT NULL PRIMARY KEY, `value`
             time(6) NOT NULL DEFAULT '01:02:03.123456') ENGINE=InnoDB; INSERT INTO `duration_defaults`
@@ -365,36 +391,43 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
 
         // Act
         var runner = context.GetService<ISafeMigrationRunner>();
-        var initial = await runner.AnalyzeAsync(context,
+        var initial = await runner.AnalyzeAsync(
+            context,
             operations.Operations,
             new SafeMigrationRunOptions("duration-repair"),
             CancellationToken.None);
 
         await ExecuteOperationsAsync(context, operations.Operations, CancellationToken.None);
-        await ExecuteSqlAsync(connectionString,
+        await ExecuteSqlAsync(
+            connectionString,
             "INSERT INTO `duration_defaults` (`id`) VALUES (43);",
             CancellationToken.None);
 
-        var replay = await runner.AnalyzeAsync(context,
+        var replay = await runner.AnalyzeAsync(
+            context,
             operations.Operations,
             new SafeMigrationRunOptions("duration-repair-replay"),
             CancellationToken.None);
 
         await ExecuteOperationsAsync(context, operations.Operations, CancellationToken.None);
-        var preserved = await ScalarIntAsync(connectionString,
+        var preserved = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM `duration_defaults` WHERE `id`=42 AND `value`='01:02:03.123456';",
             CancellationToken.None);
 
-        var repaired = await ScalarIntAsync(connectionString,
+        var repaired = await ScalarIntAsync(
+            connectionString,
             "SELECT COUNT(*) FROM `duration_defaults` WHERE `id`=43 AND `value`='49:02:03.123456';",
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(initial.Assessments)
                 .Action);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -429,24 +462,28 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
             : typeof(DateTime);
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureColumn("temporal_alias",
+        builder.EnsureColumn(
+            "temporal_alias",
             new ExpectedColumnDefinition("value", clrType, true, storeType),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(context,
+            .AnalyzeAsync(
+                context,
                 builder.Operations,
                 new SafeMigrationRunOptions("temporal-zero-precision"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(context,
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
             builder.Operations,
             CancellationToken.None));
 
         // Assert
-        Assert.Equal(matching
+        Assert.Equal(
+            matching
                 ? SafeMigrationObservedState.Matching
                 : SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
@@ -466,7 +503,8 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
     private static ExpectedColumnDefinition DurationDefinition(
         TimeSpan expected,
         int precision
-    ) => new("value",
+    ) => new(
+        "value",
         typeof(TimeSpan),
         false,
         $"time({precision})",
@@ -479,7 +517,8 @@ public sealed class MySqlTemporalDefaultIdentityIntegrationTests : MySqlSafeMigr
     private static Task<string> ReadDefaultAsync(
         string connectionString,
         CancellationToken cancellationToken
-    ) => ScalarStringAsync(connectionString,
+    ) => ScalarStringAsync(
+        connectionString,
         """
         SELECT COLUMN_DEFAULT FROM INFORMATION_SCHEMA.COLUMNS
         WHERE TABLE_SCHEMA=DATABASE()

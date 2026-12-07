@@ -180,6 +180,9 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
 
         // Act
         var failure = Record.Exception(() =>
+
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
             generator.Generate(builder.Operations, context.Model));
 
         // Assert
@@ -544,7 +547,8 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
 
         Assert.NotEmpty(preflight.Environment.ServerVersion);
         Assert.Equal(64, preflight.ContractFingerprint.Length);
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(preflight.Assessments)
                 .ObservedState);
 
@@ -1505,7 +1509,8 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
             """,
             cancellationToken: CancellationToken.None);
 
-        await MySqlConnection.ClearPoolAsync((MySqlConnection)context.Database.GetDbConnection(),
+        await MySqlConnection.ClearPoolAsync(
+            (MySqlConnection)context.Database.GetDbConnection(),
             CancellationToken.None);
 
         // Assert
@@ -1557,7 +1562,18 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
                 ((MySqlConnection)context.Database.GetDbConnection()).ServerThread,
                 "ALTER TABLE `cancel_target`",
                 cancellation,
-                Record.ExceptionAsync(() => ExecuteOperationsAsync(context, builder.Operations, cancellation.Token)),
+                Record
+                    .ExceptionAsync(() => ExecuteOperationsAsync(
+
+                        // WHY: CancelWhenDispatchedAsync drains this operation before context and source disposal.
+                        // ReSharper disable once AccessToDisposedClosure
+                        context,
+                        builder.Operations,
+
+                        // WHY: CancelWhenDispatchedAsync drains this operation before context and source disposal.
+                        // ReSharper disable once AccessToDisposedClosure
+                        cancellation.Token))
+                    .AsTask(),
                 CancellationToken.None);
         }
         finally
@@ -1661,7 +1677,8 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
             "SELECT @safe_migrations_cleanup_probe IS NULL;",
             cancellationToken: CancellationToken.None);
 
-        await MySqlConnection.ClearPoolAsync((MySqlConnection)context.Database.GetDbConnection(),
+        await MySqlConnection.ClearPoolAsync(
+            (MySqlConnection)context.Database.GetDbConnection(),
             CancellationToken.None);
 
         // Assert

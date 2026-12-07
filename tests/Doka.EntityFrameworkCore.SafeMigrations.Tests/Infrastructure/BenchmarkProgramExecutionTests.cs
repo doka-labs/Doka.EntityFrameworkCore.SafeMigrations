@@ -247,7 +247,8 @@ public sealed class BenchmarkProgramExecutionTests
     {
         // Arrange
         using var evidence = new BenchmarkProgramTestEvidence();
-        var report = BenchmarkProgramTestEvidence.CreateReport(BenchmarkProgramTestEvidence
+        var report = BenchmarkProgramTestEvidence.CreateReport(
+            BenchmarkProgramTestEvidence
                 .CreateCases()[0],
             true);
 

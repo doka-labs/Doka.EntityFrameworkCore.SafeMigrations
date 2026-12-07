@@ -49,8 +49,10 @@ public sealed class SqliteConcurrentStartBarrierTests
 
             // WHY: The awaited worker and failure drain finish before the owning barrier is disposed.
             // ReSharper disable once AccessToDisposedClosure
-            peer = Task.Run(() => ExecuteWorkerAsync(connectionString, start, CancellationToken.None),
+            peer = Task.Run(
+                () => ExecuteWorkerAsync(connectionString, start, CancellationToken.None),
                 CancellationToken.None);
+
             await peer;
         }
         catch (Exception exception)
@@ -61,7 +63,8 @@ public sealed class SqliteConcurrentStartBarrierTests
         }
         finally
         {
-            await OwnedTestOperationCleanup.CompleteAsync(primaryFailure,
+            await OwnedTestOperationCleanup.CompleteAsync(
+                primaryFailure,
                 peer,
                 null,
                 null,
@@ -105,14 +108,20 @@ public sealed class SqliteConcurrentStartBarrierTests
             // Act
             // WHY: The finally block drains both actual workers before disposing their shared barrier.
             // ReSharper disable once AccessToDisposedClosure
-            first = Task.Run(() => ExecuteWorkerAsync(connectionString, start, CancellationToken.None));
-            second = Task.Run(async () =>
-            {
-                await releaseSecond.Task;
-                // WHY: The finally block releases and drains this worker before disposing its barrier.
-                // ReSharper disable once AccessToDisposedClosure
-                await ExecuteWorkerAsync(connectionString, start, CancellationToken.None);
-            });
+            first = Task.Run(
+                () => ExecuteWorkerAsync(connectionString, start, CancellationToken.None),
+                TestContext.Current.CancellationToken);
+
+            second = Task.Run(
+                async () =>
+                {
+                    await releaseSecond.Task;
+
+                    // WHY: The finally block releases and drains this worker before disposing its barrier.
+                    // ReSharper disable once AccessToDisposedClosure
+                    await ExecuteWorkerAsync(connectionString, start, CancellationToken.None);
+                },
+                TestContext.Current.CancellationToken);
 
             while (start.ParticipantsRemaining != 1)
             {

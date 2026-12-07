@@ -69,7 +69,13 @@ public sealed class PostgreSqlFailurePriorityTests
         var analyzer = CreateAnalyzer(context);
 
         // Act
-        var attempt = Record.ExceptionAsync(() => analyzer.GetEnvironmentAsync(context, CancellationToken.None));
+        var attempt = Record
+
+            // WHY: The attempt is awaited below before the context is disposed.
+            // ReSharper disable once AccessToDisposedClosure
+            .ExceptionAsync(() => analyzer.GetEnvironmentAsync(context, CancellationToken.None))
+            .AsTask();
+
         _ = await Task.WhenAny(connection.CloseStarted.Task, attempt);
         var returnedBeforeClose = attempt.IsCompleted;
         release.SetResult();
@@ -161,7 +167,13 @@ public sealed class PostgreSqlFailurePriorityTests
         var analyzer = CreateAnalyzer(context);
 
         // Act
-        var attempt = Record.ExceptionAsync(() => analyzer.AcquireAnalysisScopeAsync(context, CancellationToken.None));
+        var attempt = Record
+
+            // WHY: The attempt is awaited below before the context is disposed.
+            // ReSharper disable once AccessToDisposedClosure
+            .ExceptionAsync(() => analyzer.AcquireAnalysisScopeAsync(context, CancellationToken.None))
+            .AsTask();
+
         _ = await Task.WhenAny(connection.CommandDisposeStarted.Task, attempt);
         var returnedBeforeDisposal = attempt.IsCompleted;
         var transactionsDisposedEarly = connection.AsyncTransactionDisposeCount;
@@ -280,8 +292,9 @@ public sealed class PostgreSqlFailurePriorityTests
     /// <returns>A real provider context which does not own the supplied connection.</returns>
     private static DbContext CreateContext(
         DbConnection connection
-    ) => new(new DbContextOptionsBuilder().UseNpgsql(connection)
-        .Options);
+    ) => new(
+        new DbContextOptionsBuilder().UseNpgsql(connection)
+            .Options);
 
     /// <summary>Uses actual provider mapping and SQL-generation services without opening a native server.</summary>
     /// <param name="context">The context supplying the actual Npgsql services.</param>

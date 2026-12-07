@@ -136,6 +136,9 @@ internal sealed class CatalogAcquisitionTestConnection : DbConnection
         public override int Timeout
         {
             get => 30;
+
+            // WHY: The probe records which setter ran and rejects the selected one; the value is irrelevant.
+            // ReSharper disable once ValueParameterNotUsed
             set => _connection.Configure("timeout");
         }
 
@@ -143,6 +146,9 @@ internal sealed class CatalogAcquisitionTestConnection : DbConnection
         protected override DbTransaction? DbTransaction
         {
             get => null;
+
+            // WHY: The probe records which setter ran and rejects the selected one; the value is irrelevant.
+            // ReSharper disable once ValueParameterNotUsed
             set => _connection.Configure("transaction");
         }
 
@@ -175,7 +181,7 @@ internal sealed class CatalogAcquisitionTestConnection : DbConnection
         ) => throw new NotSupportedException();
 
         /// <inheritdoc />
-        public override object? ExecuteScalar() => throw new NotSupportedException();
+        public override object ExecuteScalar() => throw new NotSupportedException();
 
         /// <inheritdoc />
         public override Task<object?> ExecuteScalarAsync(
@@ -230,6 +236,9 @@ internal sealed class CatalogAcquisitionTestConnection : DbConnection
         public override int CommandTimeout
         {
             get => 30;
+
+            // WHY: The probe records which setter ran and rejects the selected one; the value is irrelevant.
+            // ReSharper disable once ValueParameterNotUsed
             set => _connection.Configure("timeout");
         }
 
@@ -237,6 +246,9 @@ internal sealed class CatalogAcquisitionTestConnection : DbConnection
         protected override DbTransaction? DbTransaction
         {
             get => null;
+
+            // WHY: The probe records which setter ran and rejects the selected one; the value is irrelevant.
+            // ReSharper disable once ValueParameterNotUsed
             set => _connection.Configure("transaction");
         }
 
@@ -262,7 +274,7 @@ internal sealed class CatalogAcquisitionTestConnection : DbConnection
         public override int ExecuteNonQuery() => throw new NotSupportedException();
 
         /// <inheritdoc />
-        public override object? ExecuteScalar() => throw new NotSupportedException();
+        public override object ExecuteScalar() => throw new NotSupportedException();
 
         /// <inheritdoc />
         public override void Prepare() => throw new NotSupportedException();

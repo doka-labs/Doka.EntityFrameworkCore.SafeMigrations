@@ -1,21 +1,29 @@
 <Project Sdk="Microsoft.NET.Sdk">
+
   <PropertyGroup>
     <AssemblyName>Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Benchmarks</AssemblyName>
     <RootNamespace>Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Benchmarks</RootNamespace>
   </PropertyGroup>
 
-  <ItemGroup>
+  <ItemGroup Label="Linked sources">
     <Compile Include="..\Doka.EntityFrameworkCore.SafeMigrations.Benchmarks\Features\Columns\ColumnBenchmarkWorkload.cs"
              Link="Features\Columns\ColumnBenchmarkWorkload.cs" />
     <Compile
       Include="..\Doka.EntityFrameworkCore.SafeMigrations.Benchmarks\Features\ModelManagedData\ModelManagedDataBenchmarkWorkload.cs"
       Link="Features\ModelManagedData\ModelManagedDataBenchmarkWorkload.cs"
     />
+  </ItemGroup>
+
+  <ItemGroup Label="Project references">
     <ProjectReference
       Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations\Doka.EntityFrameworkCore.SafeMigrations.csproj" />
     <ProjectReference
       Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations.Sqlite\Doka.EntityFrameworkCore.SafeMigrations.Sqlite.csproj"
     />
+  </ItemGroup>
+
+  <ItemGroup Label="Package references">
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
   </ItemGroup>
+
 </Project>

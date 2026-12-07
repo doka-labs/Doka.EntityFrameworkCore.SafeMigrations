@@ -77,7 +77,8 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
         else
         {
             Assert.Equal("generated_column_drop_unproven", report.Assessments[0].AnalysisCode);
-            Assert.Equal("P1002",
+            Assert.Equal(
+                "P1002",
                 Assert.IsType<PostgresException>(failure)
                     .SqlState);
         }

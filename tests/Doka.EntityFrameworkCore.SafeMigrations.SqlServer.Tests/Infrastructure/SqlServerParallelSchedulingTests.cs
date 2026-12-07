@@ -1,41 +1,28 @@
+using Xunit.v3;
+
 namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 
 /// <summary>Verifies SQL Server fixture selection and scheduling without constructing a container.</summary>
 public sealed class SqlServerParallelSchedulingTests
 {
-    /// <summary>Uses the common assembly lifecycle and bounded independent class collections.</summary>
+    /// <summary>Uses independent class collections and at most four parallel workers.</summary>
     [Fact]
-    public void Framework_UsesSharedAssemblyLifetimeAndFourIndependentCollections()
+    public void Assembly_UsesFourIndependentCollections()
     {
         // Arrange
-        var assembly = typeof(SqlServerTestFramework).Assembly;
+        var assembly = typeof(SqlServerContainerFixture).Assembly;
 
         // Act
-        var behavior = Assert.Single(
-            assembly
-                .GetCustomAttributes(typeof(CollectionBehaviorAttribute), false)
-                .Cast<CollectionBehaviorAttribute>());
-
         var behaviorData = Assert.Single(
             assembly.GetCustomAttributesData(),
             attribute => attribute.AttributeType == typeof(CollectionBehaviorAttribute));
 
-        var framework = Assert.Single(
-            assembly.GetCustomAttributesData(),
-            attribute => attribute.AttributeType == typeof(TestFrameworkAttribute));
+        var parallelization = assembly.GetCustomAttribute<ParallelizationAttribute>();
 
         // Assert
-        Assert.False(behavior.DisableTestParallelization);
-        Assert.Equal(4, behavior.MaxParallelThreads);
         Assert.Equal((int)CollectionBehavior.CollectionPerClass, behaviorData.ConstructorArguments[0].Value);
-        Assert.Equal(typeof(SqlServerTestFramework).FullName, framework.ConstructorArguments[0].Value);
-        Assert.Equal(assembly.GetName()
-                .Name,
-            framework.ConstructorArguments[1].Value);
-
-        Assert.Equal(
-            typeof(SharedContainerTestFramework<SqlServerContainerFixture>),
-            typeof(SqlServerTestFramework).BaseType);
+        Assert.NotNull(parallelization);
+        Assert.Equal(4, parallelization.GetMaxThreads());
     }
 
     /// <summary>Restricts exclusivity to the process-total allocation case rather than all live tests.</summary>
@@ -43,7 +30,7 @@ public sealed class SqlServerParallelSchedulingTests
     public void LiveClasses_BorrowFixtureMetadataWithoutBlanketCollectionSerialization()
     {
         // Arrange
-        var assemblyTypes = typeof(SqlServerTestFramework).Assembly.GetTypes();
+        var assemblyTypes = typeof(SqlServerContainerFixture).Assembly.GetTypes();
 
         // Act
         var liveClasses = assemblyTypes
@@ -51,11 +38,25 @@ public sealed class SqlServerParallelSchedulingTests
                 && typeof(SqlServerIntegrationTestBase).IsAssignableFrom(type))
             .ToArray();
 
-        var exclusiveClasses = liveClasses
-            .Where(type => type
-                    .GetCustomAttributes(typeof(CollectionAttribute), false)
-                    .Length
-                != 0)
+        var collectionClasses = liveClasses
+            .Select(static type => (
+                Type: type,
+                Collection: type
+                    .GetCustomAttributesData()
+                    .Where(static attribute => attribute.AttributeType == typeof(CollectionAttribute))
+                    .Select(static attribute => attribute.ConstructorArguments[0].Value as string)
+                    .SingleOrDefault()))
+            .Where(static entry => entry.Collection is not null)
+            .ToArray();
+
+        var exclusiveClasses = collectionClasses
+            .Where(static entry => entry.Collection == ProcessWideTestGroup.Name)
+            .Select(static entry => entry.Type)
+            .ToArray();
+
+        var toolingClasses = collectionClasses
+            .Where(static entry => entry.Collection == SqlServerEfToolingTestGroup.Name)
+            .Select(static entry => entry.Type)
             .ToArray();
 
         var collectionOwners = assemblyTypes
@@ -77,10 +78,18 @@ public sealed class SqlServerParallelSchedulingTests
         Assert.True(liveClasses.Length >= 52);
         Assert.All(
             liveClasses,
-            type => Assert.True(
-                typeof(IClassFixture<SqlServerContainerFixture>).IsAssignableFrom(type)));
+            type => Assert.Contains(
+                type.GetConstructors(),
+                static constructor => constructor
+                    .GetParameters()
+                    .Any(static parameter => parameter.ParameterType == typeof(SqlServerContainerFixture))));
 
         Assert.Equal([typeof(SqlServerSafeMigrationAllocationIntegrationTests)], exclusiveClasses);
+
+        // WHY: The only other collection is the EF Core tooling group, whose classes share one tools run and
+        // must not work in the same project directory at once.
+        Assert.Equal([typeof(SqlServerEfToolingDeploymentTests)], toolingClasses);
+        Assert.Equal(exclusiveClasses.Length + toolingClasses.Length, collectionClasses.Length);
         Assert.Equal(ProcessWideTestGroup.Name, allocationCollection.ConstructorArguments[0].Value);
         Assert.True(exclusiveDefinition.DisableParallelization);
         Assert.Empty(collectionOwners);
@@ -106,101 +115,68 @@ public sealed class SqlServerParallelSchedulingTests
         Assert.Empty(declaredTests);
     }
 
-    /// <summary>Activates only concrete selected live cases with no effective skip reason.</summary>
-    /// <param name="testClass">The selected test class.</param>
-    /// <param name="skipReason">The selected case's effective skip reason.</param>
-    /// <param name="expected">Whether the assembly must initialize its fixture.</param>
-    [Theory]
-    [InlineData(typeof(SqlServerSafeMigrationBasicIntegrationTests), null, true)]
-    [InlineData(typeof(SqlServerSafeMigrationBasicIntegrationTests), "", true)]
-    [InlineData(typeof(SqlServerSafeMigrationBasicIntegrationTests), "unsupported architecture", false)]
-    [InlineData(typeof(SqlServerOperationMatrixCoverageTests), null, false)]
-    [InlineData(typeof(SqlServerSafeMigrationIntegrationTests), null, false)]
-    public void FixtureSelection_RequiresOnlyConcreteExecutableLiveCases(
-        Type testClass,
-        string? skipReason,
-        bool expected
-    )
+    /// <summary>
+    /// The assembly owns one container fixture, and only classes that start it through the integration base receive
+    /// it.
+    /// </summary>
+    [Fact]
+    public void FixtureConsumers_StartTheContainerThroughTheIntegrationBase()
     {
         // Arrange
-        var selectedClass = testClass;
+        var assembly = typeof(SqlServerContainerFixture).Assembly;
 
         // Act
-        var required = SharedContainerFixtureSelection.RequiresFixture<SqlServerContainerFixture>(
-            selectedClass,
-            skipReason);
+        var registration = Assert.Single(assembly.GetCustomAttributes<AssemblyFixtureAttribute>());
+        var consumers = assembly
+            .GetTypes()
+            .Where(static type => !type.IsAbstract
+                && type
+                    .GetConstructors()
+                    .Any(static constructor => constructor
+                        .GetParameters()
+                        .Any(static parameter => parameter.ParameterType == typeof(SqlServerContainerFixture))))
+            .ToArray();
 
         // Assert
-        Assert.Equal(expected, required);
+        Assert.Equal(typeof(SqlServerContainerFixture), registration.AssemblyFixtureType);
+        Assert.Contains(typeof(SqlServerSafeMigrationBasicIntegrationTests), consumers);
+        Assert.DoesNotContain(typeof(SqlServerOperationMatrixCoverageTests), consumers);
+        Assert.All(consumers, static type => Assert.True(typeof(SqlServerIntegrationTestBase).IsAssignableFrom(type)));
     }
 
-    /// <summary>Never even constructs SQL Server's container for offline or all-skipped selections.</summary>
-    /// <param name="allSkippedLiveCases">
-    /// Whether selection contains only skipped live cases or only offline cases.
-    /// </param>
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task InactiveSelection_DoesNotConstructOrDisposeAContainer(
-        bool allSkippedLiveCases
-    )
+    /// <summary>A fixture that no test starts never builds a container, also when it is disposed.</summary>
+    [Fact]
+    public async Task UnstartedFixture_NeverBuildsAContainer()
     {
         // Arrange
-        var constructionCount = 0;
-        var lifecycle = new SharedContainerFixtureLifecycle<SqlServerContainerFixture>(() =>
+        var constructions = 0;
+        var fixture = new SqlServerContainerFixture(() =>
         {
-            constructionCount++;
+            constructions++;
 
-            throw new InvalidOperationException("An inactive selection constructed a SQL Server container.");
+            throw new InvalidOperationException("An unstarted fixture built a container.");
         });
 
-        var selectedClass = allSkippedLiveCases
-            ? typeof(SqlServerSafeMigrationBasicIntegrationTests)
-            : typeof(SqlServerOperationMatrixCoverageTests);
-
-        var skipReason = allSkippedLiveCases
-            ? "unsupported architecture"
-            : null;
-
-        var required = SharedContainerFixtureSelection.RequiresFixture<SqlServerContainerFixture>(
-            selectedClass,
-            skipReason);
-
         // Act
-        await Task.WhenAll(
-            lifecycle.InitializeAsync(required, CancellationToken.None),
-            lifecycle.InitializeAsync(required, CancellationToken.None));
-
-        await Task.WhenAll(lifecycle.DisposeAsync(), lifecycle.DisposeAsync());
+        await fixture.DisposeAsync();
 
         // Assert
-        Assert.False(required);
-        Assert.Equal(0, constructionCount);
-        Assert.Null(lifecycle.Fixture);
-        Assert.Empty(lifecycle.Failures);
+        Assert.Equal(0, constructions);
     }
 
-    /// <summary>Native architecture skip metadata controls activation before fixture construction.</summary>
+    /// <summary>The live fact and the live theory skip for the same reason on the same hosts.</summary>
     [Fact]
-    public void NativeSkipMetadata_MatchesFixtureActivation()
+    public void NativeSkipMetadata_IsTheSameForFactsAndTheories()
     {
         // Arrange
-        var fact = new SqlServerLiveFactAttribute();
-        var theory = new SqlServerLiveTheoryAttribute();
         var nativeHost = RuntimeInformation.OSArchitecture == Architecture.X64;
 
         // Act
-        var factRequiresFixture = SharedContainerFixtureSelection.RequiresFixture<SqlServerContainerFixture>(
-            typeof(SqlServerSafeMigrationBasicIntegrationTests),
-            fact.Skip);
-
-        var theoryRequiresFixture = SharedContainerFixtureSelection.RequiresFixture<SqlServerContainerFixture>(
-            typeof(SqlServerSafeMigrationColumnLayoutIntegrationTests),
-            theory.Skip);
+        var fact = new SqlServerLiveFactAttribute();
+        var theory = new SqlServerLiveTheoryAttribute();
 
         // Assert
-        Assert.Equal(nativeHost, factRequiresFixture);
-        Assert.Equal(nativeHost, theoryRequiresFixture);
+        Assert.Equal(nativeHost, fact.Skip is null);
         Assert.Equal(fact.Skip, theory.Skip);
     }
 }

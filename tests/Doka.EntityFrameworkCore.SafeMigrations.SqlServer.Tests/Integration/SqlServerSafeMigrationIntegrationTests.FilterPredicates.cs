@@ -302,13 +302,15 @@ public sealed class SqlServerSafeMigrationFilterPredicatesIntegrationTests : Sql
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(preflight.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Equal(1, indexCount);
         Assert.True(ddlEvents > 0);
@@ -401,7 +403,8 @@ public sealed class SqlServerSafeMigrationFilterPredicatesIntegrationTests : Sql
         }
         else
         {
-            Assert.Equal(51003,
+            Assert.Equal(
+                51003,
                 Assert.IsType<SqlException>(failure)
                     .Number);
 

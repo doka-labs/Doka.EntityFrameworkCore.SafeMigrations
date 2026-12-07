@@ -180,9 +180,10 @@ internal static class MySqlExpressionCanonicalizer
                 // CHECK's meaning. Retain those groups instead of admitting a
                 // differently associated native clause as an equivalent alias.
                 unwrapped
-                    .Append(hasTopLevelAnd && termHasOr
-                        ? trimmedTerm
-                        : RemoveBalancedOuterParentheses(trimmedTerm))
+                    .Append(
+                        hasTopLevelAnd && termHasOr
+                            ? trimmedTerm
+                            : RemoveBalancedOuterParentheses(trimmedTerm))
                     .Append(' ')
                     .Append(booleanOperator);
 
@@ -202,9 +203,10 @@ internal static class MySqlExpressionCanonicalizer
 
             unwrapped
                 .Append(' ')
-                .Append(hasTopLevelAnd && termHasOr
-                    ? finalTerm
-                    : RemoveBalancedOuterParentheses(finalTerm));
+                .Append(
+                    hasTopLevelAnd && termHasOr
+                        ? finalTerm
+                        : RemoveBalancedOuterParentheses(finalTerm));
 
             builder
                 .Append(finalTerm)
@@ -321,9 +323,11 @@ internal static class MySqlExpressionCanonicalizer
                 // the enclosing expression, even without parentheses in the
                 // native MariaDB display. Quoted CASE/END tokens never enter
                 // this branch and therefore cannot change parser depth.
-                tokens.Add(new CatalogToken(word,
-                    depth == 0 && caseDepth == 0 && word is "and" or "or",
-                    IsBooleanOr: caseDepth == 0 && word == "or"));
+                tokens.Add(
+                    new CatalogToken(
+                        word,
+                        depth == 0 && caseDepth == 0 && word is "and" or "or",
+                        IsBooleanOr: caseDepth == 0 && word == "or"));
 
                 continue;
             }

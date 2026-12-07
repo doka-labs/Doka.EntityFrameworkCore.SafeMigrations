@@ -213,7 +213,8 @@ public sealed class MySqlMemberRenameEvidenceIntegrationTests : MySqlSafeMigrati
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -332,8 +333,9 @@ public sealed class MySqlMemberRenameEvidenceIntegrationTests : MySqlSafeMigrati
                 CancellationToken.None);
 
         // Assert
-        Assert.True(Assert.Single(analyses)
-            .RenameTargetExists);
+        Assert.True(
+            Assert.Single(analyses)
+                .RenameTargetExists);
 
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationAction.RejectDifferent, report.Assessments[^1].Action);
@@ -596,7 +598,8 @@ public sealed class MySqlMemberRenameEvidenceIntegrationTests : MySqlSafeMigrati
         Assert.True(analysis.RenameTargetExists);
         Assert.False(analysis.RenameTargetSupported);
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
 

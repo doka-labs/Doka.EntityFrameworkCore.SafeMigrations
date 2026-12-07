@@ -439,9 +439,10 @@ public sealed class SqlServerScalarProofRegressionTests
             })
             .ToArray();
 
-        Assert.Single(numeric
-            .Select(SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogTemplate)
-            .Distinct());
+        Assert.Single(
+            numeric
+                .Select(SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogTemplate)
+                .Distinct());
 
         var numericResults = new SafeMigrationProviderAnalysis[numeric.Length];
         await SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
@@ -469,9 +470,10 @@ public sealed class SqlServerScalarProofRegressionTests
             })
             .ToArray();
 
-        Assert.Single(unicode
-            .Select(SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogTemplate)
-            .Distinct());
+        Assert.Single(
+            unicode
+                .Select(SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogTemplate)
+                .Distinct());
 
         Assert.All(
             unicode,

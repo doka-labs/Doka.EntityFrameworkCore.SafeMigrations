@@ -92,7 +92,8 @@ public sealed class SqliteTableConstraintTransitionsTests
         // Assert
         Assert.NotNull(contract);
         Assert.Equal(2, contract.AllowedForeignKeys.Count);
-        Assert.Equal("fk_children_parent",
+        Assert.Equal(
+            "fk_children_parent",
             Assert.Single(contract.RequiredForeignKeys)
                 .Name);
     }

@@ -397,7 +397,8 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(report.Assessments)
                 .Action);
     }
@@ -456,7 +457,8 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -591,7 +593,8 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -688,7 +691,8 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
 
         if (blocked)
         {
-            Assert.Equal(51002,
+            Assert.Equal(
+                51002,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }
@@ -751,8 +755,7 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
         command.CommandTimeout = SafeMigrationDbContext.CommandTimeoutSeconds;
         using var cancellation = new CancellationTokenSource();
         Exception? failure;
-        Exception? primaryFailure = null;
-        Exception? handledNativeFailure = null;
+        Exception? knownFailure = null;
         bool retained;
         int repeated;
         Task<int>? execution = null;
@@ -766,7 +769,7 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
             cancellationRequest = cancellation.CancelAsync();
             await cancellationRequest;
             failure = await Record.ExceptionAsync(async () => { await execution; });
-            handledNativeFailure = failure;
+            knownFailure = failure;
 
             // WHY: The actual command and cancellation request have both ended.
             // Recovery uses its own uncanceled boundary, not a scheduling deadline.
@@ -775,7 +778,7 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
         }
         catch (Exception exception)
         {
-            primaryFailure = exception;
+            knownFailure = exception;
 
             throw;
         }
@@ -793,7 +796,7 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
             // task as new cleanup failure. A callback failure must not bypass
             // drain, and this same-session lock release must run only afterward.
             await OwnedTestOperationCleanup.CompleteAsync(
-                primaryFailure ?? handledNativeFailure,
+                knownFailure,
                 pendingWork,
                 null,
                 cancellation,
@@ -950,7 +953,8 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
 
         if (blocked)
         {
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }
@@ -1178,7 +1182,8 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(51003,
+        Assert.Equal(
+            51003,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -1392,7 +1397,8 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
         else
         {
             Assert.Equal(SafeMigrationAction.RejectDifferent, report.Assessments[^1].Action);
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }
@@ -1695,7 +1701,8 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
         {
             Assert.Equal(SafeMigrationAction.RejectDifferent, report.Assessments[^1].Action);
             Assert.Equal("projected_check_source_dependency", report.Assessments[^1].AnalysisCode);
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }
@@ -1798,7 +1805,8 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
         if (dependent)
         {
             Assert.Equal("projected_check_source_dependency", report.Assessments[^1].AnalysisCode);
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }

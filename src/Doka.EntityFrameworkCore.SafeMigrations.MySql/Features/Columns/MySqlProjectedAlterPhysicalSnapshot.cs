@@ -434,7 +434,8 @@ internal sealed partial class MySqlProjectedAlterPhysicalSnapshot
             }
 
             if (comma >= 0
-                && int.TryParse(arguments[(comma + 1)..]
+                && int.TryParse(
+                    arguments[(comma + 1)..]
                         .Trim(),
                     CultureInfo.InvariantCulture,
                     out var parsedScale))

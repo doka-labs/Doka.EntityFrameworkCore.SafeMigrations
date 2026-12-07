@@ -28,7 +28,8 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(cancellationToken: CancellationToken.None);
-        var rows = string.Join(",",
+        var rows = string.Join(
+            ",",
             values
                 .Split(',')
                 .Select(static value => "(" + value + ")"));
@@ -78,11 +79,13 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal(values.Split(',')
+        Assert.Equal(
+            values.Split(',')
                 .Length,
             preserved);
 
@@ -123,11 +126,13 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
             cancellationToken: CancellationToken.None));
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal(51001,
+        Assert.Equal(
+            51001,
             Assert.IsType<SqlException>(failure)
                 .Number);
     }
@@ -197,7 +202,8 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.NotEqual(SafeMigrationAction.Repair,
+        Assert.NotEqual(
+            SafeMigrationAction.Repair,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -284,7 +290,8 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationRepairCapability.Safe,
+        Assert.Equal(
+            SafeMigrationRepairCapability.Safe,
             Assert.Single(analyses)
                 .RepairCapability);
 
@@ -384,7 +391,8 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -472,11 +480,13 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal(51001,
+        Assert.Equal(
+            51001,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -775,7 +785,8 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
         }
         else
         {
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
 
@@ -862,11 +873,13 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
-        Assert.Equal(51003,
+        Assert.Equal(
+            51003,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -968,7 +981,8 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
             migrationId: null);
 
         Assert.Equal(tightensNullability && !dynamicTrigger, sourceDependencies > 0);
-        Assert.Equal(expectedFailure,
+        Assert.Equal(
+            expectedFailure,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -1149,15 +1163,18 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
-        Assert.Equal("dependency_catalog_permission",
+        Assert.Equal(
+            "dependency_catalog_permission",
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -1269,7 +1286,8 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
         }
         else
         {
-            Assert.Equal(229,
+            Assert.Equal(
+                229,
                 Assert.IsType<SqlException>(directAlterFailure)
                     .Number);
 
@@ -1279,15 +1297,18 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
                     .Message,
                 StringComparison.Ordinal);
 
-            Assert.Equal(SafeMigrationObservedState.Unsupported,
+            Assert.Equal(
+                SafeMigrationObservedState.Unsupported,
                 Assert.Single(report.Assessments)
                     .ObservedState);
 
-            Assert.Equal("column_alter_write_permission",
+            Assert.Equal(
+                "column_alter_write_permission",
                 Assert.Single(report.Assessments)
                     .AnalysisCode);
 
-            Assert.Equal(51002,
+            Assert.Equal(
+                51002,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }
@@ -1352,11 +1373,13 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing,
+        Assert.Equal(
+            SafeMigrationObservedState.PrerequisiteMissing,
             Assert.Single(absent.Assessments)
                 .ObservedState);
 
-        Assert.NotEqual("column_alter_write_permission",
+        Assert.NotEqual(
+            "column_alter_write_permission",
             Assert.Single(absent.Assessments)
                 .AnalysisCode);
 
@@ -1656,7 +1679,8 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
             typeof(CreateTableOperation),
             migrationId: null);
 
-        Assert.Equal(51003,
+        Assert.Equal(
+            51003,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -1764,7 +1788,8 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
 
         if (caseSensitive)
         {
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }

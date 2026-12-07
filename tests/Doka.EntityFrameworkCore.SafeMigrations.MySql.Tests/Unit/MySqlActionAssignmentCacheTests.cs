@@ -178,9 +178,9 @@ public sealed class MySqlActionAssignmentCacheTests
 
         var expected = contracts
             .Select(contract => ExpectedAssignment(
-                (SafeMigrationOperationKind)contract[0],
-                (SafeMigrationPolicy)contract[1],
-                (SafeMigrationRepairCapability)contract[2]))
+                contract.Data.Item1,
+                contract.Data.Item2,
+                contract.Data.Item3))
 
             // WHY: Retain this explicit materialization/copy path and its collection lowering.
             // ReSharper disable once UseCollectionExpression
@@ -197,9 +197,9 @@ public sealed class MySqlActionAssignmentCacheTests
             {
                 var contract = contracts[index % contracts.Length];
                 results[index] = handler.BuildActionAssignment(
-                    (SafeMigrationOperationKind)contract[0],
-                    (SafeMigrationPolicy)contract[1],
-                    (SafeMigrationRepairCapability)contract[2]);
+                    contract.Data.Item1,
+                    contract.Data.Item2,
+                    contract.Data.Item3);
             });
 
         // Assert

@@ -1,7 +1,7 @@
 ---
 id: D-018
 status: implemented
-date: 2026-11-19
+date: 2026-12-07
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -9,7 +9,7 @@ scope: "Exact release lines, current publication authority and monotonic Latest"
 supersedes: []
 superseded-by: []
 amends: [D-006]
-amended-by: []
+amended-by: [D-021]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -140,28 +140,25 @@ No additional active line or hosted configuration is implied by this decision.
 - 2026-10-25: Owner approved complete release-line support modeled on Doka,
   excluding .NET 11 work and activation of any additional line.
 - 2026-10-25: Status changed from proposed to accepted.
-- 2026-10-25: Status changed from accepted to implemented. Behavioral engineering tests,
+- 2026-10-25: Status changed from accepted to implemented.
+- 2026-10-25: Behavioral engineering tests,
   original shell regressions, locked restore and warning-free Release build
   confirm the repository contract, separately from hosted operational activation.
 - 2026-11-19: Aligned last-update metadata, reciprocal amendments, option titles
   and source/navigation format with the current documentation profile. Retained
   the recorded status and historical approval evidence; this migration grants no
   new architectural acceptance or publication authority.
+- 2026-12-07: Amended by D-021: what is verified stays decided, its
+  implementation moved to the shared workflows and to test projects.
 
 ### Implementation References
 
-- `eng/release/lines-policy.json`, `lines.py` and `publication.py`
-- `eng/release/maintenance.py`, `dependencies.py` and `latest.py`
+- `.github/release-policy.json` (release lines, packages and dependency bounds)
 - `.github/dependabot-template.yml` (canonical retained update policies)
-- `.github/workflows/release-candidate.yml` and `ci.yml`
-- `.github/workflows/release-line-maintenance.yml`
-- `eng/dependency-review-handoff.py` and `eng/pre-tag-check.sh`
-- `eng/verify-workflow-concurrency.py` (explicit GitHub/actionlint queue compatibility)
-- `eng/tests/test_release_lines.py`, `test_release_publication.py`,
-  `test_release_line_maintenance.py`, `test_release_latest.py` and
-  `test_release_line_workflow.py` and `test_release_line_flow.py`
-- `test_release_line_recovery.py`, `test_release_line_matrix.py` and
-  `test_release_line_dependency_bounds.py` (rereview regressions)
+- `.github/workflows/release-candidate.yml`, `release-lines.yml` and `ci.yml`
+- `.github/workflows/maintenance.yml`
+- `eng/pre-tag-check.sh`
+- `docs/operations/release-lines.md`
 
 ### Sources
 

@@ -45,7 +45,7 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         await using var context = Context(connection);
         if (borrowed)
         {
-            await context.Database.BeginTransactionAsync();
+            await context.Database.BeginTransactionAsync(TestContext.Current.CancellationToken);
         }
 
         var analyzer = Analyzer(context);
@@ -81,7 +81,7 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         await using var context = Context(connection);
         if (alreadyOpen)
         {
-            await connection.OpenAsync();
+            await connection.OpenAsync(TestContext.Current.CancellationToken);
         }
 
         var analyzer = Analyzer(context);
@@ -114,7 +114,7 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         await using var context = Context(connection);
         if (borrowed)
         {
-            await context.Database.BeginTransactionAsync();
+            await context.Database.BeginTransactionAsync(TestContext.Current.CancellationToken);
         }
 
         var analyzer = Analyzer(context);
@@ -165,7 +165,7 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         else
         {
             connection.Close();
-            await connection.OpenAsync();
+            await connection.OpenAsync(TestContext.Current.CancellationToken);
         }
 
         connection.MetadataVisible = false;
@@ -247,7 +247,8 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
                 cancellationToken: CancellationToken.None));
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(analyses)
                 .ObservedState);
 
@@ -278,7 +279,8 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(analyses)
                 .ObservedState);
 
@@ -299,7 +301,7 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
 
         await analyzer.AnalyzeAsync(context, AnalysisOperations(), cancellationToken: CancellationToken.None);
         await context.Database.CurrentTransaction!.DisposeAsync();
-        await context.Database.BeginTransactionAsync();
+        await context.Database.BeginTransactionAsync(TestContext.Current.CancellationToken);
         connection.MetadataVisible = false;
 
         // Act
@@ -326,7 +328,7 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         // Arrange
         await using var connection = new PreambleConnection();
         await using var context = Context(connection);
-        await context.Database.BeginTransactionAsync();
+        await context.Database.BeginTransactionAsync(TestContext.Current.CancellationToken);
         var analyzer = Analyzer(context);
         var scope = await analyzer.AcquireAnalysisScopeAsync(context, cancellationToken: CancellationToken.None);
         await analyzer.AnalyzeAsync(context, AnalysisOperations(), cancellationToken: CancellationToken.None);
@@ -410,7 +412,7 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         await using var context = Context(connection);
         if (borrowed)
         {
-            await context.Database.BeginTransactionAsync();
+            await context.Database.BeginTransactionAsync(TestContext.Current.CancellationToken);
         }
 
         var analyzer = Analyzer(context);
@@ -571,7 +573,7 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         // Arrange
         await using var connection = new PreambleConnection();
         await using var context = Context(connection);
-        await context.Database.BeginTransactionAsync();
+        await context.Database.BeginTransactionAsync(TestContext.Current.CancellationToken);
         var analyzer = Analyzer(context);
         var scope = await analyzer.AcquireAnalysisScopeAsync(context, cancellationToken: CancellationToken.None);
         await context.Database.CurrentTransaction!.DisposeAsync();
@@ -616,7 +618,7 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         var analyzer = context.GetService<ISafeMigrationProviderAnalyzer>();
         if (borrowed)
         {
-            await context.Database.BeginTransactionAsync();
+            await context.Database.BeginTransactionAsync(TestContext.Current.CancellationToken);
         }
 
         var scope = await analyzer.AcquireAnalysisScopeAsync(context, cancellationToken: CancellationToken.None);
@@ -643,8 +645,9 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
 
     private static SafeMigrationDbContext Context(
         PreambleConnection connection
-    ) => new(new DbContextOptionsBuilder<SafeMigrationDbContext>().UseSqlServer(connection)
-        .Options);
+    ) => new(
+        new DbContextOptionsBuilder<SafeMigrationDbContext>().UseSqlServer(connection)
+            .Options);
 
     private static SqlServerSafeMigrationProviderAnalyzer Analyzer(
         DbContext context
@@ -658,6 +661,7 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         return builder
             .Operations
             .Cast<SafeMigrationOperation>()
+
             // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
             // ReSharper disable once UseCollectionExpression
             .ToArray();

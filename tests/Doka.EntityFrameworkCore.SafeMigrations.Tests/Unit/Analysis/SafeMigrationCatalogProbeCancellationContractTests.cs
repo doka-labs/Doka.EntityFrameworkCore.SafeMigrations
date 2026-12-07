@@ -26,12 +26,15 @@ public sealed class SafeMigrationCatalogProbeCancellationContractTests
         Assert.Equal(typeof(int), parameters[^2].ParameterType);
         Assert.Equal(typeof(CancellationToken), parameters[^1].ParameterType);
         Assert.Equal("cancellationToken", parameters[^1].Name);
-        Assert.Same(parameters[^1],
-            Assert.Single(parameters,
+        Assert.Same(
+            parameters[^1],
+            Assert.Single(
+                parameters,
                 static parameter =>
                     parameter.ParameterType == typeof(CancellationToken)));
 
-        Assert.All(parameters,
+        Assert.All(
+            parameters,
             static parameter =>
             {
                 Assert.False(parameter.IsOptional);
@@ -55,7 +58,7 @@ public sealed class SafeMigrationCatalogProbeCancellationContractTests
         // WHY: Assertions inspect one diagnostic snapshot rather than changing materialization semantics.
         // ReSharper disable once UseCollectionExpression
         var errors = compilation
-            .GetDiagnostics()
+            .GetDiagnostics(TestContext.Current.CancellationToken)
             .Where(static diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
             .ToArray();
 

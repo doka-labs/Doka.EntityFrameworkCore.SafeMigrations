@@ -24,7 +24,8 @@ public sealed class MySqlMultiValuedIndexDropProofTests
         // Assert
         Assert.True(proof.IndexExists);
         Assert.Equal(40, proof.ForeignKeyNames.Length);
-        Assert.Equal(40,
+        Assert.Equal(
+            40,
             proof
                 .ForeignKeyNames
                 .Distinct(StringComparer.OrdinalIgnoreCase)

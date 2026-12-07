@@ -1,0 +1,33 @@
+name: API Reference
+
+# Builds the site of a released tag again, for example after the quality
+# dashboard was enabled or its settings changed. A release run on the default
+# branch builds the site itself; a release run on a maintenance branch starts
+# this workflow on the default branch, which alone may deploy. It is also
+# started by hand.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Released tag whose site is built again, v<version>.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  api-reference:
+    # WHY: attestations read lets the site build verify the evidence of each release against its attested
+    # candidate manifest; actions write lets it read the result files of a release run and, on another branch
+    # than the default branch, start this workflow there; pages write and id-token write deploy the site.
+    permissions:
+      contents: read
+      attestations: read
+      actions: write
+      pages: write
+      id-token: write
+    uses: doka-labs/workflows/.github/workflows/api-reference.yml@c058ea5287aa5def6821c0a170a228fa7ad4de84 # v0.10.0
+    with:
+      tag: ${{ inputs.tag }}

@@ -199,7 +199,8 @@ public sealed class SqlServerRenameDestinationEvidenceTests
 
         // WHY: Protected catalog access defers classification into one nested
         // SQL literal; its escaping must not hide the guard's execution order.
-        var guard = runtime.IndexOf(intermediate.Replace("'", "''", StringComparison.Ordinal),
+        var guard = runtime.IndexOf(
+            intermediate.Replace("'", "''", StringComparison.Ordinal),
             StringComparison.Ordinal);
 
         var permission = runtime.IndexOf(
@@ -243,6 +244,9 @@ public sealed class SqlServerRenameDestinationEvidenceTests
         bool crossSchema = false
     ) => new(
         false,
+
+        // WHY: The statement callback asserts that these catalog probes bind no parameters; that check is its purpose.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Local
         (sql, parameters) =>
         {
             Assert.Empty(parameters);

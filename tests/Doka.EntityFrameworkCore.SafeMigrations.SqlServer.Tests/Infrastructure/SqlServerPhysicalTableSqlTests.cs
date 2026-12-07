@@ -138,7 +138,8 @@ public sealed class SqlServerPhysicalTableSqlTests
         Assert.Null(plan.CatalogPreambleSql);
         Assert.StartsWith("SELECT 257,", selection, StringComparison.Ordinal);
         Assert.DoesNotContain("sp_executesql", selection, StringComparison.Ordinal);
-        Assert.Equal(2,
+        Assert.Equal(
+            2,
             selection.Split(plan.PhysicalTableSupportExpression!)
                 .Length);
 

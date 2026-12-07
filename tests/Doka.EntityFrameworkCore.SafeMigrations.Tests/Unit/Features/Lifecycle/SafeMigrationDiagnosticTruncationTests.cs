@@ -118,10 +118,10 @@ public sealed class SafeMigrationDiagnosticTruncationTests
             member,
             member,
             new string('n', padding) + member,
-            Array.AsReadOnly(new[] { member, member, member, member }),
+            Array.AsReadOnly([member, member, member, member]),
             member,
             member,
-            Array.AsReadOnly(new[] { member, member, member, member }));
+            Array.AsReadOnly([member, member, member, member]));
 
         // Act
         var display = SafeMigrationDiagnosticMessages.FormatIdentity(identity);
@@ -152,10 +152,10 @@ public sealed class SafeMigrationDiagnosticTruncationTests
             member,
             member,
             member,
-            Array.AsReadOnly(new[] { member, member, member, member }),
+            Array.AsReadOnly([member, member, member, member]),
             member,
             member,
-            Array.AsReadOnly(new[] { member, member, member, member }));
+            Array.AsReadOnly([member, member, member, member]));
 
         var assessment = new SafeMigrationAssessment(
             1,
@@ -300,10 +300,10 @@ public sealed class SafeMigrationDiagnosticTruncationTests
     )
     {
         // Arrange
-        var check = () => AssertCompleteDisplayEscapes(display);
+        void Check() => AssertCompleteDisplayEscapes(display);
 
         // Act
-        var rejection = Assert.ThrowsAny<XunitException>(check);
+        var rejection = Assert.ThrowsAny<XunitException>(Check);
 
         // Assert
         Assert.NotNull(rejection);

@@ -138,7 +138,8 @@ internal sealed class MySqlSafeMigrationRuntimeDiagnostic
 
         if (HasRequiredAddStatus)
         {
-            builder.Append("""
+            builder.Append(
+                """
                 WHEN @doka_sm_add_status = 'conflict' THEN 3
                 WHEN @doka_sm_add_status = 'unavailable' THEN 4
                 WHEN @doka_sm_add_status = 'set_null' THEN 5

@@ -54,8 +54,9 @@ public sealed class PostgreSqlTablesIntegrationTests : PostgreSqlSafeMigrationIn
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
         var exception = Assert.IsType<PostgresException>(failure);
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Equal(PostgresErrorCodes.CheckViolation, exception.SqlState);
     }
@@ -371,7 +372,8 @@ public sealed class PostgreSqlTablesIntegrationTests : PostgreSqlSafeMigrationIn
 
         if (shouldBlock)
         {
-            Assert.Contains(report.Assessments,
+            Assert.Contains(
+                report.Assessments,
                 static assessment => assessment.ObservedState == SafeMigrationObservedState.Different);
         }
         else

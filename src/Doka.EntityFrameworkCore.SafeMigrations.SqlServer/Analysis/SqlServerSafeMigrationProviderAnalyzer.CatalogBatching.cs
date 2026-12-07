@@ -391,7 +391,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
                                 "The SQL Server catalog batch returned an inconsistent row count.");
                         }
 
-                        var slot = MatchClassifierSlot(resultPlans,
+                        var slot = MatchClassifierSlot(
+                            resultPlans,
                             resultSetStart,
                             expectedRows,
                             consumed,

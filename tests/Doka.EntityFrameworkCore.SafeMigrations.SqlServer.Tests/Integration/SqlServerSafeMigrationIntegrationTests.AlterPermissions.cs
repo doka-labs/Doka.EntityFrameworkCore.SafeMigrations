@@ -98,7 +98,8 @@ public sealed class SqlServerSafeMigrationAlterPermissionsIntegrationTests : Sql
         Assert.Equal(SafeMigrationAction.NoOp, report.Assessments[0].Action);
         Assert.Equal(SafeMigrationObservedState.Unsupported, report.Assessments[1].ObservedState);
         Assert.Equal("column_alter_read_permission", report.Assessments[1].AnalysisCode);
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(failure)
                 .Number);
     }
@@ -205,7 +206,8 @@ public sealed class SqlServerSafeMigrationAlterPermissionsIntegrationTests : Sql
         {
             Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
             Assert.Equal("column_alter_write_permission", assessment.AnalysisCode);
-            Assert.Equal(51002,
+            Assert.Equal(
+                51002,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }

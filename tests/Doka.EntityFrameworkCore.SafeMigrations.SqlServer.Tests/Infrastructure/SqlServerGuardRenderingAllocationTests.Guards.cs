@@ -100,8 +100,9 @@ public sealed partial class SqlServerGuardRenderingAllocationTests
             ExecutionPostcondition = expression,
         };
 
-        var expected = ReferenceScope(OriginalGuardBody(operation, plan, [], [])
-            .ToString());
+        var expected = ReferenceScope(
+            OriginalGuardBody(operation, plan, [], [])
+                .ToString());
 
         // Act
         var currentResult = SqlServerSafeMigrationsSqlGenerator.BuildGuardedSql(operation, plan, [], []);
@@ -128,8 +129,9 @@ public sealed partial class SqlServerGuardRenderingAllocationTests
             ExecutionPostcondition = null,
         };
 
-        var expected = ReferenceScope(OriginalGuardBody(operation, plan, [], [])
-            .ToString());
+        var expected = ReferenceScope(
+            OriginalGuardBody(operation, plan, [], [])
+                .ToString());
 
         // Act
         var actual = SqlServerSafeMigrationsSqlGenerator.BuildGuardedSql(operation, plan, [], []);
@@ -155,7 +157,8 @@ public sealed partial class SqlServerGuardRenderingAllocationTests
             SqlServerSafeMigrationsSqlGenerator.BuildGuardedSql(operation, plan, [], []));
 
         // Assert
-        Assert.Equal("expression",
+        Assert.Equal(
+            "expression",
             Assert.IsType<ArgumentNullException>(failure)
                 .ParamName);
     }
@@ -222,7 +225,8 @@ public sealed partial class SqlServerGuardRenderingAllocationTests
             SqlServerSafeMigrationsSqlGenerator.BuildIsolatedIdentifierGuardSql(statements!));
 
         // Assert
-        Assert.Equal("statements",
+        Assert.Equal(
+            "statements",
             Assert.IsType<ArgumentNullException>(failure)
                 .ParamName);
     }

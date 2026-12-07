@@ -188,8 +188,10 @@ destructive migrations are silently turned into no-ops.
 - 2026-08-26: Existing convergence and canonical-context implementation documented retrospectively without reconstructing historical approvals.
 - 2026-08-26: Record expanded in Doka format to distinguish unknown legacy origins, canonical target snapshots, and per-instance extensions.
 - 2026-08-26: Maintainer designated @doka-labs/core-maintainers as the informed audience.
-- 2026-08-26: Status changed from proposed to accepted. Dominic Kalkbrenner confirmed the recorded decision and its existing implementation.
-- 2026-08-26: Status changed from accepted to implemented. Explicit convergence, canonical-context ownership, and model guards are implemented and covered by the referenced Core and provider lifecycle tests.
+- 2026-08-26: Status changed from proposed to accepted.
+- 2026-08-26: Dominic Kalkbrenner confirmed the recorded decision and its existing implementation.
+- 2026-08-26: Status changed from accepted to implemented.
+- 2026-08-26: Explicit convergence, canonical-context ownership, and model guards are implemented and covered by the referenced Core and provider lifecycle tests.
 - 2026-08-27: D-008 amended authoring ergonomics with source-frozen automatic scaffolding while retaining this record's explicit generated contract.
 - 2026-09-18: D-013 extended explicit convergence to SQLite with model-owned
   rebuild authorization and per-pending-migration target-model analysis.

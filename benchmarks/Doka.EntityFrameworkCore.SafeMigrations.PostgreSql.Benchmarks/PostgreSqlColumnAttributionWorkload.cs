@@ -202,6 +202,8 @@ public class PostgreSqlColumnAttributionWorkload : IDisposable, IAsyncDisposable
             return;
         }
 
+        // WHY: Disposal also supports incomplete setup; null! does not initialize the context.
+        // ReSharper disable once ConditionalAccessQualifierIsNonNullableAccordingToAPIContract
         _context?.Dispose();
         _disposed = true;
     }

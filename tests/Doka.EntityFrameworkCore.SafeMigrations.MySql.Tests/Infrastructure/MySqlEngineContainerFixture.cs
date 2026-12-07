@@ -3,20 +3,22 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests;
 /// <summary>
 /// Owns one configured native engine and retains database/login cleanup ownership until release succeeds.
 /// </summary>
-public sealed class MySqlEngineContainerFixture : IAsyncLifetime, IDisposable
+public sealed class MySqlEngineContainerFixture : IAsyncDisposable, IDisposable
 {
     private const string BootstrapDatabase = "bootstrap";
     private const string RootPassword = "rootpw";
     private const string RootUser = "root";
 
     private static readonly TimeSpan s_startupTimeout = TimeSpan.FromMinutes(3);
-    private readonly MySqlContainer _container;
+    private readonly Func<MySqlContainer> _createContainer;
 
     private readonly Dictionary<string, string> _createdDatabases = new(StringComparer.Ordinal);
     private readonly Dictionary<string, HashSet<string>> _createdUsers = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _databaseLifecycleLock = new(1, 1);
     private readonly string _engine;
+    private readonly SharedContainerStartup _startup;
     private readonly string _version;
+    private MySqlContainer? _container;
     private bool _disposed;
 
     /// <summary>Creates the configured engine without overriding its native table-name mode.</summary>
@@ -24,10 +26,13 @@ public sealed class MySqlEngineContainerFixture : IAsyncLifetime, IDisposable
 
     /// <summary>Creates a dedicated engine with an optional initialization-only table-name mode.</summary>
     /// <param name="lowerCaseTableNames">The native owner-name mode, or null to preserve the image default.</param>
+    /// <param name="createContainer">The container factory, or the configured engine image when omitted.</param>
     internal MySqlEngineContainerFixture(
-        int? lowerCaseTableNames
+        int? lowerCaseTableNames,
+        Func<MySqlContainer>? createContainer = null
     )
     {
+        _startup = new SharedContainerStartup(StartContainerAsync);
         if (lowerCaseTableNames is < 0 or > 2)
         {
             throw new ArgumentOutOfRangeException(nameof(lowerCaseTableNames));
@@ -69,7 +74,9 @@ public sealed class MySqlEngineContainerFixture : IAsyncLifetime, IDisposable
                         "--execute=SELECT 1;"));
         }
 
-        _container = builder.Build();
+        // WHY: Building a container needs a reachable Docker endpoint. xUnit constructs this assembly fixture
+        // for every run, so the container is built at the start a test requests, not here.
+        _createContainer = createContainer ?? builder.Build;
     }
 
     /// <summary>Gets the provider version matching the configured native engine.</summary>
@@ -85,19 +92,36 @@ public sealed class MySqlEngineContainerFixture : IAsyncLifetime, IDisposable
 
     private string RootConnectionString => BuildConnectionString(BootstrapDatabase, RootUser, RootPassword);
 
+    private MySqlContainer StartedContainer => _container
+        ?? throw new InvalidOperationException("The MySQL fixture was used before a test started it.");
+
+    /// <summary>Gets the engine the fixture was configured with, <c>mysql</c> or <c>mariadb</c>.</summary>
+    internal string Engine => _engine;
+
+    /// <summary>Gets the server version the fixture was configured with.</summary>
+    internal string EngineVersion => _version;
+
     /// <inheritdoc />
-    public async Task InitializeAsync()
+    public async ValueTask DisposeAsync()
     {
-        using var startupCancellation = new CancellationTokenSource(s_startupTimeout);
+        if (!await _startup.SettleAsync(CancellationToken.None))
+        {
+            Dispose();
 
-        await _container.StartAsync(startupCancellation.Token);
+            return;
+        }
+
+        await MySqlFixtureLifecycle.DisposeAsync(
+            DropOwnedDatabasesAsync,
+            async () =>
+            {
+                if (_container is { } container)
+                {
+                    await container.DisposeAsync();
+                }
+            },
+            Dispose);
     }
-
-    /// <inheritdoc />
-    public Task DisposeAsync() => MySqlFixtureLifecycle.DisposeAsync(
-        DropOwnedDatabasesAsync,
-        async () => await _container.DisposeAsync(),
-        Dispose);
 
     /// <inheritdoc />
     public void Dispose()
@@ -108,7 +132,27 @@ public sealed class MySqlEngineContainerFixture : IAsyncLifetime, IDisposable
         }
 
         _databaseLifecycleLock.Dispose();
+        _startup.Dispose();
         _disposed = true;
+    }
+
+    /// <summary>Starts the container on the first call; every later call returns the same startup.</summary>
+    /// <param name="cancellationToken">Cancels the wait of this caller; the shared startup keeps running.</param>
+    /// <returns>A task completing when the server accepts connections.</returns>
+    public Task StartAsync(
+        CancellationToken cancellationToken
+    ) => _startup.EnsureStartedAsync(cancellationToken);
+
+    private async Task StartContainerAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        using var startupCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        startupCancellation.CancelAfter(s_startupTimeout);
+
+        // WHY: Recording the container before its start lets the final cleanup release a partial startup.
+        _container = _createContainer();
+        await _container.StartAsync(startupCancellation.Token);
     }
 
     private async Task DropOwnedDatabasesAsync()
@@ -234,6 +278,97 @@ public sealed class MySqlEngineContainerFixture : IAsyncLifetime, IDisposable
         }
     }
 
+    /// <summary>Drops and creates a database of a lease this fixture issued; the lease stays valid.</summary>
+    /// <remarks>
+    /// WHY: A scaffolded migration can embed the database name, so a second scenario needs the same database
+    /// empty instead of another one.
+    /// </remarks>
+    /// <param name="connectionString">The original root connection string returned during database creation.</param>
+    /// <param name="cancellationToken">Cancels lifecycle admission or the native statements.</param>
+    /// <returns>A task that completes when the database exists again and is empty.</returns>
+    /// <exception cref="ArgumentException">The lease was not issued by this fixture.</exception>
+    public async Task RecreateDatabaseAsync(
+        string connectionString,
+        CancellationToken cancellationToken
+    )
+    {
+        await _databaseLifecycleLock.WaitAsync(cancellationToken);
+
+        try
+        {
+            var database = RequireOwnedDatabase(connectionString);
+            await using var connection = new MySqlConnection(RootConnectionString);
+            await connection.OpenAsync(cancellationToken);
+            await using var command = connection.CreateCommand();
+            command.CommandText = $"DROP DATABASE IF EXISTS `{database}`; CREATE DATABASE `{database}`;";
+            await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+        finally
+        {
+            _databaseLifecycleLock.Release();
+        }
+    }
+
+    /// <summary>Runs a script through the server's own command-line client inside the container.</summary>
+    /// <remarks>
+    /// WHY: How the client splits statements, handles delimiters and stops at an error is part of what a
+    /// generated migration script must work with; a driver would not show it. The client never gets
+    /// <c>--force</c>, so it stops at the first failed statement.
+    /// </remarks>
+    /// <param name="connectionString">The original root connection string returned during database creation.</param>
+    /// <param name="script">The SQL script.</param>
+    /// <param name="cancellationToken">Cancels the transfer of the script or the client run.</param>
+    /// <returns>The exit code and the output of the client.</returns>
+    /// <exception cref="ArgumentException">The lease was not issued by this fixture.</exception>
+    internal async Task<TestProcessResult> RunClientScriptAsync(
+        string connectionString,
+        string script,
+        CancellationToken cancellationToken
+    )
+    {
+        string database;
+        await _databaseLifecycleLock.WaitAsync(cancellationToken);
+
+        try
+        {
+            database = RequireOwnedDatabase(connectionString);
+        }
+        finally
+        {
+            _databaseLifecycleLock.Release();
+        }
+
+        var file = $"/tmp/safemigrations-{Guid.NewGuid():N}.sql";
+        var client = IsMariaDb
+            ? "mariadb"
+            : "mysql";
+
+        await StartedContainer.CopyAsync(
+            Encoding.UTF8.GetBytes(script),
+            file,
+            0,
+            0,
+            UnixFileModes.UserRead | UnixFileModes.GroupRead | UnixFileModes.OtherRead,
+            cancellationToken);
+
+        // WHY: The container API passes no standard input, so the shell redirects the copied file into the client
+        // and removes it whatever the client returned.
+        var result = await StartedContainer.ExecAsync(
+            [
+                "sh",
+                "-c",
+                $"{client} --default-character-set=utf8mb4 -h127.0.0.1 -u{RootUser} -p{RootPassword} --batch "
+                + $"{database} < {file}; status=$?; rm -f {file}; exit $status",
+            ],
+            cancellationToken);
+
+        // WHY: A client whose exit code the container runtime could not report did not provably succeed.
+        var exitCode = result.ExitCode
+            ?? throw new InvalidOperationException("The container runtime reported no exit code for the client.");
+
+        return new TestProcessResult(checked((int)exitCode), result.Stdout + result.Stderr);
+    }
+
     private string RequireOwnedDatabase(
         string connectionString
     )
@@ -270,8 +405,8 @@ public sealed class MySqlEngineContainerFixture : IAsyncLifetime, IDisposable
         string password
     ) => new MySqlConnectionStringBuilder
     {
-        Server = _container.Hostname,
-        Port = _container.GetMappedPublicPort(MySqlBuilder.MySqlPort),
+        Server = StartedContainer.Hostname,
+        Port = StartedContainer.GetMappedPublicPort(MySqlBuilder.MySqlPort),
         UserID = user,
         Password = password,
         Database = database,

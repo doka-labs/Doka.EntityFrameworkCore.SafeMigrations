@@ -74,10 +74,12 @@ public sealed class MySqlModelManagedDataKeyColumnIdentityIntegrationTests : MyS
         Assert.True(whole.Assessments[1].PostconditionSatisfied);
         Assert.Equal(SafeMigrationObservedState.Matching, whole.Assessments[1].ObservedState);
         Assert.Equal(SafeMigrationReportStatus.Ready, freshFinal.Status);
-        Assert.True(Assert.Single(freshFinal.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(freshFinal.Assessments)
+                .PostconditionSatisfied);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -134,22 +136,27 @@ public sealed class MySqlModelManagedDataKeyColumnIdentityIntegrationTests : MyS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, original.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(original.Assessments)
                 .ObservedState);
 
-        Assert.True(Assert.Single(original.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(original.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, final.Status);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(final.Assessments)
                 .ObservedState);
 
-        Assert.True(Assert.Single(final.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(final.Assessments)
+                .PostconditionSatisfied);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 

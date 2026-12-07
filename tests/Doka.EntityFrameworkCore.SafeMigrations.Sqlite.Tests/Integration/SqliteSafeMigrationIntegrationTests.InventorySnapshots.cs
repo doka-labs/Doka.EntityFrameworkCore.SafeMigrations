@@ -74,7 +74,8 @@ public sealed class SqliteSafeMigrationInventorySnapshotsIntegrationTests : Sqli
 
         // Assert
         Assert.Empty(before);
-        Assert.Equal("physical_index",
+        Assert.Equal(
+            "physical_index",
             Assert.Single(after)
                 .Name);
 
@@ -116,7 +117,8 @@ public sealed class SqliteSafeMigrationInventorySnapshotsIntegrationTests : Sqli
         var afterRollback = await analyzer.FindUnexpectedObjectsAsync(context, operations, CancellationToken.None);
 
         // Assert
-        Assert.Equal("transaction_index",
+        Assert.Equal(
+            "transaction_index",
             Assert.Single(insideTransaction)
                 .Name);
 
@@ -160,7 +162,8 @@ public sealed class SqliteSafeMigrationInventorySnapshotsIntegrationTests : Sqli
 
         // Assert
         Assert.Empty(first);
-        Assert.Equal("physical_index",
+        Assert.Equal(
+            "physical_index",
             Assert.Single(second)
                 .Name);
 
@@ -200,11 +203,13 @@ public sealed class SqliteSafeMigrationInventorySnapshotsIntegrationTests : Sqli
         var after = await analyzer.AnalyzeAsync(context, operations, CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(before)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(after)
                 .ObservedState);
 

@@ -1,7 +1,7 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests;
 
 /// <summary>Owns per-test databases and pools while sharing only the assembly native engine.</summary>
-public abstract class MySqlIntegrationTestBase : IClassFixture<MySqlEngineContainerFixture>, IAsyncLifetime
+public abstract class MySqlIntegrationTestBase : IAsyncLifetime
 {
     private readonly List<string> _ownedDatabases = [];
     private readonly HashSet<string> _ownedPools = new(StringComparer.Ordinal);
@@ -19,11 +19,13 @@ public abstract class MySqlIntegrationTestBase : IClassFixture<MySqlEngineContai
     protected MySqlEngineContainerFixture Fixture { get; }
 
     /// <inheritdoc />
-    public Task InitializeAsync() => Task.CompletedTask;
+    public ValueTask InitializeAsync() => new(Fixture.StartAsync(TestContext.Current.CancellationToken));
 
     /// <inheritdoc />
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
+        GC.SuppressFinalize(this);
+
         List<Exception>? failures = null;
 
         foreach (var connectionString in _ownedPools)

@@ -455,7 +455,8 @@ public sealed class SqlServerSafeMigrationDefaultValueRepresentabilityIntegratio
             Assert.Equal(SafeMigrationObservedState.Unsupported, before.ObservedState);
             Assert.Equal("default_value_unrepresentable", before.Code);
             Assert.True(before.IsInvariantUnsupported);
-            Assert.Equal(51002,
+            Assert.Equal(
+                51002,
                 Assert.IsType<SqlException>(failure)
                     .Number);
 
@@ -540,7 +541,8 @@ public sealed class SqlServerSafeMigrationDefaultValueRepresentabilityIntegratio
         Assert.Equal(SafeMigrationObservedState.Unsupported, analysis.ObservedState);
         Assert.Equal("default_value_unrepresentable", analysis.Code);
         Assert.True(analysis.IsInvariantUnsupported);
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -723,7 +725,8 @@ public sealed class SqlServerSafeMigrationDefaultValueRepresentabilityIntegratio
             Assert.Equal(SafeMigrationObservedState.Unsupported, analysis.ObservedState);
             Assert.Equal("default_value_unrepresentable", analysis.Code);
             Assert.True(analysis.IsInvariantUnsupported);
-            Assert.Equal(51002,
+            Assert.Equal(
+                51002,
                 Assert.IsType<SqlException>(failure)
                     .Number);
 

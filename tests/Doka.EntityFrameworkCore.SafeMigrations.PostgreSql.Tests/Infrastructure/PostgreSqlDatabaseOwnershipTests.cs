@@ -9,6 +9,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
     {
         // Arrange
         var dropped = new List<string>();
+
+        // WHY: Act owns async fixture teardown; this using only releases its synchronizer on early exit.
+        // ReSharper disable once UseAwaitUsing
         using var fixture = CreateFixture(dropped);
         var first = await fixture.CreateDatabaseAsync(CancellationToken.None);
         var second = await fixture.CreateDatabaseAsync(CancellationToken.None);
@@ -18,6 +21,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         // Act
         await fixture.ReleaseDatabaseAsync(first, CancellationToken.None);
         var droppedBeforeFinalCleanup = dropped.ToArray();
+
+        // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
@@ -39,6 +45,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
     {
         // Arrange
         var dropped = new List<string>();
+
+        // WHY: Act owns async fixture teardown; this using only releases its synchronizer on early exit.
+        // ReSharper disable once UseAwaitUsing
         using var fixture = CreateFixture(dropped);
         var owned = await fixture.CreateDatabaseAsync(CancellationToken.None);
         var foreign = new NpgsqlConnectionStringBuilder(owned);
@@ -56,6 +65,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
             fixture.ReleaseDatabaseAsync(foreign.ConnectionString, CancellationToken.None));
 
         var droppedBeforeFinalCleanup = dropped.ToArray();
+
+        // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
@@ -71,6 +83,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
     {
         // Arrange
         var attempts = new List<string>();
+
+        // WHY: Act owns async fixture teardown; this using only releases its synchronizer on early exit.
+        // ReSharper disable once UseAwaitUsing
         using var fixture = new PostgreSqlContainerFixture(
             static (_, _) => Task.CompletedTask,
             (database, _) =>
@@ -88,6 +103,8 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         var observed = await Record.ExceptionAsync(() =>
             fixture.ReleaseDatabaseAsync(owned, CancellationToken.None));
 
+        // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
@@ -119,6 +136,8 @@ public sealed class PostgreSqlDatabaseOwnershipTests
             ? new OperationCanceledException("CREATE cancellation sentinel")
             : new InvalidOperationException("CREATE acknowledgement sentinel");
 
+        // WHY: Act owns async fixture teardown; this using only releases its synchronizer on early exit.
+        // ReSharper disable once UseAwaitUsing
         using var fixture = new PostgreSqlContainerFixture(
             (database, _) =>
             {
@@ -142,6 +161,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         // Act
         var failure = await Record.ExceptionAsync(() => fixture.CreateDatabaseAsync(CancellationToken.None));
         var physicalDatabasesBeforeCleanup = physicalDatabases.ToArray();
+
+        // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
@@ -166,6 +188,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         var drops = 0;
         var preparations = 0;
         var sentinel = new InvalidOperationException("connection factory sentinel");
+
+        // WHY: Act owns async fixture teardown; this using only releases its synchronizer on early exit.
+        // ReSharper disable once UseAwaitUsing
         using var fixture = new PostgreSqlContainerFixture(
             (_, _) =>
             {
@@ -187,6 +212,8 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         var observed = await Record.ExceptionAsync(() =>
             fixture.CreateDatabaseAsync(CancellationToken.None));
 
+        // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
@@ -207,6 +234,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         var preparations = 0;
         var creations = 0;
         var drops = 0;
+
+        // WHY: Act owns async fixture teardown; this using only releases its synchronizer on early exit.
+        // ReSharper disable once UseAwaitUsing
         using var fixture = new PostgreSqlContainerFixture(
             (_, _) =>
             {
@@ -229,6 +259,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
 
         // Act
         var failure = await Record.ExceptionAsync(() => fixture.CreateDatabaseAsync(cancellation.Token));
+
+        // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
@@ -246,6 +279,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         var stages = new List<string>();
         var databaseFailure = new InvalidOperationException("database cleanup sentinel");
         var containerFailure = new InvalidOperationException("container cleanup sentinel");
+
+        // WHY: Act owns async fixture teardown; this using only releases its synchronizer on early exit.
+        // ReSharper disable once UseAwaitUsing
         using var fixture = new PostgreSqlContainerFixture(
             static (_, _) => Task.CompletedTask,
             (database, _) =>
@@ -266,7 +302,12 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         var second = await fixture.CreateDatabaseAsync(CancellationToken.None);
 
         // Act
-        var observed = await Record.ExceptionAsync(fixture.DisposeAsync);
+        // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
+        // ReSharper disable once DisposeOnUsingVariable
+        var observed = await Record.ExceptionAsync(async () => await fixture.DisposeAsync());
+
+        // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
@@ -288,8 +329,17 @@ public sealed class PostgreSqlDatabaseOwnershipTests
     {
         // Arrange
         var dropped = new List<string>();
+
+        // WHY: Act owns async fixture teardown; this using only releases its synchronizer on early exit.
+        // ReSharper disable once UseAwaitUsing
         using var fixture = CreateFixture(dropped);
+
+        // WHY: DisposeAsync only releases databases; this synchronous scope disposes the owner's semaphore.
+        // ReSharper disable once UseAwaitUsing
         using var firstOwner = new DatabaseOwner(fixture);
+
+        // WHY: DisposeAsync only releases databases; this synchronous scope disposes the owner's semaphore.
+        // ReSharper disable once UseAwaitUsing
         using var secondOwner = new DatabaseOwner(fixture);
         var databases = await Task.WhenAll(
             firstOwner.CreateAsync(
@@ -298,9 +348,17 @@ public sealed class PostgreSqlDatabaseOwnershipTests
                 cancellationToken: CancellationToken.None));
 
         // Act
+        // WHY: This asynchronous release is the tested act; the using scope separately disposes the semaphore.
+        // ReSharper disable once DisposeOnUsingVariable
         await firstOwner.DisposeAsync();
         var droppedBeforeOtherTestCleanup = dropped.ToArray();
+
+        // WHY: This asynchronous release is the tested act; the using scope separately disposes the semaphore.
+        // ReSharper disable once DisposeOnUsingVariable
         await secondOwner.DisposeAsync();
+
+        // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
@@ -314,6 +372,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
     {
         // Arrange
         var attempts = new List<string>();
+
+        // WHY: Act owns async fixture teardown; this using only releases its synchronizer on early exit.
+        // ReSharper disable once UseAwaitUsing
         using var fixture = new PostgreSqlContainerFixture(
             static (_, _) => Task.CompletedTask,
             (database, _) =>
@@ -325,18 +386,26 @@ public sealed class PostgreSqlDatabaseOwnershipTests
             },
             ConnectionString);
 
+        // WHY: DisposeAsync only releases databases; this synchronous scope disposes the owner's semaphore.
+        // ReSharper disable once UseAwaitUsing
         using var owner = new DatabaseOwner(fixture);
         var first = await owner.CreateAsync(cancellationToken: CancellationToken.None);
         var second = await owner.CreateAsync(cancellationToken: CancellationToken.None);
 
         // Act
-        var observed = await Record.ExceptionAsync(owner.DisposeAsync);
+        // WHY: This asynchronous release is the tested act; the using scope separately disposes the semaphore.
+        // ReSharper disable once DisposeOnUsingVariable
+        var observed = await Record.ExceptionAsync(async () => await owner.DisposeAsync());
         var attemptsBeforeFinalCleanup = attempts.ToArray();
+
+        // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
         var failure = Assert.IsType<AggregateException>(observed);
-        Assert.Equal("test cleanup sentinel",
+        Assert.Equal(
+            "test cleanup sentinel",
             Assert.Single(failure.InnerExceptions)
                 .Message);
 
@@ -353,6 +422,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
         var created = new List<string>();
         var dropped = new List<string>();
+
+        // WHY: Act owns async fixture teardown; this using only releases its synchronizer on early exit.
+        // ReSharper disable once UseAwaitUsing
         using var fixture = new PostgreSqlContainerFixture(
             async (database, _) =>
             {
@@ -387,7 +459,10 @@ public sealed class PostgreSqlDatabaseOwnershipTests
 
             await entered.Task;
             var canceled = fixture.CreateDatabaseAsync(cancellation.Token);
-            canceledObservation = Record.ExceptionAsync(() => canceled);
+            canceledObservation = Record
+                .ExceptionAsync(() => canceled)
+                .AsTask();
+
             await cancellation.CancelAsync();
             failure = await canceledObservation;
         }
@@ -412,6 +487,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         }
 
         var owned = await first;
+
+        // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
@@ -426,6 +504,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
     {
         // Arrange
         var creations = 0;
+
+        // WHY: Act owns async fixture teardown; this using only releases its synchronizer on early exit.
+        // ReSharper disable once UseAwaitUsing
         using var fixture = new PostgreSqlContainerFixture(
             (_, _) =>
             {
@@ -435,19 +516,86 @@ public sealed class PostgreSqlDatabaseOwnershipTests
             static (_, _) => Task.CompletedTask,
             ConnectionString);
 
+        // WHY: DisposeAsync only releases databases; this synchronous scope disposes the owner's semaphore.
+        // ReSharper disable once UseAwaitUsing
         using var owner = new DatabaseOwner(fixture);
+
+        // WHY: This release arranges the completed owner; the using scope separately disposes the semaphore.
+        // ReSharper disable once DisposeOnUsingVariable
         await owner.DisposeAsync();
 
         // Act
         var observed = await Record.ExceptionAsync(() => owner.CreateAsync(
             CancellationToken.None));
 
+        // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
+        // ReSharper disable once DisposeOnUsingVariable
         await fixture.DisposeAsync();
 
         // Assert
         var failure = Assert.IsType<InvalidOperationException>(observed);
         Assert.Contains("completed test", failure.Message, StringComparison.Ordinal);
         Assert.Equal(0, creations);
+    }
+
+    /// <summary>Recreating a leased database drops and creates exactly that database and keeps it owned.</summary>
+    [Fact]
+    public async Task RecreateDatabase_DropsAndCreatesTheLeasedDatabaseAndKeepsItOwned()
+    {
+        // Arrange
+        var events = new List<string>();
+        await using var fixture = new PostgreSqlContainerFixture(
+            (database, _) =>
+            {
+                events.Add("create " + database);
+
+                return Task.CompletedTask;
+            },
+            (database, _) =>
+            {
+                events.Add("drop " + database);
+
+                return Task.CompletedTask;
+            },
+            ConnectionString);
+
+        var lease = await fixture.CreateDatabaseAsync(CancellationToken.None);
+        var name = DatabaseName(lease);
+        events.Clear();
+
+        // Act
+        await fixture.RecreateDatabaseAsync(lease, CancellationToken.None);
+        var eventsAfterRecreate = events.ToArray();
+        await fixture.ReleaseDatabaseAsync(lease, CancellationToken.None);
+
+        // Assert
+        Assert.Equal(["drop " + name, "create " + name], eventsAfterRecreate);
+        Assert.Equal(["drop " + name, "create " + name, "drop " + name], events);
+    }
+
+    /// <summary>Recreating and running a script refuse a database this fixture did not lease.</summary>
+    [Fact]
+    public async Task RecreateAndClientScript_RefuseAnUnownedDatabaseWithoutTouchingIt()
+    {
+        // Arrange
+        var dropped = new List<string>();
+        await using var fixture = CreateFixture(dropped);
+        var foreign = ConnectionString("sm_not_leased");
+
+        // Act
+        var recreateFailure = await Record.ExceptionAsync(() => fixture.RecreateDatabaseAsync(
+            foreign,
+            CancellationToken.None));
+
+        var scriptFailure = await Record.ExceptionAsync(() => fixture.RunClientScriptAsync(
+            foreign,
+            "SELECT 1;",
+            CancellationToken.None));
+
+        // Assert
+        Assert.IsType<InvalidOperationException>(recreateFailure);
+        Assert.IsType<InvalidOperationException>(scriptFailure);
+        Assert.Empty(dropped);
     }
 
     private static PostgreSqlContainerFixture CreateFixture(

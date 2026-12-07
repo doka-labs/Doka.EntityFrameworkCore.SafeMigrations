@@ -30,6 +30,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         await using var commands = CreateBatchCleanupCommands(native: false);
         await using var connection = new EnvironmentCleanupFailureConnection
         {
+            // WHY: The connection is disposed before this command source, so its factory cannot outlive it.
+            // ReSharper disable once AccessToDisposedClosure
             CommandFactory = () => new ProbeCleanupFailureCommand(commands.CreateCommand(), state),
         };
 

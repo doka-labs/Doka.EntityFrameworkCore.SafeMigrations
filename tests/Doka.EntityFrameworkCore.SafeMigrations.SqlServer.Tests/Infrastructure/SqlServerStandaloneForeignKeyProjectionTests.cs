@@ -33,7 +33,8 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Assert
         Assert.Equal(SafeMigrationObservedState.Different, result.ObservedState);
         Assert.Equal("projected_constraint_name_occupied", result.Code);
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Decision(ensure, result)
                 .Action);
 
@@ -76,7 +77,8 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, result.ObservedState);
         Assert.Equal(code, result.Code);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Decision(ensure, result)
                 .Action);
 
@@ -154,7 +156,8 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, analysis.ObservedState);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Decision(ensure, analysis)
                 .Action);
     }
@@ -216,7 +219,8 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Assert
         Assert.Null(candidates);
         Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing, analysis.ObservedState);
-        Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing,
+        Assert.Equal(
+            SafeMigrationAction.RejectPrerequisiteMissing,
             Decision(ensure, analysis)
                 .Action);
     }
@@ -268,7 +272,8 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
             decision.Action);
 
         Assert.Equal(SafeMigrationObservedState.Missing, analysis.ObservedState);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Decision(ensure, analysis)
                 .Action);
     }
@@ -478,7 +483,8 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         Assert.True(columnSource.TryGetProjectedColumn("parent", null, "Id", out _));
         Assert.True(columnSource.TryGetProjectedColumn("child", null, "ParentId", out _));
         Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing, analysis.ObservedState);
-        Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing,
+        Assert.Equal(
+            SafeMigrationAction.RejectPrerequisiteMissing,
             Decision(ensure, analysis)
                 .Action);
     }
@@ -684,7 +690,8 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Assert
         Assert.Equal(SafeMigrationObservedState.Different, analysis.ObservedState);
         Assert.Equal("projected_constraint_name_occupied", analysis.Code);
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Decision(ensure, analysis)
                 .Action);
     }
@@ -785,6 +792,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Assert
         var candidate = Assert.Single(
             Assert.IsType<IReadOnlyList<SafeMigrationLiveCandidateKey>>(original, exactMatch: false));
+
         Assert.Equal(
             keyKind switch
             {
@@ -966,7 +974,8 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
 
         // Assert
         Assert.NotEqual(SafeMigrationObservedState.Missing, result.ObservedState);
-        Assert.NotEqual(SafeMigrationAction.Apply,
+        Assert.NotEqual(
+            SafeMigrationAction.Apply,
             Decision(ensure, result)
                 .Action);
     }
@@ -999,7 +1008,8 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, result.ObservedState);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Decision(ensure, result)
                 .Action);
     }
@@ -1032,7 +1042,8 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Assert
         Assert.Equal(SafeMigrationObservedState.Different, result.ObservedState);
         Assert.Equal("projected_constraint_name_occupied", result.Code);
-        Assert.Equal(SafeMigrationAction.RejectDifferent,
+        Assert.Equal(
+            SafeMigrationAction.RejectDifferent,
             Decision(ensure, result)
                 .Action);
     }
@@ -1205,7 +1216,8 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing, result.ObservedState);
-        Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing,
+        Assert.Equal(
+            SafeMigrationAction.RejectPrerequisiteMissing,
             Decision(ensure, result)
                 .Action);
     }

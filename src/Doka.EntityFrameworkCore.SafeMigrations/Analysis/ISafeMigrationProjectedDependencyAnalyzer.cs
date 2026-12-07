@@ -47,7 +47,8 @@ internal interface ISafeMigrationProjectedDependencyAnalyzer
             acceptedAnnotations,
             intent.Definition.ProviderAnnotations)
             ? null
-            : new SafeMigrationProviderAnalysis(SafeMigrationObservedState.PrerequisiteMissing,
+            : new SafeMigrationProviderAnalysis(
+                SafeMigrationObservedState.PrerequisiteMissing,
                 SafeMigrationRepairCapability.None,
                 false,
                 "projected_table_provider_metadata_unproven");

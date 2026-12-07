@@ -1,7 +1,7 @@
 ---
 id: D-010
 status: implemented
-date: 2026-11-19
+date: 2026-12-07
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -142,13 +142,16 @@ lineage. D-005 remains authoritative for bounded evidence and non-disclosure.
   and source/navigation format with the current documentation profile. Retained
   the recorded status and historical approval evidence; this migration grants no
   new architectural acceptance or publication authority.
+- 2026-12-07: Implementation references and verification commands updated to the
+  tests and workflows that replaced the removed engineering scripts. The decision
+  is unchanged.
 
 ### Implementation References
 
 - [Ownership filter](../../src/Doka.EntityFrameworkCore.SafeMigrations/Scaffolding/SafeMigrationModelManagedDataOwnershipFilter.cs)
 - [Model-differ composition](../../src/Doka.EntityFrameworkCore.SafeMigrations/Scaffolding/SafeMigrationMigrationsModelDiffer.cs)
 - [Consumer guide](../model-managed-data-ownership.md)
-- [Real EF tooling qualification](../../eng/verify-ef-tooling.sh)
+- [Real EF tooling ownership tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests/Tooling/MySqlEfToolingOwnershipTests.cs)
 
 ### Sources
 

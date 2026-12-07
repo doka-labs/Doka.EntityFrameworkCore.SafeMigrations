@@ -209,10 +209,9 @@ public sealed class SqlServerSafeMigrationPerformanceIntegrationTests : SqlServe
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        using var rows = new DataTable
-        {
-            Locale = CultureInfo.InvariantCulture,
-        };
+        using var rows = new DataTable();
+        rows.Locale = CultureInfo.InvariantCulture;
+
         rows.Columns.Add("id", typeof(int));
         rows.Columns.Add("managed_value", typeof(string));
         var ordinals = LargeMigrationStressContract.ModelManagedUpdateOrdinals(
@@ -225,12 +224,10 @@ public sealed class SqlServerSafeMigrationPerformanceIntegrationTests : SqlServe
 
         await using var connection = new SqlConnection(connectionString);
         await connection.OpenAsync(cancellationToken: cancellationToken);
-        using var bulkCopy = new SqlBulkCopy(connection)
-        {
-            DestinationTableName = "dbo.sqlserver_stress_managed",
-            BatchSize = 1000,
-            BulkCopyTimeout = PerformanceFixtureCommandTimeoutSeconds,
-        };
+        using var bulkCopy = new SqlBulkCopy(connection);
+        bulkCopy.DestinationTableName = "dbo.sqlserver_stress_managed";
+        bulkCopy.BatchSize = 1000;
+        bulkCopy.BulkCopyTimeout = PerformanceFixtureCommandTimeoutSeconds;
 
         bulkCopy.ColumnMappings.Add("id", "id");
         bulkCopy.ColumnMappings.Add("managed_value", "managed_value");

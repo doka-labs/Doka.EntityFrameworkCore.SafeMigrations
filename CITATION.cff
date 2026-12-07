@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+title: Doka.EntityFrameworkCore.SafeMigrations
+authors:
+  - given-names: Dominic
+    family-names: Kalkbrenner
+version: 10.7.4
+date-released: 2026-12-07
+license: MIT
+repository-code: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations

@@ -29,11 +29,15 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
 
         var secondary = new InvalidOperationException("Native metadata disposal failed.");
         var tertiary = new InvalidOperationException("Native metadata command disposal failed after reader.");
-        var state = CreateMetadataCleanupState(stage,
+        var state = CreateMetadataCleanupState(
+            stage,
             primary,
             secondary,
             tertiary,
             canceled
+
+                // WHY: The state runs this callback only inside the awaited analysis below, before source disposal.
+                // ReSharper disable once AccessToDisposedClosure
                 ? _ => cancellation.Cancel()
                 : null);
 
@@ -50,12 +54,14 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         Assert.Same(primary, failure);
         Assert.Equal(cancellation.Token, state.WorkToken);
         Assert.Equal(1, state.TargetDisposals);
-        Assert.Equal(initiallyOpen
+        Assert.Equal(
+            initiallyOpen
                 ? 0
                 : 1,
             connection.CloseAttempts);
 
-        Assert.Same(secondary,
+        Assert.Same(
+            secondary,
             primary.Data[stage.EndsWith("_reader", StringComparison.Ordinal)
                 ? "SafeMigrations.AnalysisReaderDisposeException"
                 : "SafeMigrations.AnalysisCommandDisposeException"]);
@@ -134,7 +140,13 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         bool pendingAtDisposal;
 
         // Act
-        var execution = Record.ExceptionAsync(() => analyzer.AnalyzeAsync(context, operations, CancellationToken.None));
+        var execution = Record
+
+            // WHY: The finally block below awaits this attempt before the context is disposed.
+            // ReSharper disable once AccessToDisposedClosure
+            .ExceptionAsync(() => analyzer.AnalyzeAsync(context, operations, CancellationToken.None))
+            .AsTask();
+
         try
         {
             await Task.WhenAny(state.DisposalStarted.Task, execution);

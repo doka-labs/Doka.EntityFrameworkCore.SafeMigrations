@@ -59,8 +59,14 @@ public sealed class SqlServerFilteredIndexPredicateTests
         // Act
         var plan = catalog.Build(operation);
         var failure = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([operation], context.Model));
 
         // Assert
@@ -118,8 +124,14 @@ public sealed class SqlServerFilteredIndexPredicateTests
             .Build(operation);
 
         var failure = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([operation], context.Model));
 
         // Assert

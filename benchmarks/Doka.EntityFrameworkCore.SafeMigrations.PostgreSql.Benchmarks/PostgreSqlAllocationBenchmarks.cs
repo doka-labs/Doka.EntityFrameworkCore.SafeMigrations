@@ -95,7 +95,8 @@ public class PostgreSqlPlaceholderBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        var template = string.Join(" | ",
+        var template = string.Join(
+            " | ",
             PostgreSqlSafeMigrationRuntimePlan.DataProbePlaceholder,
             PostgreSqlSafeMigrationRuntimePlan.TransitionInvariantPlaceholder,
             PostgreSqlSafeMigrationRuntimePlan.NullabilityDataProbePlaceholder,

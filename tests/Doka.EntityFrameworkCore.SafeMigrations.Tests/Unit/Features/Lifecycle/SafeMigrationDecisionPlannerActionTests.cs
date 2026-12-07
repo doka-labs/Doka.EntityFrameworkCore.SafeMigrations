@@ -103,11 +103,13 @@ public sealed class SafeMigrationDecisionPlannerActionTests
             SafeMigrationDecisionPlanner.PlanAction(operationKind, observedState, conflictPolicy, repairCapability));
 
         // Assert
-        Assert.Equal(parameter,
+        Assert.Equal(
+            parameter,
             Assert.IsType<ArgumentOutOfRangeException>(publicException)
                 .ParamName);
 
-        Assert.Equal(parameter,
+        Assert.Equal(
+            parameter,
             Assert.IsType<ArgumentOutOfRangeException>(actionException)
                 .ParamName);
     }

@@ -66,7 +66,8 @@ public sealed class MySqlMemberIdentityIntegrationTests : MySqlSafeMigrationInte
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(analyses)
                 .ObservedState);
 
@@ -173,7 +174,8 @@ public sealed class MySqlMemberIdentityIntegrationTests : MySqlSafeMigrationInte
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(analyses)
                 .ObservedState);
 

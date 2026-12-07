@@ -179,7 +179,8 @@ public sealed class SqlServerSafeMigrationIntegerUpgradeIntegrationTests : SqlSe
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(51003,
+        Assert.Equal(
+            51003,
             Assert.IsType<SqlException>(failure)
                 .Number);
 

@@ -132,6 +132,7 @@ internal sealed class SqliteDefaultAlterTestContext : DbContext
 }
 
 /// <summary>Shares provider services across value-domain models and disposes their cache after the class.</summary>
+
 // WHY: xUnit constructs and disposes this class fixture through test discovery.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public sealed class SqliteLosslessAlterServiceFixture : IDisposable

@@ -1,7 +1,7 @@
 ---
 id: D-003
 status: implemented
-date: 2026-11-19
+date: 2026-12-07
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -228,8 +228,10 @@ where it is created instead of rejecting published migrations later.
 - 2026-08-26: Existing integration against stable Doka 10.0.0 and Npgsql documented retrospectively without assigning historical approval.
 - 2026-08-26: Record aligned with Doka format and expanded with explicit ownership, composition, and package-boundary consequences.
 - 2026-08-26: Maintainer designated @doka-labs/core-maintainers as the informed audience.
-- 2026-08-26: Status changed from proposed to accepted. Dominic Kalkbrenner confirmed the recorded decision and its existing implementation.
-- 2026-08-26: Status changed from accepted to implemented. The public Doka SPI integration and explicit Npgsql composition are implemented and verified by package-contract, composition, suppression-boundary, and provider tests.
+- 2026-08-26: Status changed from proposed to accepted.
+- 2026-08-26: Dominic Kalkbrenner confirmed the recorded decision and its existing implementation.
+- 2026-08-26: Status changed from accepted to implemented.
+- 2026-08-26: The public Doka SPI integration and explicit Npgsql composition are implemented and verified by package-contract, composition, suppression-boundary, and provider tests.
 - 2026-08-26: Clarified the SPI's actual root namespace against the Doka 10.0.0 package API; integration and decision status are unchanged.
 - 2026-08-28: Updated the exact dependency to stable Doka 10.1.0 after confirming that its additive provider APIs leave the migration-operation handler SPI unchanged; the decision remains implemented and requires fresh SafeMigrations qualification.
 - 2026-08-29: Updated the exact dependency to stable Doka 10.1.1 after verifying its unchanged handler SPI and corrected application-owned Guid relationship contract; the decision remains implemented and requires fresh SafeMigrations qualification.
@@ -310,6 +312,9 @@ where it is created instead of rejecting published migrations later.
   `0bafbb1d3a0facd6ab67e26e98e83477f69ee1b7`. Preserve the migration SPI,
   explicit connector floor, provider isolation and application-owned opt-in
   configuration; retain next-minor exclusion and strict release qualification.
+- 2026-12-07: Implementation references and verification commands updated to the
+  tests and workflows that replaced the removed engineering scripts. The decision
+  is unchanged.
 
 ### Implementation References
 
@@ -333,9 +338,9 @@ where it is created instead of rejecting published migrations later.
 - [SQLite composition tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests/Infrastructure/SqliteServiceCompositionTests.cs)
 - [SQL Server composed generator](../../src/Doka.EntityFrameworkCore.SafeMigrations.SqlServer/SqlGeneration/SqlServerSafeMigrationsSqlGenerator.cs)
 - [SQL Server composition tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests/Infrastructure/SqlServerServiceCompositionTests.cs)
-- [EF tooling gate](../../eng/verify-ef-tooling.sh)
-- [SQLite EF tooling gate](../../eng/verify-sqlite-ef-tooling.sh)
-- [SQL Server EF tooling gate](../../eng/verify-sqlserver-ef-tooling.sh)
+- [EF tooling tests for MySQL, MariaDB and PostgreSQL](../../tests/Shared/Database/Tooling/EfToolingSession.cs)
+- [SQLite EF tooling tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests/Tooling/SqliteEfToolingArtifacts.cs)
+- [SQL Server EF tooling tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests/Tooling/SqlServerEfToolingArtifacts.cs)
 - [Dependency upgrade contract](../efcore-provider-upgrade-risk.md)
 - [Support and qualification](../support-and-qualification.md)
 

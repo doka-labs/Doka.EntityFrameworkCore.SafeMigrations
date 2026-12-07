@@ -5,7 +5,7 @@
 
 namespace Doka.EntityFrameworkCore.SafeMigrations.Testing;
 
-/// <summary>Resolves fixture and benchmark images from the embedded canonical data-only manifest.</summary>
+/// <summary>Resolves fixture and benchmark images from the embedded <c>docker/compose.yml</c>.</summary>
 internal static class DatabaseImageCatalog
 {
     /// <summary>Identifies the same embedded catalog in each consuming test or benchmark assembly.</summary>
@@ -15,7 +15,7 @@ internal static class DatabaseImageCatalog
     internal const string DefaultMySqlEngine = "mariadb";
 
     /// <summary>Identifies the reviewed default MariaDB version without changing its native defaults.</summary>
-    internal const string DefaultMySqlVersion = "12.3.3";
+    internal const string DefaultMySqlVersion = "12.3.4";
 
     /// <summary>Identifies the existing default PostgreSQL qualification version.</summary>
     internal const string DefaultPostgreSqlVersion = "18.7";
@@ -51,6 +51,7 @@ internal static class DatabaseImageCatalog
         }
 
         var tagged = repository + ":" + version;
+
         // WHY: Keep direct dictionary-value enumeration and stop at the first exact tagged image.
         // ReSharper disable once ForeachCanBePartlyConvertedToQueryUsingAnotherGetEnumerator
         foreach (var image in s_images.Values)
@@ -69,37 +70,111 @@ internal static class DatabaseImageCatalog
         return tagged;
     }
 
-    /// <summary>Parses a fresh catalog without executing or accepting other Dockerfile instructions.</summary>
-    /// <param name="reader">The manifest reader owned and disposed by the caller.</param>
-    /// <returns>An isolated map of validated target identities and pinned references.</returns>
+    /// <summary>Reads the image of every service of a Compose file as data.</summary>
+    /// <param name="reader">The text of <c>docker/compose.yml</c>.</param>
+    /// <returns>The image reference of each service, by service name.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// A service has no image, more than one image, a build section, an invalid name, or an image reference that
+    /// is not a tagged SHA-256 pin; or the file declares no service.
+    /// </exception>
     internal static Dictionary<string, string> Parse(
         TextReader reader
     )
     {
+        const string invalid =
+            "docker/compose.yml requires uniquely named services that each pin exactly one tagged SHA-256 image.";
+
         Dictionary<string, string> images = new(StringComparer.Ordinal);
-        while (reader.ReadLine() is { } source)
+        var inServices = false;
+        string? service = null;
+
+        while (reader.ReadLine() is { } line)
         {
-            var line = source.Trim();
-            if (line.Length == 0
-                || line.StartsWith('#'))
+            var entry = line.Trim();
+
+            if (entry.Length == 0
+                || entry.StartsWith('#'))
             {
                 continue;
             }
 
-            var fields = line.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-            if (fields is not ["FROM", _, "AS", _]
-                || !IsTarget(fields[3])
-                || !IsImage(fields[1])
-                || !images.TryAdd(fields[3], fields[1]))
+            if (line[0] != ' ')
             {
-                throw new InvalidOperationException(
-                    "Database image catalog requires unique data-only FROM declarations with tagged SHA-256 images.");
+                RequireImage(service, images, invalid);
+                service = null;
+                inServices = entry == "services:";
+
+                continue;
+            }
+
+            if (!inServices)
+            {
+                continue;
+            }
+
+            if (line.StartsWith("  ", StringComparison.Ordinal)
+                && line[2] != ' ')
+            {
+                RequireImage(service, images, invalid);
+                service = entry.EndsWith(':')
+                    ? entry[..^1]
+                    : throw new InvalidOperationException(invalid);
+
+                if (!IsTarget(service)
+                    || images.ContainsKey(service))
+                {
+                    throw new InvalidOperationException(invalid);
+                }
+
+                continue;
+            }
+
+            // WHY: Only keys of the service itself count; the same words deeper in a service are its own data.
+            if (!line.StartsWith("    ", StringComparison.Ordinal)
+                || line[4] == ' ')
+            {
+                continue;
+            }
+
+            if (entry.StartsWith("build:", StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(invalid);
+            }
+
+            if (!entry.StartsWith("image:", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            var image = entry["image:".Length..]
+                .Trim();
+
+            if (service is null
+                || !IsImage(image)
+                || !images.TryAdd(service, image))
+            {
+                throw new InvalidOperationException(invalid);
             }
         }
 
+        RequireImage(service, images, invalid);
+
         return images.Count == 0
-            ? throw new InvalidOperationException("Database image catalog must declare a native target.")
+            ? throw new InvalidOperationException("docker/compose.yml must pin the image of at least one service.")
             : images;
+    }
+
+    private static void RequireImage(
+        string? service,
+        Dictionary<string, string> images,
+        string message
+    )
+    {
+        if (service is not null
+            && !images.ContainsKey(service))
+        {
+            throw new InvalidOperationException(message);
+        }
     }
 
     /// <summary>Loads the reviewed catalog linked into the actual consuming assembly.</summary>
@@ -132,7 +207,8 @@ internal static class DatabaseImageCatalog
     {
         const string marker = "@sha256:";
         var separator = value.IndexOf(marker, StringComparison.Ordinal);
-        var tag = value.LastIndexOf(':',
+        var tag = value.LastIndexOf(
+            ':',
             separator < 0
                 ? value.Length - 1
                 : separator);

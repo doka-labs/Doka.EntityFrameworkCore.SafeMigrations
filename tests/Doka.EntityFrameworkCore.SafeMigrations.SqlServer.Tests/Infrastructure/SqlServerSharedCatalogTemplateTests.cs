@@ -45,7 +45,8 @@ public sealed class SqlServerSharedCatalogTemplateTests
         Assert.DoesNotContain("@doka_template1", statement, StringComparison.Ordinal);
         var parameters = Assert.Single(connection.RecordedParameters);
         Assert.Equal(64, parameters.Length);
-        Assert.Equal(parameters.Length,
+        Assert.Equal(
+            parameters.Length,
             parameters
                 .Select(parameter => parameter.ParameterName)
                 .Distinct()
@@ -138,9 +139,10 @@ public sealed class SqlServerSharedCatalogTemplateTests
             statement,
             StringComparison.Ordinal);
 
-        Assert.Single(plans
-            .Select(plan => plan!.StateExpression)
-            .Distinct());
+        Assert.Single(
+            plans
+                .Select(plan => plan!.StateExpression)
+                .Distinct());
 
         var parameters = Assert.Single(connection.RecordedParameters);
         var integer = Assert.Single(parameters, parameter => parameter.ParameterName == "@doka_source0_0");
@@ -153,7 +155,8 @@ public sealed class SqlServerSharedCatalogTemplateTests
         Assert.Equal((byte)38, decimalFine.Precision);
         Assert.Equal((byte)0, decimalWhole.Scale);
         Assert.Equal((byte)2, decimalFine.Scale);
-        Assert.Equal(Enumerable
+        Assert.Equal(
+            Enumerable
                 .Range(0, plans.Length)
                 .Select(State),
             results.Select(result => result.ObservedState));
@@ -394,7 +397,8 @@ public sealed class SqlServerSharedCatalogTemplateTests
         }
 
         Assert.Equal(2, connection.RowsRead);
-        Assert.Equal(Enumerable
+        Assert.Equal(
+            Enumerable
                 .Range(0, plans.Length)
                 .Select(State),
             results.Select(result => result.ObservedState));

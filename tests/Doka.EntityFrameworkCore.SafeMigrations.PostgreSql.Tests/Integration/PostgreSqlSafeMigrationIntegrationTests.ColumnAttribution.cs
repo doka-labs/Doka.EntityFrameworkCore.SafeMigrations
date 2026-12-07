@@ -103,7 +103,8 @@ public sealed class PostgreSqlColumnAttributionIntegrationTests : PostgreSqlSafe
         {
             await using var classification = connection.CreateCommand();
             classification.CommandText = arm.Catalog;
-            observedStates.Add(Convert.ToString(
+            observedStates.Add(
+                Convert.ToString(
                     await classification.ExecuteScalarAsync(CancellationToken.None),
                     CultureInfo.InvariantCulture)
                 ?? "<null>");
@@ -145,13 +146,16 @@ public sealed class PostgreSqlColumnAttributionIntegrationTests : PostgreSqlSafe
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(controlEvidence is null
+        Assert.Equal(
+            controlEvidence is null
                 ? 1
                 : 3,
             observedStates.Count);
 
-        Assert.All(observedStates,
-            state => Assert.Equal(drift
+        Assert.All(
+            observedStates,
+            state => Assert.Equal(
+                drift
                     ? "different"
                     : "matching",
                 state));
@@ -187,7 +191,8 @@ public sealed class PostgreSqlColumnAttributionIntegrationTests : PostgreSqlSafe
                     // catalog context without making an independent theory row depend on earlier execution.
                     await ExecuteSqlAsync(
                         connectionString,
-                        AttributionSetupSql($"attribution_{count}_{mixed}_{drift}",
+                        AttributionSetupSql(
+                            $"attribution_{count}_{mixed}_{drift}",
                             AttributionColumns(count, mixed),
                             current && targetDrift),
                         cancellationToken);

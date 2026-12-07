@@ -13,7 +13,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(1, repetitions: 1_000);
         var results = Analyses(operations);
@@ -43,7 +43,8 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
             keys);
 
         var submission = Assert.Single(connection.Submissions);
-        Assert.Equal(4,
+        Assert.Equal(
+            4,
             RequestOrdinals(submission.Sql)
                 .Count);
 
@@ -64,7 +65,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(290);
         var results = Analyses(operations);
@@ -129,7 +130,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(1);
         var results = Analyses(operations);
@@ -214,7 +215,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
     public async Task CancellationPublishesNothingAndDisposesTransport()
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(1);
         var results = Analyses(operations);
@@ -257,7 +258,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(1)
             .Append(
@@ -366,7 +367,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(1);
         SafeMigrationProviderAnalysis[] results =
@@ -395,7 +396,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
     public async Task EmptyNewInvocationDoesNotRetainOldLiveFacts()
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(1);
         var results = Analyses(operations);
@@ -439,7 +440,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var operations = Operations(1);
         var results = Analyses(operations);
@@ -512,7 +513,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var index = new SafeMigrationOperation(
             new EnsureIndexIntent(
@@ -559,6 +560,9 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
                         table
                             .Rows[0][1] = "true"; break;
                     case "width": table.Columns.Add("unexpected", typeof(int)); break;
+
+                    // WHY: This result callback runs only inside the awaited read below, before token source disposal.
+                    // ReSharper disable once AccessToDisposedClosure
                     case "cancel": cancellation.Cancel(); break;
                 }
 
@@ -583,7 +587,8 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
                 static item =>
                     item.Sql.Contains("WITH RECURSIVE domain_types", StringComparison.Ordinal));
 
-            Assert.Equal(2,
+            Assert.Equal(
+                2,
                 RequestOrdinals(submission.Sql)
                     .Count);
 
@@ -613,7 +618,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
     public async Task MatchingIndexesDoNotIntroduceAnInputCatalogRoundtrip()
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         SafeMigrationOperation[] operations =
         [
@@ -656,7 +661,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         SafeMigrationIntent drop = kind switch
         {
@@ -742,7 +747,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var analyzer = Analyzer(context);
         var index = new SafeMigrationOperation(
             new EnsureIndexIntent(
@@ -831,8 +836,8 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
     }
 
     /// <summary>Creates an offline provider context without connecting to an application database.</summary>
-    private static SafeMigrationDbContext Context()
-        => new("Host=localhost;Database=live_prerequisite_evidence;Username=unused;Password=unused");
+    private static SafeMigrationDbContext Context() => new(
+        "Host=localhost;Database=live_prerequisite_evidence;Username=unused;Password=unused");
 
     /// <summary>Obtains the actual registered provider rather than constructing a relaxed reader test double.</summary>
     private static PostgreSqlSafeMigrationProviderAnalyzer Analyzer(

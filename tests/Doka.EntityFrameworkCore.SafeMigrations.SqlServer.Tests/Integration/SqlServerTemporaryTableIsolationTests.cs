@@ -110,7 +110,8 @@ public sealed class SqlServerTemporaryTableIsolationTests : SqlServerIntegration
             Assert.Equal(ownerState == 0, originalObjectId is null);
             Assert.Null(objectIds[0]);
             Assert.Null(ownerSentinel);
-            Assert.Equal(208,
+            Assert.Equal(
+                208,
                 Assert.IsType<SqlException>(ownerReadFailure)
                     .Number);
         }

@@ -49,7 +49,8 @@ public sealed class CatalogStatementCaptureModeTests
         }
 
         // Assert
-        Assert.Equal(Enumerable
+        Assert.Equal(
+            Enumerable
                 .Range(0, repetitions)
                 .SelectMany(static _ => s_values),
             results);
@@ -97,10 +98,13 @@ public sealed class CatalogStatementCaptureModeTests
     public void ObservationCapture_IsEnabledByDefault()
     {
         // Arrange
-        Func<string, IReadOnlyList<DbParameter>, DataTable> results = static (_, _) => new DataTable();
+        static DataTable Results(
+            string sql,
+            IReadOnlyList<DbParameter> parameters
+        ) => new();
 
         // Act
-        using var connection = new CatalogStatementTestConnection(false, results);
+        using var connection = new CatalogStatementTestConnection(false, Results);
 
         // Assert
         Assert.True(connection.CaptureObservations);

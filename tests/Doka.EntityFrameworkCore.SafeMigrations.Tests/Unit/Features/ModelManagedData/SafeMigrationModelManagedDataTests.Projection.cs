@@ -228,7 +228,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
             Live(SafeMigrationObservedState.PrerequisiteMissing));
 
         // Assert
-        Assert.Equal(delete
+        Assert.Equal(
+            delete
                 ? SafeMigrationObservedState.Missing
                 : SafeMigrationObservedState.PrerequisiteMissing,
             projected.ObservedState);

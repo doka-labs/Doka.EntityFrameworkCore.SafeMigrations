@@ -52,7 +52,10 @@ public sealed class SqliteServiceCompositionTests
         // Act
         var commands = generator.Generate([new SqlOperation { Sql = historySql }], model: null);
         var command = commands.Single();
-        _ = await command.ExecuteNonQueryAsync(relationalConnection);
+        _ = await command.ExecuteNonQueryAsync(
+            relationalConnection,
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var historyTableCount = Convert.ToInt32(
             await historyTableQuery.ExecuteScalarAsync(CancellationToken.None),
             CultureInfo.InvariantCulture);

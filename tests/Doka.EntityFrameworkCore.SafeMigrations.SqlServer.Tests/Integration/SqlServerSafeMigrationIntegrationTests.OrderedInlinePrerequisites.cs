@@ -404,7 +404,8 @@ public sealed class SqlServerSafeMigrationOrderedInlinePrerequisitesIntegrationT
         Assert.Equal(typeof(SqlOperation).FullName, origin.OperationType);
         Assert.Null(origin.MigrationId);
         Assert.Null(preflightFailure);
-        Assert.Equal(51004,
+        Assert.Equal(
+            51004,
             Assert.IsType<SqlException>(failure)
                 .Number);
 

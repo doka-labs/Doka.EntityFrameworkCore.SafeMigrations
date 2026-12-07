@@ -19,6 +19,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
 
         await using var context = new SafeMigrationDbContext(
             "Server=localhost;Database=catalog;Integrated Security=true;");
+
         var catalog = new SqlServerSafeMigrationCatalogSqlBuilder(
             context.GetService<IRelationalTypeMappingSource>(),
             context.GetService<ISqlGenerationHelper>());

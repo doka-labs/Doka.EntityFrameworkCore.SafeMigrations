@@ -354,6 +354,8 @@ public sealed class PostgreSqlModelFingerprintFacetTests
         public int Value { get; set; }
     }
 
+    // WHY: This marker only selects the unmodified model as a generic argument; no instance exists.
+    // ReSharper disable once ClassNeverInstantiated.Local
     private sealed class Baseline;
 
     private sealed class TableName;

@@ -192,7 +192,8 @@ public sealed class MySqlProvider106IntegrationTests : MySqlSafeMigrationIntegra
             });
 
         AssertOwnedGuardFailure(failure);
-        Assert.Equal("doka_sm_different",
+        Assert.Equal(
+            "doka_sm_different",
             Assert.IsType<SafeMigrationExecutionException>(failure)
                 .GuardCode);
 
@@ -265,16 +266,19 @@ public sealed class MySqlProvider106IntegrationTests : MySqlSafeMigrationIntegra
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, before.Status);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(before.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, after.Status);
-        Assert.True(Assert.Single(after.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(after.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 

@@ -112,9 +112,11 @@ public sealed partial class MySqlCatalogSnapshotTests
                     .TrimEnd(';')
                     .Split(','))
                 {
-                    Assert.True(Tables.Remove(name
-                        .Trim()
-                        .Trim('`')));
+                    Assert.True(
+                        Tables.Remove(
+                            name
+                                .Trim()
+                                .Trim('`')));
                 }
             }
 
@@ -173,7 +175,7 @@ public sealed partial class MySqlCatalogSnapshotTests
             ) => Task.FromResult(_connection.Execute(this, cancellationToken));
 
             /// <inheritdoc />
-            public override object? ExecuteScalar() => throw new NotSupportedException();
+            public override object ExecuteScalar() => throw new NotSupportedException();
 
             /// <inheritdoc />
             public override ValueTask DisposeAsync()

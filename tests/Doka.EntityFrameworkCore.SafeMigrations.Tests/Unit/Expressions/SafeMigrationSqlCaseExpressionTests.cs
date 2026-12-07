@@ -22,8 +22,9 @@ public sealed class SafeMigrationSqlCaseExpressionTests
         var convertedHash = convertedWriter.GetHash();
 
         // Assert
-        Assert.True(Assert.IsType<SafeMigrationSqlCastExpression>(renamed)
-            .UsesSqlServerConvert);
+        Assert.True(
+            Assert.IsType<SafeMigrationSqlCastExpression>(renamed)
+                .UsesSqlServerConvert);
 
         Assert.False(equivalent);
         Assert.NotEqual(portableHash, convertedHash);
@@ -97,7 +98,8 @@ public sealed class SafeMigrationSqlCaseExpressionTests
 
         // Assert
         Assert.IsType(exceptionType, exception);
-        Assert.Equal(parameter,
+        Assert.Equal(
+            parameter,
             Assert.IsType<ArgumentException>(exception, exactMatch: false)
                 .ParamName);
     }

@@ -101,7 +101,8 @@ public sealed class SqlServerSafeMigrationColumnLayoutIntegrationTests : SqlServ
         {
             Assert.Equal("column_fixed_row_limit", analysis.Code);
             Assert.False(analysis.IsInvariantUnsupported);
-            Assert.Equal(51002,
+            Assert.Equal(
+                51002,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }
@@ -188,7 +189,8 @@ public sealed class SqlServerSafeMigrationColumnLayoutIntegrationTests : SqlServ
         else
         {
             Assert.Equal("column_limit", analysis.Code);
-            Assert.Equal(51002,
+            Assert.Equal(
+                51002,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }
@@ -304,7 +306,8 @@ public sealed class SqlServerSafeMigrationColumnLayoutIntegrationTests : SqlServ
         Assert.Equal(SafeMigrationObservedState.Matching, analyses[0].ObservedState);
         Assert.Equal(SafeMigrationObservedState.Unsupported, analyses[1].ObservedState);
         Assert.Equal("column_layout_unproven", analyses[1].Code);
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -764,12 +767,14 @@ public sealed class SqlServerSafeMigrationColumnLayoutIntegrationTests : SqlServ
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationAction.RejectDataBlocked,
+        Assert.Equal(
+            SafeMigrationAction.RejectDataBlocked,
             Assert.Single(report.Assessments)
                 .Action);
 
         Assert.Equal("column_row_layout_unproven", report.Assessments[0].AnalysisCode);
-        Assert.Equal(51003,
+        Assert.Equal(
+            51003,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -813,7 +818,8 @@ public sealed class SqlServerSafeMigrationColumnLayoutIntegrationTests : SqlServ
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -860,7 +866,8 @@ public sealed class SqlServerSafeMigrationColumnLayoutIntegrationTests : SqlServ
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -996,7 +1003,8 @@ public sealed class SqlServerSafeMigrationColumnLayoutIntegrationTests : SqlServ
         Assert.Equal("projected_structure_state_unknown", report.Assessments[^1].AnalysisCode);
         Assert.Equal(1, preflightColumns);
         Assert.Null(preflightFailure);
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(failure)
                 .Number);
 

@@ -106,8 +106,9 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
             1,
             observedScalar1);
 
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>Non-batched schema operations carry their own source ordinal and capability reason.</summary>
@@ -140,8 +141,9 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
         Assert.Contains("operation 1", rejection.Message, StringComparison.Ordinal);
         Assert.Contains("schema_operations", rejection.Message, StringComparison.Ordinal);
         Assert.Contains("next=", rejection.Message, StringComparison.Ordinal);
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>Native provider DDL failures retain their exception type and native error number.</summary>
@@ -225,7 +227,8 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
             asynchronous,
             cancellationToken: CancellationToken.None));
 
-        var wrongColumnCount = await ScalarIntAsync(connection,
+        var wrongColumnCount = await ScalarIntAsync(
+            connection,
             "SELECT COUNT(*) FROM pragma_table_xinfo('diagnostic_postcondition') WHERE name = 'Wrong';",
             CancellationToken.None);
 
@@ -315,8 +318,9 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
             0,
             observedScalar3);
 
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>Cancellation leaves the unexecuted guarded batch, catalog and foreign-key setting unchanged.</summary>
@@ -364,8 +368,9 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
             0,
             observedScalar2);
 
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>Guarded script generation still fails before producing partial provider SQL.</summary>
@@ -383,6 +388,7 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
         // Act
         var exception = Record.Exception(() => generator.Generate(
             builder.Operations,
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             context.Model,
@@ -522,8 +528,9 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
             1,
             observedScalar1);
 
-        Assert.Null(context.GetService<IRelationalConnection>()
-            .CurrentTransaction);
+        Assert.Null(
+            context.GetService<IRelationalConnection>()
+                .CurrentTransaction);
     }
 
     /// <summary>The actual EF migrator provides readable rejection without requiring a preflight call.</summary>

@@ -504,7 +504,8 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
             CancellationToken.None);
 
         preflight.ThrowIfBlocked();
-        await ExecuteOperationsAsync(context,
+        await ExecuteOperationsAsync(
+            context,
             operations
                 .Take(2)
 
@@ -532,7 +533,8 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
         Assert.Contains("doka_sm_data_blocked", exception.Message, StringComparison.Ordinal);
-        Assert.Equal(SafeMigrationAction.RejectDataBlocked,
+        Assert.Equal(
+            SafeMigrationAction.RejectDataBlocked,
             Assert.Single(final.Assessments)
                 .Action);
 
@@ -1040,7 +1042,7 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
                 CancellationToken.None);
 
         var capturedBeforeCancellation = source.HasLiveColumn("live_parent", schema: null, "id");
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
         var exception = await Record.ExceptionAsync(async () =>
             await analyzer.AnalyzeAsync(
                 context,
@@ -1241,7 +1243,8 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
             new SafeMigrationRunOptions("sparse-index-symbol-collision"),
             CancellationToken.None);
 
-        await ExecuteOperationsAsync(context,
+        await ExecuteOperationsAsync(
+            context,
             builder
                 .Operations
                 .Take(2)
@@ -1259,6 +1262,7 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, preflight.Status);
         Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing, preflight.Assessments[2].Action);
+        Assert.NotNull(exception);
         Assert.Contains(
             "doka_sm_different",
             AssertOwnedGuardFailure(exception)
@@ -1577,7 +1581,8 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
             CancellationToken.None);
 
         preflight.ThrowIfBlocked();
-        await ExecuteOperationsAsync(context,
+        await ExecuteOperationsAsync(
+            context,
             operations
                 .Take(2)
 

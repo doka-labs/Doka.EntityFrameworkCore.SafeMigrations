@@ -34,12 +34,10 @@ public sealed class SqlServerCatalogCleanupOwnershipTests
             : new InvalidOperationException("Catalog read failed.");
 
         var secondary = new InvalidOperationException("Transport disposal failed.");
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
-        {
-            ReturnPresenceRows = tableTargets,
-            AfterRowRead = _ => throw original,
-            TransportDisposeFailure = secondary,
-        };
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+        connection.ReturnPresenceRows = tableTargets;
+        connection.AfterRowRead = _ => throw original;
+        connection.TransportDisposeFailure = secondary;
 
         // Act
         var observed = await Record.ExceptionAsync(() => CaptureAsync(
@@ -51,17 +49,20 @@ public sealed class SqlServerCatalogCleanupOwnershipTests
         Assert.Same(original, observed);
         Assert.Same(secondary, original.Data[BatchFailureKey]);
         Assert.Equal(1, connection.RowsRead);
-        Assert.Equal(nativeBatch
+        Assert.Equal(
+            nativeBatch
                 ? 1
                 : 0,
             connection.BatchesDisposed);
 
-        Assert.Equal(nativeBatch
+        Assert.Equal(
+            nativeBatch
                 ? 0
                 : 1,
             connection.CommandsDisposed);
 
-        Assert.Equal(nativeBatch && tableTargets
+        Assert.Equal(
+            nativeBatch && tableTargets
                 ? 1
                 : 0,
             connection.ParameterFactoriesDisposed);
@@ -84,11 +85,9 @@ public sealed class SqlServerCatalogCleanupOwnershipTests
     {
         // Arrange
         var failure = new InvalidOperationException("Transport disposal failed.");
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
-        {
-            ReturnPresenceRows = tableTargets,
-            TransportDisposeFailure = failure,
-        };
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+        connection.ReturnPresenceRows = tableTargets;
+        connection.TransportDisposeFailure = failure;
 
         // Act
         var observed = await Record.ExceptionAsync(() => CaptureAsync(
@@ -99,12 +98,14 @@ public sealed class SqlServerCatalogCleanupOwnershipTests
         // Assert
         Assert.Same(failure, observed);
         Assert.Equal(1, connection.RowsRead);
-        Assert.Equal(nativeBatch
+        Assert.Equal(
+            nativeBatch
                 ? 1
                 : 0,
             connection.BatchesDisposed);
 
-        Assert.Equal(nativeBatch
+        Assert.Equal(
+            nativeBatch
                 ? 0
                 : 1,
             connection.CommandsDisposed);
@@ -141,7 +142,13 @@ public sealed class SqlServerCatalogCleanupOwnershipTests
         Exception? observed;
 
         // Act
-        var capture = Record.ExceptionAsync(() => CaptureAsync(connection, tableTargets, CancellationToken.None));
+        var capture = Record
+
+            // WHY: The finally block below awaits this stored capture before the using scope of connection ends.
+            // ReSharper disable once AccessToDisposedClosure
+            .ExceptionAsync(() => CaptureAsync(connection, tableTargets, CancellationToken.None))
+            .AsTask();
+
         try
         {
             await Task.WhenAny(entered.Task, capture);
@@ -160,12 +167,14 @@ public sealed class SqlServerCatalogCleanupOwnershipTests
         Assert.False(returnedBeforeRelease);
         Assert.False(disposedBeforeRelease);
         Assert.Null(observed);
-        Assert.Equal(nativeBatch
+        Assert.Equal(
+            nativeBatch
                 ? 1
                 : 0,
             connection.BatchesDisposed);
 
-        Assert.Equal(nativeBatch
+        Assert.Equal(
+            nativeBatch
                 ? 0
                 : 1,
             connection.CommandsDisposed);
@@ -186,15 +195,14 @@ public sealed class SqlServerCatalogCleanupOwnershipTests
         var original = new InvalidOperationException("Occupancy read failed.");
         var factoryFailure = new InvalidOperationException("Parameter factory disposal failed.");
         var batchFailure = new InvalidOperationException("Native batch disposal failed.");
-        await using var connection = new SqlServerCatalogTestConnection
-        {
-            ReturnPresenceRows = true,
-            AfterRowRead = _ => throw original,
-            ParameterFactoryDisposeFailure = factoryFailure,
-            TransportDisposeFailure = batchAlsoFails
-                ? batchFailure
-                : null,
-        };
+        await using var connection = new SqlServerCatalogTestConnection();
+        connection.ReturnPresenceRows = true;
+        connection.AfterRowRead = _ => throw original;
+        connection.ParameterFactoryDisposeFailure = factoryFailure;
+
+        connection.TransportDisposeFailure = batchAlsoFails
+            ? batchFailure
+            : null;
 
         // Act
         var observed = await Record.ExceptionAsync(() => CaptureAsync(
@@ -220,12 +228,10 @@ public sealed class SqlServerCatalogCleanupOwnershipTests
         // Arrange
         var factoryFailure = new InvalidOperationException("Parameter factory disposal failed.");
         var batchFailure = new InvalidOperationException("Native batch disposal failed.");
-        await using var connection = new SqlServerCatalogTestConnection
-        {
-            ReturnPresenceRows = true,
-            ParameterFactoryDisposeFailure = factoryFailure,
-            TransportDisposeFailure = batchFailure,
-        };
+        await using var connection = new SqlServerCatalogTestConnection();
+        connection.ReturnPresenceRows = true;
+        connection.ParameterFactoryDisposeFailure = factoryFailure;
+        connection.TransportDisposeFailure = batchFailure;
 
         // Act
         var observed = await Record.ExceptionAsync(() => CaptureAsync(
@@ -255,13 +261,12 @@ public sealed class SqlServerCatalogCleanupOwnershipTests
         // Arrange
         var original = new InvalidOperationException("Parameter creation failed.");
         var secondary = new InvalidOperationException("Parameter factory disposal failed.");
-        await using var connection = new SqlServerCatalogTestConnection
-        {
-            ParameterCreationFailure = original,
-            ParameterFactoryDisposeFailure = cleanupAlsoFails
-                ? secondary
-                : null,
-        };
+        await using var connection = new SqlServerCatalogTestConnection();
+        connection.ParameterCreationFailure = original;
+
+        connection.ParameterFactoryDisposeFailure = cleanupAlsoFails
+            ? secondary
+            : null;
 
         await using var context = SqlServerCleanupOwnershipTests.CreateContext(connection);
         var mapping = context
@@ -312,7 +317,9 @@ public sealed class SqlServerCatalogCleanupOwnershipTests
         {
             SafeMigrationOperation[] operations =
             [
-                new(new EnsureTableIntent(new ExpectedTableDefinition(
+                new(
+                    new EnsureTableIntent(
+                        new ExpectedTableDefinition(
                             "owned_target",
                             [new ExpectedColumnDefinition("Id", typeof(int), false, "int")]),
                         SafeMigrationTableMode.StrictDefinition),

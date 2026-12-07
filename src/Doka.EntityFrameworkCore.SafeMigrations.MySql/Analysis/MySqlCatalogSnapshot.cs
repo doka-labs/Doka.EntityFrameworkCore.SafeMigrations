@@ -123,7 +123,8 @@ internal sealed class MySqlCatalogSnapshot : IAsyncDisposable
 
         try
         {
-            await ExecuteAsync(builder
+            await ExecuteAsync(
+                builder
                     .Append(';')
                     .ToString(),
                 CancellationToken.None);
@@ -197,7 +198,8 @@ internal sealed class MySqlCatalogSnapshot : IAsyncDisposable
 
                 // WHY: Inline indexes avoid extra ALTER statements. Separate acknowledgements
                 // establish ownership after each successful CREATE; a failed/colliding target is never dropped.
-                await snapshot.CreateTableAsync(builder
+                await snapshot.CreateTableAsync(
+                    builder
                         .Append(';')
                         .ToString(),
                     cancellationToken);

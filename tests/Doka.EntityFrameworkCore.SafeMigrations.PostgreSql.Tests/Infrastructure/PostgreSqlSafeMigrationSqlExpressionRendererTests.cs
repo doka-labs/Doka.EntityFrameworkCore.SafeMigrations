@@ -213,13 +213,13 @@ public sealed partial class PostgreSqlSafeMigrationSqlExpressionRendererTests
         // Act
         var covered = method
             .GetCustomAttributes<InlineDataAttribute>()
-            .SelectMany(attribute => attribute.GetData(method))
-            .Select(static data => Assert.IsType<SafeMigrationSqlBinaryOperator>(data[0]))
+            .Select(static attribute => Assert.IsType<SafeMigrationSqlBinaryOperator>(attribute.Data[0]))
             .OrderBy(static value => value)
             .ToArray();
 
         // Assert
-        Assert.Equal(Enum
+        Assert.Equal(
+            Enum
                 .GetValues<SafeMigrationSqlBinaryOperator>()
                 .OrderBy(static value => value),
             covered);

@@ -125,7 +125,8 @@ internal sealed class SqlitePendingOrderingContext : DbContext
     internal static void BuildTarget(
         ModelBuilder modelBuilder,
         bool includeLast
-    ) => modelBuilder.Entity("OrderingRecord",
+    ) => modelBuilder.Entity(
+        "OrderingRecord",
         entity =>
         {
             entity.ToTable("ordering_records");
@@ -144,6 +145,7 @@ internal sealed class SqlitePendingOrderingContext : DbContext
 
 [DbContext(typeof(SqlitePendingOrderingContext))]
 [Migration(Identifier)]
+
 // WHY: EF migration discovery constructs this fixture from its attributed migration identity.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 internal sealed class SqliteOrdinalFirstMigration : Migration
@@ -164,6 +166,7 @@ internal sealed class SqliteOrdinalFirstMigration : Migration
 
 [DbContext(typeof(SqlitePendingOrderingContext))]
 [Migration(Identifier)]
+
 // WHY: EF migration discovery constructs this fixture from its attributed migration identity.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 internal sealed class SqliteOrdinalLastMigration : Migration
@@ -185,6 +188,7 @@ internal sealed class SqliteOrdinalLastMigration : Migration
 }
 
 [DbContext(typeof(SqlitePendingOrderingContext))]
+
 // WHY: EF discovers this target-model snapshot through its DbContext attribute.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 internal sealed class SqlitePendingOrderingSnapshot : ModelSnapshot

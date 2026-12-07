@@ -55,7 +55,8 @@ public sealed class MySqlProvider106ContractTests
         Assert.Equal(maximumLength, original.MaxLength);
         Assert.Equal(maximumLength, definition.MaxLength);
         Assert.Equal(original.IsFixedLength, definition.IsFixedLength);
-        Assert.Equal(8,
+        Assert.Equal(
+            8,
             operations
                 .OfType<CreateIndexOperation>()
                 .Count());
@@ -63,8 +64,9 @@ public sealed class MySqlProvider106ContractTests
         Assert.All(
             indexes,
             operation => Assert.All(
-                Assert.IsType<EnsureIndexIntent>(Assert.IsType<SafeMigrationOperation>(operation)
-                        .Intent)
+                Assert.IsType<EnsureIndexIntent>(
+                        Assert.IsType<SafeMigrationOperation>(operation)
+                            .Intent)
                     .Definition.Keys,
                 static key => Assert.Null(key.PrefixLength)));
     }
@@ -104,7 +106,8 @@ public sealed class MySqlProvider106ContractTests
         Assert.Equal("budget_principals", foreignKey.PrincipalTable);
         Assert.Equal(["code", "scope"], foreignKey.Columns);
         Assert.Equal(["code", "scope"], foreignKey.PrincipalColumns);
-        Assert.Equal(168,
+        Assert.Equal(
+            168,
             Assert.Single(captured.Columns, column => column.Name == "code")
                 .MaxLength);
     }
@@ -195,6 +198,8 @@ public sealed class MySqlProvider106ContractTests
         using var context = new ImpossibleBudgetContext(options);
 
         // Act
+        // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+        // ReSharper disable once AccessToDisposedClosure
         var failure = Record.Exception(() => CreateOperations(context));
 
         // Assert

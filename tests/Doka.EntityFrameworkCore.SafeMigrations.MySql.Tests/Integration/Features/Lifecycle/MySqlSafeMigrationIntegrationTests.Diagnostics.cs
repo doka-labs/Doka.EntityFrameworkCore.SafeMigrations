@@ -105,12 +105,14 @@ public sealed class MySqlDiagnosticsIntegrationTests : MySqlSafeMigrationIntegra
             ", ",
             dependentColumns.Select(column => $"`{column}` int NOT NULL"));
 
-        var reversedPrincipalKeys = string.Join(", ",
+        var reversedPrincipalKeys = string.Join(
+            ", ",
             principalColumns
                 .Reverse()
                 .Select(column => $"`{column}`"));
 
-        var reversedDependentKeys = string.Join(", ",
+        var reversedDependentKeys = string.Join(
+            ", ",
             dependentColumns
                 .Reverse()
                 .Select(column => $"`{column}`"));

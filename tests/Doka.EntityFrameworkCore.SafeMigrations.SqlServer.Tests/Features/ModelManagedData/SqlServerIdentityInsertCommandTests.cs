@@ -35,7 +35,9 @@ public sealed class SqlServerIdentityInsertCommandTests
 
         // Act
         var observed = asynchronous
-            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(connection))
+            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(
+                connection,
+                cancellationToken: TestContext.Current.CancellationToken))
             : Record.Exception(() => command.ExecuteNonQuery(connection));
 
         // Assert
@@ -43,6 +45,9 @@ public sealed class SqlServerIdentityInsertCommandTests
         Assert.True(session.InheritedIdentityInsert);
         Assert.Equal(0, session.IdentityOffCount);
         Assert.Null(session.IdentityOwner);
+
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         Assert.Null(Record.Exception(() => analyzer.ValidateContext(context)));
         Assert.Equal(ConnectionState.Open, session.State);
     }
@@ -126,7 +131,9 @@ public sealed class SqlServerIdentityInsertCommandTests
 
         // Act
         var observed = asynchronous
-            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(connection))
+            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(
+                connection,
+                cancellationToken: TestContext.Current.CancellationToken))
             : Record.Exception(() => command.ExecuteNonQuery(connection));
 
         // Assert
@@ -137,6 +144,9 @@ public sealed class SqlServerIdentityInsertCommandTests
         Assert.True(session.InheritedIdentityInsert);
         Assert.Equal("caller-owned marker", session.IdentityOwner);
         Assert.Equal(ConnectionState.Open, session.State);
+
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         Assert.Null(Record.Exception(() => analyzer.ValidateContext(context)));
     }
 
@@ -169,7 +179,9 @@ public sealed class SqlServerIdentityInsertCommandTests
 
         // Act
         var observed = asynchronous
-            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(connection))
+            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(
+                connection,
+                cancellationToken: TestContext.Current.CancellationToken))
             : Record.Exception(() => command.ExecuteNonQuery(connection));
 
         // Assert
@@ -178,6 +190,9 @@ public sealed class SqlServerIdentityInsertCommandTests
         Assert.Equal(0, session.CreateCommandCount);
         Assert.Empty(session.Commands);
         Assert.Equal(ConnectionState.Closed, session.State);
+
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         Assert.Null(Record.Exception(() => analyzer.ValidateContext(context)));
     }
 
@@ -237,6 +252,8 @@ public sealed class SqlServerIdentityInsertCommandTests
             "session_quarantined",
             failure.Data[SqlServerSafeMigrationIdentityInsertCommand.RecoveryFailureDataKey]);
 
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         Assert.IsType<InvalidOperationException>(Record.Exception(() => analyzer.ValidateContext(context)));
         Assert.DoesNotContain(
             Assert.Single(
@@ -286,6 +303,9 @@ public sealed class SqlServerIdentityInsertCommandTests
         Assert.True(session.InheritedIdentityInsert);
         Assert.Null(session.IdentityOwner);
         Assert.Equal(ConnectionState.Open, session.State);
+
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         Assert.Null(Record.Exception(() => analyzer.ValidateContext(context)));
     }
 
@@ -333,7 +353,9 @@ public sealed class SqlServerIdentityInsertCommandTests
 
         // Act
         var observed = asynchronous
-            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(connection))
+            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(
+                connection,
+                cancellationToken: TestContext.Current.CancellationToken))
             : Record.Exception(() => command.ExecuteNonQuery(connection));
 
         // Assert
@@ -343,6 +365,9 @@ public sealed class SqlServerIdentityInsertCommandTests
         Assert.Equal(phase, session.IdentityPhase);
         Assert.True(session.InheritedIdentityInsert);
         Assert.Equal(0, session.IdentityOffCount);
+
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         Assert.Null(Record.Exception(() => analyzer.ValidateContext(context)));
         Assert.Equal(ConnectionState.Open, session.State);
     }
@@ -377,7 +402,9 @@ public sealed class SqlServerIdentityInsertCommandTests
 
         // Act
         var observed = asynchronous
-            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(connection))
+            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(
+                connection,
+                cancellationToken: TestContext.Current.CancellationToken))
             : Record.Exception(() => command.ExecuteNonQuery(connection));
 
         // Assert
@@ -388,6 +415,8 @@ public sealed class SqlServerIdentityInsertCommandTests
             "session_closed",
             failure.Data[SqlServerSafeMigrationIdentityInsertCommand.RecoveryFailureDataKey]);
 
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         Assert.IsType<InvalidOperationException>(Record.Exception(() => analyzer.ValidateContext(context)));
     }
 
@@ -421,13 +450,19 @@ public sealed class SqlServerIdentityInsertCommandTests
 
         // Act
         var exception = asynchronous
-            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(connection))
+            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(
+                connection,
+                cancellationToken: TestContext.Current.CancellationToken))
             : Record.Exception(() => command.ExecuteNonQuery(connection));
 
         var retry = asynchronous
-            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(connection))
+            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(
+                connection,
+                cancellationToken: TestContext.Current.CancellationToken))
             : Record.Exception(() => command.ExecuteNonQuery(connection));
 
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         var quarantine = Record.Exception(() => analyzer.ValidateContext(context));
 
         // Assert
@@ -467,6 +502,7 @@ public sealed class SqlServerIdentityInsertCommandTests
         await using var contextTransaction = await context.Database.UseTransactionAsync(
             transaction,
             CancellationToken.None);
+
         using var cancellation = new CancellationTokenSource();
         var dependencies = context.GetService<MigrationsSqlGeneratorDependencies>();
         var analyzer = CreateAnalyzer(context);
@@ -531,9 +567,13 @@ public sealed class SqlServerIdentityInsertCommandTests
 
         // Act
         var exception = asynchronous
-            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(connection))
+            ? await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(
+                connection,
+                cancellationToken: TestContext.Current.CancellationToken))
             : Record.Exception(() => command.ExecuteNonQuery(connection));
 
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         var quarantine = Record.Exception(() => analyzer.ValidateContext(context));
 
         // Assert
@@ -570,11 +610,13 @@ public sealed class SqlServerIdentityInsertCommandTests
         await using var session = new RecoveryConnection
         {
             FailCleanup = true,
-            CloseFailuresRemaining = 1,
-            DisposeFailuresRemaining = disposalFails
-                ? 1
-                : 0,
         };
+
+        session.CloseFailuresRemaining = 1;
+
+        session.DisposeFailuresRemaining = disposalFails
+            ? 1
+            : 0;
 
         var options = new DbContextOptionsBuilder().UseSqlServer(session)
             .Options;
@@ -584,6 +626,7 @@ public sealed class SqlServerIdentityInsertCommandTests
         await using var contextTransaction = await context.Database.UseTransactionAsync(
             transaction,
             CancellationToken.None);
+
         using var cancellation = new CancellationTokenSource();
         var dependencies = context.GetService<MigrationsSqlGeneratorDependencies>();
         var analyzer = CreateAnalyzer(context);
@@ -591,12 +634,16 @@ public sealed class SqlServerIdentityInsertCommandTests
         var quarantineAtDispose = false;
         session.OnClose = () =>
         {
+            // WHY: The act phase clears this hook, so the longer-lived session cannot reach the disposed context.
+            // ReSharper disable once AccessToDisposedClosure
             var rejected = Record.Exception(() => analyzer.ValidateContext(context));
             quarantineAtClose = rejected is InvalidOperationException;
         };
 
         session.OnDispose = () =>
         {
+            // WHY: The act phase clears this hook, so the longer-lived session cannot reach the disposed context.
+            // ReSharper disable once AccessToDisposedClosure
             var rejected = Record.Exception(() => analyzer.ValidateContext(context));
             quarantineAtDispose = rejected is InvalidOperationException;
         };
@@ -635,7 +682,13 @@ public sealed class SqlServerIdentityInsertCommandTests
                 alreadyGenerated.ExecuteNonQuery(connection);
             });
 
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         var quarantine = Record.Exception(() => analyzer.ValidateContext(context));
+
+        // WHY: The session is disposed after the context; its final disposal must not validate the disposed context.
+        session.OnClose = null;
+        session.OnDispose = null;
 
         // Assert
         Assert.Same(failure, observed);
@@ -697,7 +750,9 @@ public sealed class SqlServerIdentityInsertCommandTests
         var connection = context.GetService<IRelationalConnection>();
 
         // Act
-        var exception = await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(connection));
+        var exception = await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(
+            connection,
+            cancellationToken: TestContext.Current.CancellationToken));
 
         // Assert
         Assert.Same(failure, exception);
@@ -734,6 +789,7 @@ public sealed class SqlServerIdentityInsertCommandTests
         // Act
         var result = asynchronous
             ? await command.ExecuteNonQueryAsync(connection, parameters, cancellation.Token)
+
             // WHY: This branch deliberately tests the synchronous entry point independently of the async control.
             // ReSharper disable once MethodHasAsyncOverloadWithCancellation
             : command.ExecuteNonQuery(connection, parameters);
@@ -877,15 +933,14 @@ public sealed class SqlServerIdentityInsertCommandTests
 
     private sealed class RecoveryConnection : DbConnection
     {
-        private string _connectionString = "Server=localhost;Database=recovery;TrustServerCertificate=True";
         private ConnectionState _state = ConnectionState.Open;
 
         [AllowNull]
         public override string ConnectionString
         {
-            get => _connectionString;
-            set => _connectionString = value ?? string.Empty;
-        }
+            get;
+            set => field = value ?? string.Empty;
+        } = "Server=localhost;Database=recovery;TrustServerCertificate=True";
 
         public override string Database => "recovery";
         public override string DataSource => "localhost";
@@ -1058,7 +1113,6 @@ public sealed class SqlServerIdentityInsertCommandTests
     private sealed class RecoveryCommand : DbCommand
     {
         private readonly RecoveryConnection _connection;
-        private string _commandText = string.Empty;
 
         public RecoveryCommand(
             RecoveryConnection connection
@@ -1071,9 +1125,9 @@ public sealed class SqlServerIdentityInsertCommandTests
         [AllowNull]
         public override string CommandText
         {
-            get => _commandText;
-            set => _commandText = value ?? string.Empty;
-        }
+            get;
+            set => field = value ?? string.Empty;
+        } = string.Empty;
 
         public override int CommandTimeout { get; set; }
         public override CommandType CommandType { get; set; }
@@ -1094,7 +1148,7 @@ public sealed class SqlServerIdentityInsertCommandTests
             CancellationToken cancellationToken
         ) => Task.FromResult(ExecuteCleanup(cancellationToken));
 
-        public override object? ExecuteScalar() => throw new NotSupportedException();
+        public override object ExecuteScalar() => throw new NotSupportedException();
 
         public override void Prepare() { }
 

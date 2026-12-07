@@ -295,11 +295,13 @@ public sealed class MySqlIdentifierReferenceProofIntegrationTests : MySqlIntegra
             ExecuteAsync(connection, "EXECUTE " + proof.OuterStatementName + ";", null, CancellationToken.None));
 
         // Assert
-        Assert.Equal(1243,
+        Assert.Equal(
+            1243,
             Assert.IsType<MySqlException>(innerFailure)
                 .Number);
 
-        Assert.Equal(1243,
+        Assert.Equal(
+            1243,
             Assert.IsType<MySqlException>(outerFailure)
                 .Number);
     }
@@ -399,7 +401,12 @@ public sealed class MySqlIdentifierReferenceProofIntegrationTests : MySqlIntegra
 /// <summary>Limits anonymous compound preparation tests to the MariaDB engine that supports this protocol.</summary>
 internal sealed class MariaDbIdentifierProofFactAttribute : FactAttribute
 {
-    public MariaDbIdentifierProofFactAttribute()
+    /// <param name="sourceFilePath">The file of the test, supplied by the compiler.</param>
+    /// <param name="sourceLineNumber">The line of the test, supplied by the compiler.</param>
+    public MariaDbIdentifierProofFactAttribute(
+        [CallerFilePath] string? sourceFilePath = null,
+        [CallerLineNumber] int sourceLineNumber = -1
+    ) : base(sourceFilePath, sourceLineNumber)
     {
         if (string.Equals(
             Environment.GetEnvironmentVariable("SAFE_MIGRATIONS_MYSQL_ENGINE"),
@@ -414,7 +421,12 @@ internal sealed class MariaDbIdentifierProofFactAttribute : FactAttribute
 /// <summary>Limits native parse-proof matrices to MariaDB without reporting unexecuted MySQL cases as passed.</summary>
 internal sealed class MariaDbIdentifierProofTheoryAttribute : TheoryAttribute
 {
-    public MariaDbIdentifierProofTheoryAttribute()
+    /// <param name="sourceFilePath">The file of the test, supplied by the compiler.</param>
+    /// <param name="sourceLineNumber">The line of the test, supplied by the compiler.</param>
+    public MariaDbIdentifierProofTheoryAttribute(
+        [CallerFilePath] string? sourceFilePath = null,
+        [CallerLineNumber] int sourceLineNumber = -1
+    ) : base(sourceFilePath, sourceLineNumber)
     {
         if (string.Equals(
             Environment.GetEnvironmentVariable("SAFE_MIGRATIONS_MYSQL_ENGINE"),

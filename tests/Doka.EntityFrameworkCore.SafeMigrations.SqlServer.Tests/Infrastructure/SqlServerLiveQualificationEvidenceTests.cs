@@ -236,15 +236,16 @@ public sealed class SqlServerLiveQualificationEvidenceTests
         using var directory = new EvidenceDirectory();
         using var capture = new SqlServerLiveQualificationEvidence.AnalysisStageCapture(directory.Path);
         var original = new InvalidOperationException("The workload failed.");
-        var workload = () =>
+
+        void Workload()
         {
             using var activity = SafeMigrationTelemetry.StartAnalysisStage("provider-classification", 1);
 
             throw original;
-        };
+        }
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(workload);
+        var exception = Assert.Throws<InvalidOperationException>(Workload);
 
         // Assert
         Assert.Same(original, exception);

@@ -813,7 +813,8 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -860,7 +861,8 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -989,11 +991,13 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(matching.Assessments)
                 .Action);
 
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(different.Assessments)
                 .ObservedState);
     }

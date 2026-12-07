@@ -128,10 +128,10 @@ public sealed class SqlServerIdentityInsertPauseTests
     )
     {
         // Arrange
-        var parse = () => SqlServerIdentityInsertPauseInterceptor.ParseMarkerAvailability(scalar);
+        bool Parse() => SqlServerIdentityInsertPauseInterceptor.ParseMarkerAvailability(scalar);
 
         // Act
-        var exception = Record.Exception(() => parse());
+        var exception = Record.Exception(() => Parse());
 
         // Assert
         var failure = Assert.IsType<InvalidOperationException>(exception);

@@ -77,7 +77,8 @@ public sealed class SafeMigrationPostflightCapturedCheckReassertionTests
         Assert.Equal(SafeMigrationDefaultValueKind.Literal, table.Columns[1].DefaultValue.Kind);
         Assert.Equal(1, Assert.IsType<int>(table.Columns[1].DefaultValue.LiteralValue));
         Assert.Equal(["score"], table.PrimaryKey!.Columns);
-        Assert.Equal(["payload"],
+        Assert.Equal(
+            ["payload"],
             Assert.Single(table.UniqueConstraints)
                 .Columns);
 

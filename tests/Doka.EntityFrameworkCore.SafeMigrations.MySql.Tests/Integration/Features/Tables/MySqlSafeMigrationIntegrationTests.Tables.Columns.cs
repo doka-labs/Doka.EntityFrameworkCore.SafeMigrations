@@ -94,7 +94,8 @@ public sealed class MySqlTablesColumnsIntegrationTests : MySqlSafeMigrationInteg
                 : SafeMigrationAction.RejectDifferent,
             assessment.Action);
 
-        Assert.Equal(matching,
+        Assert.Equal(
+            matching,
             Assert.Single(postflight.Assessments)
                 .PostconditionSatisfied);
 
@@ -218,7 +219,8 @@ public sealed class MySqlTablesColumnsIntegrationTests : MySqlSafeMigrationInteg
                 : SafeMigrationAction.RejectDifferent,
             assessment.Action);
 
-        Assert.Equal(hasExpectedDefault,
+        Assert.Equal(
+            hasExpectedDefault,
             Assert.Single(postflight.Assessments)
                 .PostconditionSatisfied);
 

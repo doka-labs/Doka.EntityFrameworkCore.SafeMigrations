@@ -13,7 +13,8 @@ internal static class SqliteSafeMigrationDiagnosticMessages
     {
         // WHY: Format only a rejection, never an accepted command's row/default
         // values or SQL text. The shared formatter bounds and escapes identity.
-        return SafeMigrationDiagnosticMessages.FormatRuntimeFromAnalysis(operation,
+        return SafeMigrationDiagnosticMessages.FormatRuntimeFromAnalysis(
+            operation,
             analysis,
             decision,
             operationOrdinal);

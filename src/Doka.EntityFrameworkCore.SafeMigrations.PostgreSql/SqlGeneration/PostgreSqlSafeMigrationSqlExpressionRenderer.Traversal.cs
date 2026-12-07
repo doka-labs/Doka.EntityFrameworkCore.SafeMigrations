@@ -142,10 +142,12 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                     // WHY: pg_get_indexdef(pretty=true) removes these operand
                     // parentheses only inside a Boolean chain. Mixed operators
                     // and nested operand expressions retain their own tree shape.
-                    pending.Push(TextStep(writer,
-                        nullTest.Negated
-                            ? " IS NOT NULL"
-                            : " IS NULL"));
+                    pending.Push(
+                        TextStep(
+                            writer,
+                            nullTest.Negated
+                                ? " IS NOT NULL"
+                                : " IS NULL"));
 
                     pending.Push(new RenderStep(RenderStepKind.Expression, writer, nullTest.Operand));
                 }

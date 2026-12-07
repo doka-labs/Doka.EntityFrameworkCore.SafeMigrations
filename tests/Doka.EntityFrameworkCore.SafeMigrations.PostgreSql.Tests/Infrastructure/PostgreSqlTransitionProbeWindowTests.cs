@@ -13,7 +13,7 @@ public sealed class PostgreSqlTransitionProbeWindowTests
     )
     {
         // Arrange
-        using var context = OfflineContext();
+        await using var context = OfflineContext();
         await using var connection = new CatalogStatementTestConnection(native, EligibilityRows);
         var operations = Operations(33);
         _ = await ResolveAsync(
@@ -71,7 +71,7 @@ public sealed class PostgreSqlTransitionProbeWindowTests
     )
     {
         // Arrange
-        using var context = OfflineContext();
+        await using var context = OfflineContext();
         var analyzer = Analyzer(context);
         var operations = Operations(33);
         var states = new SafeMigrationObservedState?[33];
@@ -127,7 +127,7 @@ public sealed class PostgreSqlTransitionProbeWindowTests
     )
     {
         // Arrange
-        using var context = OfflineContext();
+        await using var context = OfflineContext();
         var analyzer = Analyzer(context);
         var builder = new PostgreSqlSafeMigrationCatalogSqlBuilder(
             context.GetService<IRelationalTypeMappingSource>(),
@@ -191,7 +191,7 @@ public sealed class PostgreSqlTransitionProbeWindowTests
     public async Task EligibilityWindows_KeepDeduplicatedAndShortCircuitedSlotsDistinct()
     {
         // Arrange
-        using var context = OfflineContext();
+        await using var context = OfflineContext();
         var operations = Operations(514);
         operations[512] = operations[1];
         operations[513] = operations[2];
@@ -229,7 +229,7 @@ public sealed class PostgreSqlTransitionProbeWindowTests
     )
     {
         // Arrange
-        using var context = OfflineContext();
+        await using var context = OfflineContext();
         var first = new SafeMigrationOperation(
             new AlterColumnIntent(
                 "window_rows",
@@ -326,7 +326,7 @@ public sealed class PostgreSqlTransitionProbeWindowTests
     )
     {
         // Arrange
-        using var context = OfflineContext();
+        await using var context = OfflineContext();
         await using var connection = new CatalogStatementTestConnection(
             native,
             (sql, parameters) =>
@@ -387,7 +387,7 @@ public sealed class PostgreSqlTransitionProbeWindowTests
     )
     {
         // Arrange
-        using var context = OfflineContext();
+        await using var context = OfflineContext();
         using var cancellation = new CancellationTokenSource();
         var reads = 0;
         await using var connection = new CatalogStatementTestConnection(native, EligibilityRows)
@@ -397,6 +397,8 @@ public sealed class PostgreSqlTransitionProbeWindowTests
             {
                 if (++reads == 2)
                 {
+                    // WHY: BeforeRead runs only inside the awaited read below, before the token source is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     cancellation.Cancel();
                 }
             },
@@ -436,7 +438,7 @@ public sealed class PostgreSqlTransitionProbeWindowTests
     )
     {
         // Arrange
-        using var context = OfflineContext();
+        await using var context = OfflineContext();
         var analyzer = Analyzer(context);
         var operations = Operations(33);
         var eligible = false;
@@ -447,6 +449,8 @@ public sealed class PostgreSqlTransitionProbeWindowTests
                 var rows = EligibilityRows(sql, parameters);
                 foreach (DataRow row in rows.Rows)
                 {
+                    // WHY: The row callback must observe the eligibility switched between the two awaited resolutions.
+                    // ReSharper disable once AccessToModifiedClosure
                     row[1] = eligible;
                 }
 
@@ -566,9 +570,10 @@ public sealed class PostgreSqlTransitionProbeWindowTests
     {
         Assert.NotNull(result);
 
-        return Assert.IsType<bool>(result
-            .GetType()
-            .GetProperty(name)!.GetValue(result));
+        return Assert.IsType<bool>(
+            result
+                .GetType()
+                .GetProperty(name)!.GetValue(result));
     }
 
     /// <summary>Exercises the real private phase without adding an unused production API solely for tests.</summary>

@@ -488,41 +488,45 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Act
         Apply(projection, new RenameColumnIntent("id", "legacy_parent", "canonical_id"));
 
-        observedStates.Add(Project(
-            projection,
-            new EnsureColumnIntent("legacy_parent", Column("canonical_id")),
-            SafeMigrationObservedState.Missing));
+        observedStates.Add(
+            Project(
+                projection,
+                new EnsureColumnIntent("legacy_parent", Column("canonical_id")),
+                SafeMigrationObservedState.Missing));
 
-        observedStates.Add(Project(
-            projection,
-            new EnsureCheckConstraintIntent(
-                ExpectedCheckConstraintDefinition.FromExpression(
-                    "ck_parent_id",
-                    "legacy_parent",
-                    ParentPredicate("canonical_id"))),
-            SafeMigrationObservedState.Missing));
+        observedStates.Add(
+            Project(
+                projection,
+                new EnsureCheckConstraintIntent(
+                    ExpectedCheckConstraintDefinition.FromExpression(
+                        "ck_parent_id",
+                        "legacy_parent",
+                        ParentPredicate("canonical_id"))),
+                SafeMigrationObservedState.Missing));
 
-        observedStates.Add(Project(
-            projection,
-            new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "fk_child_parent",
-                    "child",
-                    ["parent_id"],
-                    "legacy_parent",
-                    ["canonical_id"])),
-            SafeMigrationObservedState.Missing));
+        observedStates.Add(
+            Project(
+                projection,
+                new EnsureForeignKeyIntent(
+                    new ExpectedForeignKeyDefinition(
+                        "fk_child_parent",
+                        "child",
+                        ["parent_id"],
+                        "legacy_parent",
+                        ["canonical_id"])),
+                SafeMigrationObservedState.Missing));
 
         Apply(projection, new RenameIndexIntent("ix_parent_id", "legacy_parent", "ix_parent_canonical_id"));
-        observedStates.Add(Project(
-            projection,
-            new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "ix_parent_canonical_id",
-                    "legacy_parent",
-                    [new ExpectedIndexKeyDefinition(column: "canonical_id")],
-                    structuredFilter: Positive("canonical_id"))),
-            SafeMigrationObservedState.Missing));
+        observedStates.Add(
+            Project(
+                projection,
+                new EnsureIndexIntent(
+                    new ExpectedIndexDefinition(
+                        "ix_parent_canonical_id",
+                        "legacy_parent",
+                        [new ExpectedIndexKeyDefinition(column: "canonical_id")],
+                        structuredFilter: Positive("canonical_id"))),
+                SafeMigrationObservedState.Missing));
 
         Apply(projection, new RenameTableIntent("legacy_parent", "canonical_parent"));
         var finalParent = new ExpectedTableDefinition(
@@ -547,25 +551,28 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                     ParentPredicate("canonical_id")),
             ]);
 
-        observedStates.Add(Project(
-            projection,
-            new EnsureTableIntent(finalParent, SafeMigrationTableMode.StrictDefinition),
-            SafeMigrationObservedState.Missing));
+        observedStates.Add(
+            Project(
+                projection,
+                new EnsureTableIntent(finalParent, SafeMigrationTableMode.StrictDefinition),
+                SafeMigrationObservedState.Missing));
 
-        observedStates.Add(Project(
-            projection,
-            new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "fk_child_parent",
-                    "child",
-                    ["parent_id"],
-                    "canonical_parent",
-                    ["canonical_id"])),
-            SafeMigrationObservedState.Missing));
+        observedStates.Add(
+            Project(
+                projection,
+                new EnsureForeignKeyIntent(
+                    new ExpectedForeignKeyDefinition(
+                        "fk_child_parent",
+                        "child",
+                        ["parent_id"],
+                        "canonical_parent",
+                        ["canonical_id"])),
+                SafeMigrationObservedState.Missing));
 
         // Assert
         Assert.Equal(6, observedStates.Count);
-        Assert.All(observedStates,
+        Assert.All(
+            observedStates,
             analysis => Assert.Equal(SafeMigrationObservedState.Matching, analysis.ObservedState));
     }
 
@@ -778,7 +785,8 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Apply(projection, new EnsureIndexIntent(index));
 
         // Act
-        var initialKey = Project(projection,
+        var initialKey = Project(
+            projection,
             new EnsurePrimaryKeyIntent(table.PrimaryKey!),
             SafeMigrationObservedState.Missing);
 
@@ -838,7 +846,8 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             alterAnalysis.RepairCapability);
 
         projection.Observe(alterOperation, alterAnalysis, alterAnalysis, alterDecision);
-        var repairedColumn = Project(projection,
+        var repairedColumn = Project(
+            projection,
             new EnsureColumnIntent("items", targetParentColumn),
             SafeMigrationObservedState.Missing);
 

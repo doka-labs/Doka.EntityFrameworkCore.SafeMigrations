@@ -64,8 +64,14 @@ public sealed class SqlServerIdentityDefinitionTests
                 operation.Policy));
 
         var failure = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([operation], context.Model));
 
         // Assert
@@ -103,8 +109,14 @@ public sealed class SqlServerIdentityDefinitionTests
             .Build(operation);
 
         var failure = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([operation], context.Model));
 
         // Assert
@@ -469,7 +481,8 @@ public sealed class SqlServerIdentityDefinitionTests
         DbContext context
     ) => new(context.GetService<IRelationalTypeMappingSource>(), context.GetService<ISqlGenerationHelper>());
 
-    private static SafeMigrationProviderAnalysis MissingIdentityAnalysis() => new(SafeMigrationObservedState.Missing,
+    private static SafeMigrationProviderAnalysis MissingIdentityAnalysis() => new(
+        SafeMigrationObservedState.Missing,
         SafeMigrationRepairCapability.None,
         false,
         "test_missing");
@@ -502,8 +515,7 @@ public sealed class SqlServerIdentityDefinitionTests
         string identity
     )
     {
-        var operation = new AddColumnOperation();
-        operation["SqlServer:Identity"] = identity;
+        var operation = new AddColumnOperation { ["SqlServer:Identity"] = identity };
 
         return SafeMigrationProviderAnnotation.Capture(operation);
     }

@@ -56,11 +56,13 @@ public sealed class SqlServerSafeMigrationTableAdmissionIntegrationTests : SqlSe
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(before)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(after)
                 .ObservedState);
 
@@ -221,16 +223,19 @@ public sealed class SqlServerSafeMigrationTableAdmissionIntegrationTests : SqlSe
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(before)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(after)
                 .ObservedState);
 
-        Assert.True(Assert.Single(after)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(after)
+                .PostconditionSatisfied);
 
         Assert.Equal(count, physicalColumns);
         Assert.Equal(

@@ -234,7 +234,8 @@ public sealed class SqlServerForeignKeyWidthSqlTests
 
         // Assert
         Assert.False(plan.IsStaticallyUnsupported);
-        Assert.Equal(3,
+        Assert.Equal(
+            3,
             plan.PrerequisiteExpression.Split("SUM(CONVERT(bigint, c.max_length)) <= 900")
                 .Length);
 
@@ -284,8 +285,14 @@ public sealed class SqlServerForeignKeyWidthSqlTests
             Assert.Equal("foreign_key_unproven_width", plan.UnsupportedCode);
             Assert.IsType<NotSupportedException>(
                 Record.Exception(() =>
+
+                    // WHY: Record.Exception completes this callback before the using scope of context ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context
                         .GetService<IMigrationsSqlGenerator>()
+
+                        // WHY: Record.Exception completes this callback before the using scope of context ends.
+                        // ReSharper disable once AccessToDisposedClosure
                         .Generate([operation], context.Model)));
         }
     }
@@ -336,8 +343,14 @@ public sealed class SqlServerForeignKeyWidthSqlTests
             Assert.Equal("foreign_key_unproven_width", plan.UnsupportedCode);
             Assert.IsType<NotSupportedException>(
                 Record.Exception(() =>
+
+                    // WHY: Record.Exception completes this callback before the using scope of context ends.
+                    // ReSharper disable once AccessToDisposedClosure
                     context
                         .GetService<IMigrationsSqlGenerator>()
+
+                        // WHY: Record.Exception completes this callback before the using scope of context ends.
+                        // ReSharper disable once AccessToDisposedClosure
                         .Generate([operation], context.Model)));
         }
         else
@@ -448,6 +461,7 @@ public sealed class SqlServerForeignKeyWidthSqlTests
     ) => Enumerable
         .Range(0, count)
         .Select(static ordinal => "K" + ordinal.ToString(CultureInfo.InvariantCulture))
+
         // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
         // ReSharper disable once UseCollectionExpression
         .ToArray();

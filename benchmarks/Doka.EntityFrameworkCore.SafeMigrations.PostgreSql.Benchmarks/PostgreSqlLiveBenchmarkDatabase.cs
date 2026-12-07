@@ -38,7 +38,7 @@ internal sealed class PostgreSqlLiveBenchmarkDatabase : IAsyncDisposable
             if (_connectionString.Length != 0)
             {
                 // WHY: Clear only this GUID database's pool; global clearing would affect caller-owned pools.
-                using var poolIdentity = CreateConnection();
+                await using var poolIdentity = CreateConnection();
                 NpgsqlConnection.ClearPool(poolIdentity);
             }
         }

@@ -295,6 +295,7 @@ internal sealed class SqlServerCatalogTestConnection : DbConnection
             parameters
                 .Cast<SqlParameter>()
                 .Select(static parameter => (SqlParameter)((ICloneable)parameter).Clone())
+
                 // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
                 // ReSharper disable once UseCollectionExpression
                 .ToArray());
@@ -397,7 +398,7 @@ internal sealed class SqlServerCatalogTestConnection : DbConnection
         public override int ExecuteNonQuery() => throw new NotSupportedException();
 
         /// <inheritdoc />
-        public override object? ExecuteScalar() => throw new NotSupportedException();
+        public override object ExecuteScalar() => throw new NotSupportedException();
 
         /// <inheritdoc />
         protected override DbParameter CreateDbParameter() => _connection.ParameterCreationFailure is { } failure
@@ -541,7 +542,7 @@ internal sealed class SqlServerCatalogTestConnection : DbConnection
         ) => throw new NotSupportedException();
 
         /// <inheritdoc />
-        public override object? ExecuteScalar() => throw new NotSupportedException();
+        public override object ExecuteScalar() => throw new NotSupportedException();
 
         /// <inheritdoc />
         public override Task<object?> ExecuteScalarAsync(
@@ -811,7 +812,7 @@ internal sealed class SqlServerCatalogTestConnection : DbConnection
         ) => _reader.GetOrdinal(name);
 
         /// <inheritdoc />
-        public override DataTable? GetSchemaTable() => _reader.GetSchemaTable();
+        public override DataTable GetSchemaTable() => _reader.GetSchemaTable();
 
         /// <inheritdoc />
         public override string GetString(

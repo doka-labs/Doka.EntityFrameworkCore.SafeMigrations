@@ -1,40 +1,53 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <Compile Include="..\Shared\CatalogStatementTestConnection.cs"
+
+  <ItemGroup Label="Linked sources">
+    <Compile Include="..\Shared\Database\CatalogStatementTestConnection.cs"
              Link="Infrastructure\CatalogStatementTestConnection.cs" />
-    <Compile Include="..\Shared\CatalogClassificationCountingConnection.cs"
+    <Compile Include="..\Shared\Database\CatalogClassificationCountingConnection.cs"
              Link="Infrastructure\CatalogClassificationCountingConnection.cs" />
-    <Compile Include="..\Shared\SafeMigrationLiteralContract.cs"
+    <Compile Include="..\Shared\Database\SafeMigrationLiteralContract.cs"
              Link="Infrastructure\SafeMigrationLiteralContract.cs" />
-    <Compile Include="..\Shared\SafeMigrationStateSpaceGenerator.cs"
+    <Compile Include="..\Shared\Database\SafeMigrationStateSpaceGenerator.cs"
              Link="Infrastructure\SafeMigrationStateSpaceGenerator.cs" />
-    <Compile Include="..\Shared\MatchingTableAssessmentAssertions.cs"
+    <Compile Include="..\Shared\Database\MatchingTableAssessmentAssertions.cs"
              Link="Infrastructure\MatchingTableAssessmentAssertions.cs" />
-    <Compile Include="..\Shared\LargeMigrationStressContract.cs"
+    <Compile Include="..\Shared\Database\LargeMigrationStressContract.cs"
              Link="Infrastructure\LargeMigrationStressContract.cs" />
-    <Compile Include="..\Shared\ModelManagedDataLargeExecutionContract.cs"
+    <Compile Include="..\Shared\Database\ModelManagedDataLargeExecutionContract.cs"
              Link="Infrastructure\ModelManagedDataLargeExecutionContract.cs" />
-    <Compile Include="..\Shared\SafeMigrationAttributedEnumValueConverter.cs"
+    <Compile Include="..\Shared\Database\SafeMigrationAttributedEnumValueConverter.cs"
              Link="Infrastructure\SafeMigrationAttributedEnumValueConverter.cs" />
-    <Compile Include="..\Shared\SafeMigrationSqlExpressionPropertyCases.cs"
+    <Compile Include="..\Shared\Database\SafeMigrationSqlExpressionPropertyCases.cs"
              Link="Infrastructure\SafeMigrationSqlExpressionPropertyCases.cs" />
+    <Compile Include="..\Shared\Database\Tooling\EfToolingGeneratedMode.cs"
+             Link="Tooling\Shared\EfToolingGeneratedMode.cs" />
+    <Compile Include="..\Shared\Database\Tooling\EfToolingInputs.cs"
+             Link="Tooling\Shared\EfToolingInputs.cs" />
+    <Compile Include="..\Shared\Database\Tooling\EfToolingRun.cs"
+             Link="Tooling\Shared\EfToolingRun.cs" />
+    <Compile Include="..\Shared\Database\Tooling\EfToolingScript.cs"
+             Link="Tooling\Shared\EfToolingScript.cs" />
+    <Compile Include="..\Shared\Database\Tooling\EfToolingSession.cs"
+             Link="Tooling\Shared\EfToolingSession.cs" />
+    <Compile Include="..\Shared\Database\Tooling\ScaffoldedMigrationAssembly.cs"
+             Link="Tooling\Shared\ScaffoldedMigrationAssembly.cs" />
+  </ItemGroup>
+
+  <ItemGroup Label="Project references">
     <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations\Doka.EntityFrameworkCore.SafeMigrations.csproj" />
     <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations.MySql\Doka.EntityFrameworkCore.SafeMigrations.MySql.csproj" />
     <ProjectReference Include="..\..\eng\ef-ownership\Core\Doka.EntityFrameworkCore.SafeMigrations.EfOwnership.Core.csproj" />
     <ProjectReference Include="..\..\eng\ef-ownership\Custom\Doka.EntityFrameworkCore.SafeMigrations.EfOwnership.Custom.csproj" />
-    <PackageReference Include="FsCheck.Xunit" />
+  </ItemGroup>
+
+  <ItemGroup Label="Package references">
+    <PackageReference Include="FsCheck.Xunit.v3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <!-- WHY: UUID source roundtrips exercise the real EF design-time generator. -->
       <IncludeAssets>compile; runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Testcontainers.MySql" />
-    <PackageReference Include="xunit" />
-    <PackageReference Include="xunit.runner.visualstudio">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
   </ItemGroup>
 
   <!-- WHY: Update-only navigation preserves SDK Compile ownership. Every parent
@@ -62,4 +75,5 @@
       <DependentUpon>MySqlSafeMigrationSqlExpressionRendererTests.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

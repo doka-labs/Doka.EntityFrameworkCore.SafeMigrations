@@ -59,12 +59,14 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(preflight.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(rerun.Assessments)
                 .Action);
 
@@ -113,7 +115,8 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectDataBlocked,
+        Assert.Equal(
+            SafeMigrationAction.RejectDataBlocked,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -227,7 +230,8 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -294,12 +298,14 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(preflight.Assessments)
                 .Action);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(rerun.Assessments)
                 .Action);
 
@@ -424,7 +430,8 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectDataBlocked,
+        Assert.Equal(
+            SafeMigrationAction.RejectDataBlocked,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -762,7 +769,8 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(preflight.Assessments)
                 .Action);
 
@@ -1249,7 +1257,8 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Repair,
+        Assert.Equal(
+            SafeMigrationAction.Repair,
             Assert.Single(preflight.Assessments)
                 .Action);
 
@@ -1296,7 +1305,8 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.RejectDataBlocked,
+        Assert.Equal(
+            SafeMigrationAction.RejectDataBlocked,
             Assert.Single(report.Assessments)
                 .Action);
 

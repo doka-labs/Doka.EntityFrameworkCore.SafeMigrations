@@ -110,7 +110,8 @@ public sealed class PostgreSqlPerformanceIntegrationTests : PostgreSqlSafeMigrat
 
         // Assert
         PostgreSqlCommandTimeoutAssertions.AssertTimeout(failure);
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
 

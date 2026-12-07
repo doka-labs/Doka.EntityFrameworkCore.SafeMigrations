@@ -90,7 +90,8 @@ public sealed class SqlServerDdlRowFreshnessTests
             "captured_safe");
 
         analyzer.CaptureProjectedIntegerWidening(widening, safe, []);
-        analyzer.CaptureProjectedDdlRowDependency(widening,
+        analyzer.CaptureProjectedDdlRowDependency(
+            widening,
             Catalog(context)
                 .Build(widening));
 
@@ -147,7 +148,8 @@ public sealed class SqlServerDdlRowFreshnessTests
                     new ExpectedCheckConstraintDefinition("CK_checked", "checked", "[Value]>=0")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        analyzer.CaptureProjectedDdlRowDependency(operation,
+        analyzer.CaptureProjectedDdlRowDependency(
+            operation,
             Catalog(context)
                 .Build(operation));
 
@@ -190,7 +192,8 @@ public sealed class SqlServerDdlRowFreshnessTests
 
         var missing = Analysis(SafeMigrationObservedState.Missing);
         analyzer.CaptureProjectedCheckPredicates([check], [missing]);
-        analyzer.CaptureProjectedDdlRowDependency(check,
+        analyzer.CaptureProjectedDdlRowDependency(
+            check,
             Catalog(context)
                 .Build(check));
 
@@ -300,7 +303,8 @@ public sealed class SqlServerDdlRowFreshnessTests
                 new ExpectedCheckConstraintDefinition("CK_created", "created", "[Value]>=0")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        analyzer.CaptureProjectedDdlRowDependency(check,
+        analyzer.CaptureProjectedDdlRowDependency(
+            check,
             Catalog(context)
                 .Build(check));
 
@@ -352,7 +356,8 @@ public sealed class SqlServerDdlRowFreshnessTests
                 new ExpectedCheckConstraintDefinition("CK_checked", "checked", "[Value]>=0")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        analyzer.CaptureProjectedDdlRowDependency(check,
+        analyzer.CaptureProjectedDdlRowDependency(
+            check,
             Catalog(context)
                 .Build(check));
 
@@ -402,7 +407,8 @@ public sealed class SqlServerDdlRowFreshnessTests
                 new ExpectedCheckConstraintDefinition("CK_checked", "checked", "[Value]>=0")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        analyzer.CaptureProjectedDdlRowDependency(check,
+        analyzer.CaptureProjectedDdlRowDependency(
+            check,
             Catalog(context)
                 .Build(check));
 
@@ -468,7 +474,8 @@ public sealed class SqlServerDdlRowFreshnessTests
                 new ExpectedCheckConstraintDefinition("CK_checked", "checked", "[Value]>=0")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        analyzer.CaptureProjectedDdlRowDependency(check,
+        analyzer.CaptureProjectedDdlRowDependency(
+            check,
             Catalog(context)
                 .Build(check));
 
@@ -538,7 +545,8 @@ public sealed class SqlServerDdlRowFreshnessTests
                 new ExpectedCheckConstraintDefinition("CK_checked", "checked", "[Value]>=0")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        analyzer.CaptureProjectedDdlRowDependency(check,
+        analyzer.CaptureProjectedDdlRowDependency(
+            check,
             Catalog(context)
                 .Build(check));
 
@@ -678,10 +686,9 @@ public sealed class SqlServerDdlRowFreshnessTests
         SqlServerSafeMigrationProviderAnalyzer analyzer
     )
     {
-        using var table = new DataTable
-        {
-            Locale = CultureInfo.InvariantCulture,
-        };
+        using var table = new DataTable();
+        table.Locale = CultureInfo.InvariantCulture;
+
         table.Columns.Add("schema", typeof(string));
         table.Columns.Add("table", typeof(string));
         table.Columns.Add("columns", typeof(int));

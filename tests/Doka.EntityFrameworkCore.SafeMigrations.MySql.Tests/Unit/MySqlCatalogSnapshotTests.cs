@@ -138,7 +138,8 @@ public sealed partial class MySqlCatalogSnapshotTests
         Assert.Same(failure, actual);
         Assert.Empty(connection.Tables);
         Assert.Equal(5, connection.Commands.Count);
-        Assert.Equal(3,
+        Assert.Equal(
+            3,
             connection
                 .Commands[^1]
                 .Sql
@@ -219,6 +220,9 @@ public sealed partial class MySqlCatalogSnapshotTests
             if (ordinal == 3)
             {
                 callerTable = SnapshotConnection.ReadTableName(sql);
+
+                // WHY: The connection raises BeforeExecute only while executing a command, never after its disposal.
+                // ReSharper disable once AccessToDisposedClosure
                 connection.Tables.Add(callerTable);
             }
         };
@@ -313,6 +317,8 @@ public sealed partial class MySqlCatalogSnapshotTests
         {
             if (ordinal == 4)
             {
+                // WHY: BeforeExecute runs only inside the awaited snapshot call below, before token source disposal.
+                // ReSharper disable once AccessToDisposedClosure
                 cancellation.Cancel();
             }
         };
@@ -413,7 +419,7 @@ public sealed partial class MySqlCatalogSnapshotTests
             await MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
 
         var primary = new IOException("Connection lost.");
-        connection.Close();
+        await connection.CloseAsync();
 
         // Act
         var cleaned = await snapshot.DisposeAfterFailureAsync(primary);

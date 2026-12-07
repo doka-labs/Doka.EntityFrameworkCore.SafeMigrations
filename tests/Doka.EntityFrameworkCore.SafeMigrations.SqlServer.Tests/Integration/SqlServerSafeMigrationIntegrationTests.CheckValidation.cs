@@ -25,7 +25,8 @@ public sealed class SqlServerSafeMigrationCheckValidationIntegrationTests : SqlS
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(cancellationToken: CancellationToken.None);
-        var rows = string.Join(",",
+        var rows = string.Join(
+            ",",
             values
                 .Split(',')
                 .Select(static value => "(" + value + ")"));
@@ -61,7 +62,8 @@ public sealed class SqlServerSafeMigrationCheckValidationIntegrationTests : SqlS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(report.Assessments)
                 .Action);
 
@@ -105,11 +107,13 @@ public sealed class SqlServerSafeMigrationCheckValidationIntegrationTests : SqlS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
-        Assert.Equal(51003,
+        Assert.Equal(
+            51003,
             Assert.IsType<SqlException>(failure)
                 .Number);
 
@@ -154,11 +158,13 @@ public sealed class SqlServerSafeMigrationCheckValidationIntegrationTests : SqlS
             cancellationToken: CancellationToken.None));
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(failure)
                 .Number);
     }
@@ -228,15 +234,18 @@ public sealed class SqlServerSafeMigrationCheckValidationIntegrationTests : SqlS
         }
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Unsupported,
+        Assert.Equal(
+            SafeMigrationObservedState.Unsupported,
             Assert.Single(analyses)
                 .ObservedState);
 
-        Assert.Equal("check_row_data_unproven",
+        Assert.Equal(
+            "check_row_data_unproven",
             Assert.Single(analyses)
                 .Code);
 
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(failure)
                 .Number);
     }
@@ -286,12 +295,14 @@ public sealed class SqlServerSafeMigrationCheckValidationIntegrationTests : SqlS
         await ExecuteOperationsAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(analyses)
                 .ObservedState);
 
-        Assert.False(Assert.Single(analyses)
-            .RequiresLiveDataProof);
+        Assert.False(
+            Assert.Single(analyses)
+                .RequiresLiveDataProof);
     }
 
     /// <summary>Raw foreign/session-dependent quoting never receives a populated integer proof.</summary>
@@ -331,11 +342,13 @@ public sealed class SqlServerSafeMigrationCheckValidationIntegrationTests : SqlS
             cancellationToken: CancellationToken.None));
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(analyses)
                 .ObservedState);
 
-        Assert.Equal(51003,
+        Assert.Equal(
+            51003,
             Assert.IsType<SqlException>(failure)
                 .Number);
     }
@@ -581,7 +594,8 @@ public sealed class SqlServerSafeMigrationCheckValidationIntegrationTests : SqlS
 
         if (caseSensitive)
         {
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }

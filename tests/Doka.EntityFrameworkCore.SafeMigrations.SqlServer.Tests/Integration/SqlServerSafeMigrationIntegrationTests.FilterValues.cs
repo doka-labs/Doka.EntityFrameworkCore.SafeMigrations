@@ -118,7 +118,8 @@ public sealed class SqlServerSafeMigrationFilterValuesIntegrationTests : SqlServ
             Assert.Equal(SafeMigrationObservedState.Unsupported, analysis.ObservedState);
             Assert.Equal("index_filter_unproven", analysis.Code);
             Assert.True(analysis.IsInvariantUnsupported);
-            Assert.Equal(51002,
+            Assert.Equal(
+                51002,
                 Assert.IsType<SqlException>(failure)
                     .Number);
 
@@ -203,7 +204,8 @@ public sealed class SqlServerSafeMigrationFilterValuesIntegrationTests : SqlServ
         Assert.Equal(SafeMigrationObservedState.Unsupported, analysis.ObservedState);
         Assert.Equal("column_collation_unproven", analysis.Code);
         Assert.True(analysis.IsInvariantUnsupported);
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(failure)
                 .Number);
 

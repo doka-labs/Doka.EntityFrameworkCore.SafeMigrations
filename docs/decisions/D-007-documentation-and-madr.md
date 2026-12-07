@@ -1,7 +1,7 @@
 ---
 id: D-007
 status: implemented
-date: 2026-11-19
+date: 2026-12-07
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -9,7 +9,7 @@ scope: "Shared MADR document quality and the boundary to external authoring tool
 supersedes: []
 superseded-by: []
 amends: []
-amended-by: []
+amended-by: [D-021]
 madr-version: "4.0.0"
 doka-profile-version: "1.0"
 ---
@@ -181,12 +181,17 @@ reduce the depth of the rationale.
 - 2026-08-26: Status changed from proposed to accepted.
 - 2026-08-26: Maintainer clarified that Doka's repository-specific validation infrastructure is not required; the record now separates the shared document contract from optional tooling.
 - 2026-08-26: Maintainer designated @doka-labs/core-maintainers as the informed audience.
-- 2026-08-26: Status changed from accepted to implemented. Dominic Kalkbrenner confirmed implementation; the adopted profile, ADR corpus, and documentation ownership are in place and reviewed.
+- 2026-08-26: Status changed from accepted to implemented.
+- 2026-08-26: Dominic Kalkbrenner confirmed implementation; the adopted profile, ADR corpus, and documentation ownership are in place and reviewed.
 - 2026-08-28: OpenSSF Best Practices reported Passing; status wording was aligned without changing this documentation-format decision.
 - 2026-11-19: Aligned last-update metadata, reciprocal amendments, option titles
   and source/navigation format with the current documentation profile. Retained
   the recorded status and historical approval evidence; this migration grants no
   new architectural acceptance or publication authority.
+- 2026-12-07: Amended by D-021: what is verified stays decided, its
+  implementation moved to the shared workflows and to test projects.
+- 2026-12-07: Reference to the repository governance file removed; governance
+  is kept centrally for the organization. The decision is unchanged.
 
 ### Implementation References
 
@@ -195,7 +200,6 @@ reduce the depth of the rationale.
 - [Decision index](README.md)
 - [Documentation ownership and navigation](../README.md)
 - [Contribution requirements](../../CONTRIBUTING.md)
-- [Governance](../../GOVERNANCE.md)
 - [OpenSSF evidence and external status](../openssf-best-practices.md)
 
 ### Sources

@@ -2,7 +2,7 @@
 id: D-NNN
 status: proposed
 date: YYYY-MM-DD
-decision-makers: ["Dominic Kalkbrenner"]
+decision-makers: [Dominic Kalkbrenner]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
 scope: "Bounded decision scope"
@@ -18,74 +18,59 @@ doka-profile-version: "1.0"
 
 ## Context and Problem Statement
 
-Describe the actual SafeMigrations problem, affected boundary, and decision
-question. Distinguish existing behavior from the proposed change.
+Describe the context, the problem, and the decision question.
 
 ## Decision Drivers
 
-- Name the observable requirement or quality attribute.
-- Identify safety, maintenance, performance, and compatibility constraints
-  relevant to this decision.
+- First force or quality attribute
+- Second force or quality attribute
 
 ## Considered Options
 
 - Chosen option title
-- Alternative option title
+- Rejected option title
 
 ## Decision Outcome
 
-Chosen option: "Chosen option title", because it satisfies the named drivers.
-
-Explain responsibilities, invariants, caller-visible behavior, failure
-boundaries, and what this decision does not promise.
+Chosen option: "Chosen option title", because it best satisfies the decision
+drivers.
 
 ### Consequences
 
-- Good, because the decision improves a concrete property.
-- Bad, because a concrete cost, limitation, or operational responsibility remains.
+- Good, because the chosen option improves a named quality.
+- Bad, because the chosen option introduces a named cost or constraint.
 
 ### Confirmation
 
-- Name an existing command, test, or inspection and its expected outcome.
-- Cover the relevant positive and negative behavior.
-- Separate acceptance procedures from results actually obtained.
-- For trigger-driven work, identify the trigger and its applicable gate.
+- Run a concrete repository command, test, or inspection.
 
 ## Pros and Cons of the Options
 
 ### Chosen option title
 
-- Good, because it satisfies a named requirement.
-- Bad, because it has a specific cost or constraint.
+- Good, because it satisfies a named driver.
+- Bad, because it has a named cost.
 
-### Alternative option title
+### Rejected option title
 
-- Good, because it has a genuine benefit in the stated problem.
-- Bad, because it fails or weakens a named decision driver.
+- Good, because it has a real benefit.
+- Bad, because it fails or weakens a named driver.
 
 ## More Information
 
-Explain additional implementation context and relationships to other decisions
-without repeating current metadata. Do not confuse topical links with
-amendment or supersession relationships.
+Record details that improve confidence without duplicating the outcome.
 
 ### Re-evaluation Triggers
 
-- Name an observable change in requirements, dependency behavior, or evidence
-  that warrants reopening this decision.
+- Re-evaluate when a concrete, observable predicate becomes true.
 
 ### Decision History
 
 - YYYY-MM-DD: Decision recorded with status proposed.
 
-Append actual dated updates and evidenced status transitions. Keep the first
-recording date, use exact `Status changed from <old> to <new>.` events, and set
-metadata `date` to the final event date. Do not infer acceptance from code or tests.
-
 ### Implementation References
 
-- Link the relevant repository implementation, tests, and canonical runbooks.
-- For a new design, distinguish planned paths from existing evidence.
+- `path/to/implementation`
 
 ### Sources
 

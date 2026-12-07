@@ -1,10 +1,31 @@
 # Changelog
 
-All notable changes are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Package versions follow
-the shared release identity described in [Release process](docs/release-process.md).
+All notable changes to this project are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow the rules in [Versioning](VERSIONING.md).
 
 ## [Unreleased]
+
+## [10.7.4] - 2026-12-07
+
+Version 10.7.4 raises two dependency floors and is the first release through
+the shared Doka Labs workflows. Public APIs, migration policies, report
+schemas and fingerprint formats are unchanged; review the
+[upgrade notes](docs/guides/upgrading.md#upgrade-to-1074).
+
+### Changed
+
+- `Doka.EntityFrameworkCore.SafeMigrations.MySql` requires
+  `Doka.EntityFrameworkCore.MySql` `[10.7.1,10.8.0)` instead of
+  `[10.7.0,10.8.0)`. Version 10.7.1 fixes an `Include` of several sibling
+  collections under split queries; an application that also references
+  `Doka.EntityFrameworkCore.MySql.NetTopologySuite` updates it to the same
+  version.
+- `Doka.EntityFrameworkCore.SafeMigrations.PostgreSql` requires
+  `Npgsql.EntityFrameworkCore.PostgreSQL` `[10.0.4,11.0.0)` instead of
+  `[10.0.3,11.0.0)`.
+- Each package shows its own README on nuget.org, with its features, its
+  compatibility, installation, a first migration and examples.
+- The supported MariaDB lines are tested against 10.11.20, 11.4.14, 11.8.10
+  and 12.3.4.
 
 ## [10.7.3] - 2026-11-20
 
@@ -13,7 +34,7 @@ tooling identity through the existing five packages. Public APIs, migration
 policies, report schemas, fingerprint formats and .NET/EF Core 10 remain
 unchanged. Dependency floors advance; keep all installed SafeMigrations
 packages aligned and review the
-[upgrade notes](docs/support-and-qualification.md#upgrade-to-1073).
+[upgrade notes](docs/guides/upgrading.md#upgrade-to-1073).
 Updating packages alone requires no schema migration or history rewrite.
 
 ### Changed
@@ -105,7 +126,7 @@ comparison across the existing five packages. Public APIs, dependency floors,
 .NET/EF Core 10, report schemas and fingerprint formats remain unchanged from
 10.7.1. Corrected captured numeric-default identities can change affected
 contract fingerprints; review and renew those approvals as described in the
-[upgrade notes](docs/support-and-qualification.md#upgrade-to-1072).
+[upgrade notes](docs/guides/upgrading.md#upgrade-to-1072).
 Updating packages alone requires no additional database migration or history rewrite.
 
 ### Changed
@@ -184,7 +205,7 @@ table retirement and rebuild order. All five packages retain .NET/EF Core 10.
 The fixes use existing public APIs; public signatures, cancellation requirements,
 report schemas and fingerprint formats remain unchanged from 10.7.0. The
 MySQL/MariaDB adapter requires Doka 10.6.5.
-Review the [upgrade notes](docs/support-and-qualification.md#upgrade-to-1071)
+Review the [upgrade notes](docs/guides/upgrading.md#upgrade-to-1071)
 before deploying existing or newly scaffolded migrations. Updating the packages
 alone does not require an additional database migration or rewrite history.
 
@@ -238,7 +259,7 @@ APIs, adopts BenchmarkDotNet for engineering measurements and updates the
 MySQL/MariaDB adapter to Doka 10.6.4. All five packages retain .NET/EF Core 10.
 Removing public optional-token defaults is source-breaking. Retaining the
 10.x package major is an intentional exception to strict SemVer; review the
-[upgrade notes](docs/support-and-qualification.md#upgrade-to-1070) before
+[upgrade notes](docs/guides/upgrading.md#upgrade-to-1070) before
 recompiling or invoking these APIs through late binding. Migration policies,
 SQL, report/fingerprint formats and historical migrations are unchanged;
 no database schema migration is required solely for this upgrade.
@@ -303,7 +324,7 @@ Version 10.6.1 updates all five packages with serviced dependency floors and
 reliable release-line maintenance. Public APIs, migration policies, report
 schemas, fingerprint formats and historical migrations remain unchanged from
 10.6.0. The target remains .NET/EF Core 10. Review the
-[upgrade notes](docs/support-and-qualification.md#upgrade-to-1061) for the
+[upgrade notes](docs/guides/upgrading.md#upgrade-to-1061) for the
 consumer-visible dependency minimums. No database schema migration is required.
 
 ### Security
@@ -361,7 +382,7 @@ allocations, and updates the qualified dependency baseline. Captured
 computed/CHECK contract fingerprints can change: review and renew affected
 approval artifacts before use, without rewriting historical migration source
 or bypassing mismatch checks. See the
-[upgrade notes](docs/support-and-qualification.md#upgrade-to-1060).
+[upgrade notes](docs/guides/upgrading.md#upgrade-to-1060).
 Timing evidence is informational.
 
 ### Added
@@ -2651,7 +2672,8 @@ in [Support and qualification](docs/support-and-qualification.md).
   dedicated legacy safe constraint operation subclasses.
 - Any promise that preflight can be recorded as an applied EF migration.
 
-[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.3...HEAD
+[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.4...HEAD
+[10.7.4]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.3...v10.7.4
 [10.7.3]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.2...v10.7.3
 [10.7.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.1...v10.7.2
 [10.7.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.0...v10.7.1

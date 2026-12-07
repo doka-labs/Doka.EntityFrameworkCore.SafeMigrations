@@ -1,26 +1,22 @@
 <Project>
+
   <PropertyGroup Label="Central package management">
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
   <PropertyGroup Label="Shared compatibility and qualification versions">
     <EfCorePackageVersion Condition="'$(EfCorePackageVersion)' == ''">[10.0.15,10.1.0)</EfCorePackageVersion>
-    <DokaMySqlPackageVersion Condition="'$(DokaMySqlPackageVersion)' == ''">[10.7.0,10.8.0)</DokaMySqlPackageVersion>
-    <NpgsqlPackageVersion Condition="'$(NpgsqlPackageVersion)' == ''">[10.0.3,11.0.0)</NpgsqlPackageVersion>
-    <DependencyInjectionPackageVersion
-      Condition="'$(DependencyInjectionPackageVersion)' == ''"
-    >[10.0.15,10.1.0)</DependencyInjectionPackageVersion>
-    <TestcontainersPackageVersion
-      Condition="'$(TestcontainersPackageVersion)' == ''"
-    >[4.17.0]</TestcontainersPackageVersion>
+    <DokaMySqlPackageVersion Condition="'$(DokaMySqlPackageVersion)' == ''">[10.7.1,10.8.0)</DokaMySqlPackageVersion>
+    <NpgsqlPackageVersion Condition="'$(NpgsqlPackageVersion)' == ''">[10.0.4,11.0.0)</NpgsqlPackageVersion>
+    <DependencyInjectionPackageVersion Condition="'$(DependencyInjectionPackageVersion)' == ''">[10.0.15,10.1.0)</DependencyInjectionPackageVersion>
+    <TestcontainersPackageVersion Condition="'$(TestcontainersPackageVersion)' == ''">[4.17.0]</TestcontainersPackageVersion>
   </PropertyGroup>
 
   <ItemGroup Label="Production">
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="$(EfCorePackageVersion)" />
     <PackageVersion
       Include="Microsoft.Extensions.DependencyInjection.Abstractions"
-      Version="$(DependencyInjectionPackageVersion)"
-    />
+      Version="$(DependencyInjectionPackageVersion)" />
   </ItemGroup>
 
   <ItemGroup Label="Design-time and engineering">
@@ -37,9 +33,9 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="$(EfCorePackageVersion)" />
   </ItemGroup>
 
+  <!-- WHY: The owning adapters reference these packages explicitly. Central
+       versions remain shared without adding transports to sibling providers. -->
   <ItemGroup Label="Provider transport minimums">
-    <!-- WHY: The owning adapters reference these packages explicitly. Central
-         versions remain shared without adding transports to sibling providers. -->
     <PackageVersion Include="MySqlConnector" Version="2.6.2" />
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="6.1.8" />
   </ItemGroup>
@@ -53,6 +49,7 @@
   <ItemGroup Label="Build analyzers">
     <PackageVersion Include="JetBrains.Annotations" Version="2026.2.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" />
+
     <!-- The maintained package identifies dotnet/roslyn, not the retired
          analyzer repository. Keep its assets private in every project so
          updating diagnostics never adds a published runtime dependency. -->
@@ -60,10 +57,11 @@
   </ItemGroup>
 
   <ItemGroup Label="Test tooling">
-    <PackageVersion Include="FsCheck.Xunit" Version="3.6.0" />
+    <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
+    <PackageVersion Include="FsCheck.Xunit.v3" Version="3.6.0" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
-    <PackageVersion Include="xunit" Version="2.9.3" />
-    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.1" />
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>
 
   <ItemGroup Label="Container-backed tests">
@@ -71,4 +69,5 @@
     <PackageVersion Include="Testcontainers.MySql" Version="$(TestcontainersPackageVersion)" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="$(TestcontainersPackageVersion)" />
   </ItemGroup>
+
 </Project>

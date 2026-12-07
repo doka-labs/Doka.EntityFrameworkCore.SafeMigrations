@@ -152,7 +152,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
             preflight.Assessments[1].AnalysisCode
                 is "generated_column_drop_dependency" or "generated_column_drop_unproven");
 
-        Assert.Equal("doka_sm_unsupported",
+        Assert.Equal(
+            "doka_sm_unsupported",
             Assert.IsType<SafeMigrationExecutionException>(failure)
                 .GuardCode);
 

@@ -45,8 +45,9 @@ public sealed class SqliteSafeMigrationRenameSourceAbsenceIntegrationTests : Sql
         Assert.Equal(SafeMigrationAction.NoOp, assessment.Action);
         Assert.True(assessment.PostconditionSatisfied);
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
         Assert.DoesNotContain("absent_source", snapshot.Tables.Keys);
         Assert.DoesNotContain("absent_target", snapshot.Tables.Keys);
@@ -130,8 +131,9 @@ public sealed class SqliteSafeMigrationRenameSourceAbsenceIntegrationTests : Sql
         Assert.Equal(SafeMigrationAction.NoOp, assessment.Action);
         Assert.True(assessment.PostconditionSatisfied);
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.True(Assert.Single(postflight.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(postflight.Assessments)
+                .PostconditionSatisfied);
 
         Assert.Equal(ownerExists, snapshot.Tables.ContainsKey("absent_member_owner"));
         Assert.Equal(

@@ -118,7 +118,13 @@ public sealed class MySqlModelManagedDataOwnershipTests
         var capturedException = Record.Exception(() =>
             SafeMigrationModelManagedDataOwnershipFilter.Filter(
                 [operation],
+
+                // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+                // ReSharper disable once AccessToDisposedClosure
                 RelationalModel(sourceContext),
+
+                // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+                // ReSharper disable once AccessToDisposedClosure
                 RelationalModel(targetContext)));
 
         // Assert
@@ -158,7 +164,13 @@ public sealed class MySqlModelManagedDataOwnershipTests
         var capturedException = Record.Exception(() =>
             SafeMigrationModelManagedDataOwnershipFilter.Filter(
                 [operation],
+
+                // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+                // ReSharper disable once AccessToDisposedClosure
                 RelationalModel(excludedContext),
+
+                // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+                // ReSharper disable once AccessToDisposedClosure
                 RelationalModel(includedContext)));
 
         // Assert
@@ -243,7 +255,8 @@ public sealed class MySqlModelManagedDataOwnershipTests
                     : null));
 
         // Assert
-        Assert.Contains(expectedReason,
+        Assert.Contains(
+            expectedReason,
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.Ordinal);

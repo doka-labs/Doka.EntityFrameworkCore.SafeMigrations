@@ -816,7 +816,8 @@ public sealed partial class SqlServerComputedDropProjectionTests
 
     private static SafeMigrationProviderAnalysis Live(
         SafeMigrationObservedState state
-    ) => new(state,
+    ) => new(
+        state,
         SafeMigrationRepairCapability.None,
         false,
         "classified_"

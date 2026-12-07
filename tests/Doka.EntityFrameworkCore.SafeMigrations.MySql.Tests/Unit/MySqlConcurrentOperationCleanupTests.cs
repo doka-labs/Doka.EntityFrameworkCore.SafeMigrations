@@ -25,7 +25,7 @@ public sealed class MySqlConcurrentOperationCleanupTests
             ? new InvalidOperationException("Original coordination failure.")
             : null;
 
-        using var registration = executionCancellation.Token.Register(() =>
+        await using var registration = executionCancellation.Token.Register(() =>
         {
             cancellationObserved.SetResult();
             if (throwingCancellation)
@@ -64,7 +64,8 @@ public sealed class MySqlConcurrentOperationCleanupTests
         else
         {
             var aggregate = Assert.IsType<AggregateException>(failure);
-            Assert.Equal(1
+            Assert.Equal(
+                1
                 + (hasPrimaryFailure
                     ? 1
                     : 0)
@@ -79,7 +80,8 @@ public sealed class MySqlConcurrentOperationCleanupTests
                 Assert.Same(primaryFailure, aggregate.InnerExceptions[0]);
             }
 
-            Assert.Equal(throwingCancellation,
+            Assert.Equal(
+                throwingCancellation,
                 aggregate.InnerExceptions.Any(cause => ReferenceEquals(cause, callbackFailure)));
         }
     }
@@ -124,7 +126,7 @@ public sealed class MySqlConcurrentOperationCleanupTests
             : Task.FromException(expected);
 
         using var cancellation = new CancellationTokenSource();
-        using var registration = cancellation.Token.Register(static () =>
+        await using var registration = cancellation.Token.Register(static () =>
             throw new InvalidOperationException("Completed work must not request cancellation."));
 
         var method = typeof(MySqlSafeMigrationIntegrationTests).GetMethod(
@@ -152,7 +154,7 @@ public sealed class MySqlConcurrentOperationCleanupTests
         var execution = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var cancellationObserved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var cancellation = new CancellationTokenSource();
-        using var registration = cancellation.Token.Register(() => cancellationObserved.SetResult());
+        await using var registration = cancellation.Token.Register(cancellationObserved.SetResult);
         var method = typeof(MySqlSafeMigrationIntegrationTests).GetMethod(
             "FinishAtomicAddConcurrentAttemptAsync",
             BindingFlags.NonPublic | BindingFlags.Static);

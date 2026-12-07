@@ -130,7 +130,8 @@ public sealed class MySqlColumnsPrimaryKeyRemovalIntegrationTests : MySqlSafeMig
         var runner = context.GetService<ISafeMigrationRunner>();
 
         // Act
-        await ExecuteOperationsAsync(context,
+        await ExecuteOperationsAsync(
+            context,
             operations
                 .Take(3)
 

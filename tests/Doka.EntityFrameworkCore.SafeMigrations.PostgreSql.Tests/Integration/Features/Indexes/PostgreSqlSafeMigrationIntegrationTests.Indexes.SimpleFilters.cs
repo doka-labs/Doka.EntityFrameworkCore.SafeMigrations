@@ -232,8 +232,9 @@ public sealed class PostgreSqlIndexesSimpleFiltersIntegrationTests : PostgreSqlS
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.True(Assert.Single(report.Assessments)
-            .PostconditionSatisfied);
+        Assert.True(
+            Assert.Single(report.Assessments)
+                .PostconditionSatisfied);
     }
 
     /// <summary>Changing the filter while retaining an occupied name is a contract conflict.</summary>

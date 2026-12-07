@@ -147,7 +147,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
 
         // Assert
         Assert.Contains("unpaired", exception.Message, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains(operation.GetType()
+        Assert.Contains(
+            operation.GetType()
                 .Name,
             exception.Message,
             StringComparison.Ordinal);

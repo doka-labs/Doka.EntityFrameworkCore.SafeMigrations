@@ -415,9 +415,6 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     private sealed class ReviewIndexNamespaceNormalizer
         : ISafeMigrationProviderObjectIdentityNormalizer
     {
-        private readonly bool _backingNames;
-        private readonly bool _schemaScoped;
-
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="schemaScoped">The supplied schema scoped for this fixture.</param>
         /// <param name="backingNames">The supplied backing names for this fixture.</param>
@@ -426,18 +423,18 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             bool backingNames = true
         )
         {
-            _schemaScoped = schemaScoped;
-            _backingNames = backingNames;
+            IndexUsesSchemaScopedIdentity = schemaScoped;
+            KeyConstraintsUseSchemaScopedBackingIndexNames = backingNames;
         }
 
         /// <inheritdoc />
         public StringComparer IdentifierComparer => StringComparer.Ordinal;
 
         /// <inheritdoc />
-        public bool IndexUsesSchemaScopedIdentity => _schemaScoped;
+        public bool IndexUsesSchemaScopedIdentity { get; }
 
         /// <inheritdoc />
-        public bool KeyConstraintsUseSchemaScopedBackingIndexNames => _backingNames;
+        public bool KeyConstraintsUseSchemaScopedBackingIndexNames { get; }
 
         /// <inheritdoc />
         public string NormalizeIdentifier(

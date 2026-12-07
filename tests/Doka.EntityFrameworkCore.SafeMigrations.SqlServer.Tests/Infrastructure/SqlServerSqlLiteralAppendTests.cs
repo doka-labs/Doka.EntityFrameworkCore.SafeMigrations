@@ -106,7 +106,8 @@ public sealed class SqlServerSqlLiteralAppendTests
         var failure = Record.Exception(() => SqlServerSqlStringLiteral.Render(value!));
 
         // Assert
-        Assert.Equal("value",
+        Assert.Equal(
+            "value",
             Assert.IsType<ArgumentNullException>(failure)
                 .ParamName);
     }
@@ -226,7 +227,8 @@ public sealed class SqlServerSqlLiteralAppendTests
             SqlServerSafeMigrationsSqlGenerator.AppendEscapedSqlLiteral(builder!, ReadOnlySpan<char>.Empty));
 
         // Assert
-        Assert.Equal("builder",
+        Assert.Equal(
+            "builder",
             Assert.IsType<ArgumentNullException>(failure)
                 .ParamName);
     }

@@ -13,7 +13,7 @@ public sealed class PostgreSqlIndexPrerequisiteInterningTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var operations = Operations(context, 32, distinct: false);
         await using var connection = new CatalogStatementTestConnection(native, Results);
 
@@ -25,7 +25,8 @@ public sealed class PostgreSqlIndexPrerequisiteInterningTests
         var submission = connection.Submissions[1];
         Assert.Equal(1, CertificateCount(submission.Sql));
         Assert.InRange(Encoding.UTF8.GetByteCount(submission.Sql), 1, 160 * 1024);
-        Assert.Equal(32,
+        Assert.Equal(
+            32,
             RequestOrdinals(submission.Sql)
                 .Count);
 
@@ -217,7 +218,8 @@ public sealed class PostgreSqlIndexPrerequisiteInterningTests
         Assert.Equal(SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement, names.Length);
         Assert.Equal("\"_doka_sm_index_input_65\"", names[0]);
         Assert.Equal("\"_doka_sm_index_input_96\"", names[^1]);
-        Assert.Equal(names.Length,
+        Assert.Equal(
+            names.Length,
             names
                 .Distinct(StringComparer.Ordinal)
                 .Count());
@@ -256,7 +258,7 @@ public sealed class PostgreSqlIndexPrerequisiteInterningTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var operations = Operations(context, 290, distinct: true);
         int[] expectedBatches = native
             ? [8, 2, 8, 2]
@@ -300,7 +302,7 @@ public sealed class PostgreSqlIndexPrerequisiteInterningTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var operations = Operations(context, 32, distinct: true);
         await using var connection = new CatalogStatementTestConnection(
             native,
@@ -339,7 +341,7 @@ public sealed class PostgreSqlIndexPrerequisiteInterningTests
     )
     {
         // Arrange
-        using var context = Context();
+        await using var context = Context();
         var operations = Operations(context, 2, distinct: true);
         using var cancellation = new CancellationTokenSource();
         await using var connection = new CatalogStatementTestConnection(
@@ -363,6 +365,9 @@ public sealed class PostgreSqlIndexPrerequisiteInterningTests
                         result
                             .Rows[0][1] = "matching"; break;
                     case "width": result.Columns.Add("extra", typeof(int)); break;
+
+                    // WHY: This result callback runs only inside the awaited read below, before token source disposal.
+                    // ReSharper disable once AccessToDisposedClosure
                     case "cancel": cancellation.Cancel(); break;
                 }
 

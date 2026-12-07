@@ -170,7 +170,8 @@ public sealed class SafeMigrationPostflightPrimaryKeyIdentityTests
     private static SafeMigrationProviderAnalysis Analysis(
         SafeMigrationObservedState state,
         string? physicalName = null
-    ) => new(state,
+    ) => new(
+        state,
         SafeMigrationRepairCapability.None,
         state == SafeMigrationObservedState.Matching,
         "test_final_state")

@@ -69,13 +69,15 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
 
         var migrator = context.GetService<IMigrator>();
         await migrator.MigrateAsync(SqliteRetirementBaselineMigration.MigrationIdentifier, CancellationToken.None);
-        await ExecuteSqlAsync(database.Connection,
+        await ExecuteSqlAsync(
+            database.Connection,
             "INSERT INTO retained_host VALUES (42, 'retained');",
             CancellationToken.None);
 
         // Act
         await migrator.MigrateAsync(SqliteRetirementCycleMigration.MigrationIdentifier, CancellationToken.None);
-        await ExecuteSqlAsync(database.Connection,
+        await ExecuteSqlAsync(
+            database.Connection,
             """
             INSERT INTO retiring_parent VALUES (1, NULL); INSERT INTO retiring_child
             VALUES (2,
@@ -86,18 +88,21 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
 
         await migrator.MigrateAsync(SqliteRetirementBaselineMigration.MigrationIdentifier, CancellationToken.None);
         var reverseHistory = (await context.Database.GetAppliedMigrationsAsync(CancellationToken.None)).ToArray();
-        var removedOwners = await ScalarIntAsync(database.Connection,
+        var removedOwners = await ScalarIntAsync(
+            database.Connection,
             "SELECT COUNT(*) FROM sqlite_schema WHERE name IN ('retiring_parent', 'retiring_child');",
             CancellationToken.None);
 
         await migrator.MigrateAsync(SqliteRetirementCycleMigration.MigrationIdentifier, CancellationToken.None);
         await migrator.MigrateAsync(SqliteRetirementCycleMigration.MigrationIdentifier, CancellationToken.None);
         var replayHistory = (await context.Database.GetAppliedMigrationsAsync(CancellationToken.None)).ToArray();
-        var host = await ScalarIntAsync(database.Connection,
+        var host = await ScalarIntAsync(
+            database.Connection,
             "SELECT COUNT(*) FROM retained_host WHERE id = 42 AND marker = 'retained';",
             CancellationToken.None);
 
-        var hostIndex = await ScalarIntAsync(database.Connection,
+        var hostIndex = await ScalarIntAsync(
+            database.Connection,
             "SELECT COUNT(*) FROM sqlite_schema WHERE type = 'index' AND name = 'ix_retained_host_marker';",
             CancellationToken.None);
 
@@ -106,7 +111,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
         // Assert
         Assert.Equal([SqliteRetirementBaselineMigration.MigrationIdentifier], reverseHistory);
         Assert.Equal(0, removedOwners);
-        Assert.Equal([
+        Assert.Equal(
+            [
                 SqliteRetirementBaselineMigration.MigrationIdentifier,
                 SqliteRetirementCycleMigration.MigrationIdentifier,
             ],
@@ -178,7 +184,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
         Assert.Null(replayException);
         Assert.Equal(0, retired);
         Assert.Equal(1, host);
-        Assert.Equal(foreignKeysEnabled
+        Assert.Equal(
+            foreignKeysEnabled
                 ? 1
                 : 0,
             foreignKeys);
@@ -233,14 +240,16 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
             CancellationToken.None));
 
         var after = await ReadSchemaAsync(database.Connection, CancellationToken.None);
-        var rows = await ScalarIntAsync(database.Connection,
+        var rows = await ScalarIntAsync(
+            database.Connection,
             "SELECT COUNT(*) FROM retiring_parent;",
             CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(expectedCode, report.Assessments[0].AnalysisCode);
-        Assert.Contains(expectedCode,
+        Assert.Contains(
+            expectedCode,
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.Ordinal);
@@ -268,7 +277,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
         await using var database = await RetirementDatabase.OpenAsync(false, CancellationToken.None);
         await using var context = new RetirementTargetContext(database.Connection, _internalServices);
         await CreateCycleAsync(database.Connection, CancellationToken.None);
-        await ExecuteSqlAsync(database.Connection,
+        await ExecuteSqlAsync(
+            database.Connection,
             $"""
             CREATE TABLE surviving_child (id INTEGER PRIMARY KEY, parent_id INTEGER
             NULL REFERENCES retiring_parent(id) ON DELETE {action});
@@ -300,7 +310,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
             CancellationToken.None));
 
         var after = await ReadSchemaAsync(database.Connection, CancellationToken.None);
-        var retained = await ScalarIntAsync(database.Connection,
+        var retained = await ScalarIntAsync(
+            database.Connection,
             "SELECT COUNT(*) FROM surviving_child WHERE id = 7 AND parent_id = 1;",
             CancellationToken.None);
 
@@ -312,7 +323,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
         Assert.IsType<InvalidOperationException>(exception);
         Assert.Equal(before, after);
         Assert.Equal(1, retained);
-        Assert.Equal(foreignKeysEnabled
+        Assert.Equal(
+            foreignKeysEnabled
                 ? 1
                 : 0,
             mode);
@@ -337,14 +349,16 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
             CancellationToken.None));
 
         var after = await ReadSchemaAsync(database.Connection, CancellationToken.None);
-        var parent = await ScalarIntAsync(database.Connection,
+        var parent = await ScalarIntAsync(
+            database.Connection,
             "SELECT COUNT(*) FROM retiring_parent WHERE id = 1 AND child_id = 2;",
             CancellationToken.None);
 
         var mode = await ScalarIntAsync(database.Connection, "PRAGMA foreign_keys;", CancellationToken.None);
 
         // Assert
-        Assert.Contains("missing_failure_owner",
+        Assert.Contains(
+            "missing_failure_owner",
             Assert.IsType<SqliteException>(exception)
                 .Message,
             StringComparison.Ordinal);
@@ -374,7 +388,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
             cancellation.Token));
 
         var after = await ReadSchemaAsync(database.Connection, CancellationToken.None);
-        var rows = await ScalarIntAsync(database.Connection,
+        var rows = await ScalarIntAsync(
+            database.Connection,
             "SELECT COUNT(*) FROM retiring_parent;",
             CancellationToken.None);
 
@@ -431,7 +446,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal("table_rebuild_model_missing", report.Assessments[0].AnalysisCode);
-        Assert.Contains("table_rebuild_model_missing",
+        Assert.Contains(
+            "table_rebuild_model_missing",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.Ordinal);
@@ -489,7 +505,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
         var after = await ReadSchemaAsync(database.Connection, CancellationToken.None);
 
         // Assert
-        Assert.Contains("table_rebuild_model_missing",
+        Assert.Contains(
+            "table_rebuild_model_missing",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.Ordinal);
@@ -548,17 +565,19 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
         await using var database = await RetirementDatabase.OpenAsync(false, CancellationToken.None);
         await using var context = new RetirementTargetContext(database.Connection, _internalServices);
         var native = new CreateTableOperation { Name = "foreign_engine" };
-        native.Columns.Add(new AddColumnOperation
-        {
-            Name = "id",
-            Table = native.Name,
-            ClrType = typeof(int),
-        });
+        native.Columns.Add(
+            new AddColumnOperation
+            {
+                Name = "id",
+                Table = native.Name,
+                ClrType = typeof(int),
+            });
 
         native.AddAnnotation("Doka:MySql:StorageEngine", "InnoDB");
         var definition = SafeMigrationExpectedDefinitionFactory.From(native);
         var operations = new MigrationBuilder("Microsoft.EntityFrameworkCore.Sqlite");
-        operations.EnsureTable(definition,
+        operations.EnsureTable(
+            definition,
             convergence
                 ? SafeMigrationTableMode.ConvergenceContainer
                 : SafeMigrationTableMode.StrictDefinition,
@@ -578,7 +597,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
             operations.Operations,
             CancellationToken.None));
 
-        var owners = await ScalarIntAsync(database.Connection,
+        var owners = await ScalarIntAsync(
+            database.Connection,
             "SELECT COUNT(*) FROM sqlite_schema WHERE name = 'foreign_engine';",
             CancellationToken.None);
 
@@ -586,7 +606,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal("table_annotation", assessment.AnalysisCode);
         Assert.Equal(SafeMigrationAction.RejectUnsupported, assessment.Action);
-        Assert.Contains("table_annotation",
+        Assert.Contains(
+            "table_annotation",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.Ordinal);
@@ -613,7 +634,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
         await CreateCycleAsync(database.Connection, "child-" + artifact, CancellationToken.None);
         var operations = RetirementOperations();
         operations.RemoveAt(1);
-        operations.Insert(1,
+        operations.Insert(
+            1,
             new RenameTableOperation
             {
                 Name = "retiring_child",
@@ -622,7 +644,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
 
         if (renameCount == 2)
         {
-            operations.Insert(2,
+            operations.Insert(
+                2,
                 new RenameTableOperation
                 {
                     Name = "renamed_child",
@@ -630,11 +653,13 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
                 });
         }
 
-        operations.Insert(1 + renameCount,
+        operations.Insert(
+            1 + renameCount,
             new SafeMigrationOperation(
-                new DropTableIntent(renameCount == 2
-                    ? "final_child"
-                    : "renamed_child"),
+                new DropTableIntent(
+                    renameCount == 2
+                        ? "final_child"
+                        : "renamed_child"),
                 SafeMigrationPolicy.ThrowIfDifferent));
 
         var before = await ReadSchemaAsync(database.Connection, CancellationToken.None);
@@ -657,7 +682,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
 
         // Assert
         Assert.Equal("table_retirement_owner_lifetime", report.Assessments[0].AnalysisCode);
-        Assert.Contains("table_retirement_owner_lifetime",
+        Assert.Contains(
+            "table_retirement_owner_lifetime",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.Ordinal);
@@ -707,13 +733,15 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
             CancellationToken.None));
 
         var host = exception is null
-            ? await ScalarIntAsync(database.Connection,
+            ? await ScalarIntAsync(
+                database.Connection,
                 "SELECT COUNT(*) FROM renamed_host WHERE id = 42 AND marker = 'retained';",
                 CancellationToken.None)
             : -1;
 
         var view = exception is null
-            ? await ScalarIntAsync(database.Connection,
+            ? await ScalarIntAsync(
+                database.Connection,
                 "SELECT COUNT(*) FROM retained_view WHERE marker = 'retained';",
                 CancellationToken.None)
             : -1;
@@ -723,7 +751,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
             ? SafeMigrationReportStatus.ReadyWithProviderOperations
             : SafeMigrationReportStatus.Ready;
 
-        Assert.True(report.Status == expectedStatus,
+        Assert.True(
+            report.Status == expectedStatus,
             Encoding.UTF8.GetString(SafeMigrationReportJson.SerializeToUtf8Bytes(report)));
 
         Assert.Null(exception);
@@ -744,7 +773,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
         await using var database = await RetirementDatabase.OpenAsync(false, CancellationToken.None);
         await using var context = new RenamedHostTargetContext(database.Connection, _internalServices);
         await CreateRetainedPrincipalAsync(database.Connection, CancellationToken.None);
-        await ExecuteSqlAsync(database.Connection,
+        await ExecuteSqlAsync(
+            database.Connection,
             """
             CREATE TABLE surviving_child (id INTEGER PRIMARY KEY, parent_id INTEGER
             REFERENCES retiring_parent(id) ON DELETE CASCADE); INSERT INTO surviving_child
@@ -782,13 +812,15 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
             CancellationToken.None));
 
         var after = await ReadSchemaAsync(database.Connection, CancellationToken.None);
-        var rows = await ScalarIntAsync(database.Connection,
+        var rows = await ScalarIntAsync(
+            database.Connection,
             "SELECT COUNT(*) FROM surviving_child WHERE id = 7 AND parent_id = 1;",
             CancellationToken.None);
 
         // Assert
         Assert.Equal("table_drop_foreign_key_dependency", report.Assessments[^1].AnalysisCode);
-        Assert.Contains("table_drop_foreign_key_dependency",
+        Assert.Contains(
+            "table_drop_foreign_key_dependency",
             Assert.IsType<InvalidOperationException>(exception)
                 .Message,
             StringComparison.Ordinal);
@@ -817,8 +849,10 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
         var captured = analyses[^1];
         var original = analyzer.IsSequenceAwareAnalysis(operation, captured);
         var copiedOperation = analyzer.IsSequenceAwareAnalysis(copy, captured);
-        var copiedAnalysis = analyzer.IsSequenceAwareAnalysis(operation,
-            new SafeMigrationProviderAnalysis(captured.ObservedState,
+        var copiedAnalysis = analyzer.IsSequenceAwareAnalysis(
+            operation,
+            new SafeMigrationProviderAnalysis(
+                captured.ObservedState,
                 captured.RepairCapability,
                 captured.PostconditionSatisfied,
                 captured.Code));
@@ -854,7 +888,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
     private static Task CreateRetainedPrincipalAsync(
         SqliteConnection connection,
         CancellationToken cancellationToken
-    ) => ExecuteSqlAsync(connection,
+    ) => ExecuteSqlAsync(
+        connection,
         """
         CREATE TABLE retained_host (id INTEGER NOT NULL PRIMARY KEY, marker TEXT
         NOT NULL);
@@ -920,7 +955,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
             ? foreignKeyOptions
             : string.Empty;
 
-        await ExecuteSqlAsync(connection,
+        await ExecuteSqlAsync(
+            connection,
             $"""
             CREATE TABLE retained_host (id INTEGER NOT NULL PRIMARY KEY, marker TEXT NOT NULL);
             CREATE INDEX ix_retained_host_marker ON retained_host(marker);
@@ -1022,7 +1058,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
             ModelBuilder modelBuilder
         )
         {
-            modelBuilder.Entity("RetainedHost",
+            modelBuilder.Entity(
+                "RetainedHost",
                 entity =>
                 {
                     entity.ToTable("retained_host");
@@ -1068,7 +1105,8 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
             ModelBuilder modelBuilder
         )
         {
-            modelBuilder.Entity("RetainedHost",
+            modelBuilder.Entity(
+                "RetainedHost",
                 entity =>
                 {
                     entity.ToTable("renamed_host");
@@ -1119,12 +1157,13 @@ public sealed class SqliteCyclicTableRetirementTests : SqliteIntegrationTestBase
                 ? Path.Combine(Path.GetTempPath(), $"sqlite-retirement-{Guid.NewGuid():N}.db")
                 : null;
 
-            var connection = new SqliteConnection(new SqliteConnectionStringBuilder
-            {
-                DataSource = path ?? ":memory:",
-                ForeignKeys = true,
-                Pooling = false,
-            }.ToString());
+            var connection = new SqliteConnection(
+                new SqliteConnectionStringBuilder
+                {
+                    DataSource = path ?? ":memory:",
+                    ForeignKeys = true,
+                    Pooling = false,
+                }.ToString());
 
             var database = new RetirementDatabase(connection, path);
             try

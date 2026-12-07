@@ -89,7 +89,8 @@ public sealed partial class SqliteSafeMigrationModelManagedDataSideEffectsIntegr
         Assert.Equal("projected_model_managed_data_state_unknown", preflight.Assessments[1].AnalysisCode);
         Assert.NotNull(origin);
         Assert.Equal(0, origin.OperationOrdinal);
-        Assert.Equal(SafeMigrationObservedState.Different,
+        Assert.Equal(
+            SafeMigrationObservedState.Different,
             Assert.Single(actual.Assessments)
                 .ObservedState);
 
@@ -146,11 +147,13 @@ public sealed partial class SqliteSafeMigrationModelManagedDataSideEffectsIntegr
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
         Assert.Equal(SafeMigrationAction.Apply, preflight.Assessments[0].Action);
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(replay.Assessments)
                 .ObservedState);
 
@@ -353,7 +356,8 @@ public sealed partial class SqliteSafeMigrationModelManagedDataSideEffectsIntegr
         Assert.Equal("runtime_validation_required", preflight.Assessments[2].Code);
         Assert.Equal("projected_model_managed_data_state_unknown", preflight.Assessments[2].AnalysisCode);
         Assert.NotNull(preflight.Assessments[2].DeferredOrigin);
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(actual.Assessments)
                 .ObservedState);
 

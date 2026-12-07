@@ -665,7 +665,7 @@ public sealed class MySqlRequiredColumnAddCatalogTests
         var eligibility = definitions.Select(MySqlSafeMigrationCatalogSqlBuilder.CanUseRequiredColumnAddProtocol);
 
         // Assert
-        Assert.All(eligibility, eligible => Assert.False(eligible));
+        Assert.All(eligibility, Assert.False);
     }
 
     /// <summary>Missing qualification precedes the empty-row decision even on the early lazy guard path.</summary>
@@ -843,7 +843,8 @@ public sealed class MySqlRequiredColumnAddCatalogTests
                 var probe = Assert.IsType<MySqlSafeMigrationNullabilityDataProbe>(plan.NullabilityDataProbe);
 
                 Assert.Contains("THEN 'data_blocked' ELSE 'missing'", plan.StateExpression, StringComparison.Ordinal);
-                Assert.Contains("column_atomic_add_resume",
+                Assert.Contains(
+                    "column_atomic_add_resume",
                     plan.ClassificationCodeExpression!,
                     StringComparison.Ordinal);
 
@@ -1517,8 +1518,9 @@ public sealed class MySqlRequiredColumnAddCatalogTests
 
         // Assert
         Assert.True(parsed);
-        Assert.Null(Assert.IsType<SafeMigrationSqlLiteralExpression>(expression)
-            .Value);
+        Assert.Null(
+            Assert.IsType<SafeMigrationSqlLiteralExpression>(expression)
+                .Value);
 
         Assert.Equal(mariaDb, plan.IsStaticallyUnsupported);
         Assert.Equal(
@@ -1637,7 +1639,8 @@ public sealed class MySqlRequiredColumnAddCatalogTests
         Assert.Equal(SafeMigrationDefaultValueKind.Sql, target.DefaultValue.Kind);
         Assert.Same(defaultValue, target.DefaultValue);
         Assert.Same(literal, target.DefaultValue.StructuredExpression);
-        Assert.Equal("2001-01-02 03:04:05",
+        Assert.Equal(
+            "2001-01-02 03:04:05",
             Assert.IsType<SafeMigrationSqlLiteralExpression>(literal)
                 .Value);
     }

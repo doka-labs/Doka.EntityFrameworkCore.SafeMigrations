@@ -66,11 +66,13 @@ public sealed class SqlServerSafeMigrationSchemaRegressionIntegrationTests : Sql
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(initial.Assessments)
                 .Action);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -133,11 +135,13 @@ public sealed class SqlServerSafeMigrationSchemaRegressionIntegrationTests : Sql
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationAction.Apply,
+        Assert.Equal(
+            SafeMigrationAction.Apply,
             Assert.Single(initial.Assessments)
                 .Action);
 
-        Assert.Equal(SafeMigrationAction.NoOp,
+        Assert.Equal(
+            SafeMigrationAction.NoOp,
             Assert.Single(replay.Assessments)
                 .Action);
 
@@ -203,7 +207,8 @@ public sealed class SqlServerSafeMigrationSchemaRegressionIntegrationTests : Sql
         Assert.Equal(1, rows);
         if (sourceIsView)
         {
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(exception)
                     .Number);
         }
@@ -279,7 +284,8 @@ public sealed class SqlServerSafeMigrationSchemaRegressionIntegrationTests : Sql
         var analysis = Assert.Single(analyses);
         Assert.Equal(SafeMigrationObservedState.Unsupported, analysis.ObservedState);
         Assert.Equal("default_schema_mismatch", analysis.Code);
-        Assert.Equal(51004,
+        Assert.Equal(
+            51004,
             Assert.IsType<SqlException>(exception)
                 .Number);
 
@@ -347,11 +353,13 @@ public sealed class SqlServerSafeMigrationSchemaRegressionIntegrationTests : Sql
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing,
+        Assert.Equal(
+            SafeMigrationObservedState.PrerequisiteMissing,
             Assert.Single(analyses)
                 .ObservedState);
 
-        Assert.Equal(51004,
+        Assert.Equal(
+            51004,
             Assert.IsType<SqlException>(exception)
                 .Number);
 

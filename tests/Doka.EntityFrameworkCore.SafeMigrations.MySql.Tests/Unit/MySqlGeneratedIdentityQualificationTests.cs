@@ -60,7 +60,8 @@ public sealed class MySqlGeneratedIdentityQualificationTests
             Assert.Contains("identity_source.COLUMN_NAME IN ('source')", guard, StringComparison.Ordinal);
         }
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }
@@ -96,7 +97,8 @@ public sealed class MySqlGeneratedIdentityQualificationTests
             plan.ClassificationCodeExpression ?? string.Empty,
             StringComparison.Ordinal);
 
-        Assert.Equal(ConnectionState.Closed,
+        Assert.Equal(
+            ConnectionState.Closed,
             context.Database.GetDbConnection()
                 .State);
     }

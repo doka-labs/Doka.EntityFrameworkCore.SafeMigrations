@@ -18,22 +18,26 @@ public sealed class SafeMigrationReportDiagnosticsTests
         var assessments = document.RootElement.GetProperty("assessments");
 
         // Assert
-        Assert.Equal("Id",
+        Assert.Equal(
+            "Id",
             assessments[0]
                 .GetProperty("objectName")
                 .GetString());
 
-        Assert.Equal("Id",
+        Assert.Equal(
+            "Id",
             assessments[1]
                 .GetProperty("objectName")
                 .GetString());
 
-        Assert.Equal("first_owner",
+        Assert.Equal(
+            "first_owner",
             assessments[0]
                 .GetProperty("table")
                 .GetString());
 
-        Assert.Equal("second_owner",
+        Assert.Equal(
+            "second_owner",
             assessments[1]
                 .GetProperty("table")
                 .GetString());
@@ -69,22 +73,26 @@ public sealed class SafeMigrationReportDiagnosticsTests
             .GetProperty("assessments")[0];
 
         // Assert
-        Assert.Equal("child_schema",
+        Assert.Equal(
+            "child_schema",
             assessment
                 .GetProperty("schema")
                 .GetString());
 
-        Assert.Equal("children",
+        Assert.Equal(
+            "children",
             assessment
                 .GetProperty("table")
                 .GetString());
 
-        Assert.Equal("parent_schema",
+        Assert.Equal(
+            "parent_schema",
             assessment
                 .GetProperty("principalSchema")
                 .GetString());
 
-        Assert.Equal("parents",
+        Assert.Equal(
+            "parents",
             assessment
                 .GetProperty("principalTable")
                 .GetString());
@@ -117,27 +125,32 @@ public sealed class SafeMigrationReportDiagnosticsTests
             .GetProperty("assessments")[0];
 
         // Assert
-        Assert.Equal("old_owner",
+        Assert.Equal(
+            "old_owner",
             assessment
                 .GetProperty("objectName")
                 .GetString());
 
-        Assert.Equal("old_schema",
+        Assert.Equal(
+            "old_schema",
             assessment
                 .GetProperty("schema")
                 .GetString());
 
-        Assert.Equal("old_owner",
+        Assert.Equal(
+            "old_owner",
             assessment
                 .GetProperty("table")
                 .GetString());
 
-        Assert.Equal("new_schema",
+        Assert.Equal(
+            "new_schema",
             assessment
                 .GetProperty("newSchema")
                 .GetString());
 
-        Assert.Equal("new_owner",
+        Assert.Equal(
+            "new_owner",
             assessment
                 .GetProperty("newTable")
                 .GetString());
@@ -193,30 +206,37 @@ public sealed class SafeMigrationReportDiagnosticsTests
         Assert.Null(assessment.Identity);
         Assert.Null(assessment.MigrationId);
         Assert.Null(assessment.Policy);
-        Assert.False(value
-            .GetProperty("identityKnown")
-            .GetBoolean());
+        Assert.False(
+            value
+                .GetProperty("identityKnown")
+                .GetBoolean());
 
-        Assert.Equal(JsonValueKind.Null,
+        Assert.Equal(
+            JsonValueKind.Null,
             value.GetProperty("table")
                 .ValueKind);
 
-        Assert.Equal(JsonValueKind.Null,
+        Assert.Equal(
+            JsonValueKind.Null,
             value.GetProperty("schema")
                 .ValueKind);
 
-        Assert.Equal(JsonValueKind.Null,
+        Assert.Equal(
+            JsonValueKind.Null,
             value.GetProperty("identityObjectName")
                 .ValueKind);
 
-        Assert.Equal("ambiguous.owner.Id",
+        Assert.Equal(
+            "ambiguous.owner.Id",
             value
                 .GetProperty("objectName")
                 .GetString());
 
-        Assert.False(string.IsNullOrWhiteSpace(value
-            .GetProperty("reason")
-            .GetString()));
+        Assert.False(
+            string.IsNullOrWhiteSpace(
+                value
+                    .GetProperty("reason")
+                    .GetString()));
     }
 
     /// <summary>A known default-schema identity is different from an uncaptured identity.</summary>
@@ -233,22 +253,26 @@ public sealed class SafeMigrationReportDiagnosticsTests
             .GetProperty("assessments")[0];
 
         // Assert
-        Assert.True(value
-            .GetProperty("identityKnown")
-            .GetBoolean());
+        Assert.True(
+            value
+                .GetProperty("identityKnown")
+                .GetBoolean());
 
-        Assert.Equal(JsonValueKind.Null,
+        Assert.Equal(
+            JsonValueKind.Null,
             value.GetProperty("schema")
                 .ValueKind);
 
-        Assert.Equal("items",
+        Assert.Equal(
+            "items",
             value
                 .GetProperty("table")
                 .GetString());
 
-        Assert.False(value
-            .GetProperty("diagnosticContextTruncated")
-            .GetBoolean());
+        Assert.False(
+            value
+                .GetProperty("diagnosticContextTruncated")
+                .GetBoolean());
     }
 
     /// <summary>Complete and selected views share the same assessment payload and fingerprints.</summary>
@@ -272,13 +296,15 @@ public sealed class SafeMigrationReportDiagnosticsTests
                 SafeMigrationReportSelection.BlockingOnly));
 
         // Assert
-        Assert.Equal(4,
+        Assert.Equal(
+            4,
             complete
                 .RootElement
                 .GetProperty("schemaVersion")
                 .GetInt32());
 
-        Assert.Equal(3,
+        Assert.Equal(
+            3,
             view
                 .RootElement
                 .GetProperty("schemaVersion")
@@ -290,10 +316,11 @@ public sealed class SafeMigrationReportDiagnosticsTests
                 .GetProperty("assessments")[0]
                 .GetRawText(),
             Assert
-                .Single(view
-                    .RootElement
-                    .GetProperty("assessments")
-                    .EnumerateArray())
+                .Single(
+                    view
+                        .RootElement
+                        .GetProperty("assessments")
+                        .EnumerateArray())
                 .GetRawText());
 
         Assert.Equal(
@@ -352,7 +379,8 @@ public sealed class SafeMigrationReportDiagnosticsTests
             .GetProperty("assessments")[0];
 
         // Assert
-        Assert.Equal("202610140002_Target",
+        Assert.Equal(
+            "202610140002_Target",
             value
                 .GetProperty("migrationId")
                 .GetString());
@@ -383,10 +411,11 @@ public sealed class SafeMigrationReportDiagnosticsTests
             "schema",
             table,
             objectName,
-            Array.AsReadOnly(Enumerable
-                .Range(0, 20)
-                .Select(index => $"c_{index}")
-                .ToArray()));
+            Array.AsReadOnly(
+                Enumerable
+                    .Range(0, 20)
+                    .Select(index => $"c_{index}")
+                    .ToArray()));
 
         var assessment = new SafeMigrationAssessment(
             0,
@@ -415,37 +444,44 @@ public sealed class SafeMigrationReportDiagnosticsTests
             .GetProperty("assessments")[0];
 
         // Assert
-        Assert.Equal(objectName,
+        Assert.Equal(
+            objectName,
             value
                 .GetProperty("objectName")
                 .GetString());
 
-        Assert.Equal(1024,
+        Assert.Equal(
+            1024,
             value
                 .GetProperty("identityObjectName")
                 .GetString()!.Length);
 
-        Assert.True(value
-            .GetProperty("diagnosticContextTruncated")
-            .GetBoolean());
+        Assert.True(
+            value
+                .GetProperty("diagnosticContextTruncated")
+                .GetBoolean());
 
-        Assert.Equal(1024,
+        Assert.Equal(
+            1024,
             value
                 .GetProperty("table")
                 .GetString()!.Length);
 
-        Assert.Contains('\u20ac',
+        Assert.Contains(
+            '\u20ac',
             value
                 .GetProperty("table")
                 .GetString()!);
 
-        Assert.EndsWith("...",
+        Assert.EndsWith(
+            "...",
             value
                 .GetProperty("table")
                 .GetString()!,
             StringComparison.Ordinal);
 
-        Assert.Equal(16,
+        Assert.Equal(
+            16,
             value
                 .GetProperty("columns")
                 .GetArrayLength());

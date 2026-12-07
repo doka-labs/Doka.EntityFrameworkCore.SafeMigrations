@@ -298,7 +298,8 @@ public sealed class SqlServerDatabaseCleanupTests
             cancellation.Token));
 
         // Assert
-        Assert.Equal(cancellation.Token,
+        Assert.Equal(
+            cancellation.Token,
             Assert.IsType<OperationCanceledException>(observed)
                 .CancellationToken);
 

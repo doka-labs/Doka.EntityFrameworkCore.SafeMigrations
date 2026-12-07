@@ -103,7 +103,8 @@ public sealed class MySqlRequiredColumnAddStagingContractTests
             MySqlSafeMigrationCatalogSqlBuilder.CreateRequiredColumnAddNullableTarget(definition!));
 
         // Assert
-        Assert.Equal("definition",
+        Assert.Equal(
+            "definition",
             Assert.IsType<ArgumentNullException>(exception)
                 .ParamName);
     }

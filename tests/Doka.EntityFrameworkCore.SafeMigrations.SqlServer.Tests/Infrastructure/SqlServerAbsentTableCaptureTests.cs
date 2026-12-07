@@ -16,13 +16,12 @@ public sealed class SqlServerAbsentTableCaptureTests
     )
     {
         // Arrange
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
-        {
-            ReturnPresenceRows = true,
-            PresenceValue = ordinal => ordinal == 3
-                ? 0
-                : 1,
-        };
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+        connection.ReturnPresenceRows = true;
+
+        connection.PresenceValue = ordinal => ordinal == 3
+            ? 0
+            : 1;
 
         await using var transaction = await connection.BeginTransactionAsync(CancellationToken.None);
         SafeMigrationOperation[] operations =
@@ -122,9 +121,10 @@ public sealed class SqlServerAbsentTableCaptureTests
 
         // Assert
         Assert.Equal(512, absent.Length);
-        Assert.All(absent, value => Assert.True(value));
+        Assert.All(absent, Assert.True);
         Assert.Single(connection.RecordedStatements);
-        Assert.Equal(1024,
+        Assert.Equal(
+            1024,
             Assert.Single(connection.RecordedParameters)
                 .Length);
 
@@ -163,7 +163,7 @@ public sealed class SqlServerAbsentTableCaptureTests
 
         // Assert
         Assert.Equal(count, absent.Length);
-        Assert.All(absent, value => Assert.False(value));
+        Assert.All(absent, Assert.False);
         Assert.Empty(connection.RecordedStatements);
         Assert.Empty(connection.RecordedParameters);
         Assert.Equal(0, connection.BatchExecutions);
@@ -214,18 +214,17 @@ public sealed class SqlServerAbsentTableCaptureTests
     )
     {
         // Arrange
-        await using var connection = new SqlServerCatalogTestConnection
+        await using var connection = new SqlServerCatalogTestConnection();
+        connection.ReturnPresenceRows = true;
+
+        connection.TransformOrdinals = ordinals => corruption switch
         {
-            ReturnPresenceRows = true,
-            TransformOrdinals = ordinals => corruption switch
-            {
-                "duplicate" => [ordinals[0], ordinals[0]],
-                "missing" => [ordinals[0]],
-                "unexpected" => [17, ordinals[1]],
-                "extra" => [.. ordinals, 17],
-                "reversed" => [ordinals[1], ordinals[0]],
-                _ => throw new ArgumentOutOfRangeException(nameof(corruption)),
-            },
+            "duplicate" => [ordinals[0], ordinals[0]],
+            "missing" => [ordinals[0]],
+            "unexpected" => [17, ordinals[1]],
+            "extra" => [.. ordinals, 17],
+            "reversed" => [ordinals[1], ordinals[0]],
+            _ => throw new ArgumentOutOfRangeException(nameof(corruption)),
         };
 
         // Act
@@ -333,11 +332,12 @@ public sealed class SqlServerAbsentTableCaptureTests
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
-        await using var connection = new SqlServerCatalogTestConnection(nativeBatch)
-        {
-            ReturnPresenceRows = true,
-            AfterRowRead = _ => cancellation.Cancel(),
-        };
+        await using var connection = new SqlServerCatalogTestConnection(nativeBatch);
+        connection.ReturnPresenceRows = true;
+
+        // WHY: This connection, declared later, is disposed first; its hook runs only in awaited reads.
+        // ReSharper disable once AccessToDisposedClosure
+        connection.AfterRowRead = _ => cancellation.Cancel();
 
         await using var transaction = await connection.BeginTransactionAsync(cancellation.Token);
 

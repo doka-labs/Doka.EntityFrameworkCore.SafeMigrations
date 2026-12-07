@@ -92,7 +92,8 @@ public sealed class SafeMigrationSqlExpressionTests
         {
             0 => static () => SafeMigrationSql.Identifier(),
             1 => static () => SafeMigrationSql.Unary((SafeMigrationSqlUnaryOperator)99, SafeMigrationSql.Literal(1)),
-            2 => static () => SafeMigrationSql.Binary(SafeMigrationSql.Literal(1),
+            2 => static () => SafeMigrationSql.Binary(
+                SafeMigrationSql.Literal(1),
                 (SafeMigrationSqlBinaryOperator)99,
                 SafeMigrationSql.Literal(2)),
             3 => static () => SafeMigrationSql.In(SafeMigrationSql.Identifier("value"), []),
@@ -450,12 +451,9 @@ public sealed class SafeMigrationSqlExpressionTests
         writer.Add((bool?)true);
         writer.Add(typeof(string));
         var hash = writer.GetHash();
-
-        // WHY: Record.Exception invokes this probe synchronously before the explicit disposal below.
-        // ReSharper disable once AccessToDisposedClosure
-        var finalizedFailure = Record.Exception(() => writer.GetHash());
+        var finalizedFailure = Record.Exception(writer.GetHash);
         writer.Dispose();
-        var disposedFailure = Record.Exception(() => writer.GetHash());
+        var disposedFailure = Record.Exception(writer.GetHash);
 
         // Assert
         Assert.Equal(64, hash.Length);

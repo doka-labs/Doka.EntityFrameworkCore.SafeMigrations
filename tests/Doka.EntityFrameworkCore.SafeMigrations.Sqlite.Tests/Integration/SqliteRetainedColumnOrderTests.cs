@@ -34,7 +34,8 @@ public sealed class SqliteRetainedColumnOrderTests : SqliteIntegrationTestBase,
             ? string.Empty
             : ", CONSTRAINT host_unique UNIQUE (GraphId, Source, Target)";
 
-        await ExecuteSqlAsync(connection,
+        await ExecuteSqlAsync(
+            connection,
             $"""
             CREATE TABLE host (Id INTEGER NOT NULL CONSTRAINT host_pk PRIMARY KEY,
             GraphId INTEGER NOT NULL, Source INTEGER NOT NULL, Target INTEGER NOT NULL,
@@ -52,18 +53,19 @@ public sealed class SqliteRetainedColumnOrderTests : SqliteIntegrationTestBase,
         var builder = new MigrationBuilder("Microsoft.EntityFrameworkCore.Sqlite");
         if (!safe)
         {
-            builder.Operations.Add(add
-                ? new AddUniqueConstraintOperation
-                {
-                    Name = "host_unique",
-                    Table = "host",
-                    Columns = ["GraphId", "Source", "Target"],
-                }
-                : new DropUniqueConstraintOperation
-                {
-                    Name = "host_unique",
-                    Table = "host",
-                });
+            builder.Operations.Add(
+                add
+                    ? new AddUniqueConstraintOperation
+                    {
+                        Name = "host_unique",
+                        Table = "host",
+                        Columns = ["GraphId", "Source", "Target"],
+                    }
+                    : new DropUniqueConstraintOperation
+                    {
+                        Name = "host_unique",
+                        Table = "host",
+                    });
         }
         else if (add)
         {
@@ -77,13 +79,15 @@ public sealed class SqliteRetainedColumnOrderTests : SqliteIntegrationTestBase,
         // Act
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
         var after = await ReadColumnsAsync(connection, CancellationToken.None);
-        var rows = await ScalarIntAsync(connection,
+        var rows = await ScalarIntAsync(
+            connection,
             "SELECT COUNT(*) FROM host WHERE Id = 1 AND GraphId = 2 AND Source = 3 "
             + "AND Target = 4 AND Payload = 'payload';",
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(safe
+        Assert.Equal(
+            safe
                 ? before
                 :
                 [
@@ -108,7 +112,8 @@ public sealed class SqliteRetainedColumnOrderTests : SqliteIntegrationTestBase,
     {
         // Arrange
         await using var connection = await OpenConnectionAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connection,
+        await ExecuteSqlAsync(
+            connection,
             """
             CREATE TABLE host (Id INTEGER NOT NULL CONSTRAINT host_pk PRIMARY KEY,
             GraphId INTEGER NOT NULL, Source INTEGER NOT NULL, Target INTEGER NOT NULL,
@@ -123,7 +128,8 @@ public sealed class SqliteRetainedColumnOrderTests : SqliteIntegrationTestBase,
             : new OrderedContext(connection, _internalServices);
 
         var builder = new MigrationBuilder("Microsoft.EntityFrameworkCore.Sqlite");
-        builder.DropUniqueConstraintIfExists("host_unique",
+        builder.DropUniqueConstraintIfExists(
+            "host_unique",
             "host",
             schema: mainSchema
                 ? "main"
@@ -134,7 +140,8 @@ public sealed class SqliteRetainedColumnOrderTests : SqliteIntegrationTestBase,
         var after = await ReadColumnsAsync(connection, CancellationToken.None);
 
         // Assert
-        Assert.Equal([
+        Assert.Equal(
+            [
                 "0:Id:INTEGER:1:<none>:1", "1:Payload:TEXT:1:'retained':0",
                 "2:Target:INTEGER:1:<none>:0", "3:Source:INTEGER:1:<none>:0", "4:GraphId:INTEGER:1:<none>:0",
             ],
@@ -147,7 +154,8 @@ public sealed class SqliteRetainedColumnOrderTests : SqliteIntegrationTestBase,
     {
         // Arrange
         await using var connection = await OpenConnectionAsync(CancellationToken.None);
-        await ExecuteSqlAsync(connection,
+        await ExecuteSqlAsync(
+            connection,
             """
             CREATE TABLE host (Id INTEGER NOT NULL CONSTRAINT host_pk PRIMARY KEY,
             GraphId INTEGER NOT NULL, Source INTEGER NOT NULL, Target INTEGER NOT NULL,
@@ -171,11 +179,13 @@ public sealed class SqliteRetainedColumnOrderTests : SqliteIntegrationTestBase,
             CancellationToken.None));
 
         var after = await ReadColumnsAsync(connection, CancellationToken.None);
-        var key = await ScalarIntAsync(connection,
+        var key = await ScalarIntAsync(
+            connection,
             "SELECT COUNT(*) FROM pragma_index_list('host') WHERE origin = 'u';",
             CancellationToken.None);
 
-        var rows = await ScalarIntAsync(connection,
+        var rows = await ScalarIntAsync(
+            connection,
             "SELECT COUNT(*) FROM host WHERE Id = 1 AND GraphId = 2 AND Source = 3 "
             + "AND Target = 4 AND Payload = 'payload';",
             CancellationToken.None);
@@ -243,7 +253,8 @@ public sealed class SqliteRetainedColumnOrderTests : SqliteIntegrationTestBase,
             ModelBuilder modelBuilder
         )
         {
-            modelBuilder.Entity("Host",
+            modelBuilder.Entity(
+                "Host",
                 entity =>
                 {
                     entity.ToTable("host", Schema);

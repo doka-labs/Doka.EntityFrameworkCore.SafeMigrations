@@ -389,7 +389,8 @@ public sealed class SqlServerSafeMigrationProjectedLivePrerequisitesIntegrationT
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(51003,
+        Assert.Equal(
+            51003,
             Assert.IsType<SqlException>(failure)
                 .Number);
 

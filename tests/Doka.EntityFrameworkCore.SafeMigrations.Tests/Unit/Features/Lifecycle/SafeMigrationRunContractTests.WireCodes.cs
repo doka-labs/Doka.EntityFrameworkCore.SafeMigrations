@@ -136,37 +136,44 @@ public sealed partial class SafeMigrationRunContractTests
         var objects = Enum.GetValues<SafeMigrationDatabaseObjectKind>();
 
         // Assert
-        Assert.Equal(modes.Order(),
+        Assert.Equal(
+            modes.Order(),
             s_modes
                 .Select(static value => value.Value)
                 .Order());
 
-        Assert.Equal(statuses.Order(),
+        Assert.Equal(
+            statuses.Order(),
             s_statuses
                 .Select(static value => value.Value)
                 .Order());
 
-        Assert.Equal(kinds.Order(),
+        Assert.Equal(
+            kinds.Order(),
             s_operationKinds
                 .Select(static value => value.Value)
                 .Order());
 
-        Assert.Equal(states.Order(),
+        Assert.Equal(
+            states.Order(),
             s_states
                 .Select(static value => value.Value)
                 .Order());
 
-        Assert.Equal(actions.Order(),
+        Assert.Equal(
+            actions.Order(),
             s_actions
                 .Select(static value => value.Value)
                 .Order());
 
-        Assert.Equal(impacts.Order(),
+        Assert.Equal(
+            impacts.Order(),
             s_operationalImpacts
                 .Select(static value => value.Value)
                 .Order());
 
-        Assert.Equal(objects.Order(),
+        Assert.Equal(
+            objects.Order(),
             s_objectKinds
                 .Select(static value => value.Value)
                 .Order());
@@ -193,19 +200,22 @@ public sealed partial class SafeMigrationRunContractTests
         using var document = JsonDocument.Parse(SafeMigrationReportJson.SerializeToUtf8Bytes(report));
 
         // Assert
-        Assert.Equal(expectedMode,
+        Assert.Equal(
+            expectedMode,
             document
                 .RootElement
                 .GetProperty("mode")
                 .GetString());
 
-        Assert.Equal(expectedStatus,
+        Assert.Equal(
+            expectedStatus,
             document
                 .RootElement
                 .GetProperty("status")
                 .GetString());
 
-        Assert.Equal(JsonValueKind.Null,
+        Assert.Equal(
+            JsonValueKind.Null,
             document.RootElement.GetProperty("targetMigrationId")
                 .ValueKind);
     }

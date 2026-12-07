@@ -5,6 +5,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests;
 /// </summary>
 [DbContext(typeof(SqliteSafeMigrationTestContext))]
 [Migration(MigrationIdentifier)]
+
 // WHY: EF migration discovery constructs this fixture from its attributed migration identity.
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
 public sealed class SqliteCoreConvergenceMigration : Migration

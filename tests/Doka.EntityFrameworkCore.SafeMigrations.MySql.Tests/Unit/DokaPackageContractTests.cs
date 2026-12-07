@@ -103,8 +103,9 @@ public sealed class DokaPackageContractTests : IDisposable
 
         // Assert
         Assert.Equal(SafeMigrationOperationCompatibilityKind.Safe, compatibility.Kind);
-        Assert.IsType<RenameColumnIntent>(Assert.IsType<SafeMigrationOperation>(compatibility.Operation)
-            .Intent);
+        Assert.IsType<RenameColumnIntent>(
+            Assert.IsType<SafeMigrationOperation>(compatibility.Operation)
+                .Intent);
 
         Assert.Contains("RENAME COLUMN `old_code` TO `new_code`", sql, StringComparison.Ordinal);
         Assert.DoesNotContain("CHANGE COLUMN", sql, StringComparison.Ordinal);
@@ -218,6 +219,8 @@ public sealed class DokaPackageContractTests : IDisposable
         var operation = CreateNullableTimestampRepair();
 
         // Act
+        // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+        // ReSharper disable once AccessToDisposedClosure
         var capturedException = Record.Exception(() => generator.Generate([operation], context.Model));
 
         // Assert
@@ -252,6 +255,8 @@ public sealed class DokaPackageContractTests : IDisposable
             DateTimeKind.Unspecified);
 
         // Act
+        // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+        // ReSharper disable once AccessToDisposedClosure
         var capturedException = Record.Exception(() => generator.Generate([operation], context.Model));
 
         // Assert

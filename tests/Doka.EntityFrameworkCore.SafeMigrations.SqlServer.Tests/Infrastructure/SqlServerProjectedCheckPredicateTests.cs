@@ -205,15 +205,14 @@ public sealed class SqlServerProjectedCheckPredicateTests
             context.GetService<IRelationalTypeMappingSource>(),
             context.GetService<ISqlGenerationHelper>());
 
-        await using var connection = new SqlServerCatalogTestConnection(native)
+        await using var connection = new SqlServerCatalogTestConnection(native);
+
+        connection.TransformClassifierTable = table =>
         {
-            TransformClassifierTable = table =>
+            foreach (DataRow row in table.Rows)
             {
-                foreach (DataRow row in table.Rows)
-                {
-                    row["state"] = state;
-                }
-            },
+                row["state"] = state;
+            }
         };
 
         var operations = Enumerable
@@ -475,22 +474,21 @@ public sealed class SqlServerProjectedCheckPredicateTests
     )
     {
         // Arrange
-        using var context = new SafeMigrationDbContext(ConnectionString);
+        await using var context = new SafeMigrationDbContext(ConnectionString);
         var analyzer = new SqlServerSafeMigrationProviderAnalyzer(
             context.GetService<IRelationalTypeMappingSource>(),
             context.GetService<ISqlGenerationHelper>());
 
-        await using var connection = new SqlServerCatalogTestConnection
+        await using var connection = new SqlServerCatalogTestConnection();
+
+        connection.TransformClassifierTable = table =>
         {
-            TransformClassifierTable = table =>
+            foreach (DataRow row in table.Rows)
             {
-                foreach (DataRow row in table.Rows)
-                {
-                    row["state"] = populated
-                        ? "data_blocked"
-                        : "missing";
-                }
-            },
+                row["state"] = populated
+                    ? "data_blocked"
+                    : "missing";
+            }
         };
 
         var check = new SafeMigrationOperation(

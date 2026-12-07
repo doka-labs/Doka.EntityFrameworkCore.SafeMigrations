@@ -33,8 +33,9 @@ public sealed class MySqlGeneratedColumnModelCandidatesTests
 
         // Assert
         Assert.Same(candidates[first], candidates[second]);
-        var column = Assert.Single(Assert.Single(candidates[first])
-            .Columns);
+        var column = Assert.Single(
+            Assert.Single(candidates[first])
+                .Columns);
 
         Assert.Equal("candidate-marker", column.Comment);
         Assert.Equal("utf8mb4_bin", column.Collation?.Name);
@@ -63,7 +64,8 @@ public sealed class MySqlGeneratedColumnModelCandidatesTests
 
         // Assert
         Assert.Equal(
-            SafeMigrationModelFingerprint.Create(context.GetService<IDesignTimeModel>()
+            SafeMigrationModelFingerprint.Create(
+                context.GetService<IDesignTimeModel>()
                     .Model,
                 provider),
             fingerprint);
@@ -91,14 +93,18 @@ public sealed class MySqlGeneratedColumnModelCandidatesTests
         var candidates = MySqlGeneratedColumnModelCandidates.CaptureTargets(operations, targets, changed.Model);
 
         // Assert
-        Assert.Equal("candidate-marker",
-            Assert.Single(Assert.Single(candidates[first])
-                    .Columns)
+        Assert.Equal(
+            "candidate-marker",
+            Assert.Single(
+                    Assert.Single(candidates[first])
+                        .Columns)
                 .Comment);
 
-        Assert.Equal("changed-marker",
-            Assert.Single(Assert.Single(candidates[second])
-                    .Columns)
+        Assert.Equal(
+            "changed-marker",
+            Assert.Single(
+                    Assert.Single(candidates[second])
+                        .Columns)
                 .Comment);
 
         Assert.NotSame(candidates[first], candidates[second]);
@@ -123,9 +129,11 @@ public sealed class MySqlGeneratedColumnModelCandidatesTests
 
         // Assert
         Assert.Same(candidates[first], candidates[second]);
-        Assert.Equal("candidate-marker",
-            Assert.Single(Assert.Single(candidates[first])
-                    .Columns)
+        Assert.Equal(
+            "candidate-marker",
+            Assert.Single(
+                    Assert.Single(candidates[first])
+                        .Columns)
                 .Comment);
     }
 
@@ -177,7 +185,8 @@ public sealed class MySqlGeneratedColumnModelCandidatesTests
         var nativeTable = Assert.IsType<ITable>(
             model
                 .GetRelationalModel()
-                .FindTable("model_candidate_facets", null), exactMatch: false);
+                .FindTable("model_candidate_facets", null),
+            exactMatch: false);
 
         var nativeColumn = Assert.IsType<IColumn>(nativeTable.FindColumn("result"), exactMatch: false);
 
@@ -196,8 +205,9 @@ public sealed class MySqlGeneratedColumnModelCandidatesTests
         Assert.Null(nativeColumn.FindAnnotation(RelationalAnnotationNames.Collation));
         Assert.Equal("candidate-marker", nativeColumn.Comment);
         Assert.Equal("utf8mb4_bin", nativeColumn.Collation);
-        var column = Assert.Single(Assert.Single(candidates)
-            .Columns);
+        var column = Assert.Single(
+            Assert.Single(candidates)
+                .Columns);
 
         Assert.Equal("candidate-marker", column.Comment);
         Assert.Equal("utf8mb4_bin", column.Collation?.Name);
@@ -224,7 +234,8 @@ public sealed class MySqlGeneratedColumnModelCandidatesTests
     }
 
     /// <summary>Creates a distinct immutable operation reference with the same native owner identity.</summary>
-    private static SafeMigrationOperation Drop() => new(new DropColumnIntent("unrelated", "model_candidate_facets"),
+    private static SafeMigrationOperation Drop() => new(
+        new DropColumnIntent("unrelated", "model_candidate_facets"),
         SafeMigrationPolicy.ThrowIfDifferent);
 
     /// <summary>Exposes complete design-time metadata and its intentionally reduced EF runtime counterpart.</summary>

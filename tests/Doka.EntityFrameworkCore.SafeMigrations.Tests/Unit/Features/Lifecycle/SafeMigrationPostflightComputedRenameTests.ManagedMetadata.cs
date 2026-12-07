@@ -23,8 +23,10 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
         var probes = ManagedProbes(operations);
 
         // Assert
-        var rebound = Assert.IsType<ModelManagedDataIntent>(Assert.Single(probes!)
-            .Operation.Intent, exactMatch: false);
+        var rebound = Assert.IsType<ModelManagedDataIntent>(
+            Assert.Single(probes!)
+                .Operation.Intent,
+            exactMatch: false);
 
         Assert.Equal(["source"], rebound.KeyColumns);
         Assert.Contains("renamed_payload", rebound.Columns);
@@ -33,7 +35,8 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
         {
             var actual = Assert.IsType<EnsureModelManagedDataIntent>(rebound);
             Assert.Same(ensure.Values, actual.Values);
-            Assert.Equal(["renamed_payload"],
+            Assert.Equal(
+                ["renamed_payload"],
                 Assert.Single(actual.UniqueKeys)
                     .Columns);
         }
@@ -43,7 +46,8 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
             var actual = Assert.IsType<UpdateModelManagedDataIntent>(rebound);
             Assert.Same(update.OldValues, actual.OldValues);
             Assert.Same(update.NewValues, actual.NewValues);
-            Assert.Equal(["renamed_payload"],
+            Assert.Equal(
+                ["renamed_payload"],
                 Assert.Single(actual.UniqueKeys)
                     .Columns);
         }
@@ -65,8 +69,9 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
         var probes = ManagedProbes(operations);
 
         // Assert
-        var actual = Assert.IsType<DeleteModelManagedDataIntent>(Assert.Single(probes!)
-            .Operation.Intent);
+        var actual = Assert.IsType<DeleteModelManagedDataIntent>(
+            Assert.Single(probes!)
+                .Operation.Intent);
 
         var foreignKey = Assert.Single(actual.ForeignKeys);
         Assert.Equal("dependents", foreignKey.Table);
@@ -102,7 +107,8 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
         Assert.Equal(["final"], actual.KeyColumns);
         Assert.Equal(["final", "payload"], actual.Columns);
         Assert.Same(source.KeyValues, actual.KeyValues);
-        Assert.Same(Assert.IsType<EnsureModelManagedDataIntent>(source)
+        Assert.Same(
+            Assert.IsType<EnsureModelManagedDataIntent>(source)
                 .Values,
             actual.Values);
 

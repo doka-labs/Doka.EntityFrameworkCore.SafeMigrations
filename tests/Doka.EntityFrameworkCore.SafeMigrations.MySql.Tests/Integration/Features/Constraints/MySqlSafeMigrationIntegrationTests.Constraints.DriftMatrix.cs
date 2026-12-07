@@ -427,7 +427,8 @@ public sealed class MySqlConstraintsDriftMatrixIntegrationTests : MySqlSafeMigra
             preservedConstraintCount);
 
         Assert.Equal(builder.Operations.Count, failures.Count);
-        Assert.All(failures,
+        Assert.All(
+            failures,
             exception =>
                 Assert.Contains("doka_sm_different", exception.Message, StringComparison.OrdinalIgnoreCase));
     }
@@ -721,7 +722,8 @@ public sealed class MySqlConstraintsDriftMatrixIntegrationTests : MySqlSafeMigra
             preservedConstraintCount);
 
         Assert.Equal(builder.Operations.Count, failures.Count);
-        Assert.All(failures,
+        Assert.All(
+            failures,
             exception =>
                 Assert.Contains("doka_sm_different", exception.Message, StringComparison.OrdinalIgnoreCase));
     }

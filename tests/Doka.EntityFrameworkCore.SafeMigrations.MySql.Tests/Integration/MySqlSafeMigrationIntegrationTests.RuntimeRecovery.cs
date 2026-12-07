@@ -167,7 +167,8 @@ public sealed partial class MySqlRuntimeRecoveryIntegrationTests : MySqlSafeMigr
         // Assert
         if (failSetup)
         {
-            Assert.Equal(1146,
+            Assert.Equal(
+                1146,
                 Assert.IsType<MySqlException>(result.Exception)
                     .Number);
 
@@ -319,7 +320,8 @@ public sealed partial class MySqlRuntimeRecoveryIntegrationTests : MySqlSafeMigr
             cleanupException.GetType()
                 .FullName);
 
-        Assert.Equal(1146,
+        Assert.Equal(
+            1146,
             Assert.IsType<MySqlException>(cleanupException.InnerException)
                 .Number);
 

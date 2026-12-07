@@ -46,7 +46,8 @@ public sealed class PostgreSqlAlterTransitionTests
         Assert.Contains("NOT a.attnotnull", plan.DataProbe.TransitionInvariantExpression, StringComparison.Ordinal);
         Assert.Contains("column_max_length", plan.DiagnosticEvidenceExpression, StringComparison.Ordinal);
         Assert.Equal(SafeMigrationOperationalImpact.TableRewritePossible, plan.RepairOperationalImpact);
-        Assert.Contains("char_length",
+        Assert.Contains(
+            "char_length",
             Assert.Single(commands)
                 .CommandText,
             StringComparison.Ordinal);

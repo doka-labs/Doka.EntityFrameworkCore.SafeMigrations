@@ -140,7 +140,8 @@ public sealed class PostgreSqlEventTriggerProjectionTests
 
         // Assert
         Assert.False(preserves);
-        Assert.Contains("ALTER TABLE",
+        Assert.Contains(
+            "ALTER TABLE",
             Assert.Single(commands)
                 .CommandText,
             StringComparison.Ordinal);

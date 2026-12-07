@@ -106,7 +106,8 @@ public sealed partial class SafeMigrationScaffoldingTests
         var reconstructed = (CreateTableOperation)SafeMigrationStandardOperationFactory.Create(tableOperation.Intent);
 
         // Assert
-        Assert.Contains(mode == SafeMigrationScaffoldingMode.Strict
+        Assert.Contains(
+            mode == SafeMigrationScaffoldingMode.Strict
                 ? ".CreateTableIfNotExists("
                 : ".ConvergeTableFromModel(",
             source,
@@ -116,27 +117,32 @@ public sealed partial class SafeMigrationScaffoldingTests
         Assert.DoesNotContain("operationFactory:", source, StringComparison.Ordinal);
         Assert.DoesNotContain("CreateTableIfNotExistsFromModel", source, StringComparison.Ordinal);
         Assert.Empty(tableOperation.GetAnnotations());
-        Assert.True(SafeMigrationDefinitionEquivalence.Table(
-            SafeMigrationExpectedDefinitionFactory.From(original),
-            expected));
+        Assert.True(
+            SafeMigrationDefinitionEquivalence.Table(
+                SafeMigrationExpectedDefinitionFactory.From(original),
+                expected));
 
         Assert.Equal(comment, reconstructed.Comment);
         Assert.Equal(original["Test:TableMetadata"], reconstructed["Test:TableMetadata"]);
         Assert.Equal(original.Columns[1].DefaultValue, reconstructed.Columns[1].DefaultValue);
-        Assert.Equal(original.Columns.Select(static column => column.Name),
+        Assert.Equal(
+            original.Columns.Select(static column => column.Name),
             reconstructed.Columns.Select(static column => column.Name));
 
-        Assert.Equal(populated
+        Assert.Equal(
+            populated
                 ? 1
                 : 0,
             reconstructed.UniqueConstraints.Count);
 
-        Assert.Equal(populated
+        Assert.Equal(
+            populated
                 ? 1
                 : 0,
             reconstructed.CheckConstraints.Count);
 
-        Assert.Equal(populated
+        Assert.Equal(
+            populated
                 ? 1
                 : 0,
             reconstructed.ForeignKeys.Count);
@@ -147,7 +153,8 @@ public sealed partial class SafeMigrationScaffoldingTests
         if (mode == SafeMigrationScaffoldingMode.LegacyConvergence)
         {
             Assert.Equal(SafeMigrationPolicy.ExistenceOnly, tableOperation.Policy);
-            Assert.All(reloaded
+            Assert.All(
+                reloaded
                     .OfType<SafeMigrationOperation>()
                     .Where(operation => operation != tableOperation),
                 operation => Assert.Equal(policy, operation.Policy));
@@ -293,9 +300,10 @@ public sealed partial class SafeMigrationScaffoldingTests
         Assert.Equal(original.Columns[1].DefaultValue, reconstructed.Columns[1].DefaultValue);
         Assert.Empty(reconstructed.GetAnnotations());
         Assert.Empty(table.GetAnnotations());
-        Assert.True(SafeMigrationDefinitionEquivalence.Table(
-            SafeMigrationExpectedDefinitionFactory.From(original),
-            ((EnsureTableIntent)table.Intent).Definition));
+        Assert.True(
+            SafeMigrationDefinitionEquivalence.Table(
+                SafeMigrationExpectedDefinitionFactory.From(original),
+                ((EnsureTableIntent)table.Intent).Definition));
     }
 
     /// <summary>
@@ -340,7 +348,8 @@ public sealed partial class SafeMigrationScaffoldingTests
 
         // Assert
         Assert.Equal(newline, SafeMigrationGeneratedSource.GetConsistentNewLine(moved));
-        Assert.Contains(new string(' ', (outerIndent + 2) * 4) + "table" + newline,
+        Assert.Contains(
+            new string(' ', (outerIndent + 2) * 4) + "table" + newline,
             moved,
             StringComparison.Ordinal);
 
@@ -449,7 +458,8 @@ public sealed partial class SafeMigrationScaffoldingTests
         Assert.IsType<AddColumnOperation>(secondStandard);
         Assert.Equal(TestValueGenerationStrategy.Identity, standard["Test:ValueGenerationStrategy"]);
         Assert.Equal([48, 24], restoredPrefixLengths[0]);
-        Assert.Equal([12, 24],
+        Assert.Equal(
+            [12, 24],
             Assert
                 .IsType<int[][]>(secondStandard["Test:PrefixLengths"])[0]);
     }
@@ -589,15 +599,16 @@ public sealed partial class SafeMigrationScaffoldingTests
         var operation = CreateTable();
         operation.Comment = comment;
         operation.AddAnnotation("Test:TableMetadata", "metadata ) } .CreateTable( \"quoted\" \\value");
-        operation.Columns.Add(new AddColumnOperation
-        {
-            Name = "class",
-            Table = operation.Name,
-            ClrType = typeof(string),
-            ColumnType = "varchar(255)",
-            IsNullable = false,
-            DefaultValue = "literal ) } .CreateTable( .Annotation( constraints: table => \\value\"",
-        });
+        operation.Columns.Add(
+            new AddColumnOperation
+            {
+                Name = "class",
+                Table = operation.Name,
+                ClrType = typeof(string),
+                ColumnType = "varchar(255)",
+                IsNullable = false,
+                DefaultValue = "literal ) } .CreateTable( .Annotation( constraints: table => \\value\"",
+            });
 
         if (populated)
         {
@@ -608,29 +619,32 @@ public sealed partial class SafeMigrationScaffoldingTests
                 Columns = ["id"],
             };
 
-            operation.UniqueConstraints.Add(new AddUniqueConstraintOperation
-            {
-                Name = "UQ_users_class",
-                Table = operation.Name,
-                Columns = ["class"],
-            });
+            operation.UniqueConstraints.Add(
+                new AddUniqueConstraintOperation
+                {
+                    Name = "UQ_users_class",
+                    Table = operation.Name,
+                    Columns = ["class"],
+                });
 
-            operation.CheckConstraints.Add(new AddCheckConstraintOperation
-            {
-                Name = "CK_users_id",
-                Table = operation.Name,
-                Sql = "id >= 0",
-            });
+            operation.CheckConstraints.Add(
+                new AddCheckConstraintOperation
+                {
+                    Name = "CK_users_id",
+                    Table = operation.Name,
+                    Sql = "id >= 0",
+                });
 
-            operation.ForeignKeys.Add(new AddForeignKeyOperation
-            {
-                Name = "FK_users_parent",
-                Table = operation.Name,
-                Columns = ["id"],
-                PrincipalTable = "parents",
-                PrincipalColumns = ["id"],
-                OnDelete = ReferentialAction.Restrict,
-            });
+            operation.ForeignKeys.Add(
+                new AddForeignKeyOperation
+                {
+                    Name = "FK_users_parent",
+                    Table = operation.Name,
+                    Columns = ["id"],
+                    PrincipalTable = "parents",
+                    PrincipalColumns = ["id"],
+                    OnDelete = ReferentialAction.Restrict,
+                });
         }
 
         return operation;

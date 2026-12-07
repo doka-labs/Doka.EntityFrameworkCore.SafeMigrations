@@ -136,7 +136,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         var args = type.AsSpan(opening + 1, type.Length - opening - 2);
         var comma = args.IndexOf(',');
         if (comma < 0
-            || !int.TryParse(args[..comma]
+            || !int.TryParse(
+                args[..comma]
                     .Trim(),
                 NumberStyles.None,
                 CultureInfo.InvariantCulture,

@@ -211,7 +211,8 @@ public sealed class MySqlColumnsNativeScopeLifecycleIntegrationTests : MySqlSafe
         }
         else
         {
-            Assert.Equal(1146,
+            Assert.Equal(
+                1146,
                 Assert.IsType<MySqlException>(exception)
                     .Number);
         }
@@ -322,7 +323,8 @@ public sealed class MySqlColumnsNativeScopeLifecycleIntegrationTests : MySqlSafe
             cleanupException.GetType()
                 .FullName);
 
-        Assert.Equal(1231,
+        Assert.Equal(
+            1231,
             Assert.IsType<MySqlException>(cleanupException.InnerException)
                 .Number);
 
@@ -632,7 +634,7 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
                 var source = _cancellation
                     ?? throw new InvalidOperationException("The cancellation probe has no caller token source.");
 
-                source.Cancel();
+                await source.CancelAsync();
                 source.Token.ThrowIfCancellationRequested();
             }
 

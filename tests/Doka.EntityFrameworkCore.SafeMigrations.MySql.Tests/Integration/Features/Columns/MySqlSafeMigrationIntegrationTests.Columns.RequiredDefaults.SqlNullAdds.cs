@@ -127,7 +127,8 @@ public sealed partial class MySqlColumnsRequiredDefaultsSqlNullAddsIntegrationTe
                 : SafeMigrationReportStatus.Blocked,
             preflight.Status);
 
-        Assert.Equal(expectedAction,
+        Assert.Equal(
+            expectedAction,
             Assert.Single(preflight.Assessments)
                 .Action);
 
@@ -136,7 +137,8 @@ public sealed partial class MySqlColumnsRequiredDefaultsSqlNullAddsIntegrationTe
             Assert.Null(failure);
             Assert.NotNull(matching);
             Assert.Equal(SafeMigrationReportStatus.Ready, matching.Status);
-            Assert.Equal(SafeMigrationAction.NoOp,
+            Assert.Equal(
+                SafeMigrationAction.NoOp,
                 Assert.Single(matching.Assessments)
                     .Action);
 
@@ -191,8 +193,9 @@ public sealed partial class MySqlColumnsRequiredDefaultsSqlNullAddsIntegrationTe
             .Definition.DefaultValue;
 
         Assert.Equal(SafeMigrationDefaultValueKind.Sql, defaultValue.Kind);
-        Assert.Null(Assert.IsType<SafeMigrationSqlLiteralExpression>(defaultValue.StructuredExpression)
-            .Value);
+        Assert.Null(
+            Assert.IsType<SafeMigrationSqlLiteralExpression>(defaultValue.StructuredExpression)
+                .Value);
     }
 
     /// <summary>
@@ -405,7 +408,8 @@ public sealed partial class MySqlColumnsRequiredDefaultsSqlNullAddsIntegrationTe
         }
         else if (useNullDefault)
         {
-            Assert.Equal(1048,
+            Assert.Equal(
+                1048,
                 Assert.IsType<MySqlException>(failure)
                     .Number);
         }

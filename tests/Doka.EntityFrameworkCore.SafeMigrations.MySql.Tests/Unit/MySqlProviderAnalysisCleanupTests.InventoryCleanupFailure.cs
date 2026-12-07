@@ -42,7 +42,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         if (canceled)
         {
             Assert.True(cancellation.IsCancellationRequested);
-            Assert.Equal(cancellation.Token,
+            Assert.Equal(
+                cancellation.Token,
                 Assert.IsType<OperationCanceledException>(failure)
                     .CancellationToken);
         }
@@ -71,7 +72,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         // Assert
         Assert.Same(secondary, failure);
         Assert.Equal(1, connection.CloseAttempts);
-        Assert.Contains(commands.Submissions,
+        Assert.Contains(
+            commands.Submissions,
             static statement => statement.Sql.Contains(
                 "SELECT 'table', t.TABLE_NAME",
                 StringComparison.Ordinal));
@@ -200,8 +202,13 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         Exception? failure;
 
         // Act
-        var attempt = Record.ExceptionAsync(() =>
-            analyzer.FindUnexpectedObjectsAsync(context, [], CancellationToken.None));
+        var attempt = Record
+            .ExceptionAsync(() =>
+
+                // WHY: The finally block below awaits this attempt before the context is disposed.
+                // ReSharper disable once AccessToDisposedClosure
+                analyzer.FindUnexpectedObjectsAsync(context, [], CancellationToken.None))
+            .AsTask();
 
         try
         {

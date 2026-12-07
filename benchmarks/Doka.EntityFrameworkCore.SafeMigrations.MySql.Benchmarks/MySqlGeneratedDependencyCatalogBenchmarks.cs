@@ -16,9 +16,10 @@ public class MySqlGeneratedDependencyCatalogBenchmarks
     {
         var operations = new List<MigrationOperation>(DropCount + 3)
         {
-            Safe(new EnsureTableIntent(
-                new ExpectedTableDefinition("rows", [Ordinary("value"), Ordinary("other")]),
-                SafeMigrationTableMode.StrictDefinition)),
+            Safe(
+                new EnsureTableIntent(
+                    new ExpectedTableDefinition("rows", [Ordinary("value"), Ordinary("other")]),
+                    SafeMigrationTableMode.StrictDefinition)),
         };
 
         for (var ordinal = 0; ordinal < DropCount; ordinal++)
@@ -26,9 +27,11 @@ public class MySqlGeneratedDependencyCatalogBenchmarks
             operations.Add(Safe(new DropColumnIntent($"retired_{ordinal}", "rows")));
         }
 
-        operations.Add(Safe(new EnsureTableIntent(
-            new ExpectedTableDefinition("ambiguous", [Ordinary("VALUE"), Ordinary("value")]),
-            SafeMigrationTableMode.StrictDefinition)));
+        operations.Add(
+            Safe(
+                new EnsureTableIntent(
+                    new ExpectedTableDefinition("ambiguous", [Ordinary("VALUE"), Ordinary("value")]),
+                    SafeMigrationTableMode.StrictDefinition)));
 
         operations.Add(Safe(new DropColumnIntent("retired", "ambiguous")));
         _operations = operations;

@@ -100,7 +100,8 @@ public sealed class SqlServerSafeMigrationForeignKeyPrerequisitesIntegrationTest
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(report.Assessments)
                 .ObservedState);
 
@@ -158,7 +159,8 @@ public sealed class SqlServerSafeMigrationForeignKeyPrerequisitesIntegrationTest
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing,
+        Assert.Equal(
+            SafeMigrationObservedState.PrerequisiteMissing,
             Assert.Single(report.Assessments)
                 .ObservedState);
 

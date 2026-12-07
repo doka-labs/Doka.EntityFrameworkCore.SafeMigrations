@@ -24,9 +24,7 @@ public sealed class MySqlIdentifierReferenceProofTests
         Assert.DoesNotContain(";EXECUTE " + proof.InnerStatementName, block, StringComparison.Ordinal);
         Assert.DoesNotContain("SQLEXCEPTION", block, StringComparison.Ordinal);
         Assert.Contains(
-            Convert.ToHexString(
-                Encoding.UTF8.GetBytes(
-                    "SELECT value FROM (SELECT 0 AS value) doka_sm_source")),
+            Convert.ToHexString("SELECT value FROM (SELECT 0 AS value) doka_sm_source"u8),
             block,
             StringComparison.Ordinal);
 
@@ -61,7 +59,8 @@ public sealed class MySqlIdentifierReferenceProofTests
             new MySqlSafeMigrationIdentifierReferenceProof(marker, head, Scope));
 
         // Assert
-        Assert.Equal("rootIdentifier",
+        Assert.Equal(
+            "rootIdentifier",
             Assert.IsType<ArgumentException>(exception)
                 .ParamName);
     }
@@ -89,7 +88,8 @@ public sealed class MySqlIdentifierReferenceProofTests
             new MySqlSafeMigrationIdentifierReferenceProof(marker, "id", Scope));
 
         // Assert
-        Assert.Equal("marker",
+        Assert.Equal(
+            "marker",
             Assert.IsType<ArgumentException>(exception)
                 .ParamName);
     }
@@ -115,7 +115,8 @@ public sealed class MySqlIdentifierReferenceProofTests
             new MySqlSafeMigrationIdentifierReferenceProof(marker, "id", scope));
 
         // Assert
-        Assert.Equal("scopeId",
+        Assert.Equal(
+            "scopeId",
             Assert.IsType<ArgumentException>(exception)
                 .ParamName);
     }
@@ -138,7 +139,8 @@ public sealed class MySqlIdentifierReferenceProofTests
         };
 
         // Assert
-        Assert.Equal(names.Length,
+        Assert.Equal(
+            names.Length,
             names
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .Count());

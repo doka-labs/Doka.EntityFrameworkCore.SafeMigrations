@@ -43,8 +43,11 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
         try
         {
             await using var context = CreateContext(connectionString);
-            await context.Database.OpenConnectionAsync();
-            await context.Database.ExecuteSqlAsync($"SELECT pg_catalog.set_config('role', {role}, false);");
+            await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
+            await context.Database.ExecuteSqlAsync(
+                $"SELECT pg_catalog.set_config('role', {role}, false);",
+                cancellationToken: TestContext.Current.CancellationToken);
+
             var builder = new MigrationBuilder(context.Database.ProviderName!);
             builder.AddColumnIfNotExists<int>("source", "drop_capability", type: "integer", nullable: true);
             builder.DropColumnIfExists("source", "drop_capability");
@@ -67,7 +70,8 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
             Assert.Equal(SafeMigrationAction.NoOp, report.Assessments[0].Action);
             Assert.Equal(SafeMigrationAction.RejectUnsupported, report.Assessments[1].Action);
             Assert.Equal("generated_column_drop_unproven", report.Assessments[1].AnalysisCode);
-            Assert.Equal("P1002",
+            Assert.Equal(
+                "P1002",
                 Assert.IsType<PostgresException>(failure)
                     .SqlState);
 

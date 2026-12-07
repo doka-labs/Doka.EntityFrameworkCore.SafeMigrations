@@ -164,7 +164,8 @@ public sealed class SqlServerSafeMigrationGeneratedDropIntegrationTests : SqlSer
         if (dependent || opaque)
         {
             Assert.Equal(1, remaining);
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
 
@@ -181,7 +182,8 @@ public sealed class SqlServerSafeMigrationGeneratedDropIntegrationTests : SqlSer
         {
             Assert.Equal(1, remaining);
             Assert.Equal(SafeMigrationAction.RejectUnsupported, report.Assessments[0].Action);
-            Assert.Equal(51002,
+            Assert.Equal(
+                51002,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }
@@ -276,7 +278,8 @@ public sealed class SqlServerSafeMigrationGeneratedDropIntegrationTests : SqlSer
         if (dependent)
         {
             Assert.Equal(SafeMigrationAction.RejectDifferent, report.Assessments[^1].Action);
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(failure)
                     .Number);
         }
@@ -370,7 +373,8 @@ public sealed class SqlServerSafeMigrationGeneratedDropIntegrationTests : SqlSer
         if (blocked)
         {
             Assert.Equal(SafeMigrationAction.RejectDifferent, report.Assessments[^1].Action);
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(exception)
                     .Number);
         }
@@ -485,7 +489,8 @@ public sealed class SqlServerSafeMigrationGeneratedDropIntegrationTests : SqlSer
         else
         {
             Assert.Equal(SafeMigrationAction.RejectDifferent, report.Assessments[^1].Action);
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(exception)
                     .Number);
 
@@ -532,9 +537,15 @@ public sealed class SqlServerSafeMigrationGeneratedDropIntegrationTests : SqlSer
                 new SafeMigrationRunOptions("recreated-index-plan"),
                 cancellationToken: CancellationToken.None));
 
+        // WHY: Record.Exception completes this callback before the using scope of context ends.
+        // ReSharper disable once AccessToDisposedClosure
         var scriptFailure = Record.Exception(() => context
             .GetService<IMigrationsSqlGenerator>()
-            .Generate(builder.Operations,
+            .Generate(
+                builder.Operations,
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 context.GetService<IDesignTimeModel>()
                     .Model));
 
@@ -664,7 +675,8 @@ public sealed class SqlServerSafeMigrationGeneratedDropIntegrationTests : SqlSer
         else
         {
             Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing, report.Assessments[^1].Action);
-            Assert.Equal(51001,
+            Assert.Equal(
+                51001,
                 Assert.IsType<SqlException>(exception)
                     .Number);
         }
@@ -776,7 +788,8 @@ public sealed class SqlServerSafeMigrationGeneratedDropIntegrationTests : SqlSer
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationAction.Apply, report.Assessments[2].Action);
         Assert.Equal(SafeMigrationAction.RejectUnsupported, report.Assessments[3].Action);
-        Assert.Equal(51002,
+        Assert.Equal(
+            51002,
             Assert.IsType<SqlException>(failure)
                 .Number);
 

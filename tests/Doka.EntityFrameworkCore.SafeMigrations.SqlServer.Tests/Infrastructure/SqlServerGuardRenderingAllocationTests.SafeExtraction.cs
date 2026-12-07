@@ -129,7 +129,8 @@ public sealed partial class SqlServerGuardRenderingAllocationTests
             SqlServerSafeMigrationsSqlGenerator.ExtractSafeOperations(operations, count));
 
         // Assert
-        Assert.Equal("safeOperationCount",
+        Assert.Equal(
+            "safeOperationCount",
             Assert.IsType<ArgumentOutOfRangeException>(failure)
                 .ParamName);
     }
@@ -228,7 +229,8 @@ public sealed partial class SqlServerGuardRenderingAllocationTests
         var failure = Record.Exception(() => generator.Generate(builder.Operations, model));
 
         // Assert
-        Assert.Contains("unsupported",
+        Assert.Contains(
+            "unsupported",
             Assert.IsType<NotSupportedException>(failure)
                 .Message,
             StringComparison.Ordinal);

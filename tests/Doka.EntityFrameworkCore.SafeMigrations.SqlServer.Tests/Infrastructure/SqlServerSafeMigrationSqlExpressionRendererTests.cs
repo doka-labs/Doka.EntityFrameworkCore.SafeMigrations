@@ -23,7 +23,8 @@ public sealed class SqlServerSafeMigrationSqlExpressionRendererTests
         // Arrange
         using var context = new SafeMigrationDbContext(ConnectionString);
         var renderer = CreateRenderer(context);
-        var predicate = SafeMigrationSql.Binary(SafeMigrationSql.Identifier("value"),
+        var predicate = SafeMigrationSql.Binary(
+            SafeMigrationSql.Identifier("value"),
             SafeMigrationSqlBinaryOperator.GreaterThan,
             SafeMigrationSql.Literal(0));
 
@@ -31,14 +32,17 @@ public sealed class SqlServerSafeMigrationSqlExpressionRendererTests
         {
             "cast" => SafeMigrationSql.Cast(predicate, "int"),
             "function" => SafeMigrationSql.Function("COALESCE", predicate, SafeMigrationSql.Literal(false)),
-            "comparison" => SafeMigrationSql.Binary(predicate,
+            "comparison" => SafeMigrationSql.Binary(
+                predicate,
                 SafeMigrationSqlBinaryOperator.Equal,
                 SafeMigrationSql.Literal(true)),
-            "arithmetic" => SafeMigrationSql.Binary(predicate,
+            "arithmetic" => SafeMigrationSql.Binary(
+                predicate,
                 SafeMigrationSqlBinaryOperator.Add,
                 SafeMigrationSql.Literal(1)),
             "null-test" => SafeMigrationSql.IsNull(predicate),
-            "between" => SafeMigrationSql.Between(predicate,
+            "between" => SafeMigrationSql.Between(
+                predicate,
                 SafeMigrationSql.Literal(false),
                 SafeMigrationSql.Literal(true)),
             "in" => SafeMigrationSql.In(SafeMigrationSql.Literal(true), [predicate]),
@@ -49,7 +53,8 @@ public sealed class SqlServerSafeMigrationSqlExpressionRendererTests
         var sql = renderer.Render(expression);
 
         // Assert
-        Assert.Contains("CASE WHEN ([value] > 0) THEN CAST(1 AS bit) WHEN NOT ([value] > 0) "
+        Assert.Contains(
+            "CASE WHEN ([value] > 0) THEN CAST(1 AS bit) WHEN NOT ([value] > 0) "
             + "THEN CAST(0 AS bit) ELSE NULL END",
             sql,
             StringComparison.Ordinal);
@@ -71,7 +76,8 @@ public sealed class SqlServerSafeMigrationSqlExpressionRendererTests
         var predicate = renderer.Render(expression);
 
         // Assert
-        Assert.Equal("CASE WHEN ([value] IS NULL) THEN CAST(1 AS bit) WHEN NOT ([value] IS NULL) "
+        Assert.Equal(
+            "CASE WHEN ([value] IS NULL) THEN CAST(1 AS bit) WHEN NOT ([value] IS NULL) "
             + "THEN CAST(0 AS bit) ELSE NULL END",
             scalar);
 
@@ -110,7 +116,8 @@ public sealed class SqlServerSafeMigrationSqlExpressionRendererTests
         var predicateFeature = renderer.GetUnsupportedFeature(predicate);
 
         // Assert
-        Assert.Equal(unsupported
+        Assert.Equal(
+            unsupported
                 ? "structured_case_nesting"
                 : null,
             scalarFeature);
@@ -222,7 +229,8 @@ public sealed class SqlServerSafeMigrationSqlExpressionRendererTests
         {
             expression = SafeMigrationSql.Case(
             [
-                new SafeMigrationSqlCaseWhenClause(SafeMigrationSql.Literal(true),
+                new SafeMigrationSqlCaseWhenClause(
+                    SafeMigrationSql.Literal(true),
                     SafeMigrationSql.Cast(expression, "int")),
             ]);
         }

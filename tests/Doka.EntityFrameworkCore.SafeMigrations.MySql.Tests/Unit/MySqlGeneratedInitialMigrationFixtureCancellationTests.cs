@@ -31,7 +31,7 @@ public sealed class MySqlGeneratedInitialMigrationFixtureCancellationTests
         // Act
         var observer = fixture.GetInitializedAsync(legacy, cancellation.Token);
         var peer = fixture.GetInitializedAsync(legacy, CancellationToken.None);
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
         var canceledBeforeOwnerCompleted = observer.IsCanceled;
         var peerWasPending = !peer.IsCompleted;
         completion.SetResult(observation);
@@ -73,6 +73,8 @@ public sealed class MySqlGeneratedInitialMigrationFixtureCancellationTests
         // Act
         var exception = Record.Exception(() =>
         {
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
             _ = fixture.GetInitializedAsync(legacy, cancellation.Token);
         });
 
@@ -130,7 +132,7 @@ public sealed class MySqlGeneratedInitialMigrationFixtureCancellationTests
         // Act
         var observer = fixture.GetInitializedAsync(false, cancellation.Token);
         var peer = fixture.GetInitializedAsync(false, CancellationToken.None);
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
         completion.SetException(failure);
         var observedCancellation = await Record.ExceptionAsync(() => observer);
         var peerFailure = await Record.ExceptionAsync(() => peer);
@@ -158,8 +160,8 @@ public sealed class MySqlGeneratedInitialMigrationFixtureCancellationTests
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
-        using var context = new DbContext(new DbContextOptionsBuilder().Options);
+        await cancellation.CancelAsync();
+        await using var context = new DbContext(new DbContextOptionsBuilder().Options);
 
         // Act
         var exception = await Record.ExceptionAsync(() => InvokeHelper(operation, context, cancellation.Token));
@@ -182,7 +184,7 @@ public sealed class MySqlGeneratedInitialMigrationFixtureCancellationTests
     )
     {
         // Arrange
-        using var context = new DbContext(new DbContextOptionsBuilder().Options);
+        await using var context = new DbContext(new DbContextOptionsBuilder().Options);
 
         // Act
         var exception = await Record.ExceptionAsync(() => InvokeHelper(operation, context, CancellationToken.None));
@@ -231,7 +233,7 @@ public sealed class MySqlGeneratedInitialMigrationFixtureCancellationTests
     {
         // Arrange
         using var cancellation = new CancellationTokenSource();
-        cancellation.Cancel();
+        await cancellation.CancelAsync();
         var calls = 0;
 
         // Act
@@ -256,8 +258,7 @@ public sealed class MySqlGeneratedInitialMigrationFixtureCancellationTests
         null!,
         null!,
         null!,
-        1,
-        static () => throw new NotSupportedException("The observer owns no database context."));
+        1);
 
     /// <summary>Routes one helper without a parseable connection or configured EF provider.</summary>
     /// <param name="operation">The independently tested helper kind.</param>

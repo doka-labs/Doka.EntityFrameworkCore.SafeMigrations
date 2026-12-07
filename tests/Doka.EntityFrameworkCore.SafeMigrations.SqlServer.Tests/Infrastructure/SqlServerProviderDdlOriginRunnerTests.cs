@@ -84,6 +84,7 @@ public sealed class SqlServerProviderDdlOriginRunnerTests
         {
             OverrideOrigin = invalidOrdinal,
         };
+
         var runner = new SafeMigrationRunner(analyzer);
 
         // Act
@@ -105,8 +106,9 @@ public sealed class SqlServerProviderDdlOriginRunnerTests
 
     private static SafeMigrationDbContext Context(
         SqlServerCatalogTestConnection connection
-    ) => new(new DbContextOptionsBuilder<SafeMigrationDbContext>().UseSqlServer(connection)
-        .Options);
+    ) => new(
+        new DbContextOptionsBuilder<SafeMigrationDbContext>().UseSqlServer(connection)
+            .Options);
 
     private static MigrationOperation[] Operations(
         bool typed

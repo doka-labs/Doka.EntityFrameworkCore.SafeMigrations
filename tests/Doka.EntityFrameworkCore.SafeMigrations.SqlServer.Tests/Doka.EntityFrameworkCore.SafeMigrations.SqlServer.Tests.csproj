@@ -1,26 +1,31 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup>
-    <Compile Include="..\Shared\CatalogStatementTestConnection.cs"
+
+  <ItemGroup Label="Linked sources">
+    <Compile Include="..\Shared\Database\CatalogStatementTestConnection.cs"
              Link="Infrastructure\CatalogStatementTestConnection.cs" />
-    <Compile Include="..\Shared\MatchingTableAssessmentAssertions.cs"
+    <Compile Include="..\Shared\Database\MatchingTableAssessmentAssertions.cs"
              Link="Infrastructure\MatchingTableAssessmentAssertions.cs" />
-    <Compile Include="..\Shared\LargeMigrationStressContract.cs"
+    <Compile Include="..\Shared\Database\LargeMigrationStressContract.cs"
              Link="Infrastructure\LargeMigrationStressContract.cs" />
-    <Compile Include="..\Shared\ModelManagedDataLargeExecutionContract.cs"
+    <Compile Include="..\Shared\Database\ModelManagedDataLargeExecutionContract.cs"
              Link="Infrastructure\ModelManagedDataLargeExecutionContract.cs" />
+    <Compile Include="..\Shared\Database\Tooling\EfToolingScript.cs"
+             Link="Tooling\Shared\EfToolingScript.cs" />
+    <Compile Include="..\Shared\Database\Tooling\ScaffoldedMigrationAssembly.cs"
+             Link="Tooling\Shared\ScaffoldedMigrationAssembly.cs" />
+  </ItemGroup>
+
+  <ItemGroup Label="Project references">
     <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations\Doka.EntityFrameworkCore.SafeMigrations.csproj" />
     <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations.SqlServer\Doka.EntityFrameworkCore.SafeMigrations.SqlServer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup Label="Package references">
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive; compile</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" />
     <PackageReference Include="Testcontainers.MsSql" />
-    <PackageReference Include="xunit" />
-    <PackageReference Include="xunit.runner.visualstudio">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
   </ItemGroup>
 
   <!-- WHY: Update-only navigation preserves SDK Compile ownership. Every parent
@@ -42,4 +47,5 @@
       <DependentUpon>SqlServerStandaloneForeignKeyProjectionTests.cs</DependentUpon>
     </Compile>
   </ItemGroup>
+
 </Project>

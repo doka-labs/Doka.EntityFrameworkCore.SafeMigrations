@@ -20,7 +20,8 @@ internal static class SqliteSqlNormalizer
         string? right
     ) => left is null || right is null
         ? left is null && right is null
-        : StringComparer.Ordinal.Equals(Normalize(left, preserveDoubleQuotedValues: true),
+        : StringComparer.Ordinal.Equals(
+            Normalize(left, preserveDoubleQuotedValues: true),
             Normalize(right, preserveDoubleQuotedValues: true));
 
     /// <summary>Compares bounded expressions while retaining native numeric and string source tokens.</summary>

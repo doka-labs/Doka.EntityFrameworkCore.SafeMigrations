@@ -810,7 +810,8 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
 
                     continue;
                 case RenameColumnIntent rename
-                    when priorColumns.TryGetValue(LiveColumnKey(rename.Table, rename.Schema, rename.Name),
+                    when priorColumns.TryGetValue(
+                        LiveColumnKey(rename.Table, rename.Schema, rename.Name),
                         out var renamed):
                     var renamedKey = LiveColumnKey(rename.Table, rename.Schema, rename.NewName);
                     RecordColumn(renamedKey, renamed);
@@ -1187,8 +1188,8 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
         """;
 
     /// <summary>Reports malformed metadata without emitting user identifiers or native SQL.</summary>
-    private static InvalidOperationException InvalidLivePrerequisiteEvidence()
-        => new("The PostgreSQL live prerequisite query returned malformed or incomplete evidence.");
+    private static InvalidOperationException InvalidLivePrerequisiteEvidence() => new(
+        "The PostgreSQL live prerequisite query returned malformed or incomplete evidence.");
 
     /// <summary>An exact provider-normalized requested physical member, not a model declaration.</summary>
     private readonly record struct LiveColumnIdentity(

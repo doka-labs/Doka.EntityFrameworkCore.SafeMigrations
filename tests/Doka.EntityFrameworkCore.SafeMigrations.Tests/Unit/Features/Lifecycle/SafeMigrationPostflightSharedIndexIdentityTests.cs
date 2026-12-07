@@ -191,7 +191,6 @@ public sealed class SafeMigrationPostflightSharedIndexIdentityTests
         ISafeMigrationProjectedKeyAnalyzer
     {
         private readonly bool _insensitive;
-        private readonly bool _shared;
 
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="shared">The supplied shared for this fixture.</param>
@@ -201,12 +200,12 @@ public sealed class SafeMigrationPostflightSharedIndexIdentityTests
             bool insensitive
         )
         {
-            _shared = shared;
+            SharesUniqueConstraintAndIndexIdentity = shared;
             _insensitive = insensitive;
         }
 
         /// <inheritdoc />
-        public bool SharesUniqueConstraintAndIndexIdentity => _shared;
+        public bool SharesUniqueConstraintAndIndexIdentity { get; }
 
         /// <inheritdoc />
         public SafeMigrationProviderAnalysis ValidateProjectedIndex(

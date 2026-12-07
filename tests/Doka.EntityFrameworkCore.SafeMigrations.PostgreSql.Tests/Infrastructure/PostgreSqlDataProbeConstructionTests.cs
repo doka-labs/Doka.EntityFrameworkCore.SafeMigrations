@@ -141,7 +141,8 @@ public sealed class PostgreSqlDataProbeConstructionTests
     }
 
     /// <summary>Constructs only provider services, never a server connection.</summary>
-    private static SafeMigrationDbContext OfflineContext() => new("Host=127.0.0.1;Database=unused;Username=unused",
+    private static SafeMigrationDbContext OfflineContext() => new(
+        "Host=127.0.0.1;Database=unused;Username=unused",
         registerSafeMigrations: false);
 
     /// <summary>Optionally observes existing literal calls without replacing native mapping semantics.</summary>

@@ -25,31 +25,37 @@ public sealed class MaintenanceAttributionEvidenceTests
         // Assert
         using var document = JsonDocument.Parse(await File.ReadAllTextAsync(path, CancellationToken.None));
         var root = document.RootElement;
-        var result = Assert.Single(root
-            .GetProperty("Results")
-            .EnumerateArray());
+        var result = Assert.Single(
+            root
+                .GetProperty("Results")
+                .EnumerateArray());
 
-        Assert.Equal("independent-functional-marker",
+        Assert.Equal(
+            "independent-functional-marker",
             result
                 .GetProperty("Marker")
                 .GetString());
 
-        Assert.Equal(3,
+        Assert.Equal(
+            3,
             result
                 .GetProperty("Count")
                 .GetInt32());
 
-        Assert.Equal("synthetic client control",
+        Assert.Equal(
+            "synthetic client control",
             root
                 .GetProperty("Provider")
                 .GetString());
 
-        Assert.Equal(Environment.Version.ToString(),
+        Assert.Equal(
+            Environment.Version.ToString(),
             root
                 .GetProperty("Runtime")
                 .GetString());
 
-        Assert.Contains("Functional controls only",
+        Assert.Contains(
+            "Functional controls only",
             root
                 .GetProperty("Evidence")
                 .GetString(),

@@ -72,6 +72,8 @@ public partial class PostgreSqlLiveColumnAttributionBenchmarks
         {
             try
             {
+                // WHY: Each call is awaited before the enclosing method touches this shared cleanup state again.
+                // ReSharper disable once AccessToModifiedClosure
                 cleanupCompleted &= await SafeMigrationAnalysisCleanup.DisposeAsync(resource, failure, evidenceKey);
             }
             catch (Exception exception)
@@ -79,12 +81,16 @@ public partial class PostgreSqlLiveColumnAttributionBenchmarks
                 cleanupCompleted = false;
 
                 // WHY: Continue to the next actual owner even when cleanup itself is the first failure.
+                // WHY: Each call is awaited before the enclosing method touches this shared cleanup state again.
+                // ReSharper disable once AccessToModifiedClosure
                 if (failure is null)
                 {
                     failure = exception;
                 }
                 else
                 {
+                    // WHY: Each call is awaited before the enclosing method touches this shared cleanup state again.
+                    // ReSharper disable once AccessToModifiedClosure
                     SafeMigrationAnalysisCleanup.RetainFailure(failure, exception, evidenceKey);
                 }
             }

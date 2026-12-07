@@ -1,27 +1,36 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests;
 
 /// <summary>Owns one assembly-wide PostgreSQL container and the isolated databases requested by its tests.</summary>
-public sealed class PostgreSqlContainerFixture : IAsyncLifetime, IDisposable
+public sealed class PostgreSqlContainerFixture : IAsyncDisposable, IDisposable
 {
     private const string BootstrapDatabase = "bootstrap";
     private const string Password = "postgrespw";
     private const string Username = "postgres";
 
     private static readonly TimeSpan s_startupTimeout = TimeSpan.FromMinutes(3);
-    private readonly PostgreSqlContainer? _container;
+    private readonly Func<PostgreSqlContainer>? _createContainer;
     private readonly Func<string, CancellationToken, Task> _createDatabase;
 
     private readonly Dictionary<string, string> _createdDatabases = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _databaseLifecycleLock = new(1, 1);
     private readonly Func<Task> _disposeContainer;
     private readonly Func<string, CancellationToken, Task> _dropDatabase;
+    private readonly SharedContainerStartup _startup;
     private readonly Func<string, string> _testConnectionString;
     private readonly string _version;
+    private PostgreSqlContainer? _container;
     private bool _disposed;
 
     /// <summary>Configures the native container from the existing PostgreSQL image and version inputs.</summary>
-    public PostgreSqlContainerFixture()
+    public PostgreSqlContainerFixture() : this(createContainer: null) { }
+
+    /// <summary>Builds the container with a supplied factory, so a test can observe whether one is ever built.</summary>
+    /// <param name="createContainer">The container factory, or the configured PostgreSQL image when omitted.</param>
+    internal PostgreSqlContainerFixture(
+        Func<PostgreSqlContainer>? createContainer
+    )
     {
+        _startup = new SharedContainerStartup(StartContainerAsync);
         _version = Environment
             .GetEnvironmentVariable("SAFE_MIGRATIONS_POSTGRES_VERSION")
             ?.Trim() is { Length: > 0 } value
@@ -34,11 +43,14 @@ public sealed class PostgreSqlContainerFixture : IAsyncLifetime, IDisposable
 
         var image = DatabaseImageCatalog.Resolve("postgres", _version, configuredImage);
 
-        _container = new PostgreSqlBuilder(image)
-            .WithDatabase(BootstrapDatabase)
-            .WithUsername(Username)
-            .WithPassword(Password)
-            .Build();
+        // WHY: Building a container needs a reachable Docker endpoint. xUnit constructs this assembly fixture
+        // for every run, so the container is built at the start a test requests, not here.
+        _createContainer = createContainer
+            ?? (() => new PostgreSqlBuilder(image)
+                .WithDatabase(BootstrapDatabase)
+                .WithUsername(Username)
+                .WithPassword(Password)
+                .Build());
 
         _createDatabase = CreateNativeDatabaseAsync;
         _dropDatabase = DropNativeDatabaseAsync;
@@ -58,6 +70,7 @@ public sealed class PostgreSqlContainerFixture : IAsyncLifetime, IDisposable
         Func<Task>? disposeContainer = null
     )
     {
+        _startup = new SharedContainerStartup(StartContainerAsync);
         _version = DatabaseImageCatalog.DefaultPostgreSqlVersion;
         _createDatabase = createDatabase;
         _dropDatabase = dropDatabase;
@@ -83,27 +96,20 @@ public sealed class PostgreSqlContainerFixture : IAsyncLifetime, IDisposable
         }
     }
 
-    /// <summary>Starts the native container when the assembly runner selects live fixture consumers.</summary>
-    /// <returns>A task completing at native readiness, or immediately for callback-only fixtures.</returns>
-    public async Task InitializeAsync()
-    {
-        using var startupCancellation = new CancellationTokenSource(s_startupTimeout);
-
-        if (_container is not null)
-        {
-            await _container.StartAsync(startupCancellation.Token);
-        }
-    }
+    /// <summary>Gets the server version the fixture was configured with.</summary>
+    internal string EngineVersion => _version;
 
     /// <summary>Attempts remaining database and container cleanup while retaining every failure.</summary>
     /// <returns>A task completing after assembly-owned resources have been released.</returns>
     /// <exception cref="InvalidOperationException">Database or container cleanup failed.</exception>
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         if (_disposed)
         {
             return;
         }
+
+        await _startup.SettleAsync(CancellationToken.None);
 
         var cleanupFailures = new List<Exception>();
 
@@ -155,7 +161,32 @@ public sealed class PostgreSqlContainerFixture : IAsyncLifetime, IDisposable
         }
 
         _databaseLifecycleLock.Dispose();
+        _startup.Dispose();
         _disposed = true;
+    }
+
+    /// <summary>Starts the native container on the first call; every later call returns the same startup.</summary>
+    /// <param name="cancellationToken">Cancels the wait of this caller; the shared startup keeps running.</param>
+    /// <returns>A task completing at native readiness, or immediately for callback-only fixtures.</returns>
+    public Task StartAsync(
+        CancellationToken cancellationToken
+    ) => _startup.EnsureStartedAsync(cancellationToken);
+
+    private async Task StartContainerAsync(
+        CancellationToken cancellationToken
+    )
+    {
+        using var startupCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        startupCancellation.CancelAfter(s_startupTimeout);
+
+        if (_createContainer is null)
+        {
+            return;
+        }
+
+        // WHY: Recording the container before its start lets the final cleanup release a partial startup.
+        _container = _createContainer();
+        await _container.StartAsync(startupCancellation.Token);
     }
 
     /// <summary>
@@ -228,18 +259,11 @@ public sealed class PostgreSqlContainerFixture : IAsyncLifetime, IDisposable
         CancellationToken cancellationToken
     )
     {
-        var database = new NpgsqlConnectionStringBuilder(connectionString).Database;
         await _databaseLifecycleLock.WaitAsync(cancellationToken);
 
         try
         {
-            if (database is null
-                || !_createdDatabases.TryGetValue(database, out var ownedConnectionString)
-                || !string.Equals(connectionString, ownedConnectionString, StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException("The database is not owned by this PostgreSQL fixture.");
-            }
-
+            var database = RequireOwnedDatabase(connectionString);
             await _dropDatabase(database, cancellationToken);
             _createdDatabases.Remove(database);
         }
@@ -247,6 +271,102 @@ public sealed class PostgreSqlContainerFixture : IAsyncLifetime, IDisposable
         {
             _databaseLifecycleLock.Release();
         }
+    }
+
+    /// <summary>Drops and creates a database of a lease this fixture issued; the lease stays valid.</summary>
+    /// <param name="connectionString">The original connection string returned during database creation.</param>
+    /// <param name="cancellationToken">Cancels lifecycle admission or the native statements.</param>
+    /// <returns>A task that completes when the database exists again and is empty.</returns>
+    /// <exception cref="InvalidOperationException">The lease was not issued by this fixture.</exception>
+    public async Task RecreateDatabaseAsync(
+        string connectionString,
+        CancellationToken cancellationToken
+    )
+    {
+        await _databaseLifecycleLock.WaitAsync(cancellationToken);
+
+        try
+        {
+            var database = RequireOwnedDatabase(connectionString);
+            await _dropDatabase(database, cancellationToken);
+            await _createDatabase(database, cancellationToken);
+        }
+        finally
+        {
+            _databaseLifecycleLock.Release();
+        }
+    }
+
+    /// <summary>Runs a script through <c>psql</c> inside the container.</summary>
+    /// <remarks>
+    /// WHY: How the client splits statements and stops at an error is part of what a generated migration script
+    /// must work with; a driver would not show it. <c>ON_ERROR_STOP</c> makes the client end at the first failed
+    /// statement, and <c>-X</c> keeps a startup file of the image out of the run.
+    /// </remarks>
+    /// <param name="connectionString">The original connection string returned during database creation.</param>
+    /// <param name="script">The SQL script.</param>
+    /// <param name="cancellationToken">Cancels the transfer of the script or the client run.</param>
+    /// <returns>The exit code and the output of the client.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// The lease was not issued by this fixture, or the fixture has no native container.
+    /// </exception>
+    internal async Task<TestProcessResult> RunClientScriptAsync(
+        string connectionString,
+        string script,
+        CancellationToken cancellationToken
+    )
+    {
+        string database;
+        await _databaseLifecycleLock.WaitAsync(cancellationToken);
+
+        try
+        {
+            database = RequireOwnedDatabase(connectionString);
+        }
+        finally
+        {
+            _databaseLifecycleLock.Release();
+        }
+
+        var container = _container ?? throw new InvalidOperationException("This fixture has no native container.");
+        var file = $"/tmp/safemigrations-{Guid.NewGuid():N}.sql";
+        await container.CopyAsync(
+            Encoding.UTF8.GetBytes(script),
+            file,
+            0,
+            0,
+            UnixFileModes.UserRead | UnixFileModes.GroupRead | UnixFileModes.OtherRead,
+            cancellationToken);
+
+        // WHY: The container API passes no standard input, so the shell redirects the copied file into the client
+        // and removes it whatever the client returned.
+        var result = await container.ExecAsync(
+            [
+                "sh",
+                "-c",
+                $"PGPASSWORD={Password} psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 5432 -U {Username} "
+                + $"-d {database} < {file}; status=$?; rm -f {file}; exit $status",
+            ],
+            cancellationToken);
+
+        // WHY: A client whose exit code the container runtime could not report did not provably succeed.
+        var exitCode = result.ExitCode
+            ?? throw new InvalidOperationException("The container runtime reported no exit code for the client.");
+
+        return new TestProcessResult(checked((int)exitCode), result.Stdout + result.Stderr);
+    }
+
+    private string RequireOwnedDatabase(
+        string connectionString
+    )
+    {
+        var database = new NpgsqlConnectionStringBuilder(connectionString).Database;
+
+        return database is not null
+            && _createdDatabases.TryGetValue(database, out var ownedConnectionString)
+            && string.Equals(connectionString, ownedConnectionString, StringComparison.Ordinal)
+                ? database
+                : throw new InvalidOperationException("The database is not owned by this PostgreSQL fixture.");
     }
 
     private async Task CreateNativeDatabaseAsync(

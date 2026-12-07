@@ -42,7 +42,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
     {
         // Arrange
         var projection = ProjectionWithNewRoleTable();
-        var unrelated = new ExpectedTableDefinition("unrelated",
+        var unrelated = new ExpectedTableDefinition(
+            "unrelated",
             RoleTable()
                 .Columns);
 
@@ -523,7 +524,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
     {
         // Arrange
         var projection = MutationIsolationProjection();
-        var definition = new ExpectedTableDefinition("roles",
+        var definition = new ExpectedTableDefinition(
+            "roles",
             RoleTable()
                 .Columns,
             schema: "new_schema");
@@ -595,7 +597,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
     {
         // Arrange
         var projection = ProjectionWithNewRoleTable();
-        var otherTable = new ExpectedTableDefinition("other_roles",
+        var otherTable = new ExpectedTableDefinition(
+            "other_roles",
             RoleTable()
                 .Columns);
 

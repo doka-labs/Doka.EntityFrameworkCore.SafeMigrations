@@ -339,7 +339,8 @@ Hosted qualification:
   cross-database incoming-FK completeness, narrow live fallback, unique owned
   temporary tables and failure-safe cleanup. Parity tests must prove activation;
   suite evidence distinguishes changed test counts, skips and historical timing.
-- 2026-10-06: Status changed from accepted to implemented. Reconciled the
+- 2026-10-06: Status changed from accepted to implemented.
+- 2026-10-06: Reconciled the
   snapshot binding, lifecycle, fallback and parity contracts against the
   `v10.4.7` source at `986b628aefff` and the existing local MariaDB 11.8.8 and
   MySQL 8.4.11 qualification results. Both full provider suites report 1,050

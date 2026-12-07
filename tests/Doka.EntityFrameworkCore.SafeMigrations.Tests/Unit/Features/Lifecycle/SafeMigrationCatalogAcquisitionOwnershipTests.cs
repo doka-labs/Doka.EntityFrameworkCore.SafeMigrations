@@ -28,13 +28,23 @@ public sealed class SafeMigrationCatalogAcquisitionOwnershipTests
         using var transaction = connection.BeginTransaction();
 
         // Act
-        var failure = Record.Exception(() => new SafeMigrationCatalogBatch(connection, 17, transaction));
+        var failure = Record.Exception(() => new SafeMigrationCatalogBatch(
+
+            // WHY: Record.Exception completes this callback before the using scope of connection ends.
+            // ReSharper disable once AccessToDisposedClosure
+            connection,
+            17,
+
+            // WHY: Record.Exception completes this callback before the using scope of transaction ends.
+            // ReSharper disable once AccessToDisposedClosure
+            transaction));
 
         // Assert
         var configurationFailure = Assert.IsType<InvalidOperationException>(failure);
         Assert.Same(connection.ConfigurationFailure, configurationFailure);
         Assert.Equal(1, connection.HandleDisposals);
-        Assert.Same(failDisposal
+        Assert.Same(
+            failDisposal
                 ? connection.DisposalFailure
                 : null,
             configurationFailure.Data["SafeMigrations.CatalogBatchDisposeException"]);
@@ -66,7 +76,7 @@ public sealed class SafeMigrationCatalogAcquisitionOwnershipTests
         var batch = new SafeMigrationCatalogBatch(connection, 17, transaction);
 
         // Act
-        var failure = Record.Exception(() => batch.CreateCommand());
+        var failure = Record.Exception(batch.CreateCommand);
         await batch.DisposeAsync();
 
         // Assert
@@ -74,7 +84,8 @@ public sealed class SafeMigrationCatalogAcquisitionOwnershipTests
         Assert.Same(connection.ConfigurationFailure, configurationFailure);
         Assert.Equal(0, batch.Count);
         Assert.Equal(1, connection.HandleDisposals);
-        Assert.Same(failDisposal
+        Assert.Same(
+            failDisposal
                 ? connection.DisposalFailure
                 : null,
             configurationFailure.Data["SafeMigrations.CatalogCommandDisposeException"]);
@@ -117,7 +128,8 @@ public sealed class SafeMigrationCatalogAcquisitionOwnershipTests
         // Assert
         Assert.Equal(0, disposalsBeforeCleanup);
         Assert.Equal(1, connection.HandleDisposals);
-        Assert.Same(failDisposal
+        Assert.Same(
+            failDisposal
                 ? connection.DisposalFailure
                 : null,
             failure);

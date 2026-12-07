@@ -17,11 +17,13 @@ public sealed class SqliteToolingDatabaseVerifierTests : SqliteIntegrationTestBa
 
         // Act
         ToolingDatabaseVerifier.Verify(connection, InitialMigrationId, TransitionMigrationId);
-        var generatedRows = await ScalarIntAsync(connection,
+        var generatedRows = await ScalarIntAsync(
+            connection,
             "SELECT COUNT(*) FROM scaffolding_generated_nodes;",
             CancellationToken.None);
 
-        var existingRows = await ScalarIntAsync(connection,
+        var existingRows = await ScalarIntAsync(
+            connection,
             "SELECT COUNT(*) FROM tooling_entities;",
             CancellationToken.None);
 
@@ -49,6 +51,7 @@ public sealed class SqliteToolingDatabaseVerifierTests : SqliteIntegrationTestBa
 
         // Act
         var exception = Record.Exception(() => ToolingDatabaseVerifier.Verify(
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             connection,
@@ -87,6 +90,7 @@ public sealed class SqliteToolingDatabaseVerifierTests : SqliteIntegrationTestBa
 
         // Act
         var exception = Record.Exception(() => ToolingDatabaseVerifier.Verify(
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             connection,
@@ -118,6 +122,7 @@ public sealed class SqliteToolingDatabaseVerifierTests : SqliteIntegrationTestBa
 
         // Act
         var exception = Record.Exception(() => ToolingDatabaseVerifier.Verify(
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             connection,
@@ -151,6 +156,7 @@ public sealed class SqliteToolingDatabaseVerifierTests : SqliteIntegrationTestBa
 
         // Act
         var exception = Record.Exception(() => ToolingDatabaseVerifier.Verify(
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             connection,
@@ -185,6 +191,7 @@ public sealed class SqliteToolingDatabaseVerifierTests : SqliteIntegrationTestBa
 
         // Act
         var exception = Record.Exception(() => ToolingDatabaseVerifier.Verify(
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             connection,
@@ -209,6 +216,7 @@ public sealed class SqliteToolingDatabaseVerifierTests : SqliteIntegrationTestBa
 
         // Act
         var exception = Record.Exception(() => ToolingDatabaseVerifier.Verify(
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             connection,
@@ -242,6 +250,7 @@ public sealed class SqliteToolingDatabaseVerifierTests : SqliteIntegrationTestBa
 
         // Act
         var exception = Record.Exception(() => ToolingDatabaseVerifier.Verify(
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             connection,
@@ -266,13 +275,15 @@ public sealed class SqliteToolingDatabaseVerifierTests : SqliteIntegrationTestBa
 
         // Act
         var exception = Record.Exception(() => ToolingDatabaseVerifier.Verify(
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             connection,
             InitialMigrationId,
             TransitionMigrationId));
 
-        var generatedRows = await ScalarIntAsync(connection,
+        var generatedRows = await ScalarIntAsync(
+            connection,
             "SELECT COUNT(*) FROM scaffolding_generated_nodes;",
             CancellationToken.None);
 
@@ -307,13 +318,15 @@ public sealed class SqliteToolingDatabaseVerifierTests : SqliteIntegrationTestBa
 
         // Act
         var exception = Record.Exception(() => ToolingDatabaseVerifier.Verify(
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             connection,
             InitialMigrationId,
             TransitionMigrationId));
 
-        var generatedRows = await ScalarIntAsync(connection,
+        var generatedRows = await ScalarIntAsync(
+            connection,
             "SELECT COUNT(*) FROM scaffolding_generated_nodes;",
             CancellationToken.None);
 
@@ -347,6 +360,7 @@ public sealed class SqliteToolingDatabaseVerifierTests : SqliteIntegrationTestBa
 
         // Act
         var exception = Record.Exception(() => ToolingDatabaseVerifier.Verify(
+
             // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
             // ReSharper disable once AccessToDisposedClosure
             connection,

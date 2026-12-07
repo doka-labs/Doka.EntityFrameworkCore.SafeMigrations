@@ -82,11 +82,13 @@ public sealed partial class SafeMigrationScaffoldingTests
         var operation = Assert.IsType<SafeMigrationOperation>(Assert.Single(builder.Operations));
         var intent = Assert.IsType<AlterColumnIntent>(operation.Intent);
 
-        Assert.Equal("target",
+        Assert.Equal(
+            "target",
             Assert.Single(intent.Definition.ProviderAnnotations)
                 .Value);
 
-        Assert.Equal("old",
+        Assert.Equal(
+            "old",
             Assert.Single(intent.OldDefinition!.ProviderAnnotations)
                 .Value);
 

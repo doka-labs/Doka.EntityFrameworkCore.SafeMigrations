@@ -208,7 +208,8 @@ public sealed partial class MySqlProofMarkerRenderingTests
     )
     {
         // Arrange
-        const string expression = BinaryMarker + " AND "
+        const string expression = BinaryMarker
+            + " AND "
             + MySqlSafeMigrationRuntimePlan.RequiredColumnAddStatusPlaceholder;
 
         var plan = CreatePlan(expression, "TRUE");
@@ -476,6 +477,9 @@ public sealed partial class MySqlProofMarkerRenderingTests
             typeof(byte[]),
             false,
             "varbinary(8)",
+
+            // WHY: These bytes are a binary default payload, not text; a UTF-8 literal would misstate the fixture.
+            // ReSharper disable once UseUtf8StringLiteral
             defaultValue: SafeMigrationDefaultValue.Literal(new byte[] { 0, 10 }));
 
         var required = new ExpectedColumnDefinition("payload", typeof(byte[]), false, "varbinary(8)");

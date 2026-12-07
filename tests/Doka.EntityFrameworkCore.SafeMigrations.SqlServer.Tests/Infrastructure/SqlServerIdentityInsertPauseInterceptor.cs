@@ -184,11 +184,13 @@ internal sealed class SqlServerIdentityInsertPauseInterceptor
 
                     if (inner.Contains("IDENTITY_INSERT", StringComparison.OrdinalIgnoreCase))
                     {
-                        scopes.Add(new PauseScope(inner,
-                            index,
-                            execution.TokenStart,
-                            execution.Position - execution.TokenStart,
-                            false));
+                        scopes.Add(
+                            new PauseScope(
+                                inner,
+                                index,
+                                execution.TokenStart,
+                                execution.Position - execution.TokenStart,
+                                false));
                     }
 
                     reader = execution;

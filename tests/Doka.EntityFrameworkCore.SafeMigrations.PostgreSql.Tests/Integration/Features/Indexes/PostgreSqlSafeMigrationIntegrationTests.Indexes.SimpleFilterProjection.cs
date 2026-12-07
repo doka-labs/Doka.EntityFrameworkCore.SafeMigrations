@@ -29,8 +29,9 @@ public sealed class PostgreSqlIndexesSimpleFilterProjectionIntegrationTests : Po
             SafeMigrationTableMode.StrictDefinition,
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        builder.Operations.Add(SimpleFilterBuilder(context, filter)
-            .Operations[0]);
+        builder.Operations.Add(
+            SimpleFilterBuilder(context, filter)
+                .Operations[0]);
 
         // Act
         var report = await context
@@ -81,8 +82,9 @@ public sealed class PostgreSqlIndexesSimpleFilterProjectionIntegrationTests : Po
                 schema: "hierarchy");
         }
 
-        builder.Operations.Add(SimpleFilterBuilder(context, filter)
-            .Operations[0]);
+        builder.Operations.Add(
+            SimpleFilterBuilder(context, filter)
+                .Operations[0]);
 
         // Act
         var report = await context
@@ -127,8 +129,9 @@ public sealed class PostgreSqlIndexesSimpleFilterProjectionIntegrationTests : Po
             mode,
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        builder.Operations.Add(SimpleFilterBuilder(context, filter)
-            .Operations[0]);
+        builder.Operations.Add(
+            SimpleFilterBuilder(context, filter)
+                .Operations[0]);
 
         // Act
         var report = await context
@@ -175,8 +178,9 @@ public sealed class PostgreSqlIndexesSimpleFilterProjectionIntegrationTests : Po
             SafeMigrationPolicy.ThrowIfDifferent,
             schema: "hierarchy");
 
-        builder.Operations.Add(SimpleFilterBuilder(context, filter)
-            .Operations[0]);
+        builder.Operations.Add(
+            SimpleFilterBuilder(context, filter)
+                .Operations[0]);
 
         // Act
         var report = await context
@@ -208,8 +212,9 @@ public sealed class PostgreSqlIndexesSimpleFilterProjectionIntegrationTests : Po
             SafeMigrationTableMode.StrictDefinition,
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        builder.Operations.Add(SimpleFilterBuilder(context, "parent IS NULL OR true")
-            .Operations[0]);
+        builder.Operations.Add(
+            SimpleFilterBuilder(context, "parent IS NULL OR true")
+                .Operations[0]);
 
         // Act
         var report = await context

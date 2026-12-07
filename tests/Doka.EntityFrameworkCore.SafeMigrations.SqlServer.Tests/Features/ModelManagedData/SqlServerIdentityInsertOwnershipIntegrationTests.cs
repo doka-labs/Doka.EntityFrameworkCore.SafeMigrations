@@ -63,8 +63,14 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
 
         var ownershipReleased = await ReadMarkerIsNullAsync(session, cancellationToken: CancellationToken.None);
         var quarantine = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([], context.Model));
 
         if (withoutAlterPermission)
@@ -83,14 +89,16 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(51001,
+        Assert.Equal(
+            51001,
             Assert.IsType<SqlException>(rejected)
                 .Number);
 
         Assert.Null(inheritedInsert);
         Assert.True(ownershipReleased);
         Assert.Null(quarantine);
-        Assert.Equal(8107,
+        Assert.Equal(
+            8107,
             Assert.IsType<SqlException>(otherOn)
                 .Number);
 
@@ -133,8 +141,14 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
 
         var ownershipReleased = await ReadMarkerIsNullAsync(session, cancellationToken: CancellationToken.None);
         var quarantine = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([], context.Model));
 
         await RunSessionSqlAsync(
@@ -229,8 +243,14 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
 
         var markerReleased = await ReadMarkerIsNullAsync(session, cancellationToken: CancellationToken.None);
         var quarantine = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([], context.Model));
 
         await RunSessionSqlAsync(
@@ -239,7 +259,8 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(8107,
+        Assert.Equal(
+            8107,
             Assert.IsType<SqlException>(rejected)
                 .Number);
 
@@ -290,8 +311,14 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
         observation.CommandText = $"SELECT SESSION_CONTEXT(N'{SqlServerSafeMigrationIdentityInsertScope.ContextKey}');";
         var marker = await observation.ExecuteScalarAsync();
         var quarantine = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([], context.Model));
 
         await RunSessionSqlAsync(
@@ -300,7 +327,8 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(51007,
+        Assert.Equal(
+            51007,
             Assert.IsType<SqlException>(rejected)
                 .Number);
 
@@ -421,7 +449,8 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
         }
         else
         {
-            Assert.Equal(51007,
+            Assert.Equal(
+                51007,
                 Assert.IsType<SqlException>(execution)
                     .Number);
         }
@@ -509,8 +538,14 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
 
         var attention = observation.ExecutionFailure;
         var quarantine = Record.Exception(() =>
+
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([], context.Model));
 
         await using var newLease = new SqlConnection(connectionString);
@@ -540,10 +575,11 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
     /// </summary>
     private static DbContext CreateRetainedContext(
         SqlConnection session
-    ) => new(new DbContextOptionsBuilder()
-        .UseSqlServer(session)
-        .UseSqlServerSafeMigrations()
-        .Options);
+    ) => new(
+        new DbContextOptionsBuilder()
+            .UseSqlServer(session)
+            .UseSqlServerSafeMigrations()
+            .Options);
 
     /// <summary>Generates the actual managed seed wrapper, not the raw SQL-only execution path.</summary>
     private static SqlServerSafeMigrationIdentityInsertCommand CreateSeedCommand(

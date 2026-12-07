@@ -267,11 +267,13 @@ public sealed class SafeMigrationSqlExpressionStackTests
             SafeMigrationSql.Current(SafeMigrationSqlCurrentValue.Timestamp, 6),
             SafeMigrationSql.ProviderFragment("provider", "CURRENT_USER"),
             new SafeMigrationSqlOpaqueExpression("value + 1", followsIdentifierRename: true),
-            SafeMigrationSql.Case([
+            SafeMigrationSql.Case(
+            [
                 new SafeMigrationSqlCaseWhenClause(one, SafeMigrationSql.Literal(null)),
                 new SafeMigrationSqlCaseWhenClause(identifier, one),
             ]),
-            SafeMigrationSql.Case([new SafeMigrationSqlCaseWhenClause(one, one)],
+            SafeMigrationSql.Case(
+                [new SafeMigrationSqlCaseWhenClause(one, one)],
                 SafeMigrationSql.Literal("fallback")));
     }
 

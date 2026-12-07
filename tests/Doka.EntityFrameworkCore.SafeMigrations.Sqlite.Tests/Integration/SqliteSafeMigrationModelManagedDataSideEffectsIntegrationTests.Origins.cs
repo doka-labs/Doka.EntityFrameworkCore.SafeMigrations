@@ -260,7 +260,8 @@ public sealed partial class SqliteSafeMigrationModelManagedDataSideEffectsIntegr
         var origin = preflight.Assessments[parentOrdinal].DeferredOrigin;
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.TransitionReady,
+        Assert.Equal(
+            SafeMigrationObservedState.TransitionReady,
             Assert.Single(initial.Assessments)
                 .ObservedState);
 
@@ -271,7 +272,8 @@ public sealed partial class SqliteSafeMigrationModelManagedDataSideEffectsIntegr
         Assert.Equal("projected_model_managed_data_state_unknown", preflight.Assessments[parentOrdinal].AnalysisCode);
         Assert.NotNull(origin);
         Assert.Equal(2, origin.OperationOrdinal);
-        Assert.Equal(SafeMigrationObservedState.DataBlocked,
+        Assert.Equal(
+            SafeMigrationObservedState.DataBlocked,
             Assert.Single(actual.Assessments)
                 .ObservedState);
 

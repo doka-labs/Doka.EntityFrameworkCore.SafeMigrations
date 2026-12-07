@@ -1,75 +1,36 @@
 #!/usr/bin/env bash
-
+# Purpose: check, before the release candidate starts, that the checked-out
+# release line can release VERSION. Every check prints one OK or FAIL line;
+# nothing is written. Needs git, gh (signed in) and python3.
+#
+# Usage: eng/pre-tag-check.sh VERSION    for example eng/pre-tag-check.sh 1.0.0-rc.1
 set -euo pipefail
 
-if (($# != 0)); then
-    echo "Usage: $0" >&2
-    exit 2
+version="${1:?usage: eng/pre-tag-check.sh VERSION}"
+root="$(git rev-parse --show-toplevel)"
+workflow="${root}/.github/workflows/release-candidate.yml"
+
+# WHY: The checks come from doka-labs/workflows at the commit this line's
+# release workflow pins, so a maintenance line checks with its own version and
+# no workflows checkout is needed. All calls of one line pin the same commit.
+pins="$(grep -oE 'doka-labs/workflows/[^@ ]+@[0-9a-f]{40}' "${workflow}" | sed 's/.*@//' | sort -u)"
+if [[ "$(printf '%s\n' "${pins}" | grep -c .)" -ne 1 ]]; then
+  echo "${workflow} must pin exactly one doka-labs/workflows commit; found: ${pins:-none}" >&2
+  exit 1
 fi
 
-repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
-cd "$repo_root"
+tools="$(mktemp -d)"
+trap 'rm -rf "${tools}"' EXIT
 
-echo "Checking pre-tag readiness..."
-
-current_branch="$(git branch --show-current)"
-# WHY: A read-only readiness check must not create bytecode before checking cleanliness.
-if [[ -z "$current_branch" ]] || ! python3 -B -m eng.release.lines inspect \
-    --source-ref "refs/heads/$current_branch" --purpose qualification >/dev/null; then
-    branch_display="${current_branch:-detached HEAD}"
-    echo "  [FAIL] Branch: expected an eligible exact release line, found $branch_display." >&2
-    exit 1
-fi
-echo "  [PASS] Branch: $current_branch"
-
-# Porcelain output is stable for scripts and omits optional branch headers.
-if [[ -n "$(git status --porcelain --untracked-files=all)" ]]; then
-    echo "  [FAIL] Working tree: tracked, staged, or untracked changes exist." >&2
-    exit 1
-fi
-echo "  [PASS] Working tree: clean"
-
-if ! git fetch --quiet origin "$current_branch" --tags; then
-    echo "  [FAIL] Remote state: could not fetch origin/$current_branch and tags." >&2
-    exit 1
+# WHY: git checks every fetched object against its hash, so the checkout is
+# exactly the pinned commit.
+git -C "${tools}" init -q
+git -C "${tools}" fetch -q --depth 1 https://github.com/doka-labs/workflows.git "${pins}"
+git -C "${tools}" -c advice.detachedHead=false checkout -q FETCH_HEAD
+if [[ "$(git -C "${tools}" rev-parse HEAD)" != "${pins}" ]]; then
+  echo "The fetched workflows commit is not ${pins}." >&2
+  exit 1
 fi
 
-release_commit="$(git rev-parse HEAD)"
-origin_commit="$(git rev-parse "origin/$current_branch")"
-if [[ "$release_commit" != "$origin_commit" ]]; then
-    echo "  [FAIL] Source commit: HEAD $release_commit does not match origin/$current_branch $origin_commit." >&2
-    exit 1
-fi
-echo "  [PASS] Source commit: $release_commit matches origin/$current_branch"
-
-if git tag --points-at "$release_commit" \
-    | grep -Eq '^v[0-9]+[.][0-9]+[.][0-9]+([-.][0-9A-Za-z.-]+)?$'; then
-    echo "  [FAIL] Release tag: a semantic release tag already points to $release_commit." >&2
-    exit 1
-fi
-echo "  [PASS] Release tag: no semantic release tag exists for this commit"
-
-if [[ "$(git config --get gpg.format || true)" != ssh ]]; then
-    echo "  [FAIL] Tag signing: gpg.format must be ssh." >&2
-    exit 1
-fi
-
-signing_key="$(git config --get user.signingkey || true)"
-if [[ -z "$signing_key" ]]; then
-    echo "  [FAIL] Tag signing: user.signingkey is not configured." >&2
-    exit 1
-fi
-
-case "$signing_key" in
-    key::* | ssh-*) ;;
-    *)
-        expanded_signing_key="${signing_key/#\~/$HOME}"
-        if [[ ! -f "$expanded_signing_key" ]]; then
-            echo "  [FAIL] Tag signing: configured key does not exist: $signing_key" >&2
-            exit 1
-        fi
-        ;;
-esac
-
-echo "  [PASS] Tag signing: SSH configuration is present"
-echo "Ready to start Release candidate for $release_commit."
+cd "${tools}"
+python3 -E -s -m tools.release_publication pre-tag --root "${root}" --version "${version}"

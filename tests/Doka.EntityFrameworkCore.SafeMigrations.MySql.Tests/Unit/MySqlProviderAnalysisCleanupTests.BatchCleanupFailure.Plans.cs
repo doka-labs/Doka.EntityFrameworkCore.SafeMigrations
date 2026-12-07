@@ -66,7 +66,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
     /// <returns>The deterministic native or sequential statement source retained by its owning test.</returns>
     private static CatalogStatementTestConnection CreateBatchCleanupCommands(
         bool native
-    ) => new(native,
+    ) => new(
+        native,
         static (sql, _) =>
         {
             var table = new DataTable { Locale = CultureInfo.InvariantCulture };

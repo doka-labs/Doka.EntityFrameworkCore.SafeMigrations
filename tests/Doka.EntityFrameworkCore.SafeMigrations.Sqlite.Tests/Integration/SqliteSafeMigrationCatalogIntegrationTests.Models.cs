@@ -104,6 +104,7 @@ public abstract partial class SqliteSafeMigrationCatalogIntegrationTests : Sqlit
         }
 
         /// <summary>Represents the fixture principal without generated key values.</summary>
+
         // WHY: EF binds this fixture entity through writable property metadata.
         [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
         private sealed class ConstraintShapeParent
@@ -113,6 +114,7 @@ public abstract partial class SqliteSafeMigrationCatalogIntegrationTests : Sqlit
         }
 
         /// <summary>Represents the stable row copied by each constraint rebuild.</summary>
+
         // WHY: EF binds this fixture entity through writable property metadata.
         [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
         private sealed class ConstraintShapeItem
@@ -274,6 +276,7 @@ public abstract partial class SqliteSafeMigrationCatalogIntegrationTests : Sqlit
         }
 
         /// <summary>Models the untouched native FK principal.</summary>
+
         // WHY: EF binds this fixture entity through writable property metadata.
         [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
         private sealed class NullDefaultParent
@@ -283,6 +286,7 @@ public abstract partial class SqliteSafeMigrationCatalogIntegrationTests : Sqlit
         }
 
         /// <summary>Models the FK dependent after adding the NULL-preserving column.</summary>
+
         // WHY: EF binds this fixture entity through writable property metadata.
         [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
         private sealed class NullDefaultChild
@@ -384,6 +388,7 @@ public abstract partial class SqliteSafeMigrationCatalogIntegrationTests : Sqlit
         }
 
         /// <summary>Models the native composite principal key.</summary>
+
         // WHY: EF binds this fixture entity through writable property metadata.
         [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
         private sealed class CompositeParent
@@ -396,6 +401,7 @@ public abstract partial class SqliteSafeMigrationCatalogIntegrationTests : Sqlit
         }
 
         /// <summary>Models the accepted composite FK endpoints.</summary>
+
         // WHY: EF binds this fixture entity through writable property metadata.
         [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
         private sealed class CompositeChild
@@ -478,6 +484,7 @@ public abstract partial class SqliteSafeMigrationCatalogIntegrationTests : Sqlit
         }
 
         /// <summary>Models the unchanged native principal used by the final rebuild contract.</summary>
+
         // WHY: EF binds this fixture entity through writable property metadata.
         [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
         private sealed class SeparateAddParent
@@ -487,6 +494,7 @@ public abstract partial class SqliteSafeMigrationCatalogIntegrationTests : Sqlit
         }
 
         /// <summary>Models the final child after its separately authored column ADD.</summary>
+
         // WHY: EF binds this fixture entity through writable property metadata.
         [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
         private sealed class SeparateAddChild

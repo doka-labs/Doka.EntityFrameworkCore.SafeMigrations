@@ -187,8 +187,13 @@ public sealed partial class SqlServerModelManagedDataCancellationTests : SqlServ
 
         var quarantineFailure = Record.Exception(() =>
         {
+            // WHY: Record.Exception completes this callback before the using scope of context ends.
+            // ReSharper disable once AccessToDisposedClosure
             context
                 .GetService<IMigrationsSqlGenerator>()
+
+                // WHY: Record.Exception completes this callback before the using scope of context ends.
+                // ReSharper disable once AccessToDisposedClosure
                 .Generate([], context.Model);
         });
 
@@ -233,20 +238,23 @@ public sealed partial class SqlServerModelManagedDataCancellationTests : SqlServ
 
         if (inheritedIdentityInsert)
         {
-            Assert.Equal(8107,
+            Assert.Equal(
+                8107,
                 Assert.IsType<SqlException>(inheritedIdentityFailure)
                     .Number);
         }
 
         if (requiresCallerRecovery)
         {
-            Assert.Equal(8107,
+            Assert.Equal(
+                8107,
                 Assert.IsType<SqlException>(probeFailure)
                     .Number);
         }
         else
         {
-            Assert.Equal(544,
+            Assert.Equal(
+                544,
                 Assert.IsType<SqlException>(explicitIdentityFailure)
                     .Number);
 

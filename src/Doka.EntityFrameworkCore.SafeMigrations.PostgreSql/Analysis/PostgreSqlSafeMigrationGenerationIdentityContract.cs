@@ -183,13 +183,14 @@ internal sealed class PostgreSqlSafeMigrationGenerationIdentityContract
             return;
         }
 
-        var segment = new Segment(pending
-            .Select(static entry => entry.Operation)
+        var segment = new Segment(
+            pending
+                .Select(static entry => entry.Operation)
 
-            // WHY: Keep explicit fluent materialization and its existing
-            // ownership/evaluation boundary instead of an implicit spread.
-            // ReSharper disable once UseCollectionExpression
-            .ToArray());
+                // WHY: Keep explicit fluent materialization and its existing
+                // ownership/evaluation boundary instead of an implicit spread.
+                // ReSharper disable once UseCollectionExpression
+                .ToArray());
 
         // WHY: This pass only reads the stable ordered collection by ordinal.
         // ReSharper disable once ForCanBeConvertedToForeach

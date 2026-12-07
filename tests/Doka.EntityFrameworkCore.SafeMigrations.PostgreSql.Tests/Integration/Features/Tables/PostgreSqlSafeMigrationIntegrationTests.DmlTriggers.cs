@@ -87,7 +87,8 @@ public sealed class PostgreSqlDmlTriggersIntegrationTests : PostgreSqlSafeMigrat
         var origin = Assert.IsType<SafeMigrationDeferredOrigin>(report.Assessments[1].DeferredOrigin);
 
         Assert.Equal(0, origin.OperationOrdinal);
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
 
@@ -155,7 +156,8 @@ public sealed class PostgreSqlDmlTriggersIntegrationTests : PostgreSqlSafeMigrat
         var origin = Assert.IsType<SafeMigrationDeferredOrigin>(report.Assessments[1].DeferredOrigin);
 
         Assert.Equal(0, origin.OperationOrdinal);
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
 
@@ -307,9 +309,10 @@ public sealed class PostgreSqlDmlTriggersIntegrationTests : PostgreSqlSafeMigrat
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        await context.Database.OpenConnectionAsync();
+        await context.Database.OpenConnectionAsync(cancellationToken: TestContext.Current.CancellationToken);
         await context.Database.ExecuteSqlAsync(
-            $"SELECT pg_catalog.set_config('session_replication_role', {replicationRole}, false);");
+            $"SELECT pg_catalog.set_config('session_replication_role', {replicationRole}, false);",
+            cancellationToken: TestContext.Current.CancellationToken);
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         AppendEventTriggerTypedWrite(builder, "INSERT");
@@ -345,7 +348,8 @@ public sealed class PostgreSqlDmlTriggersIntegrationTests : PostgreSqlSafeMigrat
 
         if (fires)
         {
-            Assert.Equal("P1001",
+            Assert.Equal(
+                "P1001",
                 Assert.IsType<PostgresException>(exception)
                     .SqlState);
         }

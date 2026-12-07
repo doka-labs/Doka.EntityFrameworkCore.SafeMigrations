@@ -396,10 +396,11 @@ public sealed class MySqlIndexDropIntegerWideningIntegrationTests : MySqlSafeMig
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, preflight.Status);
-        Assert.True(preflight
-            .Assessments[1]
-            .Action
-            ?.RejectsExecution());
+        Assert.True(
+            preflight
+                .Assessments[1]
+                .Action
+                ?.RejectsExecution());
 
         Assert.Equal(before, after);
     }
@@ -631,10 +632,11 @@ public sealed class MySqlIndexDropIntegerWideningIntegrationTests : MySqlSafeMig
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, preflight.Status);
         Assert.Equal(SafeMigrationAction.Repair, preflight.Assessments[1].Action);
-        Assert.True(preflight
-            .Assessments[2]
-            .Action
-            ?.RejectsExecution());
+        Assert.True(
+            preflight
+                .Assessments[2]
+                .Action
+                ?.RejectsExecution());
 
         Assert.Equal(before, after);
     }
@@ -810,10 +812,11 @@ public sealed class MySqlIndexDropIntegerWideningIntegrationTests : MySqlSafeMig
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-        Assert.True(report
-            .Assessments[0]
-            .Action
-            ?.RejectsExecution());
+        Assert.True(
+            report
+                .Assessments[0]
+                .Action
+                ?.RejectsExecution());
 
         AssertOwnedGuardFailure(failure);
         Assert.Equal(2, rows);

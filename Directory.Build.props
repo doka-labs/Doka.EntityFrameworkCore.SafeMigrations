@@ -1,56 +1,56 @@
 <Project>
+
   <PropertyGroup Label="Target framework and build outputs">
     <TargetFramework>net10.0</TargetFramework>
     <UseArtifactsOutput>true</UseArtifactsOutput>
     <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
     <IncludeProjectNameInArtifactsPaths>true</IncludeProjectNameInArtifactsPaths>
     <UseArtifactsIntermediateOutput>true</UseArtifactsIntermediateOutput>
-    <!-- WHY: Legacy local outputs and BDN-generated child sources must not enter
-         SDK default globs when the repository uses centralized artifact output. -->
+
+    <!-- WHY: With artifacts output, legacy project-local bin/obj folders and BenchmarkDotNet's
+         working-directory artifacts are no longer covered by the default excludes. -->
     <DefaultItemExcludes>$(DefaultItemExcludes);**/bin/**;**/obj/**;**/BenchmarkDotNet.Artifacts/**</DefaultItemExcludes>
   </PropertyGroup>
 
   <PropertyGroup Label="Compiler and analysis">
-    <LangVersion>latestMajor</LangVersion>
-    <ImplicitUsings>disable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
     <AnalysisLevel>latest-Recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
 
+  <PropertyGroup Label="CI and release isolation">
+    <!-- WHY: MSBuild evaluates properties in file order; the locked-mode condition below must already see this
+         value, or GITHUB_ACTIONS alone would not enable locked restores. -->
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
   <PropertyGroup Label="Dependency restore and audit">
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
-    <!-- WHY: Repository execution projects also need reviewed transitive graphs.
-         Shipping projects disable promotion and declare their owning floors. -->
-    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+
+    <!-- WHY: Locally, NuGet updates the locks and the change shows up in the diff. CI enforces them.
+         RID-specific restores need packages that the platform-neutral locks do not record. A package consumer
+         restores the packed packages into its own workspace and has no committed lock to enforce. -->
+    <RestoreLockedMode Condition="'$(ContinuousIntegrationBuild)' == 'true' and '$(RuntimeIdentifier)' == '' and '$(SafeMigrationsPackageConsumerMode)' != 'Package'">true</RestoreLockedMode>
+
     <NuGetAudit>true</NuGetAudit>
     <NuGetAuditMode>all</NuGetAuditMode>
     <NuGetAuditLevel>low</NuGetAuditLevel>
-    <!-- WHY: Local development retains advisory warnings without promoting newly
-         published findings to build errors. CI/release evaluation clears
-         developer exceptions; failed advisory retrieval remains fatal. -->
-    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
-  </PropertyGroup>
 
-  <PropertyGroup Label="CI and release isolation">
-    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
-    <!-- WHY: Evaluate after CI identity. RID restores and isolated package/profile
-         creation have distinct graphs; their callers explicitly lock the second restore. -->
-    <RestoreLockedMode
-      Condition="'$(ContinuousIntegrationBuild)' == 'true'
-                 And '$(RuntimeIdentifier)' == ''
-                 And '$(SafeMigrationsPackageConsumerMode)' != 'Package'">true</RestoreLockedMode>
-    <!-- WHY: Evaluate after the GitHub CI flag so inherited developer exceptions
-         cannot silently weaken workflow or explicit release qualification. -->
-    <WarningsNotAsErrors Condition="'$(ContinuousIntegrationBuild)' == 'true'" />
+    <!-- WHY: Newly published advisories or an unreachable audit source must not fail regular builds
+         without a source change. A dedicated audit run promotes them with -p:DokaAuditPipeline=true. -->
+    <DokaNuGetAuditCodes>NU1900;NU1901;NU1902;NU1903;NU1904;NU1905</DokaNuGetAuditCodes>
+    <WarningsAsErrors Condition="'$(DokaAuditPipeline)' == 'true'">$(WarningsAsErrors);$(DokaNuGetAuditCodes)</WarningsAsErrors>
+    <WarningsNotAsErrors Condition="'$(DokaAuditPipeline)' != 'true'">$(WarningsNotAsErrors);$(DokaNuGetAuditCodes)</WarningsNotAsErrors>
   </PropertyGroup>
 
   <PropertyGroup Label="Project defaults">
+    <!-- WHY: Tests, benchmarks and samples are build-only; src/Directory.Build.props enables packages and XML docs. -->
     <IsPackable>false</IsPackable>
-    <IsTestProject>false</IsTestProject>
-    <!-- WHY: Publishable source projects enable their public XML documentation separately. -->
+
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
   </PropertyGroup>
+
 </Project>

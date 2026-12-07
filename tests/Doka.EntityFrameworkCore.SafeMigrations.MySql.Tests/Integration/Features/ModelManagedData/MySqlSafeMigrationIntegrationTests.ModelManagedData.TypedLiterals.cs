@@ -136,7 +136,8 @@ public sealed class MySqlModelManagedDataTypedLiteralsIntegrationTests : MySqlSa
             Assert.Single(updatePreflight.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(updateReplay.Assessments)
                 .ObservedState);
 
@@ -145,7 +146,8 @@ public sealed class MySqlModelManagedDataTypedLiteralsIntegrationTests : MySqlSa
             Assert.Single(deletePreflight.Assessments)
                 .ObservedState);
 
-        Assert.Equal(SafeMigrationObservedState.Missing,
+        Assert.Equal(
+            SafeMigrationObservedState.Missing,
             Assert.Single(deleteReplay.Assessments)
                 .ObservedState);
 

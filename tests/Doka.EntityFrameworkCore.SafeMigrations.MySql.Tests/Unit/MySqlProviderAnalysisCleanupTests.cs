@@ -129,7 +129,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         var result = await analyzer.AnalyzeAsync(context, operations, CancellationToken.None);
 
         // Assert
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(result)
                 .ObservedState);
 

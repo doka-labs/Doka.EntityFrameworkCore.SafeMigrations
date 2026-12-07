@@ -81,7 +81,8 @@ public sealed class PostgreSqlTriggerBackfillsIntegrationTests : PostgreSqlSafeM
         var origin = Assert.IsType<SafeMigrationDeferredOrigin>(report.Assessments[1].DeferredOrigin);
 
         Assert.Equal(0, origin.OperationOrdinal);
-        Assert.Equal("P1001",
+        Assert.Equal(
+            "P1001",
             Assert.IsType<PostgresException>(exception)
                 .SqlState);
 

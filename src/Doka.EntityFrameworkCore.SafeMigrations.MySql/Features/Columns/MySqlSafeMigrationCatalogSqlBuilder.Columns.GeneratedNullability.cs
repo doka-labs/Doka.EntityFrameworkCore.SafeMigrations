@@ -61,7 +61,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             // Required ordinary integer metadata excludes nullable, derived,
             // floating/decimal and unsigned coercion domains without scans.
             builder
-                .Append("""
+                .Append(
+                    """
                     EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS generated_source
                     WHERE generated_source.TABLE_SCHEMA = DATABASE() AND generated_source.TABLE_NAME =
                     """
@@ -76,7 +77,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                 .Append(" AND CAST(LOWER(generated_source.COLUMN_NAME) AS BINARY) = CAST(LOWER(")
                 .Append(Literal(source))
                 .Append(") AS BINARY)")
-                .Append(" "
+                .Append(
+                    " "
                     + """
                     AND generated_source.IS_NULLABLE = 'NO'
                     AND LOWER(generated_source.DATA_TYPE) IN ('tinyint', 'smallint', 'mediumint', 'int', 'bigint')

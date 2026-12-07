@@ -1,15 +1,84 @@
+# Generated from .github/dependabot-template.yml and .github/release-policy.json by
+# doka-labs/workflows; edit those files instead.
 version: 2
 updates:
-  # Central Package Management defines dependency ranges; all 24 repository
-  # projects retain reviewed default-profile locks, including execution projects.
-  # RID, compatibility-matrix and isolated package profiles have separate graphs;
-  # their temporary locks are generated and then validated in their own workspaces.
-  # D-006 retains the earlier five-shipping-lock policy as history and records
-  # the expanded current reproducibility boundary.
-  # Group normal updates so one pull request exercises the complete
-  # qualification matrix. Three days leave time for early release feedback
-  # without requiring a full week's minimum age. Security updates are not delayed.
+  - package-ecosystem: docker-compose
+    target-branch: main
+    # WHY: The database images in docker/compose.yml are digest-pinned, so a fixed image reaches the
+    # tests only through a proposed new digest. Each engine line is a deliberate support target;
+    # only patches within a line are proposed. Accepting an image is not a file edit alone, so
+    # proposals arrive monthly and not for every rebuild of an image.
+    directory: /docker
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Berlin
+    groups:
+      database-images:
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: mysql
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+      - dependency-name: mariadb
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+      - dependency-name: postgres
+        update-types:
+          - version-update:semver-major
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: chore
+      include: scope
+  - package-ecosystem: github-actions
+    target-branch: main
+    # WHY: Workflow actions are SHA-pinned. Dependabot proposes the new immutable revision while the pull
+    # request keeps the reviewable release tag comment and passes the same gates as a source change.
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    # WHY: Three days leave time for early release feedback without waiting a full week. Security
+    # updates are not delayed.
+    cooldown:
+      default-days: 3
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: chore
+      include: scope
+  - package-ecosystem: dotnet-sdk
+    target-branch: main
+    # WHY: global.json is the build and publication toolchain contract, so an SDK change arrives as a
+    # reviewable pull request.
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
   - package-ecosystem: nuget
+    target-branch: main
+    # WHY: Central Package Management defines the dependency ranges, and every project keeps a reviewed
+    # lock file. One grouped pull request exercises the complete test matrix.
     directory: /
     schedule:
       interval: weekly
@@ -22,78 +91,20 @@ updates:
       nuget-dependencies:
         patterns:
           - "*"
-    # Framework adoption is deliberate on main too. Relative exclusions survive
-    # the 10.x -> 11.x cutover without blocking servicing or independent tools.
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: chore
+      include: scope
     ignore:
+      - dependency-name: "Microsoft.EntityFrameworkCore"
+        versions: [">=11.0.0-0", ">=11.0.0--"]
       - dependency-name: "Microsoft.EntityFrameworkCore.*"
-        update-types:
-          - version-update:semver-major
-      - dependency-name: "Doka.EntityFrameworkCore.MySql"
-        update-types:
-          - version-update:semver-major
-      - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
-        update-types:
-          - version-update:semver-major
+        versions: [">=11.0.0-0", ">=11.0.0--"]
       - dependency-name: "Microsoft.Extensions.*"
-        update-types:
-          - version-update:semver-major
-      # WHY: dotnet-ef is a NuGet tool, outside the SDK and EF package wildcard.
+        versions: [">=11.0.0-0", ">=11.0.0--"]
+      - dependency-name: "Doka.EntityFrameworkCore.MySql"
+        versions: [">=11.0.0-0", ">=11.0.0--"]
+      - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
+        versions: [">=11.0.0-0", ">=11.0.0--"]
       - dependency-name: "dotnet-ef"
-        update-types:
-          - version-update:semver-major
-    open-pull-requests-limit: 1
-    commit-message:
-      prefix: chore
-      include: scope
-    labels:
-      - dependencies
-      - .NET
-
-  # Workflow actions are SHA-pinned. Dependabot therefore proposes the new
-  # immutable revision while the pull request keeps the reviewable release tag
-  # comment and passes the same repository gates as source changes.
-  - package-ecosystem: github-actions
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-      time: "06:00"
-      timezone: Europe/Berlin
-    cooldown:
-      default-days: 3
-    groups:
-      github-actions:
-        patterns:
-          - "*"
-    open-pull-requests-limit: 1
-    commit-message:
-      prefix: chore
-      include: scope
-    labels:
-      - dependencies
-      - github_actions
-
-  # global.json is the immutable build and publication toolchain contract.
-  # SDK changes must therefore arrive as reviewable pull requests and pass the
-  # exact-version, release-evidence, and repository gates.
-  - package-ecosystem: dotnet-sdk
-    directory: /
-    schedule:
-      interval: weekly
-      day: monday
-      time: "06:00"
-      timezone: Europe/Berlin
-    cooldown:
-      default-days: 3
-    # A release line never adopts another framework major through a routine bump.
-    ignore:
-      - dependency-name: "*"
-        update-types:
-          - version-update:semver-major
-    open-pull-requests-limit: 1
-    commit-message:
-      prefix: chore
-      include: scope
-    labels:
-      - dependencies
-      - .NET
+        versions: [">=11.0.0-0", ">=11.0.0--"]

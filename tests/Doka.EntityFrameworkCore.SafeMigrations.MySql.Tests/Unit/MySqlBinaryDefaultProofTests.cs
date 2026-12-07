@@ -25,6 +25,9 @@ public sealed class MySqlBinaryDefaultProofTests : IDisposable
     {
         // Arrange
         using var context = CreateContext();
+
+        // WHY: These bytes are a binary default payload, not text; a UTF-8 literal would misstate the fixture.
+        // ReSharper disable once UseUtf8StringLiteral
         var operation = EnsureBinary("proof_items", "payload", "varbinary(8)", [0, 10]);
         using var command = new MySqlCommand();
         var parameterizer = new MySqlCatalogQueryParameterizer(
@@ -113,6 +116,9 @@ public sealed class MySqlBinaryDefaultProofTests : IDisposable
     {
         // Arrange
         using var context = CreateContext();
+
+        // WHY: These bytes are a binary default payload, not text; a UTF-8 literal would misstate the fixture.
+        // ReSharper disable once UseUtf8StringLiteral
         var operation = EnsureBinary("proof_items", "payload", storeType, [0, 10]);
 
         // Act
@@ -136,6 +142,9 @@ public sealed class MySqlBinaryDefaultProofTests : IDisposable
     {
         // Arrange
         using var context = CreateContext();
+
+        // WHY: These bytes are a binary default payload, not text; a UTF-8 literal would misstate the fixture.
+        // ReSharper disable once UseUtf8StringLiteral
         var operation = EnsureBinary("proof_items", "payload", "varbinary(8)", [0, 10], structured);
 
         // Act
@@ -318,6 +327,9 @@ public sealed class MySqlBinaryDefaultProofTests : IDisposable
     {
         // Arrange
         using var context = CreateContext();
+
+        // WHY: These bytes are a binary default payload, not text; a UTF-8 literal would misstate the fixture.
+        // ReSharper disable once UseUtf8StringLiteral
         var firstOperation = EnsureBinary("proof_items", "payload", "varbinary(8)", [0, 10]);
         var secondOperation = EnsureBinary("proof_items", "payload", "varbinary(8)", [0, 11]);
 
@@ -343,6 +355,9 @@ public sealed class MySqlBinaryDefaultProofTests : IDisposable
     {
         // Arrange
         using var context = CreateContext();
+
+        // WHY: These bytes are a binary default payload, not text; a UTF-8 literal would misstate the fixture.
+        // ReSharper disable once UseUtf8StringLiteral
         var captured = Capture(context, EnsureBinary("proof_items", "payload", "varbinary(8)", [0, 10]));
         var relationCalls = 0;
         var plan = captured with
@@ -376,6 +391,9 @@ public sealed class MySqlBinaryDefaultProofTests : IDisposable
     {
         // Arrange
         using var context = CreateContext();
+
+        // WHY: These bytes are a binary default payload, not text; a UTF-8 literal would misstate the fixture.
+        // ReSharper disable once UseUtf8StringLiteral
         var operation = EnsureBinary("proof_items", "payload", "varbinary(8)", [0, 10]);
         var variable = MySqlSafeMigrationBinaryDefaultProof.Variable(0);
         var reset = "SET " + variable + " = FALSE";
@@ -419,6 +437,8 @@ public sealed class MySqlBinaryDefaultProofTests : IDisposable
         using var context = CreateContext();
         SafeMigrationOperation[] operations =
         [
+            // WHY: These bytes are a binary default payload, not text; a UTF-8 literal would misstate the fixture.
+            // ReSharper disable once UseUtf8StringLiteral
             EnsureBinary("proof_items", "first", "varbinary(8)", [0, 10]),
             EnsureBinary("proof_items", "second", "varbinary(8)", [0, 11]),
         ];
@@ -498,8 +518,8 @@ public sealed class MySqlBinaryDefaultProofTests : IDisposable
             new("__DOKA_SM_BINARY_DEFAULT_1__", "metadata_second", "SELECT EXISTS (SELECT 1 WHERE second_default)"),
         ];
 
-        var firstPayload = Convert.ToHexString(Encoding.UTF8.GetBytes("EXISTS (SELECT 1 WHERE first_default)"));
-        var secondPayload = Convert.ToHexString(Encoding.UTF8.GetBytes("EXISTS (SELECT 1 WHERE second_default)"));
+        var firstPayload = Convert.ToHexString("EXISTS (SELECT 1 WHERE first_default)"u8);
+        var secondPayload = Convert.ToHexString("EXISTS (SELECT 1 WHERE second_default)"u8);
 
         // Act
         var sql = MySqlSafeMigrationBinaryDefaultProof.BuildEvaluationSql(
@@ -559,7 +579,8 @@ public sealed class MySqlBinaryDefaultProofTests : IDisposable
             "@doka_sm_binary_sql"));
 
         // Assert
-        Assert.Equal("eligibility",
+        Assert.Equal(
+            "eligibility",
             Assert.IsType<ArgumentException>(exception)
                 .ParamName);
     }
@@ -697,6 +718,8 @@ public sealed class MySqlBinaryDefaultProofTests : IDisposable
         string kind
     )
     {
+        // WHY: These bytes are a binary default payload, not text; a UTF-8 literal would misstate the fixture.
+        // ReSharper disable once UseUtf8StringLiteral
         var value = new byte[] { 0, 10 };
         var (clrType, storeType, defaultValue) = kind switch
         {

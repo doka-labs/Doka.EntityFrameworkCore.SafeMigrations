@@ -38,7 +38,8 @@ public sealed class BenchmarkIterationHookContractTests
         Assert.Equal(5, projects.Length);
         Assert.NotEmpty(hooks);
         Assert.Empty(invalid);
-        Assert.Contains(hooks,
+        Assert.Contains(
+            hooks,
             method => method.Identifier.ValueText == "ValidateReport"
                 && method.Parent is ClassDeclarationSyntax
                 {
@@ -76,7 +77,8 @@ public sealed class BenchmarkIterationHookContractTests
         var accepted = hooks.All(IsSynchronousVoid);
 
         // Assert
-        Assert.Equal(attribute.StartsWith("Global", StringComparison.Ordinal)
+        Assert.Equal(
+            attribute.StartsWith("Global", StringComparison.Ordinal)
                 ? 0
                 : 1,
             hooks.Length);

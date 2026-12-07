@@ -206,8 +206,7 @@ public sealed class PostgreSqlAsyncHelperCancellationTests
             report,
             report,
             report,
-            0,
-            static () => new DbContext(new DbContextOptionsBuilder().Options));
+            0);
     }
 
     /// <summary>Exposes only protected SQL helpers; no instance or native container is created.</summary>

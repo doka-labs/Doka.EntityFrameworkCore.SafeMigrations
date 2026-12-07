@@ -254,8 +254,9 @@ public sealed class MySqlColumnDependencyTransportTests
 
         // Assert
         Assert.IsType<NotSupportedException>(exception);
-        Assert.True(Assert.IsType<ICollection<string>>(names, exactMatch: false)
-            .IsReadOnly);
+        Assert.True(
+            Assert.IsType<ICollection<string>>(names, exactMatch: false)
+                .IsReadOnly);
 
         Assert.True(names.SetEquals(original));
     }
@@ -297,7 +298,8 @@ public sealed class MySqlColumnDependencyTransportTests
             connection.Submissions,
             submission =>
             {
-                Assert.InRange(Ordinals(submission.Sql)
+                Assert.InRange(
+                    Ordinals(submission.Sql)
                         .Length,
                     1,
                     32);
@@ -418,6 +420,8 @@ public sealed class MySqlColumnDependencyTransportTests
             {
                 if (++reads == 3)
                 {
+                    // WHY: BeforeRead runs only inside the awaited read below, before the token source is disposed.
+                    // ReSharper disable once AccessToDisposedClosure
                     cancellation.Cancel();
                 }
             },

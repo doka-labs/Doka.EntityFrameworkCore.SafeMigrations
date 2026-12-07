@@ -271,7 +271,8 @@ public sealed partial class SqliteSafeMigrationConstraintShapeIdentityIntegratio
             connection,
             transaction: null,
             creator,
-            SqliteRebuildArtifactContract.FromModel(context.GetService<IDesignTimeModel>()
+            SqliteRebuildArtifactContract.FromModel(
+                context.GetService<IDesignTimeModel>()
                     .Model,
                 builder.Operations));
 

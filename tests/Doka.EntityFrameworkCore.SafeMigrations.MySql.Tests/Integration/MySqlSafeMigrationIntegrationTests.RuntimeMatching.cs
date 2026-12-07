@@ -56,7 +56,8 @@ public sealed partial class MySqlRuntimeMatchingIntegrationTests : MySqlSafeMigr
         await context.Database.ExecuteSqlRawAsync(
             RuntimeMatchingResetSql
             + "SET @doka_sm_state = 'different', @doka_sm_repair_ok = TRUE, "
-            + "@doka_sm_nullability_blocked = TRUE, @doka_sm_data_blocked = TRUE;");
+            + "@doka_sm_nullability_blocked = TRUE, @doka_sm_data_blocked = TRUE;",
+            cancellationToken: TestContext.Current.CancellationToken);
 
         var operation = RuntimeMatchingOperation(textColumn);
 
@@ -83,7 +84,8 @@ public sealed partial class MySqlRuntimeMatchingIntegrationTests : MySqlSafeMigr
         // Assert
         AssertRuntimeMatchingInstrumentation(observer, textColumn, operationCount: 1);
         Assert.Equal(new RuntimeMatchingVisits(1, 0, 0, 0, 0, 0), visits);
-        Assert.Equal(SafeMigrationObservedState.Matching,
+        Assert.Equal(
+            SafeMigrationObservedState.Matching,
             Assert.Single(report)
                 .ObservedState);
 
@@ -140,7 +142,10 @@ public sealed partial class MySqlRuntimeMatchingIntegrationTests : MySqlSafeMigr
         var observer = new RuntimeMatchingProbeInterceptor();
         await using var context = CreateRuntimeMatchingContext(connectionString, observer);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync(RuntimeMatchingResetSql);
+        await context.Database.ExecuteSqlRawAsync(
+            RuntimeMatchingResetSql,
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var operation = RuntimeMatchingOperation(textColumn);
 
         // Act
@@ -266,7 +271,10 @@ public sealed partial class MySqlRuntimeMatchingIntegrationTests : MySqlSafeMigr
         var observer = new RuntimeMatchingProbeInterceptor();
         await using var context = CreateRuntimeMatchingContext(connectionString, observer);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync(RuntimeMatchingResetSql);
+        await context.Database.ExecuteSqlRawAsync(
+            RuntimeMatchingResetSql,
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var operation = RuntimeMatchingOperation(textColumn: true);
 
         // Act
@@ -367,7 +375,8 @@ public sealed partial class MySqlRuntimeMatchingIntegrationTests : MySqlSafeMigr
         await context.Database.OpenConnectionAsync(CancellationToken.None);
         await context.Database.ExecuteSqlRawAsync(
             RuntimeMatchingResetSql
-            + "SET @runtime_matching_after_rejection = NULL, @runtime_matching_first_repair_visits = NULL;");
+            + "SET @runtime_matching_after_rejection = NULL, @runtime_matching_first_repair_visits = NULL;",
+            cancellationToken: TestContext.Current.CancellationToken);
 
         var operation = RuntimeMatchingOperation(textColumn);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
@@ -457,7 +466,10 @@ public sealed partial class MySqlRuntimeMatchingIntegrationTests : MySqlSafeMigr
         var observer = new RuntimeMatchingProbeInterceptor();
         await using var context = CreateRuntimeMatchingContext(connectionString, observer);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync(RuntimeMatchingResetSql);
+        await context.Database.ExecuteSqlRawAsync(
+            RuntimeMatchingResetSql,
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var operation = RuntimeMatchingOperation(textColumn: true, schema: foreignDatabase);
 
         // Act
@@ -527,7 +539,10 @@ public sealed partial class MySqlRuntimeMatchingIntegrationTests : MySqlSafeMigr
         var observer = new RuntimeMatchingProbeInterceptor();
         await using var context = CreateRuntimeMatchingContext(connectionString, observer);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync(RuntimeMatchingResetSql);
+        await context.Database.ExecuteSqlRawAsync(
+            RuntimeMatchingResetSql,
+            cancellationToken: TestContext.Current.CancellationToken);
+
         var target = new ExpectedColumnDefinition(
             "value",
             typeof(int),

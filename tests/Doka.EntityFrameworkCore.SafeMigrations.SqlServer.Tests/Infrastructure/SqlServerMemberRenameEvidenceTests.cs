@@ -178,8 +178,10 @@ public sealed class SqlServerMemberRenameEvidenceTests
         // Assert
         Assert.Equal(10, connection.Submissions.Count);
         Assert.Equal(expectedBatches, connection.BatchCounts);
-        Assert.All(connection.Submissions,
-            submission => Assert.InRange(Results(submission.Sql)
+        Assert.All(
+            connection.Submissions,
+            submission => Assert.InRange(
+                Results(submission.Sql)
                     .Rows.Count,
                 1,
                 32));
@@ -308,6 +310,7 @@ public sealed class SqlServerMemberRenameEvidenceTests
                 ? new RenameColumnIntent("source_" + ordinal, "items", "target_" + ordinal, "MemberScope")
                 : new RenameIndexIntent("source_" + ordinal, "items", "target_" + ordinal, "MemberScope"),
             SafeMigrationPolicy.ThrowIfDifferent))
+
         // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
         // ReSharper disable once UseCollectionExpression
         .ToArray();
@@ -317,6 +320,7 @@ public sealed class SqlServerMemberRenameEvidenceTests
     ) => Enumerable
         .Range(0, count)
         .Select(static _ => Live(SafeMigrationObservedState.Missing))
+
         // WHY: Fluent terminal materialization preserves the existing snapshot and enumeration contract.
         // ReSharper disable once UseCollectionExpression
         .ToArray();
