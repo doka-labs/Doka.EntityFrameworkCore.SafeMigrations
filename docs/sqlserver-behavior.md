@@ -448,7 +448,7 @@ an observer or expiry of an artificial wait never frees an owner while its nativ
 operation is pending. Native command timeouts remain configured; they are not a
 wall-clock guarantee for disposal. Primary work failure/cancellation retains its
 identity when recovery also fails; an independent recovery failure remains an
-error. See [cleanup ownership](runbooks/deployment-and-recovery.md#cleanup-ownership).
+error. See [cleanup ownership](guides/deploying-migrations.md#cleanup-ownership).
 
 Catalog analysis also owns a unique temporary identifier scope. Failed cleanup
 preserves the original error with a sanitized recovery status and quarantines

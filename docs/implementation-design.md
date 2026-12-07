@@ -802,7 +802,7 @@ retains the command-local unqualified path fence and certified command-free
 controls rather than treating every operation as an identity mutation.
 An unrelated named PK drop also cannot supersede the real key through a generic
 singleton identity; name independence requires the provider's explicit contract.
-The [postflight runbook](runbooks/deployment-and-recovery.md#postflight) owns
+The [postflight runbook](guides/deploying-migrations.md#postflight) owns
 these checks. Reports are immutable and can be streamed through a caller-owned
 `Utf8JsonWriter` without reflection or an intermediate DTO graph.
 

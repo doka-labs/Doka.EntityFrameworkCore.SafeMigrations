@@ -570,7 +570,7 @@ For a provider-certified column rename with verified source lineage, postflight
 can compare an earlier strict-table definition in its reviewed final shape.
 This retains unrelated facets and dependency checks; arbitrary additions,
 alterations and unproved owner changes cannot simply remove that complete
-table check. See the [postflight contract](runbooks/deployment-and-recovery.md#postflight).
+table check. See the [postflight contract](guides/deploying-migrations.md#postflight).
 
 `SafeMigrationRunOptions` requires a nonempty pseudonymous `instanceId` and
 optionally takes `targetMigrationId` and `expectedModelFingerprint`. The
@@ -673,7 +673,7 @@ original operation ordinal and authored contract fingerprint. Freeze the chosen
 contract before
 execution and bind its fingerprint to the same artifact, target migration, and
 model. Require equal preflight/postflight contract fingerprints only when the
-lists are identical. See [postflight](runbooks/deployment-and-recovery.md#postflight).
+lists are identical. See [postflight](guides/deploying-migrations.md#postflight).
 
 Pass your cancellation token, or `CancellationToken.None` when intentionally
 uncancellable. Do not use a `DbContext` concurrently. Analysis opens/closes a
@@ -728,7 +728,7 @@ completion. No observer-only deadline may abandon pending cleanup or disposal.
 Configured native command timeouts and session quarantine remain in force; they
 are not replaced by a canceled wait. Primary work failure or cancellation retains
 its identity if cleanup also fails, while cleanup-only failure remains observable.
-See the canonical [ownership and recovery contract](runbooks/deployment-and-recovery.md#cleanup-ownership).
+See the canonical [ownership and recovery contract](guides/deploying-migrations.md#cleanup-ownership).
 
 ## Provider analyzer SPI
 

@@ -163,7 +163,7 @@ actual native completion before enclosing owners are released. Observer-only
 wait deadlines cannot abandon that work. Native command timeouts and session
 quarantine remain distinct. Primary work exceptions and cancellation retain
 identity when cleanup also fails; cleanup-only failures remain observable. The
-[cleanup ownership procedure](../runbooks/deployment-and-recovery.md#cleanup-ownership)
+[cleanup ownership procedure](../guides/deploying-migrations.md#cleanup-ownership)
 owns operational sequencing.
 
 EF records success history only after the migration completes. Earlier

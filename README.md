@@ -729,7 +729,7 @@ writer as authoritative. Earlier assessments remain ordered and report
 owns both its source and destination identities for final-writer selection, but
 its own postcondition proves source absence only. Add an explicit ensure for
 the destination when its complete final definition must be verified.
-The [postflight procedure](docs/runbooks/deployment-and-recovery.md#postflight)
+The [postflight procedure](docs/guides/deploying-migrations.md#postflight)
 binds each contract's fingerprint to the same deployment artifact and target.
 
 Reports include provider and engine identity, model and operation-contract
