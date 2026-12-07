@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [10.7.4] - 2026-12-07
+
+Version 10.7.4 raises two dependency floors and is the first release through
+the shared Doka Labs workflows. Public APIs, migration policies, report
+schemas and fingerprint formats are unchanged; review the
+[upgrade notes](docs/guides/upgrading.md#upgrade-to-1074).
+
 ### Changed
 
 - `Doka.EntityFrameworkCore.SafeMigrations.MySql` requires
@@ -2665,7 +2672,8 @@ in [Support and qualification](docs/support-and-qualification.md).
   dedicated legacy safe constraint operation subclasses.
 - Any promise that preflight can be recorded as an applied EF migration.
 
-[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.3...HEAD
+[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.4...HEAD
+[10.7.4]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.3...v10.7.4
 [10.7.3]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.2...v10.7.3
 [10.7.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.1...v10.7.2
 [10.7.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.0...v10.7.1

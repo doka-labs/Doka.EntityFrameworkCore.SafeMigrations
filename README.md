@@ -58,36 +58,36 @@ evidence. See [Support and qualification](docs/support-and-qualification.md).
 ## Installation
 
 Install one provider package. The core package is included transitively. The
-examples target version 10.7.3 and select that version exactly, so
+examples target version 10.7.4 and select that version exactly, so
 restore does not move to another version implicitly. Release changes and
-compatibility notes belong in the [10.7.3 changelog](CHANGELOG.md#1073---2026-11-20)
-and [upgrade notes](docs/guides/upgrading.md#upgrade-to-1073).
+compatibility notes belong in the [10.7.4 changelog](CHANGELOG.md#1074---2026-12-07)
+and [upgrade notes](docs/guides/upgrading.md#upgrade-to-1074).
 Applications upgrading from before 10.7.0 must also review its
 [explicit cancellation-token requirement](docs/guides/upgrading.md#upgrade-to-1070).
 
 ```bash
-package_version='10.7.3'
+package_version='10.7.4'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.MySql --version "$package_version"
 ```
 
 or:
 
 ```bash
-package_version='10.7.3'
+package_version='10.7.4'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.PostgreSql --version "$package_version"
 ```
 
 or:
 
 ```bash
-package_version='10.7.3'
+package_version='10.7.4'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.Sqlite --version "$package_version"
 ```
 
 or:
 
 ```bash
-package_version='10.7.3'
+package_version='10.7.4'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.SqlServer --version "$package_version"
 ```
 

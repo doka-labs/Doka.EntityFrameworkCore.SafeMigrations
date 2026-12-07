@@ -4,6 +4,26 @@ Each section states what an application must review when it moves to that
 version. Read every section between the installed and the new version; the
 [changelog](../../CHANGELOG.md) lists all changes.
 
+## Upgrade to 10.7.4
+
+Keep every installed SafeMigrations package on version 10.7.4; each adapter
+requires its exact matching core package, `[10.7.4]`.
+
+Two dependency ranges start higher than in 10.7.3:
+
+- the MySQL adapter requires `Doka.EntityFrameworkCore.MySql`
+  `[10.7.1,10.8.0)`. An application that pins 10.7.0 moves to 10.7.1, and one
+  that also references `Doka.EntityFrameworkCore.MySql.NetTopologySuite`
+  updates that package to the same version, because it depends on exactly the
+  provider version of its own release;
+- the PostgreSQL adapter requires `Npgsql.EntityFrameworkCore.PostgreSQL`
+  `[10.0.4,11.0.0)`. An application that pins 10.0.3 moves to 10.0.4.
+
+Public APIs, report schemas, diagnostic codes, fingerprint formats, migration
+policies and history are unchanged from 10.7.3. Updating the packages needs no
+database migration, no regenerated migration source and no renewed approval of
+a fingerprint.
+
 ## Upgrade to 10.7.3
 
 Keep every installed SafeMigrations package on version 10.7.3 and install only
@@ -31,7 +51,7 @@ profile or scaffolding migrations; missing, malformed and mismatched identities
 are rejected rather than used to select an incompatible engine profile.
 
 The dependency update below requires EF Core and dependency-injection
-abstractions at least 10.0.15, Doka `[10.7.1,10.8.0)` for MySQL/MariaDB,
+abstractions at least 10.0.15, Doka `[10.7.0,10.8.0)` for MySQL/MariaDB,
 and PKCS at least 10.0.15 only for SQL Server. SqlClient remains at minimum
 6.1.8. MySqlConnector remains at minimum 2.6.2 with explicit 3.0.0 selection
 allowed; the default profile does not force a connector-major upgrade.
@@ -47,7 +67,7 @@ evidence gates remain required; ARM SQL Server skips do not qualify native x64.
 
 ## Stable 10.7.3 dependency update
 
-The current repository requires Doka `[10.7.1,10.8.0)` for MySQL/MariaDB.
+The current repository requires Doka `[10.7.0,10.8.0)` for MySQL/MariaDB.
 This changes the dependency floor from SafeMigrations 10.7.2; the historical
 version notes below retain their original dependency contracts. The target
 remains .NET/EF Core 10. Doka's new feature APIs are opt-in: this update does
