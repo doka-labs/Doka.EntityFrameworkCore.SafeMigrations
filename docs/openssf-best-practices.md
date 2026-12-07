@@ -76,7 +76,7 @@ contracts:
 - [Security intake](../SECURITY.md#reporting-a-vulnerability), [Design](security/security-design.md),
   [Development](security/secure-development.md), [Verification](security/release-verification.md).
 - [Qualification](support-and-qualification.md), [Release](release-process.md),
-  [Settings](runbooks/repository-settings.md), [Governance](../GOVERNANCE.md),
+  [Settings](operations/repository-settings.md), [Governance](../GOVERNANCE.md),
   [Roadmap](../ROADMAP.md), [Changelog](../CHANGELOG.md).
 
 The repository-root [security policy](../SECURITY.md) is the canonical policy
@@ -121,7 +121,7 @@ override the externally reported Passing result.
 | `enhancement_responses` | SHOULD | Evidence | [Support](../SUPPORT.md) enhancement routing | Respond to more than half of qualifying requests in the inclusive 2-12-month window; no invented N/A | M |
 | `report_archive` | MUST | External | Issue/PR archive design | Public URL and accessible historical reports | M |
 | `vulnerability_report_process` | MUST | External | Public [Security intake](../SECURITY.md#reporting-a-vulnerability) | Record the policy URL and review it against the official criterion | M |
-| `vulnerability_report_private` | MUST | External | Enabled GitHub private vulnerability reporting, [security intake](../SECURITY.md#reporting-a-vulnerability), and [settings](runbooks/repository-settings.md) | Test only through an approved non-disruptive exercise and retain private evidence | M |
+| `vulnerability_report_private` | MUST | External | Enabled GitHub private vulnerability reporting, [security intake](../SECURITY.md#reporting-a-vulnerability), and [settings](operations/repository-settings.md) | Test only through an approved non-disruptive exercise and retain private evidence | M |
 | `vulnerability_report_response` | MUST | Evidence | [Development](security/secure-development.md) private response record | Every report in the last six months receives an initial response within 14 days; upstream permits N/A if none were received | M |
 | `build` | MUST | Prepared | [Contributing](../CONTRIBUTING.md) locked SDK/build | Successful reproducible invocation from reviewed source | C |
 | `build_common_tools` | SUGGESTED | Prepared | .NET SDK/MSBuild, shell, Python | Document required tools and execute build | C |
@@ -240,7 +240,7 @@ or two-person review history.
 | `license_per_file` | MUST | Open | MIT license and explicit document attributions | Complete per-file license evidence, including non-commentable/generated formats | M |
 | `repo_distributed` | MUST | Prepared | Git repository | Public distributed clone/history access | M |
 | `small_tasks` | MUST | External | Contribution process | Actual current contributor-friendly issues with acceptance criteria | M |
-| `require_2FA` | MUST | External | [Settings](runbooks/repository-settings.md) access review | Enforced organization/release account MFA and scoped evidence | M |
+| `require_2FA` | MUST | External | [Settings](operations/repository-settings.md) access review | Enforced organization/release account MFA and scoped evidence | M |
 | `secure_2FA` | SHOULD | External | Access/recovery procedure | Verify cryptographic 2FA; TOTP qualifies, SMS alone does not, and phishing resistance is stronger than the requirement | M |
 | `code_review_standards` | MUST | Prepared | [Contributing](../CONTRIBUTING.md), [Governance](../GOVERNANCE.md) | Public review requirements and their use | M |
 | `two_person_review` | MUST | People | Review process | Measured independent human review of at least half of changes before release; bots/AI do not supply independence | M |

@@ -33,7 +33,7 @@ describes every public type and member.
 | [SQLite behavior](sqlite-behavior.md) | How the adapter classifies and changes SQLite objects. |
 | [SQL Server behavior](sqlserver-behavior.md) | How the adapter classifies and changes SQL Server objects. |
 | [EF Core and provider upgrade boundary](efcore-provider-upgrade-risk.md) | What an upgrade of EF Core or of a provider must pass. |
-| [Repository settings](runbooks/repository-settings.md) | Settings of the repository, its environment and nuget.org. |
+| [Repository settings](operations/repository-settings.md) | Settings of the repository, its environments, GitHub Pages and nuget.org. |
 | [OpenSSF Best Practices evidence](openssf-best-practices.md) | Where each OpenSSF criterion is met. |
 
 ## Explanation
@@ -43,6 +43,7 @@ describes every public type and member.
 | [Architecture](architecture.md) | How the packages, the adapters and the tests fit together. |
 | [Vertical-slice architecture](vertical-slice-architecture.md) | How the source is divided by migration capability. |
 | [Implementation design](implementation-design.md) | How expected definitions, classification, planning and guarded execution work. |
+| [Release governance](release-governance.md) | The rules a release follows. |
 | [Release process](release-process.md) | The stages and guarantees of a release. |
 | [Security design](security/security-design.md) | Threats, controls, assurance cases and deployment requirements. |
 | [Secure development](security/secure-development.md) | The security checks of development. |

@@ -44,7 +44,7 @@ checks of the four scripts run?
 - A check of the product should appear in the test results, fail on its own
   and run with the same command as every other test.
 - A contributor should need no software beyond the SDK, Docker and Bash for
-  the local runs.
+  the local test runs.
 
 ## Considered Options
 
@@ -95,7 +95,8 @@ ADR-specific tool in this repository; that part is amended.
 - Good, because the tests that the old tooling could only start in a copy of
   the tree, and that every ordinary test run skipped, now run as ordinary
   tests.
-- Good, because the local runs need no Python.
+- Good, because the local test runs need no Python; only the pre-tag check
+  of a maintainer runs the Python tools of the shared workflows.
 - Bad, because a change to a shared check needs a release of the shared
   workflows before this repository can use it.
 - Bad, because every run of a database adapter test project now includes a
@@ -156,6 +157,8 @@ projects.
 ### Decision History
 
 - 2026-12-07: Decision recorded with status proposed.
+- 2026-12-07: Stated that the pre-tag check of a maintainer still runs the
+  Python tools of the shared workflows.
 
 ### Implementation References
 

@@ -82,7 +82,7 @@ approved administration action.
 Review governance at least annually and when maintainers, signing authority,
 publication ownership, support commitments, or security contacts change.
 Reconcile it with the [roadmap](ROADMAP.md), security policy, and
-[repository-settings handoff](docs/runbooks/repository-settings.md).
+[repository-settings handoff](docs/operations/repository-settings.md).
 
 OpenSSF status is maintained separately in the
 [evidence matrix](docs/openssf-best-practices.md). Policies describe required
