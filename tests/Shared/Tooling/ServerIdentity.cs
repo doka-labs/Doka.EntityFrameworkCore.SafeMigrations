@@ -8,12 +8,15 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.Testing;
 internal static partial class ServerIdentity
 {
     /// <summary>Returns the version a server reports, in the form its image tag uses.</summary>
-    /// <param name="engine">The expected family: <c>mysql</c>, <c>mariadb</c> or <c>postgres</c>.</param>
+    /// <param name="engine">
+    /// The expected family: <c>mysql</c>, <c>mariadb</c>, <c>postgres</c> or <c>sqlserver</c>.
+    /// </param>
     /// <param name="answer">
     /// The answer in the format of the native client: fields separated by a tab. MySQL and MariaDB answer
-    /// <c>SELECT VERSION(), @@version_comment</c>, PostgreSQL answers <c>SELECT version()</c>.
+    /// <c>SELECT VERSION(), @@version_comment</c>, PostgreSQL answers <c>SELECT version()</c>. SQL Server
+    /// answers its major version and its product version, joined by a colon.
     /// </param>
-    /// <returns>The version number.</returns>
+    /// <returns>The version number; for SQL Server the major version.</returns>
     /// <exception cref="FormatException">The answer is not that of a server of the expected family.</exception>
     internal static string ReadVersion(
         string engine,
@@ -34,7 +37,8 @@ internal static partial class ServerIdentity
             "mysql" when fields.Length == 2
                 && fields[1].StartsWith("MySQL ", StringComparison.Ordinal) => MySqlVersion().Match(fields[0]),
             "mariadb" when fields.Length == 2 => MariaDbVersion().Match(fields[0]),
-            "postgres" or "mysql" or "mariadb" => Match.Empty,
+            "sqlserver" when fields.Length == 1 => SqlServerVersion().Match(fields[0]),
+            "postgres" or "mysql" or "mariadb" or "sqlserver" => Match.Empty,
             _ => throw new ArgumentOutOfRangeException(nameof(engine), engine, "Unknown database engine."),
         };
 
@@ -45,6 +49,11 @@ internal static partial class ServerIdentity
 
     [GeneratedRegex(@"^PostgreSQL (?<version>[0-9]+\.[0-9]+)( |$)", RegexOptions.CultureInvariant)]
     private static partial Regex PostgreSqlBanner();
+
+    // WHY: The back reference requires the product version to start with the reported major version; a
+    // server whose two answers disagree has no usable identity.
+    [GeneratedRegex(@"^(?<version>[0-9]+):\k<version>\.[0-9]+\.[0-9]+\.[0-9]+$", RegexOptions.CultureInvariant)]
+    private static partial Regex SqlServerVersion();
 
     [GeneratedRegex(@"^(?<version>[0-9]+\.[0-9]+\.[0-9]+)$", RegexOptions.CultureInvariant)]
     private static partial Regex MySqlVersion();

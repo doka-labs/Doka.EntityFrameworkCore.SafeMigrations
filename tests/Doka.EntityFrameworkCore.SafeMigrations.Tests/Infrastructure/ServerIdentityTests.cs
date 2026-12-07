@@ -18,6 +18,8 @@ public sealed class ServerIdentityTests
     [InlineData("mariadb", "11.4.14-MariaDB\tmariadb.org binary distribution", "11.4.14")]
     [InlineData("postgres", PostgreSqlAnswer, "18.4")]
     [InlineData("postgres", "PostgreSQL 18.4", "18.4")]
+    [InlineData("sqlserver", "17:17.0.1000.1", "17")]
+    [InlineData("sqlserver", "16:16.0.4236.2", "16")]
     public void ReadVersion_ReturnsTheVersionOfTheExpectedFamily(
         string engine,
         string answer,
@@ -52,6 +54,14 @@ public sealed class ServerIdentityTests
     [InlineData("mysql", MySqlAnswer + "\textra")]
     [InlineData("mysql", MySqlAnswer + "\u001b[31m")]
     [InlineData("postgres", "PostgreSQL\t18.4")]
+    [InlineData("sqlserver", "17:16.0.4236.2")]
+    [InlineData("sqlserver", "17:17.0.1000")]
+    [InlineData("sqlserver", "17:17.0.invalid.1")]
+    [InlineData("sqlserver", ":17.0.1000.1")]
+    [InlineData("sqlserver", "17:17.0.1000.1\n17:17.0.1000.1")]
+    [InlineData("sqlserver", "17:17.0.1000.1\u001b[31m")]
+    [InlineData("sqlserver", "17\t17.0.1000.1")]
+    [InlineData("sqlserver", "")]
     [InlineData("mysql", "")]
     [InlineData("mariadb", "")]
     [InlineData("postgres", "")]

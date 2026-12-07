@@ -38,11 +38,25 @@ public sealed class SqlServerParallelSchedulingTests
                 && typeof(SqlServerIntegrationTestBase).IsAssignableFrom(type))
             .ToArray();
 
-        var exclusiveClasses = liveClasses
-            .Where(type => type
-                    .GetCustomAttributes(typeof(CollectionAttribute), false)
-                    .Length
-                != 0)
+        var collectionClasses = liveClasses
+            .Select(static type => (
+                Type: type,
+                Collection: type
+                    .GetCustomAttributesData()
+                    .Where(static attribute => attribute.AttributeType == typeof(CollectionAttribute))
+                    .Select(static attribute => attribute.ConstructorArguments[0].Value as string)
+                    .SingleOrDefault()))
+            .Where(static entry => entry.Collection is not null)
+            .ToArray();
+
+        var exclusiveClasses = collectionClasses
+            .Where(static entry => entry.Collection == ProcessWideTestGroup.Name)
+            .Select(static entry => entry.Type)
+            .ToArray();
+
+        var toolingClasses = collectionClasses
+            .Where(static entry => entry.Collection == SqlServerEfToolingTestGroup.Name)
+            .Select(static entry => entry.Type)
             .ToArray();
 
         var collectionOwners = assemblyTypes
@@ -71,6 +85,11 @@ public sealed class SqlServerParallelSchedulingTests
                     .Any(static parameter => parameter.ParameterType == typeof(SqlServerContainerFixture))));
 
         Assert.Equal([typeof(SqlServerSafeMigrationAllocationIntegrationTests)], exclusiveClasses);
+
+        // WHY: The only other collection is the EF Core tooling group, whose classes share one tools run and
+        // must not work in the same project directory at once.
+        Assert.Equal([typeof(SqlServerEfToolingDeploymentTests)], toolingClasses);
+        Assert.Equal(exclusiveClasses.Length + toolingClasses.Length, collectionClasses.Length);
         Assert.Equal(ProcessWideTestGroup.Name, allocationCollection.ConstructorArguments[0].Value);
         Assert.True(exclusiveDefinition.DisableParallelization);
         Assert.Empty(collectionOwners);
