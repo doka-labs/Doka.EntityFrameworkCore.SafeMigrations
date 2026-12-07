@@ -104,6 +104,12 @@ all test jobs of a run:
 | `Doka.EntityFrameworkCore.SafeMigrations.Sqlite` | 90 % | 75 % |
 | `Doka.EntityFrameworkCore.SafeMigrations.SqlServer` | 90 % | 75 % |
 
+It also sets thresholds for 20 classes whose defects would change a decision,
+generated SQL or data silently: the decision planner, the expression parser,
+the fingerprints, the preflight projection, the pairing of model-managed data,
+and in each adapter the classes that build guards, render expressions and
+generate SQL.
+
 ## Performance evidence
 
 `benchmarks/` holds one BenchmarkDotNet application for the core and one for

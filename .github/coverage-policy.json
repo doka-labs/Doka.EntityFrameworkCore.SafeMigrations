@@ -28,7 +28,128 @@
       "minimumBranchPercent": 75
     }
   ],
-  "criticalClasses": [],
+  "criticalClasses": [
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.SafeMigrationContractFingerprint",
+      "minimumLinePercent": 96,
+      "minimumBranchPercent": 93
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.SafeMigrationDecisionPlanner",
+      "minimumLinePercent": 93,
+      "minimumBranchPercent": 90
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.SafeMigrationModelFingerprint",
+      "minimumLinePercent": 89,
+      "minimumBranchPercent": 90
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.SafeMigrationModelManagedDataPairer",
+      "minimumLinePercent": 88,
+      "minimumBranchPercent": 75
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.SafeMigrationPreflightProjection",
+      "minimumLinePercent": 94,
+      "minimumBranchPercent": 86
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.SafeMigrationSqlExpressionParser/Parser",
+      "minimumLinePercent": 95,
+      "minimumBranchPercent": 90
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.MySql",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.MySql.MySqlExpressionCanonicalizer",
+      "minimumLinePercent": 96,
+      "minimumBranchPercent": 89
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.MySql",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.MySql.MySqlSafeMigrationCatalogSqlBuilder",
+      "minimumLinePercent": 96,
+      "minimumBranchPercent": 88
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.MySql",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.MySql.MySqlSafeMigrationOperationHandler",
+      "minimumLinePercent": 89,
+      "minimumBranchPercent": 81
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.MySql",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.MySql.MySqlSafeMigrationSqlExpressionRenderer",
+      "minimumLinePercent": 97,
+      "minimumBranchPercent": 95
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.PostgreSql",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.PostgreSqlSafeMigrationCatalogSqlBuilder",
+      "minimumLinePercent": 94,
+      "minimumBranchPercent": 79
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.PostgreSql",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.PostgreSqlSafeMigrationSqlExpressionRenderer",
+      "minimumLinePercent": 96,
+      "minimumBranchPercent": 90
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.PostgreSql",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.PostgreSqlSafeMigrationsSqlGenerator",
+      "minimumLinePercent": 96,
+      "minimumBranchPercent": 90
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.SqlServer",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.SqlServer.SqlServerIdentifierContract",
+      "minimumLinePercent": 95,
+      "minimumBranchPercent": 87
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.SqlServer",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.SqlServer.SqlServerSafeMigrationCatalogSqlBuilder",
+      "minimumLinePercent": 94,
+      "minimumBranchPercent": 77
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.SqlServer",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.SqlServer.SqlServerSafeMigrationSqlExpressionRenderer",
+      "minimumLinePercent": 82,
+      "minimumBranchPercent": 74
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.SqlServer",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.SqlServer.SqlServerSafeMigrationsSqlGenerator",
+      "minimumLinePercent": 94,
+      "minimumBranchPercent": 86
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.Sqlite",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.Sqlite.SqliteRebuildArtifactContract",
+      "minimumLinePercent": 84,
+      "minimumBranchPercent": 80
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.Sqlite",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.Sqlite.SqliteSafeMigrationSqlExpressionRenderer",
+      "minimumLinePercent": 97,
+      "minimumBranchPercent": 95
+    },
+    {
+      "assembly": "Doka.EntityFrameworkCore.SafeMigrations.Sqlite",
+      "name": "Doka.EntityFrameworkCore.SafeMigrations.Sqlite.SqliteSafeMigrationsSqlGenerator",
+      "minimumLinePercent": 91,
+      "minimumBranchPercent": 83
+    }
+  ],
   "patch": null,
   "regression": null
 }

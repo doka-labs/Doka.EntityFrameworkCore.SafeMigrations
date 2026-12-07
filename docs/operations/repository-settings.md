@@ -218,7 +218,7 @@ temporarily active; it has no public API.
 ## First-publication checklist
 
 - [x] The rulesets `main` and `release-tags` are active as listed.
-- [ ] The ruleset `main` requires `required / Required` and
+- [x] The ruleset `main` requires `required / Required` and
       `dependency-review / Review`; both can be selected after they reported
       once.
 - [x] Immutable releases are enforced.
@@ -226,10 +226,10 @@ temporarily active; it has no public API.
       the secret `NUGET_USER`.
 - [x] GitHub Pages uses GitHub Actions as its source, and the environment
       `github-pages` allows exactly the branch `main`.
-- [ ] The code scanning default setup lists exactly `actions` and `csharp`.
-- [ ] The Trusted Publishing policy on nuget.org names `doka-labs`,
+- [x] The code scanning default setup lists exactly `actions` and `csharp`.
+- [x] The Trusted Publishing policy on nuget.org names `doka-labs`,
       `Doka.EntityFrameworkCore.SafeMigrations`, `release-candidate.yml` and
       `nuget`, allows publishing new versions, and is active when the release
       run starts.
 - [x] The signing key of the maintainer is listed in `.github/allowed_signers`.
-- [ ] Every command of the read-only confirmation shows its expected output.
+- [x] Every command of the read-only confirmation shows its expected output.
