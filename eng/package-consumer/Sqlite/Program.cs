@@ -6,11 +6,6 @@ const string designTimeServicesTypeName = "Doka.EntityFrameworkCore.SafeMigratio
 
 const string providerName = "Microsoft.EntityFrameworkCore.Sqlite";
 
-if (args is ["--verify-database", var databasePath, var migrationId, var transitionMigrationId])
-{
-    return VerifyDatabase(databasePath, migrationId, transitionMigrationId);
-}
-
 var expectsDesignTimeReference = args switch
 {
     [] => false,
@@ -72,45 +67,6 @@ Console.WriteLine(
         : "SafeMigrations SQLite consumer without a design-service attribute verified.");
 
 return 0;
-
-static int VerifyDatabase(
-    string databasePath,
-    string migrationId,
-    string transitionMigrationId
-)
-{
-    ArgumentException.ThrowIfNullOrWhiteSpace(databasePath);
-
-    // WHY: A missing target must fail verification rather than silently creating
-    // an empty database. The builder also preserves paths containing delimiters.
-    var settings = new SqliteConnectionStringBuilder
-    {
-        DataSource = databasePath,
-        Mode = SqliteOpenMode.ReadWrite,
-        ForeignKeys = true,
-    };
-
-    try
-    {
-        using var connection = new SqliteConnection(settings.ConnectionString);
-        connection.Open();
-        ToolingDatabaseVerifier.Verify(
-            connection,
-            migrationId,
-            transitionMigrationId);
-    }
-    catch (Exception exception) when (exception is InvalidOperationException or SqliteException)
-    {
-        Console.Error.WriteLine("SQLite tooling database verification failed: " + exception.Message);
-
-        return 3;
-    }
-
-    Console.WriteLine(
-        "SQLite tooling database history, target schema, generated expressions, data, and integrity verified.");
-
-    return 0;
-}
 
 internal sealed class PackageScaffoldingDbContext : DbContext
 {

@@ -11,6 +11,8 @@
              Link="Infrastructure\ModelManagedDataLargeExecutionContract.cs" />
     <Compile Include="..\Shared\Database\Tooling\EfToolingScript.cs"
              Link="Tooling\Shared\EfToolingScript.cs" />
+    <Compile Include="..\Shared\Database\Tooling\ScaffoldedMigrationAssembly.cs"
+             Link="Tooling\Shared\ScaffoldedMigrationAssembly.cs" />
   </ItemGroup>
 
   <ItemGroup Label="Project references">

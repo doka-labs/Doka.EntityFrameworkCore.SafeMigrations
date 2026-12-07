@@ -1,4 +1,4 @@
-namespace Doka.EntityFrameworkCore.SafeMigrations.Sqlite.PackageConsumer;
+namespace Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests;
 
 /// <summary>Reads the exact target contract produced by the SQLite CLI and bundle probes.</summary>
 internal static class ToolingDatabaseVerifier

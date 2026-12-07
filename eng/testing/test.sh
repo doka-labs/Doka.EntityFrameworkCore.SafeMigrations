@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
-# Runs the test projects that need no database server: the core tests and the
-# SQLite adapter tests.
+# Runs the test projects that need no database server: the core tests, the
+# SQLite adapter tests and the package consumer tests.
 
 set -euo pipefail
 
@@ -9,6 +9,7 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 tests="${repo_root}/tests/Doka.EntityFrameworkCore.SafeMigrations"
 core_project="${tests}.Tests/Doka.EntityFrameworkCore.SafeMigrations.Tests.csproj"
 sqlite_project="${tests}.Sqlite.Tests/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests.csproj"
+consumer_project="${tests}.PackageConsumer.Tests/Doka.EntityFrameworkCore.SafeMigrations.PackageConsumer.Tests.csproj"
 
 # WHY: Tolerating an unreachable feed suits an offline developer loop, where a warm package cache can still
 # satisfy the graph. On a runner it would let a feed outage produce a silently different resolution.
@@ -44,3 +45,13 @@ run_project() {
 
 run_project "${core_project}" core
 run_project "${sqlite_project}" sqlite
+
+# WHY: The package consumer tests start builds of packed packages in other processes and load no product
+# assembly themselves, so a coverage report of their own process would be empty.
+dotnet restore "${consumer_project}" "${restore_options[@]}"
+dotnet build "${consumer_project}" --configuration Release --no-restore --tl:off
+dotnet test --project "${consumer_project}" --configuration Release --no-build --no-restore \
+    --no-progress --no-ansi \
+    --results-directory "${results_directory}" \
+    --report-xunit-trx \
+    --report-xunit-trx-filename package-consumer.trx

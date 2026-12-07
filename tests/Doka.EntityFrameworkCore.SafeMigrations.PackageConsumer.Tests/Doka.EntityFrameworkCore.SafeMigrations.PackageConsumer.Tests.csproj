@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup Label="Shared sources">
+    <!-- WHY: The shared token contract inspects the product assemblies a test application references. This one
+         references none, see below, so the contract has nothing to inspect here. -->
+    <Compile Remove="..\Shared\CancellationTokenContractTests.cs" />
+  </ItemGroup>
+
+  <!-- WHY: The tests pack these projects and consume the packages from an isolated feed. The references only
+       make a build of the test project build what is packed; the tests must not see the product assemblies. -->
+  <ItemGroup Label="Project references">
+    <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations\Doka.EntityFrameworkCore.SafeMigrations.csproj"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations.MySql\Doka.EntityFrameworkCore.SafeMigrations.MySql.csproj"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations.PostgreSql\Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.csproj"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations.Sqlite\Doka.EntityFrameworkCore.SafeMigrations.Sqlite.csproj"
+                      ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Doka.EntityFrameworkCore.SafeMigrations.SqlServer\Doka.EntityFrameworkCore.SafeMigrations.SqlServer.csproj"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

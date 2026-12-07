@@ -56,7 +56,7 @@
       "eng/package-consumer/*/packages.lock.json",
       "eng/package-consumer/MySqlSplit/*/packages.lock.json"
     ],
-    "expectedLockfiles": 24,
+    "expectedLockfiles": 25,
     "versionPrefix": "src/Directory.Build.props",
     "coupling": "coupled"
   },

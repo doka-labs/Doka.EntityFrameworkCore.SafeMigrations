@@ -11,10 +11,8 @@
 
     <Compile Include="..\Shared\Database\ModelManagedDataLargeExecutionContract.cs"
              Link="Infrastructure\ModelManagedDataLargeExecutionContract.cs" />
-
-    <!-- WHY: Execute the actual CLI/bundle readback contract, not a copied SQL predicate. -->
-    <Compile Include="..\..\eng\package-consumer\Sqlite\ToolingDatabaseVerifier.cs"
-             Link="Infrastructure\ToolingDatabaseVerifier.cs" />
+    <Compile Include="..\Shared\Database\Tooling\ScaffoldedMigrationAssembly.cs"
+             Link="Tooling\Shared\ScaffoldedMigrationAssembly.cs" />
   </ItemGroup>
 
   <ItemGroup Label="Project references">

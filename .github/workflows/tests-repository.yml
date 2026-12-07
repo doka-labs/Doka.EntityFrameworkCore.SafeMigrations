@@ -27,8 +27,9 @@ jobs:
         with:
           global-json-file: global.json
 
-      # WHY: The script restores, builds and runs both test projects with coverage. It writes core.trx,
-      # sqlite.trx and one Cobertura report per project.
+      # WHY: The script restores, builds and runs the core and SQLite test projects with coverage and the
+      # package consumer tests without. It writes core.trx, sqlite.trx, package-consumer.trx and one Cobertura
+      # report for each of the first two projects.
       - name: Run the core and SQLite tests
         run: bash ./eng/testing/test.sh
 

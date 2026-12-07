@@ -79,6 +79,7 @@
     <Project Path="tests/Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests/Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests.csproj" />
     <Project Path="tests/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests.csproj" />
     <Project Path="tests/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests.csproj" />
+    <Project Path="tests/Doka.EntityFrameworkCore.SafeMigrations.PackageConsumer.Tests/Doka.EntityFrameworkCore.SafeMigrations.PackageConsumer.Tests.csproj" />
   </Folder>
 
   <Folder Name="/samples/CrossProvider/">
@@ -103,10 +104,6 @@
 
   <Folder Name="/benchmarks/SQL Server/">
     <Project Path="benchmarks/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Benchmarks/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Benchmarks.csproj" />
-  </Folder>
-
-  <Folder Name="/eng/">
-    <File Path="eng/verify-package-consumer.sh" />
   </Folder>
 
   <Folder Name="/eng/ef-ownership/">
