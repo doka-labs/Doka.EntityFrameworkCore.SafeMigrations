@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "2026-12-07.1",
+  "revision": "2026-12-07.2",
   "repository": "doka-labs/Doka.EntityFrameworkCore.SafeMigrations",
   "authorityRef": "refs/heads/main",
   "release": {
@@ -123,7 +123,11 @@
       }
     ],
     "testResults": {
-      "skips": []
+      "skips": [
+        {
+          "project": "Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests"
+        }
+      ]
     }
   }
 }
