@@ -30,7 +30,10 @@ run_project() {
 
     # WHY: Reserve a new prefix in this directory; a stale report cannot satisfy this invocation.
     prefix="$(mktemp "${results_directory}/${name}-XXXXXXXX")"
-    dotnet test --project "${project}" --configuration Release --no-build --no-restore --tl:off \
+    # WHY: With --no-build the test application receives every option dotnet test does not know, and it
+    # rejects the MSBuild switch --tl:off. Its own options keep the log free of progress output.
+    dotnet test --project "${project}" --configuration Release --no-build --no-restore \
+        --no-progress --no-ansi \
         --coverlet \
         --coverlet-output-format cobertura \
         --coverlet-file-prefix "${prefix##*/}" \
