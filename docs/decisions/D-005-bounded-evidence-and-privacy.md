@@ -1,7 +1,7 @@
 ---
 id: D-005
 status: implemented
-date: 2026-11-19
+date: 2026-12-07
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
 informed: ["@doka-labs/core-maintainers"]
@@ -300,6 +300,8 @@ stamps therefore gate proof reuse; they are neither report fields nor log payloa
   and source/navigation format with the current documentation profile. Retained
   the recorded status and historical approval evidence; this migration grants no
   new architectural acceptance or publication authority.
+- 2026-12-07: Reference to the native benchmark commands updated; they moved
+  to the benchmarks readme. The decision is unchanged.
 
 ### Implementation References
 
@@ -324,7 +326,7 @@ stamps therefore gate proof reuse; they are neither report fields nor log payloa
 - [JSON writer](../../src/Doka.EntityFrameworkCore.SafeMigrations/Analysis/SafeMigrationReportJson.cs)
 - [Run-contract tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.Tests/Unit/Features/Lifecycle/SafeMigrationRunContractTests.cs)
 - [Telemetry implementation](../../src/Doka.EntityFrameworkCore.SafeMigrations/Diagnostics/SafeMigrationTelemetry.cs)
-- [Native benchmark commands](../../CONTRIBUTING.md#native-catalog-and-migration-measurements)
+- [Native benchmark commands](../../benchmarks/README.md#providers-and-resource-ownership)
 - [Benchmark workloads and evidence](../support-and-qualification.md#performance-and-memory)
 - [Observability and measurement boundaries](../runbooks/observability.md)
 

@@ -6,7 +6,7 @@
 | [D-002](D-002-explicit-convergence-contract.md) | Converge explicit owned objects to one canonical application model | implemented | 2026-11-19 | - | - | - | D-008, D-011, D-013 | - |
 | [D-003](D-003-public-provider-integration.md) | Integrate through the public Doka SPI and explicit Npgsql composition | implemented | 2026-12-07 | - | - | - | D-013 | - |
 | [D-004](D-004-analysis-and-execution-lifecycle.md) | Separate read-only analysis from guarded execution and recovery | implemented | 2026-11-19 | - | - | - | D-009, D-011, D-012, D-013 | - |
-| [D-005](D-005-bounded-evidence-and-privacy.md) | Bound catalog work and separate deployment evidence from telemetry | implemented | 2026-11-19 | - | - | - | D-009, D-010, D-011, D-012, D-013 | - |
+| [D-005](D-005-bounded-evidence-and-privacy.md) | Bound catalog work and separate deployment evidence from telemetry | implemented | 2026-12-07 | - | - | - | D-009, D-010, D-011, D-012, D-013 | - |
 | [D-006](D-006-package-qualification-and-release.md) | Qualify untagged source before protected publication | implemented | 2026-12-07 | - | - | - | D-013, D-018, D-021 | - |
 | [D-007](D-007-documentation-and-madr.md) | Adopt Doka's MADR document standard without duplicating its toolchain | implemented | 2026-12-07 | - | - | - | D-021 | - |
 | [D-008](D-008-automatic-safe-migration-scaffolding.md) | Scaffold source-frozen safe table migrations through EF design services | implemented | 2026-12-07 | - | - | D-002 | D-009, D-010, D-013 | - |

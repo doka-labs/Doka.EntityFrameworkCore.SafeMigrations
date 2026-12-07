@@ -48,7 +48,7 @@ The declared release-qualification matrix is:
 | `.Sqlite` | SQLite 3.46.1 or later through locked `Microsoft.EntityFrameworkCore.Sqlite.Core`; applications select and reference their native SQLite bundle, while qualification covers the default bundle in-memory and against asserted file databases |
 | `.SqlServer` | SQL Server 2019, 2022, and 2025; three separately pinned Linux/x86-64 container cells in CI |
 
-The canonical [database-image manifest](docker/database-images.Dockerfile) owns
+The [database image pins](docker/compose.yml) own
 the exact patch tags and digests consumed by fixtures, benchmarks and qualification. The exact successful run, not this table, is release
 evidence. See [Support and qualification](docs/support-and-qualification.md).
 

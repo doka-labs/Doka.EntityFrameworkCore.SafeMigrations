@@ -1,171 +1,111 @@
-# Security Policy
+# Security policy
 
-For [supported versions](#supported-versions), [private reporting](#reporting-a-vulnerability),
-and [coordinated disclosure](#response-and-coordinated-disclosure), see below.
-Do not report an exploitable vulnerability in a public issue, pull request, or discussion.
+Reporting channels, response targets, and disclosure follow the [Doka Labs security policy](https://github.com/doka-labs/.github/blob/main/SECURITY.md). This file adds what applies to Doka.EntityFrameworkCore.SafeMigrations only.
 
 ## System and scope
 
-This policy covers the SafeMigrations repository, its Core, MySQL/MariaDB,
-PostgreSQL, SQLite, and SQL Server packages, and its build and release tooling.
-SafeMigrations is an in-process EF Core library, not an authentication service or database
-server. The consuming application selects the database endpoint, credentials,
-migration assembly, configuration, and execution authority.
-
-The [security design and assurance](docs/security/security-design.md) records
-the concrete boundaries, controls, tests, and residual limitations. Those
-tests are evidence surfaces, not a guarantee that all vulnerabilities are absent.
+The policy covers the five shipped packages:
+`Doka.EntityFrameworkCore.SafeMigrations`, the provider-neutral core of safe
+Entity Framework Core migrations, and its adapters
+`Doka.EntityFrameworkCore.SafeMigrations.MySql`,
+`Doka.EntityFrameworkCore.SafeMigrations.PostgreSql`,
+`Doka.EntityFrameworkCore.SafeMigrations.Sqlite` and
+`Doka.EntityFrameworkCore.SafeMigrations.SqlServer`. They are libraries
+inside the process of an application or of the EF Core tools, not a hosted
+service; the application selects the database, its credentials, the
+migrations and who may run a deployment.
 
 ## Threat model and trust boundaries
 
-Application-authored migrations and ordinary provider SQL are executable,
-privileged deployment inputs. SafeMigrations is not a sandbox for malicious
-C# migrations or a substitute for application authorization. Database names,
-catalog metadata, and rows may be adversarial even when the migration author
-is trusted; they must not become unencoded SQL or authorize an unproven repair.
-
-Release contributors and pull-request content are not trusted publication
-operators. Report consumers and telemetry exporters have different access
-boundaries. A report can contain schema/object identity and caller metadata;
-it is protected deployment evidence, not a public or inherently redacted log.
+- [Migration author to core](docs/security/security-design.md#migration-author-to-core)
+- [EF Core differ and generator to scaffolder](docs/security/security-design.md#ef-core-differ-and-generator-to-scaffolder)
+- [Database to classifier](docs/security/security-design.md#database-to-classifier)
+- [Analysis to execution](docs/security/security-design.md#analysis-to-execution)
+- [Report to operators and telemetry exporters](docs/security/security-design.md#report-to-operators-and-telemetry-exporters)
+- [Repository to build and release workflows](docs/security/security-design.md#repository-to-build-and-release-workflows)
 
 ## Security invariants
 
-- Unknown or unproven equivalence must not be accepted as a semantic match.
-  Existence-only behavior must remain explicit and must not stand in for a
-  complete table-definition check.
-- Missing or conflicting safe-operation ownership must stop before target
-  DDL and history success; ordinary EF operations remain provider-owned.
-- Catalog data stays parameterized in analysis. Runtime migration scripts
-  encode identifiers and literals through their owning provider services;
-  opaque SQL must not authorize structural equivalence.
-- Repair is an allowlist with exact prerequisites. Unexpected legacy objects
-  are preserved unless an explicit reviewed operation owns their removal.
-- Analysis must not execute target DDL or mark history applied. Runtime guards
-  and postflight remain necessary; a read-only snapshot is not a write fence.
-- Query chunks, cancellation, connection ownership, migration locks, and scoped
-  cleanup must preserve their documented bounds and failure semantics.
-- SafeMigrations-owned telemetry must exclude credentials, SQL, raw object or
-  database names, row values, exception payloads, and caller instance IDs.
-- Design-time scaffolding must rewrite only its documented table/index boundary,
-  freeze the selected mode into source, and stop on an unrecognized generator
-  shape or provider annotation instead of emitting ambiguous migration code.
-- Release identity, authorized signing, provenance, qualified package content,
-  and NuGet readback must agree before a release is accepted. A checksum alone
-  is not proof of origin, and a model fingerprint is not authentication.
+1. Catalog data stays a parameter in analysis, and identifiers and literals
+   of a migration command are rendered by the services of their provider
+   ([assurance case](docs/security/security-design.md#sql-roles-stay-distinct)).
+2. An unknown or unproven state is never accepted as a match, and a repair
+   happens only for a named, proven transition
+   ([assurance case](docs/security/security-design.md#unknown-state-authorizes-no-convergence)).
+3. Analysis executes no target DDL and writes no history; a missing or
+   conflicting adapter stops a safe operation before target DDL and before a
+   history row
+   ([assurance case](docs/security/security-design.md#analysis-and-history-keep-separate-authority)).
+4. Query chunks, cancellation, connection ownership, migration locks and
+   cleanup keep their documented bounds and failure behavior
+   ([assurance case](docs/security/security-design.md#resource-and-failure-bounds-stay-explicit)).
+5. Telemetry excludes credentials, SQL, raw object and database names, row
+   values, exception payloads and instance identifiers
+   ([assurance case](docs/security/security-design.md#telemetry-carries-no-protected-content)).
+6. The design-time tools rewrite only the documented operations, freeze the
+   selected mode into the source and stop on an unknown shape or annotation
+   ([assurance case](docs/security/security-design.md#scaffolding-does-not-widen-the-migration-policy)).
+7. A change of model-managed data inserts only an absent key and updates or
+   deletes only a row that still has the captured source content
+   ([assurance case](docs/security/security-design.md#model-managed-data-overwrites-no-unproven-row)).
+8. Release identity, the authorized signature, provenance, the qualified
+   package content and the readback from nuget.org agree before a release is
+   accepted
+   ([assurance case](docs/security/security-design.md#release-evidence-belongs-to-the-released-bytes)).
 
 ## Reportable findings and severity context
 
-Report violations of these invariants with a reachable input-to-effect path:
-SQL injection, guard or history bypass, unsafe repair, unintended object
-mutation, cross-context confusion, sensitive telemetry, unbounded resource use,
-poisoned session reuse, or release artifact substitution. Include the affected
-package/engine, prerequisites, and realistic data-integrity, confidentiality,
-or availability impact. Severity depends on that evidence, not the label of
-the component or whether a test currently passes.
+Severity uses the qualitative scale of the
+[CVSS specification](https://www.first.org/cvss/specification-document).
 
-## Exclusions and unresolved ownership
+| Finding | Severity | Reason |
+| --- | --- | --- |
+| A release channel compromise that can replace packages or attestations | Critical | every application that updates would receive the replacement |
+| SQL injection from catalog data or from values of a definition | High | schema and data of the deployment account can be read or changed |
+| A repair, drop or accepted match for an object in an unknown or unproven state | High | data or schema is changed without the proof the contract promises |
+| A safe operation that runs without its adapter, or a history row for a migration whose commands did not all succeed | High | a database is recorded as migrated although it is not |
+| Model-managed data that overwrites or deletes a row with other live content | High | data of the application is lost without an error |
+| Telemetry that exposes credentials or row values | High | exporters have wider access than the database |
+| A scaffolded migration with a wider policy than the selected mode, or a silent fallback to plain EF Core operations | Medium | a developer still reviews the source, but the generated default is unsafe |
+| Telemetry that exposes SQL or object names without credentials | Medium | access to schema identity widens to the recipients of telemetry |
+| Unbounded catalog work, or a session returned to its pool with leftover state | Medium | availability of the migrator, the database or later commands of the session |
+| A hardening gap limited to local tooling, test fixtures or unusual operator configuration | Low | no effect under the default configuration |
 
-No vulnerability class is automatically suppressed by this policy. Direct
-upstream defects and application-owned authorization/network configuration
-have different owners, but they may still expose a SafeMigrations integration
-defect. Triage the actual boundary before routing a report. Coordinate private
-upstream disclosure with the reporter; do not forward sensitive reports or
-change another repository without permission.
+## Exclusions and ownership
+
+| Not a vulnerability of this repository | Owner |
+| --- | --- |
+| Raw SQL and ordinary EF Core operations of a migration | the application |
+| A migration that a developer wrote or accepted without review | the application |
+| Authentication, authorization and tenant isolation errors | the application |
+| Over-privileged deployment accounts, plaintext transport and network policy | the operator |
+| Protection of credentials, database servers, reports and telemetry backends | the operator |
+| Writes or schema changes between an analysis and the execution | the operator |
+| A database server that misreports its own catalog | the operator |
+| Sensitive-data logging of EF Core or of a driver that the application enables | the application |
+| Vulnerabilities in `Microsoft.EntityFrameworkCore.*` | Microsoft, through the [MSRC Researcher Portal](https://msrc.microsoft.com/report) |
+| Vulnerabilities in `Doka.EntityFrameworkCore.MySql` | the [Doka.EntityFrameworkCore.MySql project](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/security/advisories) |
+| Vulnerabilities in `Npgsql.EntityFrameworkCore.PostgreSQL` | the [Npgsql project](https://github.com/npgsql/efcore.pg/security/advisories) |
+| Vulnerabilities in a database server | the vendor of the server |
+
+A defect of a dependency can still expose a defect of the integration in
+SafeMigrations; the actual boundary decides who owns a report.
 
 ## Limitations and compensating controls
 
-MySQL/MariaDB DDL can commit before a later failure. SQLite rebuilds require
-an exclusive writer window and enough temporary disk space, while their
-SafeMigrations-owned mutation batch remains transactional. Ordinary migration SQL
-is not classified by read-only analysis, and a malicious database can lie
-about its own catalog. Operators need least privilege, reviewed migrations,
-a write fence, current backups with a restore drill, and per-instance
-postflight/history checks. These limits do not excuse a broken guard within
-the supported contract.
+- On MySQL and MariaDB a DDL statement commits before a later failure; the
+  operations are idempotent at command boundaries, and recovery is a forward
+  fix or a restore from a tested backup.
+- A SQLite rebuild needs an exclusive writer and enough temporary disk space;
+  its own batch of changes stays in one transaction.
+- Ordinary migration SQL is not classified by an analysis; the report marks
+  it as not analyzed, and the review of the migration is the control.
+- An analysis is a read-only snapshot, not a write fence; guarded execution
+  and the verification afterwards remain necessary.
+- A single maintainer releases; the signed tag, the environment approval and
+  the attestations make every step verifiable afterwards.
 
-The OpenSSF Best Practices Passing badge is a project self-assessment, not a
-blanket security certification or independent audit. No globally bounded
-catalog size or undocumented hosted control is asserted. Review this policy
-when the API, provider, SQL, resource, diagnostic, or release trust boundary
-changes.
+## Supported versions
 
-## Supported Versions
-
-This policy covers every SafeMigrations package and provider project in this
-source tree. Security fixes target the latest published patch of the latest
-published stable minor line. Earlier stable minor lines are superseded by
-that line. Reports affecting older versions are still triaged for impact on
-the supported contract. The [publication runbook](docs/operations/release-publication.md)
-defines where actual release status and verification evidence are recorded.
-
-| Release state | Security support |
-| --- | --- |
-| Latest published stable minor line | Supported; fixes may require its latest published patch |
-| Earlier stable minor lines | Superseded by the latest published stable minor line |
-| Release candidates and development versions | No independent servicing promise; use a supported stable release |
-| Earlier proof-of-concept or other release lines | No separate servicing promise; reports are still triaged for impact on the supported contract |
-
-Candidates qualify the same complete feature contract. This policy does not
-schedule later feature releases. Dependency and engine support is defined in
-[Support and qualification](docs/support-and-qualification.md).
-
-## Reporting a Vulnerability
-
-**Do not report vulnerabilities through public issues, pull requests, or discussions.**
-
-Use [GitHub private vulnerability reporting](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/security/advisories/new)
-when it is available. Until the public repository has that feature enabled,
-or if you cannot use it, email `doka-labs@tuta.com` with the subject
-`SafeMigrations security report`. Absence of the GitHub form is not a request
-to disclose publicly. If sensitive attachments require additional encryption,
-first agree on a secure transfer channel; no public PGP key is advertised here.
-
-Include as much of the following as possible:
-
-- The affected package versions and exact MySQL, MariaDB, PostgreSQL, SQLite,
-  or SQL Server version.
-- A minimal synthetic reproducer, starting schema/data shape, migration path,
-  and the expected versus observed security boundary.
-- Required privileges, configuration, attacker control, and potential impact.
-- Known mitigations and any intended disclosure schedule.
-
-Do not send production dumps, live credentials, private signing keys, customer
-data, or unredacted connection strings. Ask before sending sensitive catalog
-or report details. The repository-wide [security policy](#system-and-scope)
-describes scope and invariants; uncertain ownership is still worth reporting.
-
-## Response and coordinated disclosure
-
-The maintainer handles intake, reproduction, severity/ownership assessment,
-remediation, regression tests, release coordination, and advisory preparation.
-The targets below are response objectives, not a paid support SLA or evidence
-that past reports met them:
-
-| Stage | Target |
-| --- | --- |
-| Acknowledgement | Within 5 business days |
-| Initial triage | Within 10 business days; explain any information still needed |
-| Fix and advisory | Within 90 days of confirmation, coordinated with the reporter; prioritize critical or actively exploited defects immediately |
-
-Track public disclosure dates separately. A 90-day private coordination target
-is not permission to leave a publicly known medium-or-higher vulnerability
-unpatched beyond the OpenSSF 60-day criterion. Record actual response and fix
-dates rather than deriving compliance from this table.
-
-Keep the reporter informed if a target cannot be met. If no acknowledgement
-arrives, follow up through the alternate private channel. Agree on disclosure
-timing and credit; credit reporters unless they request anonymity. Do not
-promise an embargo on behalf of a reporter without their agreement.
-
-Fixes need positive and negative regression evidence and the normal release
-identity checks. Publish affected/fixed versions, impact, mitigations, and
-CVE/GHSA identifiers when available. Release notes identify publicly known
-vulnerabilities fixed by the release. Preserve confidential reproduction
-details until coordinated disclosure permits publication.
-
-For upstream-owned findings, agree on private routing with the reporter.
-A dependency boundary does not automatically exclude a SafeMigrations defect.
-Review this policy when contacts, maintainers, release support, or security
-boundaries change. [Secure development](docs/security/secure-development.md)
-describes the corresponding engineering process.
+Which versions receive security fixes is stated in
+[Support and qualification](docs/support-and-qualification.md#maintenance).

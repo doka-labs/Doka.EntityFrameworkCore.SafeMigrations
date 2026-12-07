@@ -224,7 +224,7 @@ temporarily active; it has no public API.
 - [x] Immutable releases are enforced.
 - [x] The environment `nuget` has the reviewer, exactly the branch `main` and
       the secret `NUGET_USER`.
-- [ ] GitHub Pages uses GitHub Actions as its source, and the environment
+- [x] GitHub Pages uses GitHub Actions as its source, and the environment
       `github-pages` allows exactly the branch `main`.
 - [ ] The code scanning default setup lists exactly `actions` and `csharp`.
 - [ ] The Trusted Publishing policy on nuget.org names `doka-labs`,
