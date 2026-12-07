@@ -91,7 +91,20 @@
       "id": "maintenance",
       "workflow": ".github/workflows/maintenance.yml",
       "requiredJobs": [
-        "providers / Provider tests"
+        "mysql / MariaDB 10.11",
+        "mysql / MariaDB 11.4",
+        "mysql / MariaDB 11.8",
+        "mysql / MariaDB 12.3",
+        "mysql / MySQL 8.4",
+        "mysql / MySQL 9.7",
+        "postgres / PostgreSQL 14",
+        "postgres / PostgreSQL 15",
+        "postgres / PostgreSQL 16",
+        "postgres / PostgreSQL 17",
+        "postgres / PostgreSQL 18",
+        "sqlserver / SQL Server 2019",
+        "sqlserver / SQL Server 2022",
+        "sqlserver / SQL Server 2025"
       ],
       "timeoutMinutes": 180
     }

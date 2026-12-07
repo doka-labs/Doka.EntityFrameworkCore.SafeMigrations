@@ -30,15 +30,30 @@ jobs:
       version: ${{ inputs.version }}
       qualification-only: ${{ inputs.qualification-only }}
 
-  repository:
+  unit:
     needs: preflight
     if: needs.preflight.outputs.resume == 'false'
-    uses: $/.github/workflows/tests-repository.yml
+    uses: $/.github/workflows/tests-unit.yml
 
-  providers:
+  sqlite:
     needs: preflight
     if: needs.preflight.outputs.resume == 'false'
-    uses: $/.github/workflows/tests-providers.yml
+    uses: $/.github/workflows/tests-sqlite.yml
+
+  mysql:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/tests-mysql.yml
+
+  postgres:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/tests-postgres.yml
+
+  sqlserver:
+    needs: preflight
+    if: needs.preflight.outputs.resume == 'false'
+    uses: $/.github/workflows/tests-sqlserver.yml
 
   pack:
     needs: preflight
@@ -51,7 +66,7 @@ jobs:
   # its evidence, so the release carries what was measured for exactly this commit; the release policy names the
   # job as a candidate-produced gate.
   coverage:
-    needs: [preflight, repository, providers]
+    needs: [preflight, unit, sqlite, mysql, postgres, sqlserver]
     if: needs.preflight.outputs.resume == 'false'
     permissions:
       contents: read
@@ -62,7 +77,7 @@ jobs:
       release-version: ${{ inputs.version }}
 
   qualification:
-    needs: [preflight, repository, providers, pack, coverage]
+    needs: [preflight, unit, sqlite, mysql, postgres, sqlserver, pack, coverage]
     if: needs.preflight.outputs.resume == 'false'
     permissions:
       contents: read

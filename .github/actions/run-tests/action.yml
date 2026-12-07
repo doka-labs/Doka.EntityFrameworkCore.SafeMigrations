@@ -1,0 +1,64 @@
+name: Run tests
+description: >-
+  Runs one test script of eng/testing and uploads its TRX results and, where
+  measured, its Cobertura coverage reports as one artifact each.
+
+inputs:
+  suite:
+    description: >-
+      The suite of eng/testing/test.sh: core, sqlite or package-consumer. Empty
+      when a database target is given.
+    required: false
+    default: ""
+  target:
+    description: >-
+      The database target of eng/testing/test-provider.sh, a service name of
+      docker/compose.yml. Empty when a suite is given.
+    required: false
+    default: ""
+  artifact:
+    description: The artifact name suffix of this job, unique within the run.
+    required: true
+  coverage:
+    description: Whether the script writes a coverage report that must be uploaded.
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: Set up the .NET SDK of global.json
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        global-json-file: global.json
+
+    # WHY: Each script restores, builds and runs its test projects with TRX results; test-provider.sh reads the
+    # image of the target from docker/compose.yml. Inputs reach the shell as environment variables only.
+    - name: Run the tests
+      shell: bash
+      env:
+        SUITE: ${{ inputs.suite }}
+        TARGET: ${{ inputs.target }}
+        SAFE_MIGRATIONS_TEST_RESULTS_DIR: ${{ github.workspace }}/artifacts/test-results
+      run: |
+        if [[ -n "$TARGET" ]]; then
+            bash ./eng/testing/test-provider.sh "$TARGET" "$SAFE_MIGRATIONS_TEST_RESULTS_DIR"
+        else
+            bash ./eng/testing/test.sh "$SUITE"
+        fi
+
+    - name: Upload the TRX results
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: test-results-${{ inputs.artifact }}
+        path: artifacts/test-results/*.trx
+        if-no-files-found: error
+
+    - name: Upload the coverage reports
+      if: always() && inputs.coverage == 'true'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: coverage-${{ inputs.artifact }}
+        path: artifacts/test-results/*.coverage.cobertura.*.xml
+        if-no-files-found: error

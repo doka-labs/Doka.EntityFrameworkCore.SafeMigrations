@@ -23,8 +23,9 @@ The stages run in this order:
    dated section and that tag and version are unused; resumes with the
    publication when a complete draft exists. Started by `workflow_dispatch`
    with the version.
-2. **Tests, coverage and pack** (`.github/workflows/tests-repository.yml`,
-   `.github/workflows/tests-providers.yml`, `coverage-gate.yml`,
+2. **Tests, coverage and pack** (`.github/workflows/tests-unit.yml`,
+   `tests-sqlite.yml`, `tests-mysql.yml`, `tests-postgres.yml`,
+   `tests-sqlserver.yml`, `coverage-gate.yml`,
    `.github/workflows/pack.yml`): run the core, SQLite and package consumer
    tests and the tests of every database target with TRX results, measure
    the coverage of the run against `.github/coverage-policy.json`, and pack

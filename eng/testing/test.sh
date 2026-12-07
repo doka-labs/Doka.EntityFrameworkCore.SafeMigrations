@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 
 # Runs the test projects that need no database server: the core tests, the
-# SQLite adapter tests and the package consumer tests.
+# SQLite adapter tests and the package consumer tests. Without an argument it
+# runs all three; with the arguments core, sqlite or package-consumer it runs
+# the named ones.
 
 set -euo pipefail
 
@@ -43,15 +45,36 @@ run_project() {
         --report-xunit-trx-filename "${name}.trx"
 }
 
-run_project "${core_project}" core
-run_project "${sqlite_project}" sqlite
+run_package_consumer() {
+    # WHY: The package consumer tests start builds of packed packages in other processes and load no product
+    # assembly themselves, so a coverage report of their own process would be empty.
+    dotnet restore "${consumer_project}" "${restore_options[@]}"
+    dotnet build "${consumer_project}" --configuration Release --no-restore --tl:off
+    dotnet test --project "${consumer_project}" --configuration Release --no-build --no-restore \
+        --no-progress --no-ansi \
+        --results-directory "${results_directory}" \
+        --report-xunit-trx \
+        --report-xunit-trx-filename package-consumer.trx
+}
 
-# WHY: The package consumer tests start builds of packed packages in other processes and load no product
-# assembly themselves, so a coverage report of their own process would be empty.
-dotnet restore "${consumer_project}" "${restore_options[@]}"
-dotnet build "${consumer_project}" --configuration Release --no-restore --tl:off
-dotnet test --project "${consumer_project}" --configuration Release --no-build --no-restore \
-    --no-progress --no-ansi \
-    --results-directory "${results_directory}" \
-    --report-xunit-trx \
-    --report-xunit-trx-filename package-consumer.trx
+if [[ "$#" -eq 0 ]]; then
+    set -- core sqlite package-consumer
+fi
+
+for suite in "$@"; do
+    case "${suite}" in
+        core)
+            run_project "${core_project}" core
+            ;;
+        sqlite)
+            run_project "${sqlite_project}" sqlite
+            ;;
+        package-consumer)
+            run_package_consumer
+            ;;
+        *)
+            echo "Unknown suite '${suite}'. Use core, sqlite or package-consumer." >&2
+            exit 2
+            ;;
+    esac
+done

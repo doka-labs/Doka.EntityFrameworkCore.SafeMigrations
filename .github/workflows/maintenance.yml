@@ -32,7 +32,17 @@ jobs:
       schedule-correlation: ${{ inputs.schedule-correlation || '' }}
       schedule-source-sha: ${{ inputs.schedule-source-sha || '' }}
 
-  providers:
+  mysql:
     needs: guard
     if: needs.guard.outputs.proceed == 'true'
-    uses: $/.github/workflows/tests-providers.yml
+    uses: $/.github/workflows/tests-mysql.yml
+
+  postgres:
+    needs: guard
+    if: needs.guard.outputs.proceed == 'true'
+    uses: $/.github/workflows/tests-postgres.yml
+
+  sqlserver:
+    needs: guard
+    if: needs.guard.outputs.proceed == 'true'
+    uses: $/.github/workflows/tests-sqlserver.yml

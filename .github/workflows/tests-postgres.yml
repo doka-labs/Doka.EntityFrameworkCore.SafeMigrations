@@ -1,0 +1,45 @@
+name: PostgreSQL tests
+
+# Runs the tests of the PostgreSQL adapter once per pinned server of
+# docker/compose.yml. CI, the release candidate and the weekly maintenance run
+# call it.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-26.04
+    # WHY: A bound against hangs; the slowest job of the earlier CI, PostgreSQL 17, took 33 minutes.
+    timeout-minutes: 75
+    strategy:
+      # WHY: Every row reports its own result instead of stopping at the first failure.
+      fail-fast: false
+      matrix:
+        include:
+          - name: PostgreSQL 14
+            target: postgres14
+          - name: PostgreSQL 15
+            target: postgres15
+          - name: PostgreSQL 16
+            target: postgres16
+          - name: PostgreSQL 17
+            target: postgres17
+          - name: PostgreSQL 18
+            target: postgres18
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run the tests
+        uses: $/.github/actions/run-tests
+        with:
+          target: ${{ matrix.target }}
+          artifact: ${{ matrix.target }}

@@ -72,12 +72,12 @@ line are not changed. Support is given without a response time.
 
 | Area | Test project | Runs in |
 | --- | --- | --- |
-| Definitions, planner, policy, reports, fingerprints, diagnostics, design-time scaffolding and the shared test utilities | `tests/Doka.EntityFrameworkCore.SafeMigrations.Tests` | `tests-repository.yml` |
-| SQLite adapter against in-memory and file databases, the EF Core tools for SQLite and the sample | `tests/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests` | `tests-repository.yml` |
-| Packed packages in applications that consume them: restore, build assets, scaffolding with and without the design package | `tests/Doka.EntityFrameworkCore.SafeMigrations.PackageConsumer.Tests` | `tests-repository.yml` |
-| MySQL adapter against a server, and the EF Core tools with scripts and bundles | `tests/Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests` | `tests-providers.yml`, once per MySQL and MariaDB line |
-| PostgreSQL adapter against a server, and the EF Core tools with scripts and bundles | `tests/Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests` | `tests-providers.yml`, once per PostgreSQL line |
-| SQL Server adapter against a server, and the EF Core tools with scripts and bundles | `tests/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests` | `tests-providers.yml`, once per SQL Server line |
+| Definitions, planner, policy, reports, fingerprints, diagnostics, design-time scaffolding and the shared test utilities | `tests/Doka.EntityFrameworkCore.SafeMigrations.Tests` | `tests-unit.yml`, job `Core` |
+| SQLite adapter against in-memory and file databases, the EF Core tools for SQLite and the sample | `tests/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests` | `tests-sqlite.yml` |
+| Packed packages in applications that consume them: restore, build assets, scaffolding with and without the design package | `tests/Doka.EntityFrameworkCore.SafeMigrations.PackageConsumer.Tests` | `tests-unit.yml`, job `Package consumers` |
+| MySQL adapter against a server, and the EF Core tools with scripts and bundles | `tests/Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests` | `tests-mysql.yml`, one job per MySQL and MariaDB line |
+| PostgreSQL adapter against a server, and the EF Core tools with scripts and bundles | `tests/Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests` | `tests-postgres.yml`, one job per PostgreSQL line |
+| SQL Server adapter against a server, and the EF Core tools with scripts and bundles | `tests/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests` | `tests-sqlserver.yml`, one job per SQL Server line |
 
 ## Required behavioral coverage
 
@@ -139,8 +139,9 @@ and read them.
 1. Record the decision under `docs/decisions/` when a database line, a
    framework line or a dependency range is added or removed.
 2. For a database line, add its service with image tag and index digest to
-   `docker/compose.yml` and its target to `eng/testing/test-provider.sh` and
-   `.github/workflows/tests-providers.yml`; for a patch of an existing line,
+   `docker/compose.yml`, its target to `eng/testing/test-provider.sh` and its
+   job to the test workflow of its database and to the maintenance jobs of
+   `.github/release-policy.json`; for a patch of an existing line,
    change tag and digest in `docker/compose.yml` only.
 3. Run the full run of [Local verification levels](#local-verification-levels).
 4. Update [Platform matrix](#platform-matrix), [Limitations](limitations.md),

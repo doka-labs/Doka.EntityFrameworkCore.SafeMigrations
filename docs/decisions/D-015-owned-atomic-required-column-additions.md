@@ -313,7 +313,7 @@ Live database qualification:
 
 Hosted and human evidence:
 
-- The required [quality matrix](../../.github/workflows/tests-providers.yml),
+- The required [quality matrix](../../.github/workflows/ci.yml),
   package/tooling and coverage checks remain blocking. Local live tests or source
   review do not replace a required cell. Native SQL Server live qualification
   still needs its supported x86-64 host; ARM skips do not prove shared-Core parity.
