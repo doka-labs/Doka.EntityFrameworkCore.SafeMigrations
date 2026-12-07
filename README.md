@@ -7,6 +7,9 @@
 [![NuGet SQLite](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.svg?label=NuGet%20SQLite)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations.Sqlite)
 [![NuGet SQL Server](https://img.shields.io/nuget/v/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.svg?label=NuGet%20SQL%20Server)](https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations.SqlServer)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Line coverage](https://doka-labs.github.io/Doka.EntityFrameworkCore.SafeMigrations/quality/badges/line-coverage.svg)](https://doka-labs.github.io/Doka.EntityFrameworkCore.SafeMigrations/quality/coverage.html)
+[![Branch coverage](https://doka-labs.github.io/Doka.EntityFrameworkCore.SafeMigrations/quality/badges/branch-coverage.svg)](https://doka-labs.github.io/Doka.EntityFrameworkCore.SafeMigrations/quality/coverage.html)
+[![Quality gate](https://doka-labs.github.io/Doka.EntityFrameworkCore.SafeMigrations/quality/badges/quality-gate.svg)](https://doka-labs.github.io/Doka.EntityFrameworkCore.SafeMigrations/quality/gates.html)
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/badge)](https://scorecard.dev/viewer/?uri=github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/14265/badge)](https://www.bestpractices.dev/projects/14265)
 
@@ -1100,14 +1103,12 @@ Further documentation:
 
 - [Support channels and safe diagnostic sharing](SUPPORT.md)
 - [Contributing and verification requirements](CONTRIBUTING.md)
-- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Code of Conduct](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md)
 - [Security policy and private vulnerability reporting](SECURITY.md)
-- [Governance and responsibilities](GOVERNANCE.md)
+- [Governance and responsibilities](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md)
 - [Project direction](ROADMAP.md)
 - [OpenSSF Best Practices evidence mapping](docs/openssf-best-practices.md)
 
 ## License
 
-The product is MIT-licensed. See [LICENSE](LICENSE). The adapted
-[Code of Conduct](CODE_OF_CONDUCT.md#attribution) is separately licensed under
-CC BY-SA 4.0.
+The product is MIT-licensed. See [LICENSE](LICENSE).

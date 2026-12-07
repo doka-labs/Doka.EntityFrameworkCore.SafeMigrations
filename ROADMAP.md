@@ -162,6 +162,6 @@ its repository workflow publishes a readable result.
 
 Review this direction quarterly and after a relevant vulnerability, upstream
 support change, confirmed consumer requirement, or accepted architectural
-change. Update it through the [governance process](GOVERNANCE.md). A changed
+change. Update it through the [governance process](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md). A changed
 scope must be explicit; release notes in [CHANGELOG.md](CHANGELOG.md) describe
 what actually shipped.

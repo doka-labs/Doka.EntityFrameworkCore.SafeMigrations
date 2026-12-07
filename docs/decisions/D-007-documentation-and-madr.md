@@ -190,6 +190,8 @@ reduce the depth of the rationale.
   new architectural acceptance or publication authority.
 - 2026-12-07: Amended by D-021: what is verified stays decided, its
   implementation moved to the shared workflows and to test projects.
+- 2026-12-07: Reference to the repository governance file removed; governance
+  is kept centrally for the organization. The decision is unchanged.
 
 ### Implementation References
 
@@ -198,7 +200,6 @@ reduce the depth of the rationale.
 - [Decision index](README.md)
 - [Documentation ownership and navigation](../README.md)
 - [Contribution requirements](../../CONTRIBUTING.md)
-- [Governance](../../GOVERNANCE.md)
 - [OpenSSF evidence and external status](../openssf-best-practices.md)
 
 ### Sources

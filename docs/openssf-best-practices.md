@@ -65,18 +65,18 @@ instead of treating a badge image as evidence.
 
 Owners: **M** project maintainer/security responder; **R** authorized release
 operator; **C** change author with reviewer. They are responsibilities, not a
-claim that distinct people currently hold them. [Governance](../GOVERNANCE.md)
+claim that distinct people currently hold them. [Governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md)
 records the known authority and continuity limits.
 
 Evidence keys below link to canonical documents rather than repeat their
 contracts:
 
 - [Guide](README.md), [API](api-reference.md), [Contributing](../CONTRIBUTING.md),
-  [Support](../SUPPORT.md), [Conduct](../CODE_OF_CONDUCT.md).
+  [Support](../SUPPORT.md), [Conduct](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md).
 - [Security intake](../SECURITY.md#reporting-a-vulnerability), [Design](security/security-design.md),
   [Development](security/secure-development.md), [Verification](security/release-verification.md).
 - [Qualification](support-and-qualification.md), [Release](release-process.md),
-  [Settings](operations/repository-settings.md), [Governance](../GOVERNANCE.md),
+  [Settings](operations/repository-settings.md), [Governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md),
   [Roadmap](../ROADMAP.md), [Changelog](../CHANGELOG.md).
 
 The repository-root [security policy](../SECURITY.md) is the canonical policy
@@ -99,13 +99,13 @@ override the externally reported Passing result.
 | `contribution_requirements` | SHOULD | Prepared | [Contributing](../CONTRIBUTING.md) tests/style/API rules | Public URL and review use | C |
 | `floss_license` | MUST | External | [MIT license](../LICENSE), package metadata | Actual public release under stated license | R |
 | `floss_license_osi` | SUGGESTED | Prepared | [MIT license](../LICENSE) | Check code license separately from attributed documentation | M |
-| `license_location` | MUST | Prepared | [LICENSE](../LICENSE), [Conduct attribution](../CODE_OF_CONDUCT.md#attribution), [MADR reuse](decisions/MADR-PROFILE.md#primary-sources-and-reuse) | Confirm public license locations and scope | M |
+| `license_location` | MUST | Prepared | [LICENSE](../LICENSE), [Conduct attribution](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md), [MADR reuse](decisions/MADR-PROFILE.md#primary-sources-and-reuse) | Confirm public license locations and scope | M |
 | `documentation_basics` | MUST | Prepared | [README](../README.md), [deployment](runbooks/deployment-and-recovery.md) | Verify installation and safe-use examples on published packages | R |
 | `documentation_interface` | MUST | Prepared | [API](api-reference.md), packaged XML, JSON Schema | Confirm exact-version IDE docs/package contents; comments alone are insufficient | R |
 | `sites_https` | MUST | External | HTTPS repository/NuGet URLs | Read back public sites and download routes | M |
 | `discussion` | MUST | External | [Support](../SUPPORT.md) issue/PR channels | Anonymous searchable archive and public participation | M |
 | `english` | SHOULD | Prepared | English docs and issue forms | Accept reports/reviews in English | M |
-| `maintained` | MUST | People | [Governance](../GOVERNANCE.md), [Roadmap](../ROADMAP.md) | Actual maintenance and response activity | M |
+| `maintained` | MUST | People | [Governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md), [Roadmap](../ROADMAP.md) | Actual maintenance and response activity | M |
 | `repo_public` | MUST | External | Public source repository with anonymous read access | Record the exact repository URL in the assessment | M |
 | `repo_track` | MUST | External | Public Git history preserves attribution, time, and changes | Review the assessed revision's reachable history | M |
 | `repo_interim` | MUST | External | Public development commits and PR process | Confirm the public history contains interim revisions for the assessed work | M |
@@ -172,11 +172,11 @@ automatically.
 | `achieve_passing` | MUST | External | Passing matrix above | Actual achieved Passing state | M |
 | `contribution_requirements` | MUST | Prepared | [Contributing](../CONTRIBUTING.md) | Public enforceable contribution requirements | M |
 | `dco` | SHOULD | Open | Contribution terms, MIT license | DCO or equivalent legal mechanism not adopted by this task; owner decision needed | M |
-| `governance` | MUST | Prepared | [Governance](../GOVERNANCE.md) | Maintainer review and public availability | M |
-| `code_of_conduct` | MUST | Prepared | [Conduct](../CODE_OF_CONDUCT.md) | Confirm private enforcement contact | M |
-| `roles_responsibilities` | MUST | Prepared | [Governance](../GOVERNANCE.md#stewardship-and-roles) | Confirm actual authority/access for role holders | M |
-| `access_continuity` | MUST | People | [Continuity](../GOVERNANCE.md#continuity-and-access) | Prove issue handling, change acceptance, and releases can resume within one week after confirmed loss of any one maintainer | M |
-| `bus_factor` | SHOULD | People | [Governance](../GOVERNANCE.md) | At least two capable people or criterion-permitted justified disposition | M |
+| `governance` | MUST | Prepared | [Governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) | Maintainer review and public availability | M |
+| `code_of_conduct` | MUST | Prepared | [Conduct](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md) | Confirm private enforcement contact | M |
+| `roles_responsibilities` | MUST | Prepared | [Governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) | Confirm actual authority/access for role holders | M |
+| `access_continuity` | MUST | People | [Continuity](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) | Prove issue handling, change acceptance, and releases can resume within one week after confirmed loss of any one maintainer | M |
+| `bus_factor` | SHOULD | People | [Governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) | At least two capable people or criterion-permitted justified disposition | M |
 | `documentation_roadmap` | MUST | Prepared | [Roadmap](../ROADMAP.md) one-year direction/non-goals | Maintainer review; no invented second feature release | M |
 | `documentation_architecture` | MUST | Prepared | [Implementation](implementation-design.md), [ADRs](decisions/README.md) | Reconcile accepted decisions and implemented behavior | C |
 | `documentation_security` | MUST | Prepared | [Design](security/security-design.md) | Complete policy review and publish supported security requirements | M |
@@ -234,7 +234,7 @@ or two-person review history.
 | Criterion | Class | Readiness | Repository evidence | Remaining assessment evidence | Owner |
 | --- | --- | --- | --- | --- | --- |
 | `achieve_silver` | MUST | External | Silver matrix above | Actual achieved Silver state | M |
-| `bus_factor` | MUST | People | [Governance](../GOVERNANCE.md) continuity limits | At least two capable maintainers; no assumption from two accounts | M |
+| `bus_factor` | MUST | People | [Governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) continuity limits | At least two capable maintainers; no assumption from two accounts | M |
 | `contributors_unassociated` | MUST | People | Public contribution history once available | At least two unassociated contributors with nontrivial contributions in the past year; verify affiliation and contribution evidence | M |
 | `copyright_per_file` | MUST | Open | Root/package copyright metadata | Complete language/generated-file inventory and per-file policy, not a partial header sweep | M |
 | `license_per_file` | MUST | Open | MIT license and explicit document attributions | Complete per-file license evidence, including non-commentable/generated formats | M |
@@ -242,7 +242,7 @@ or two-person review history.
 | `small_tasks` | MUST | External | Contribution process | Actual current contributor-friendly issues with acceptance criteria | M |
 | `require_2FA` | MUST | External | [Settings](operations/repository-settings.md) access review | Enforced organization/release account MFA and scoped evidence | M |
 | `secure_2FA` | SHOULD | External | Access/recovery procedure | Verify cryptographic 2FA; TOTP qualifies, SMS alone does not, and phishing resistance is stronger than the requirement | M |
-| `code_review_standards` | MUST | Prepared | [Contributing](../CONTRIBUTING.md), [Governance](../GOVERNANCE.md) | Public review requirements and their use | M |
+| `code_review_standards` | MUST | Prepared | [Contributing](../CONTRIBUTING.md), [Governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) | Public review requirements and their use | M |
 | `two_person_review` | MUST | People | Review process | Measured independent human review of at least half of changes before release; bots/AI do not supply independence | M |
 | `build_reproducible` | MUST | Evidence | Deterministic settings and double-pack | Independent clean-environment bit-for-bit rebuild; same-build double-pack is insufficient | R |
 | `test_invocation` | MUST | Prepared | [Contributing](../CONTRIBUTING.md) | Reproducible test invocation by a new contributor | C |
