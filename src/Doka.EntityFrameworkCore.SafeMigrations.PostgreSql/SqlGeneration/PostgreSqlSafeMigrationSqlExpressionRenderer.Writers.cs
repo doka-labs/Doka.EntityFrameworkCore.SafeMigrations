@@ -796,7 +796,7 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
             var pending = new SafeMigrationWorkStack<ResultTypeFrame>();
             try
             {
-                while (true)
+            NextExpression: while (true)
                 {
                     string? result;
                     switch (expression)
@@ -877,7 +877,7 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                                     });
 
                                 expression = binary.Right;
-                                goto NextExpression;
+                                continue NextExpression;
                             }
 
                             result = NumericBinaryResultType(frame.Left, result);
@@ -894,11 +894,11 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                                     when next < conditional.WhenClauses.Count:
                                     pending.Push(frame with { Index = next });
                                     expression = conditional.WhenClauses[next].Result;
-                                    goto NextExpression;
+                                    continue NextExpression;
                                 case SafeMigrationSqlFunctionExpression function when next < function.Arguments.Count:
                                     pending.Push(frame with { Index = next });
                                     expression = function.Arguments[next];
-                                    goto NextExpression;
+                                    continue NextExpression;
                             }
 
                             result = CommonResultType(frame.Types);
@@ -913,7 +913,6 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                     }
 
                     return result;
-                NextExpression: ;
                 }
             }
             finally

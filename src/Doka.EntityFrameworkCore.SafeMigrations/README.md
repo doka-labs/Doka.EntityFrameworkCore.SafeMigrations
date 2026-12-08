@@ -1,6 +1,6 @@
 # Doka.EntityFrameworkCore.SafeMigrations
 
-SafeMigrations is a fail-closed EF Core 10 migration library for databases whose starting schema may differ between application instances. It supports one canonical migration sequence across MySQL, MariaDB, PostgreSQL, SQLite, and SQL Server without assuming a common legacy migration history or deleting unknown objects. This package holds the provider-neutral part: the safe `MigrationBuilder` operations, the expected definitions, the planning layer and the reports. Each operation is classified against the live catalog and then either converges safely, remains an idempotent no-op, or stops with a stable reason.
+SafeMigrations is a fail-closed EF Core 11 migration library for databases whose starting schema may differ between application instances. It supports one canonical migration sequence across MySQL, MariaDB, PostgreSQL, SQLite, and SQL Server without assuming a common legacy migration history or deleting unknown objects. This package holds the provider-neutral part: the safe `MigrationBuilder` operations, the expected definitions, the planning layer and the reports. Each operation is classified against the live catalog and then either converges safely, remains an idempotent no-op, or stops with a stable reason.
 
 ## Features
 
@@ -19,6 +19,7 @@ SafeMigrations is a fail-closed EF Core 10 migration library for databases whose
 
 | Package | .NET | EF Core |
 | --- | --- | --- |
+| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.0 (`Microsoft.EntityFrameworkCore.Relational` `[11.0.0,11.1.0)`) |
 | `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 (`Microsoft.EntityFrameworkCore.Relational` `[10.0.15,10.1.0)`) |
 
 This package contains no database access of its own. The supported database engines and versions are listed in the Compatibility table of each provider package under Related packages.
@@ -27,7 +28,7 @@ This package contains no database access of its own. The supported database engi
 
 Prerequisites:
 
-- A project that targets `net10.0` and uses EF Core 10.
+- A project that targets `net11.0` and uses EF Core 11, or `net10.0` and EF Core 10 with a 10.x version.
 - One provider package for the database engine of the application. This package alone cannot run against a database: [Doka.EntityFrameworkCore.SafeMigrations.MySql](https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations.MySql), [Doka.EntityFrameworkCore.SafeMigrations.PostgreSql](https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations.PostgreSql), [Doka.EntityFrameworkCore.SafeMigrations.Sqlite](https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations.Sqlite) or [Doka.EntityFrameworkCore.SafeMigrations.SqlServer](https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations.SqlServer).
 - Every provider package installs this package transitively in its own version. Add it directly only to a project that authors migrations or reads reports without a provider, and keep all SafeMigrations packages of an application on the same version.
 

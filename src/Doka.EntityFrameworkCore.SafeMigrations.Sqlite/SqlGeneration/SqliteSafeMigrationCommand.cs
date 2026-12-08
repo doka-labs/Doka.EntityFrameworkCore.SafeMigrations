@@ -551,15 +551,16 @@ internal sealed class SqliteSafeMigrationCommand : MigrationCommand
         bool includeSource
     )
     {
-        var predicates = new List<string>(
-            intent.KeyColumns.Count
-            + (includeSource
-                ? intent.Columns.Count
-                : 0));
-
-        predicates.AddRange(
-            intent.KeyColumns.Select((column,
-                    index) => $"{storedAlias}.{Delimit(column)} IS {incomingAlias}.{Delimit($"key_{index}")}"));
+        List<string> predicates =
+        [
+            with(
+                intent.KeyColumns.Count
+                + (includeSource
+                    ? intent.Columns.Count
+                    : 0)),
+            .. intent.KeyColumns.Select((column,
+                    index) => $"{storedAlias}.{Delimit(column)} IS {incomingAlias}.{Delimit($"key_{index}")}"),
+        ];
 
         if (includeSource)
         {

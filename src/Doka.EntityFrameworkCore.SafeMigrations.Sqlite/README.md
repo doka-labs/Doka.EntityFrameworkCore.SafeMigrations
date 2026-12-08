@@ -16,16 +16,17 @@ This package runs the safe, idempotent migration operations of [Doka.EntityFrame
 
 | Package | .NET | EF Core | Microsoft.EntityFrameworkCore.Sqlite.Core | Databases |
 | --- | --- | --- | --- | --- |
+| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.0 | `[11.0.0,11.1.0)` | SQLite 3.46.1 or later |
 | `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 | `[10.0.15,10.1.0)` | SQLite 3.46.1 or later |
 
 ## Installation
 
 Prerequisites:
 
-- A project that targets `net10.0` and configures its `DbContext` with `UseSqlite(...)`.
+- A project that targets `net11.0` (`net10.0` for a 10.x version) and configures its `DbContext` with `UseSqlite(...)`.
 - A native SQLite bundle that the application references itself, because this package does not choose one: `Microsoft.EntityFrameworkCore.Sqlite` for the default `bundle_e_sqlite3`, or `Microsoft.EntityFrameworkCore.Sqlite.Core` with the application's SQLitePCLRaw provider and bundle for a custom native SQLite or SQLCipher. The connected engine must report SQLite 3.46.1 or later.
 - The core package [Doka.EntityFrameworkCore.SafeMigrations](https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations) is installed transitively in the matching version; keep all SafeMigrations packages of an application on the same version.
-- For `dotnet ef migrations add`: a direct reference to `Microsoft.EntityFrameworkCore.Design`, or to `Microsoft.EntityFrameworkCore.Tools` for the Package Manager Console. A project without one of them builds and migrates, but cannot scaffold.
+- For `dotnet ef migrations add`: a direct reference to `Microsoft.EntityFrameworkCore.Design`. The Package Manager Console also needs `Microsoft.EntityFrameworkCore.Tools`, which no longer brings the Design package from EF Core 11 on. A project without the Design package builds and migrates, but cannot scaffold.
 - Only the primary `main` database is supported; attached databases are rejected with `database_qualifier_mismatch`.
 - SQL scripts cannot carry safe operations on SQLite: script generation for a migration that contains one stops before any output. Use `dotnet ef database update`, `IMigrator` or a Migration Bundle.
 - A rebuild is accepted only when the model owns every column, index and constraint of the table. Unknown triggers, referencing views, virtual tables, expression or partial indexes, `STRICT` and `WITHOUT ROWID` tables are rejected before DDL.

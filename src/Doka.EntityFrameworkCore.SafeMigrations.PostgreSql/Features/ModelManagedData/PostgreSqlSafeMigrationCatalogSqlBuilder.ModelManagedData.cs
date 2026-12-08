@@ -389,16 +389,14 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             ModelManagedDataMatrix Values)[] matrices
     )
     {
-        var aliases = new List<string>(
-            1 + intent.KeyColumns.Count + matrices.Sum(static matrix => matrix.Columns.Count))
-        {
+        List<string> aliases =
+        [
+            with(1 + intent.KeyColumns.Count + matrices.Sum(static matrix => matrix.Columns.Count)),
             "r",
-        };
-
-        aliases.AddRange(
-            Enumerable
+            .. Enumerable
                 .Range(0, intent.KeyColumns.Count)
-                .Select(static ordinal => $"k{ordinal}"));
+                .Select(static ordinal => $"k{ordinal}"),
+        ];
 
         foreach (var matrix in matrices)
         {

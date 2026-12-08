@@ -4,25 +4,25 @@
 
 | Package | Target framework | Direct dependencies |
 | --- | --- | --- |
-| `Doka.EntityFrameworkCore.SafeMigrations` | `net10.0` | `Microsoft.EntityFrameworkCore.Relational` `[10.0.15, 10.1.0)` |
-| `Doka.EntityFrameworkCore.SafeMigrations.MySql` | `net10.0` | the core package of the same version, `Doka.EntityFrameworkCore.MySql` `[10.7.1, 10.8.0)`, `MySqlConnector` `2.6.2`, `Microsoft.Extensions.DependencyInjection.Abstractions` `[10.0.15, 10.1.0)` |
-| `Doka.EntityFrameworkCore.SafeMigrations.PostgreSql` | `net10.0` | the core package of the same version, `Npgsql.EntityFrameworkCore.PostgreSQL` `[10.0.4, 11.0.0)`, `Microsoft.Extensions.DependencyInjection.Abstractions` `[10.0.15, 10.1.0)` |
-| `Doka.EntityFrameworkCore.SafeMigrations.Sqlite` | `net10.0` | the core package of the same version, `Microsoft.EntityFrameworkCore.Sqlite.Core` `[10.0.15, 10.1.0)`, `Microsoft.Extensions.DependencyInjection.Abstractions` `[10.0.15, 10.1.0)` |
-| `Doka.EntityFrameworkCore.SafeMigrations.SqlServer` | `net10.0` | the core package of the same version, `Microsoft.EntityFrameworkCore.SqlServer` `[10.0.15, 10.1.0)`, `Microsoft.Data.SqlClient` `6.1.8`, `System.Security.Cryptography.Pkcs` `10.0.15`, `Microsoft.Extensions.DependencyInjection.Abstractions` `[10.0.15, 10.1.0)` |
+| `Doka.EntityFrameworkCore.SafeMigrations` | `net11.0` | `Microsoft.EntityFrameworkCore.Relational` `[11.0.0, 11.1.0)` |
+| `Doka.EntityFrameworkCore.SafeMigrations.MySql` | `net11.0` | the core package of the same version, `Doka.EntityFrameworkCore.MySql` `[11.0.1, 11.1.0)`, `MySqlConnector` `2.6.2` |
+| `Doka.EntityFrameworkCore.SafeMigrations.PostgreSql` | `net11.0` | the core package of the same version, `Npgsql.EntityFrameworkCore.PostgreSQL` `[11.0.0, 12.0.0)` |
+| `Doka.EntityFrameworkCore.SafeMigrations.Sqlite` | `net11.0` | the core package of the same version, `Microsoft.EntityFrameworkCore.Sqlite.Core` `[11.0.0, 11.1.0)` |
+| `Doka.EntityFrameworkCore.SafeMigrations.SqlServer` | `net11.0` | the core package of the same version, `Microsoft.EntityFrameworkCore.SqlServer` `[11.0.0, 11.1.0)`, `Microsoft.Data.SqlClient` `7.1.2`, `System.Security.Cryptography.Pkcs` `11.0.0` |
 
 The versions are set in `Directory.Packages.props`. A version without a range
-is a minimum. The SQLite package references no native SQLite bundle; the
+is a minimum. The table shows line 11; line 10 lists its own on
+`maintenance/10.x`. The SQLite package references no native SQLite bundle; the
 application selects one.
 
 ## Framework release lines
 
 | Line | Branch | Framework | Versions | Status |
 | --- | --- | --- | --- | --- |
-| 10 | `main` | .NET 10, EF Core 10 | `10.x` | active |
+| 11 | `main` | .NET 11, EF Core 11 | `11.x` | active |
+| 10 | `maintenance/10.x` | .NET 10, EF Core 10 | `10.x` | active |
 
-`.github/release-policy.json` on `main` is the source of the lines. It also
-declares the branch `maintenance/10.x`, which is inactive while `main`
-carries line 10.
+`.github/release-policy.json` on `main` is the source of the lines.
 
 ## Platform matrix
 
@@ -31,9 +31,9 @@ carries line 10.
 | MySQL | 8.4 LTS, 9.7 LTS | 8.4.13, 9.7.4 |
 | MariaDB | 10.11 LTS, 11.4 LTS, 11.8 LTS, 12.3 LTS | 10.11.20, 11.4.14, 11.8.10, 12.3.4 |
 | PostgreSQL | 14, 15, 16, 17, 18 | 14.25, 15.20, 16.16, 17.12, 18.7 |
-| SQLite | 3.46.1 or later, with the native bundle the application selects | the default bundle of `Microsoft.EntityFrameworkCore.Sqlite` 10.0.15, in memory and with file databases |
+| SQLite | 3.46.1 or later, with the native bundle the application selects | the default bundle of `Microsoft.EntityFrameworkCore.Sqlite` 11.0.0, in memory and with file databases |
 | SQL Server | 2019, 2022, 2025 | the images `2019-latest`, `2022-latest` and `2025-latest` at the digests of `docker/compose.yml` |
-| EF Core | 10.0.x from 10.0.15 | 10.0.15 |
+| EF Core | 11.0.x from 11.0.0 | 11.0.0 |
 | Operating system of the tests | not restricted by the packages | Ubuntu 26.04 on x64 runners |
 
 Support belongs to the release line of a database; the tests run against the
@@ -61,7 +61,8 @@ Sources, retrieved 2026-11-20:
 
 | Line | Receives | Until |
 | --- | --- | --- |
-| 10 | features, correctness fixes, security fixes and compatible dependency updates | 2028-11-14, the end of support of .NET 10 |
+| 11 | features, correctness fixes, security fixes and compatible dependency updates | 2028-11-14, the end of support of .NET 11 |
+| 10 | correctness fixes, security fixes and compatible dependency updates | 2028-11-14, the end of support of .NET 10 |
 
 The date follows the
 [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core).

@@ -5,8 +5,9 @@ internal sealed class SqlServerSafeMigrationSqlExpressionRenderer
 {
     private const string ProviderId = "efcore_sqlserver";
 
-    private static readonly HashSet<string> s_supportedFunctions = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> s_supportedFunctions =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "ABS",
         "COALESCE",
         "CONCAT",
@@ -14,7 +15,7 @@ internal sealed class SqlServerSafeMigrationSqlExpressionRenderer
         "LOWER",
         "NULLIF",
         "UPPER",
-    };
+    ];
 
     private readonly ISqlGenerationHelper _sqlGenerationHelper;
 

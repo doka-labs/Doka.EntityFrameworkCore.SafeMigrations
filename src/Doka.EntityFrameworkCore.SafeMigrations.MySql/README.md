@@ -17,6 +17,7 @@ This package runs the safe, idempotent migration operations of [Doka.EntityFrame
 
 | Package | .NET | EF Core | Doka.EntityFrameworkCore.MySql | Databases |
 | --- | --- | --- | --- | --- |
+| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.0 | `[11.0.1,11.1.0)` | MySQL 8.4 and 9.7; MariaDB 10.11, 11.4, 11.8 and 12.3 |
 | `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 | `[10.7.1,10.8.0)` | MySQL 8.4 and 9.7; MariaDB 10.11, 11.4, 11.8 and 12.3 |
 
 `MySqlConnector` is required from 2.6.2; an application may select `MySqlConnector` 3.0.0 explicitly.
@@ -25,10 +26,10 @@ This package runs the safe, idempotent migration operations of [Doka.EntityFrame
 
 Prerequisites:
 
-- A project that targets `net10.0` and configures its `DbContext` with `UseMySql(...)` from `Doka.EntityFrameworkCore.MySql`.
+- A project that targets `net11.0` (`net10.0` for a 10.x version) and configures its `DbContext` with `UseMySql(...)` from `Doka.EntityFrameworkCore.MySql`.
 - A MySQL or MariaDB server in one of the versions of the Compatibility table.
 - The core package [Doka.EntityFrameworkCore.SafeMigrations](https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations) is installed transitively in the matching version; keep all SafeMigrations packages of an application on the same version.
-- For `dotnet ef migrations add`: a direct reference to `Microsoft.EntityFrameworkCore.Design`, or to `Microsoft.EntityFrameworkCore.Tools` for the Package Manager Console. A project without one of them builds and migrates, but cannot scaffold.
+- For `dotnet ef migrations add`: a direct reference to `Microsoft.EntityFrameworkCore.Design`. The Package Manager Console also needs `Microsoft.EntityFrameworkCore.Tools`, which no longer brings the Design package from EF Core 11 on. A project without the Design package builds and migrates, but cannot scaffold.
 - Connections: for a connection string owned by the provider, Doka adds `AllowUserVariables=true` when it is omitted and rejects a contradictory value. A `DbConnection` or `MySqlDataSource` owned by the application must already use `AllowUserVariables=true` and `GuidFormat=Binary16`. Every connection must keep `UseAffectedRows=false`.
 - Privileges: catalog read access, `SELECT` on the tables read by data checks, DDL privileges for the migrated objects, and `CREATE TEMPORARY TABLES` where the guard needs temporary state.
 - MySQL and MariaDB DDL commits implicitly. A migration that stops at a later guard can leave earlier DDL committed; a retry converges from that state.

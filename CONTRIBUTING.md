@@ -5,7 +5,7 @@ This file adds what applies to Doka.EntityFrameworkCore.SafeMigrations only.
 
 ## Prerequisites
 
-- The exact [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- The exact [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
   pinned in [`global.json`](global.json)
 - [Docker](https://docs.docker.com/get-docker/), required for the MySQL,
   MariaDB, PostgreSQL and SQL Server tests; the SQLite tests run in the

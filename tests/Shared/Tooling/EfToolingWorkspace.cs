@@ -16,8 +16,9 @@ internal sealed class EfToolingWorkspace : IAsyncDisposable
 
     private const string SolutionFile = "Doka.EntityFrameworkCore.SafeMigrations.slnx";
 
-    private static readonly HashSet<string> s_excludedDirectories = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> s_excludedDirectories =
+    [
+        with(StringComparer.Ordinal),
         ".git",
         "artifacts",
         "bin",
@@ -27,7 +28,7 @@ internal sealed class EfToolingWorkspace : IAsyncDisposable
         ".fastembed_cache",
         ".idea",
         ".vs",
-    };
+    ];
 
     private EfToolingWorkspace(
         string root

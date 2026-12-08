@@ -13,7 +13,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/badge)](https://scorecard.dev/viewer/?uri=github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/14265/badge)](https://www.bestpractices.dev/projects/14265)
 
-SafeMigrations is a fail-closed EF Core 10 migration library for databases whose
+SafeMigrations is a fail-closed EF Core 11 migration library for databases whose
 starting schema may differ between application instances. It supports one
 canonical migration sequence across MySQL, MariaDB, PostgreSQL, SQLite, and
 SQL Server without assuming a common legacy migration history or deleting
@@ -73,9 +73,11 @@ what stays with the application.
 
 | SafeMigrations line | .NET / EF Core | Branch | Maintenance scope |
 | --- | --- | --- | --- |
-| 10.x | .NET 10 / EF Core 10 | [`main`](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/tree/main) | Development and release line: features, correctness fixes, security fixes and compatible dependency updates. |
+| 11.x | .NET 11 / EF Core 11 | [`main`](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/tree/main) | Development and release line: features, correctness fixes, security fixes and compatible dependency updates. |
+| 10.x | .NET 10 / EF Core 10 | [`maintenance/10.x`](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/tree/maintenance/10.x) | Correctness fixes, security fixes and compatible dependency updates. |
 
-Servicing of the line ends with the support of .NET 10 on 2028-11-14; see
+Servicing of a line ends with the support of its .NET major, 2028-11-14 for
+both .NET 10 and .NET 11; see
 [Maintenance](docs/support-and-qualification.md#maintenance).
 
 ## Packages
@@ -83,21 +85,21 @@ Servicing of the line ends with the support of .NET 10 on 2028-11-14; see
 - `Doka.EntityFrameworkCore.SafeMigrations`: provider-neutral intent,
   definitions, planning, reports, and `MigrationBuilder` extensions
 - `Doka.EntityFrameworkCore.SafeMigrations.MySql`: MySQL and MariaDB adapter on
-  the public `Doka.EntityFrameworkCore.MySql` 10.7 operation-handler (minimum 10.7.1) and
+  the public `Doka.EntityFrameworkCore.MySql` 11.0 operation-handler (minimum 11.0.1) and
   typed migration-metadata SPI
 - `Doka.EntityFrameworkCore.SafeMigrations.PostgreSql`: PostgreSQL adapter on
-  Npgsql 10
+  Npgsql 11
 - `Doka.EntityFrameworkCore.SafeMigrations.Sqlite`: SQLite adapter on the
-  bundle-neutral official EF Core SQLite 10 provider core
+  bundle-neutral official EF Core SQLite 11 provider core
 - `Doka.EntityFrameworkCore.SafeMigrations.SqlServer`: SQL Server adapter on
-  the official EF Core SQL Server 10 provider
+  the official EF Core SQL Server 11 provider
 
 The five packages of a release carry the same version.
 
 ## Prerequisites
 
-- An application targeting .NET 10
-- EF Core `>= 10.0.15` and `< 10.1.0`
+- An application targeting .NET 11
+- EF Core `>= 11.0.0` and `< 11.1.0`
 - A supported database from the matrix below
 
 ### Supported engines
@@ -118,35 +120,35 @@ evidence. See [Support and qualification](docs/support-and-qualification.md).
 ## Installation
 
 Install one provider package. The core package is included transitively. The
-examples target version 10.7.4 and select that version exactly, so
+examples target version 11.0.0 and select that version exactly, so
 restore does not move to another version implicitly. The
 [changelog](CHANGELOG.md) lists the changes of every version, and
 [Upgrade between versions](docs/guides/upgrading.md) what an application must
 review when it moves to a newer one.
 
 ```bash
-package_version='10.7.4'
+package_version='11.0.0'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.MySql --version "$package_version"
 ```
 
 or:
 
 ```bash
-package_version='10.7.4'
+package_version='11.0.0'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.PostgreSql --version "$package_version"
 ```
 
 or:
 
 ```bash
-package_version='10.7.4'
+package_version='11.0.0'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.Sqlite --version "$package_version"
 ```
 
 or:
 
 ```bash
-package_version='10.7.4'
+package_version='11.0.0'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.SqlServer --version "$package_version"
 ```
 

@@ -73,12 +73,15 @@ vendors and the Dependabot updates.
 
 The dependency review allows the licenses Apache-2.0, BSD-2-Clause,
 BSD-3-Clause, CC0-1.0, ISC, MIT, MIT-0, PostgreSQL and Unlicense. Two packages
-of the SQL Server driver stack have a reviewed license file instead of such an
-expression and are allowed at exactly one version each:
-`Microsoft.Data.SqlClient.SNI.runtime` 6.0.3 and
-`Microsoft.Identity.Client.NativeInterop` 0.20.6. Any other version of them
-fails the review until its license is reviewed. The SQL Server package
-references these packages and bundles none of their binaries.
+have a reviewed license file instead of such an expression and are allowed at
+exactly one version each, named in `.github/workflows/dependency-review.yml`:
+`Microsoft.Data.SqlClient.SNI.runtime` 7.1.2 of the SQL Server driver stack,
+whose license file is the same as that of the earlier reviewed 6.0.3, and
+`SQLite` 3.53.4, the native library of the default SQLite bundle that the
+tests, benchmarks and the sample use. Any other version of them fails the
+review until its license is reviewed. The SQL Server package references the
+driver package and bundles none of its binaries; the SQLite package references
+no native bundle.
 
 An update of the EF Core design or tools packages also changes the source
 that the scaffolder generates; the EF Core tooling tests and the package

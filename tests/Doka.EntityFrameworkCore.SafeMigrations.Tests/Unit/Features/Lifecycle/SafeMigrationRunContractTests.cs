@@ -5,8 +5,9 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.Tests;
 /// </summary>
 public sealed partial class SafeMigrationRunContractTests
 {
-    private static readonly HashSet<string> s_supportedSchemaKeywords = new(StringComparer.Ordinal)
-    {
+    private static readonly HashSet<string> s_supportedSchemaKeywords =
+    [
+        with(StringComparer.Ordinal),
         "$schema",
         "$id",
         "$ref",
@@ -25,7 +26,7 @@ public sealed partial class SafeMigrationRunContractTests
         "items",
         "maxItems",
         "minimum",
-    };
+    ];
 
     /// <summary>Blocking postflight selection distinguishes false from an unknown nullable postcondition.</summary>
     /// <param name="isSafe">Whether this assessment belongs to a safe operation.</param>

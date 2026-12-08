@@ -152,26 +152,23 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
             _ => throw new UnreachableException(),
         };
 
-        var cteColumns = new List<string>(
-            1
-            + intent.KeyColumns.Count
-            + source.ColumnCount
-            + (target is null || ReferenceEquals(source, target)
-                ? 0
-                : target.ColumnCount))
-        {
+        List<string> cteColumns =
+        [
+            with(
+                1
+                + intent.KeyColumns.Count
+                + source.ColumnCount
+                + (target is null || ReferenceEquals(source, target)
+                    ? 0
+                    : target.ColumnCount)),
             "ordinal",
-        };
-
-        cteColumns.AddRange(
-            Enumerable
+            .. Enumerable
                 .Range(0, intent.KeyColumns.Count)
-                .Select(static index => $"key_{index}"));
-
-        cteColumns.AddRange(
-            Enumerable
+                .Select(static index => $"key_{index}"),
+            .. Enumerable
                 .Range(0, source.ColumnCount)
-                .Select(static index => $"source_{index}"));
+                .Select(static index => $"source_{index}"),
+        ];
 
         if (target is not null
             && !ReferenceEquals(source, target))

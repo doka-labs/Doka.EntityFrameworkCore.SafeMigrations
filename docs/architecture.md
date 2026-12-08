@@ -17,7 +17,6 @@ flowchart LR
   reg_Microsoft_EntityFrameworkCore_Relational(["Microsoft.EntityFrameworkCore.Relational"])
   reg_Microsoft_EntityFrameworkCore_SqlServer(["Microsoft.EntityFrameworkCore.SqlServer"])
   reg_Microsoft_EntityFrameworkCore_Sqlite_Core(["Microsoft.EntityFrameworkCore.Sqlite.Core"])
-  reg_Microsoft_Extensions_DependencyInjection_Abstractions(["Microsoft.Extensions.DependencyInjection.Abstractions"])
   reg_MySqlConnector(["MySqlConnector"])
   reg_Npgsql_EntityFrameworkCore_PostgreSQL(["Npgsql.EntityFrameworkCore.PostgreSQL"])
   reg_System_Security_Cryptography_Pkcs(["System.Security.Cryptography.Pkcs"])
@@ -25,17 +24,13 @@ flowchart LR
   pkg_Doka_EntityFrameworkCore_SafeMigrations --> reg_Microsoft_EntityFrameworkCore_Relational
   pkg_Doka_EntityFrameworkCore_SafeMigrations_MySql --> reg_Doka_EntityFrameworkCore_MySql
   pkg_Doka_EntityFrameworkCore_SafeMigrations_MySql --> reg_Microsoft_EntityFrameworkCore_Design
-  pkg_Doka_EntityFrameworkCore_SafeMigrations_MySql --> reg_Microsoft_Extensions_DependencyInjection_Abstractions
   pkg_Doka_EntityFrameworkCore_SafeMigrations_MySql --> reg_MySqlConnector
-  pkg_Doka_EntityFrameworkCore_SafeMigrations_PostgreSql --> reg_Microsoft_Extensions_DependencyInjection_Abstractions
   pkg_Doka_EntityFrameworkCore_SafeMigrations_PostgreSql --> reg_Npgsql_EntityFrameworkCore_PostgreSQL
   pkg_Doka_EntityFrameworkCore_SafeMigrations_SqlServer --> reg_Microsoft_Data_SqlClient
   pkg_Doka_EntityFrameworkCore_SafeMigrations_SqlServer --> reg_Microsoft_EntityFrameworkCore_Design
   pkg_Doka_EntityFrameworkCore_SafeMigrations_SqlServer --> reg_Microsoft_EntityFrameworkCore_SqlServer
-  pkg_Doka_EntityFrameworkCore_SafeMigrations_SqlServer --> reg_Microsoft_Extensions_DependencyInjection_Abstractions
   pkg_Doka_EntityFrameworkCore_SafeMigrations_SqlServer --> reg_System_Security_Cryptography_Pkcs
   pkg_Doka_EntityFrameworkCore_SafeMigrations_Sqlite --> reg_Microsoft_EntityFrameworkCore_Sqlite_Core
-  pkg_Doka_EntityFrameworkCore_SafeMigrations_Sqlite --> reg_Microsoft_Extensions_DependencyInjection_Abstractions
 ```
 
 The packages are libraries inside the process of an application or of the EF

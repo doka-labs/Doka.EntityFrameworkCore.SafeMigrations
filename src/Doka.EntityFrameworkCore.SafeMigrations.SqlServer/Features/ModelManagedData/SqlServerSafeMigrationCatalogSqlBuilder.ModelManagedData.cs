@@ -907,13 +907,14 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             )[] matrices
     )
     {
-        var aliases =
-            new List<string>(1 + intent.KeyColumns.Count + matrices.Sum(static matrix => matrix.Columns.Count)) { "r" };
-
-        aliases.AddRange(
-            Enumerable
+        List<string> aliases =
+        [
+            with(1 + intent.KeyColumns.Count + matrices.Sum(static matrix => matrix.Columns.Count)),
+            "r",
+            .. Enumerable
                 .Range(0, intent.KeyColumns.Count)
-                .Select(static index => $"k{index}"));
+                .Select(static index => $"k{index}"),
+        ];
 
         foreach (var matrix in matrices)
         {
