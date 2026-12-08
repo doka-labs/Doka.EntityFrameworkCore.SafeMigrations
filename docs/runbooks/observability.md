@@ -17,6 +17,15 @@ ActivitySource and Meter are both named
 Activity tags are mode, operation count, engine family, provider, and, on a
 recorded failure, bounded failure code and the public runbook URL. It does not
 attach exception objects, messages, stack traces, SQL, names, or instance IDs.
+When a listener is present, fixed analysis stages start an activity
+`safe_migrations.analysis.stage` with the tags `safe_migrations.analysis.stage`
+(one of `provider-classification`, `ordered-projection`,
+`unexpected-inventory`, `provider-baseline`, `catalog-classification` or
+`catalog-batch`) and `safe_migrations.operation_count`. On SQL Server, a
+`catalog-batch` activity also carries `safe_migrations.catalog.statement_count`;
+a batch of planned catalog statements adds
+`safe_migrations.catalog.parameter_count` and
+`safe_migrations.catalog.payload_bytes`.
 Use the [failure-code table](failure-codes.md#telemetry-failure-codes).
 
 ## Measurement boundary

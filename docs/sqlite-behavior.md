@@ -1,52 +1,16 @@
 # SQLite behavior
 
-The current source line targets .NET/EF Core 11 and the bundle-neutral official
-SQLite provider core. See the [11.0 upgrade](guides/upgrading.md#upgrade-to-1100).
-The application still owns the native bundle; historical 10.x evidence below
-does not qualify a new 11.x package.
-
-Version 10.7.3 preserves the quoted/depth-sensitive catalog corrections from
-10.7.2 and fixes owned asynchronous work/cleanup lifetimes. Atomic retiring-table
-FK removal, safe rebuild column order and generated-column/DROP proofs remain.
-Review the
-[current upgrade notes](guides/upgrading.md#upgrade-to-1073) for
-ownership, cleanup and dependency floors, the
-[10.7.2 upgrade](guides/upgrading.md#upgrade-to-1072) for catalog and
-literal-ownership corrections, and the earlier
-[10.6.0 contract changes](guides/upgrading.md#upgrade-to-1060) for
-conditional computed/CHECK fingerprint approvals and conservative boundaries.
-
-Managed diagnostics introduced in 10.5.0 identify the affected owner and
-proven cause without exposing `foreign_key_check` row identifiers or changing rollback.
-See [diagnostics](diagnostics.md#runtime-provider-differences) for readable reports;
-guarded SQL scripts remain explicitly unsupported.
-
-The 10.4.11 patch combines actual live column/key facts with accepted
-ordered physical lifetimes. Only current NULL-preserving additions or proven
-empty owners can certify dependent rows; target-model nullability, future adds,
-non-NULL defaults and generation do not. Native parent-key declared collations
-and key semantics remain independent requirements. Strict constraint capacity
-preserves allowed-slot injectivity and required-shape multiplicity, and separately
-appended FKs retain their prerequisite order and owned rebuild integrity.
-
-The adapter distinguishes strict semantic shape from proven named
-constraint and index identity. Sparse physical lifetimes and both rename
-endpoints retain independent evidence, including absent-source no-op
-postconditions; existence-only acceptance cannot install an authored matching
-definition. Canonical managed keys retain column/value ordinals. Earlier
-lossless affinity, CLR-domain and generation repair gates remain unchanged.
-Those earlier corrections preserved provider APIs, dependency ranges, migration
-source, policy selection and history. Historical migration source is not
-regenerated; the 10.6.0 approval changes are described above. Report schemas
-and diagnostic transport remain as introduced in 10.5.0.
+Changes per version are in the [changelog](../CHANGELOG.md); what an upgrade
+requires is in [Upgrade between versions](guides/upgrading.md).
 
 ## Supported deployment shape
 
 `Doka.EntityFrameworkCore.SafeMigrations.Sqlite` composes the bundle-neutral
 official EF Core SQLite provider core. Configure `UseSqlite(...)` first and then
 `UseSqliteSafeMigrations()`. The application must reference and initialize its
-chosen native SQLite bundle. The adapter requires SQLite 3.46.1 or later and
-supports the primary `main` database.
+chosen native SQLite bundle. Supported versions: see
+[Support and qualification](support-and-qualification.md#platform-matrix). The
+adapter supports the primary `main` database.
 An explicit `main` qualifier and an omitted qualifier identify the same object;
 attached databases and cross-database operations fail closed with
 `database_qualifier_mismatch`.
@@ -93,11 +57,25 @@ destination as free, and a proven absent source remains an idempotent no-op.
 These rules apply to the runtime structural segment as well as read-only
 preflight; execution cannot bypass a physical mismatch through an earlier no-op.
 
+The adapter distinguishes strict semantic shape from proven named
+constraint and index identity. Sparse physical lifetimes and both rename
+endpoints retain independent evidence, including absent-source no-op
+postconditions. Canonical managed keys retain column/value ordinals.
+
 An accepted column rename on an existing table invalidates dependent schema
 evidence. A later safely additive column with a distinct name may still use
 the proven live absence of that column: SQLite cannot create it by renaming
 another column. Existing column definitions, indexes, and constraints do not
 inherit this proof and remain blocked until their post-state is known.
+
+Actual live column/key facts are combined with accepted ordered physical
+lifetimes. Only current NULL-preserving additions or proven empty owners can
+certify dependent rows; target-model nullability, future adds, non-NULL
+defaults and generation do not. Native parent-key declared collations and key
+semantics remain independent requirements. Strict constraint capacity
+preserves allowed-slot injectivity and required-shape multiplicity, and
+separately appended FKs retain their prerequisite order and owned rebuild
+integrity.
 
 For table rebuilds, EF emits foreign-key mode commands outside its transaction.
 SafeMigrations therefore owns a transaction-suppressed boundary, records the
@@ -114,18 +92,20 @@ self-referential actions to data being preserved by the rebuild.
 The rebuild transaction is atomic. EF writes the migration-history row after
 the operation commands complete, outside this local transaction. A process
 failure between those steps can therefore leave the rebuilt schema without its
-history row. Safe operations reclassify the live state on replay, but operators
-must inspect the live schema and history before retrying provider-owned work.
+history row. Safe operations reclassify the live state on replay. Follow
+[Deployment and recovery](runbooks/deployment-and-recovery.md).
 
 SQLite permits only one concurrent writer. EF Core also uses its SQLite
 migration lock table. Preflight uses a deferred read transaction: it does not
 reserve the writer slot immediately, but a long read can still delay a writer's
-commit in rollback-journal mode. Run analysis and migration in a controlled
-deployment window, configure an appropriate busy timeout, and consider WAL
-mode only when it matches the application's durability and operational
-contract. Microsoft.Data.Sqlite implements asynchronous ADO.NET calls
-synchronously; a cancellation token is checked before provider work but cannot
-interrupt native work already running.
+commit in rollback-journal mode. Microsoft.Data.Sqlite implements asynchronous
+ADO.NET calls synchronously; a cancellation token is checked before provider
+work but cannot interrupt native work already running. Owned asynchronous work
+and cleanup keep their resources until that work has finished. Configure an
+appropriate busy timeout, and consider WAL mode only when it matches the
+application's durability and operational contract. For the deployment window,
+follow
+[Deployment and recovery](runbooks/deployment-and-recovery.md#before-deployment).
 
 ## Rebuild ownership
 
@@ -338,17 +318,13 @@ runtime repeats source, target, uniqueness, and dependency proofs in the same
 transaction as the mutation. Replaying the identical operation is a no-op;
 drift and collisions remain fail-closed.
 
+Managed diagnostics identify the affected owner and proven cause without
+exposing `foreign_key_check` row identifiers or changing rollback. See
+[diagnostics](diagnostics.md#runtime-provider-differences) for readable reports.
+
 ## Operational recovery
 
-Do not retry a blocked operation by editing `sqlite_schema` or disabling
-SafeMigrations. Inspect the report code and either correct the model, remove an
-unintended migration operation, or author an explicit reviewed forward
-migration. If a process dies while EF owns the migration lock, follow EF's
-documented abandoned-lock recovery for `__EFMigrationsLock`. Preserve a tested
-backup before any production schema migration. If the live schema matches a
-rebuild but its migration-history row is absent, do not insert history manually;
-first compare the complete migration contract, then use a reviewed replay or
-forward recovery procedure.
+Follow [Deployment and recovery](runbooks/deployment-and-recovery.md).
 
 ## Primary sources
 

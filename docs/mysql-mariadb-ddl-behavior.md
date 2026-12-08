@@ -1,43 +1,7 @@
 # MySQL and MariaDB DDL behavior
 
-Version 10.7.3 preserves the native nested Boolean, temporal and expression-index
-corrections from 10.7.2 and fixes owned asynchronous work/cleanup lifetimes.
-Explicit InnoDB contracts, certified generated/CHECK boundaries and native
-independent DROP proofs remain. Review the
-[current upgrade notes](guides/upgrading.md#upgrade-to-1073) for
-ownership, cleanup and dependency floors, the
-[10.7.2 upgrade](guides/upgrading.md#upgrade-to-1072) for affected
-captured numeric-default approvals, and the earlier
-[10.6.0 contract changes](guides/upgrading.md#upgrade-to-1060) for
-conditional fingerprint approvals and conservative boundaries.
-
-Owned runtime diagnostics introduced in 10.5.0 identify the authored owner
-and established rejection reason after native cleanup. Their managed outer exception and script
-result transport are described in [diagnostics](diagnostics.md#runtime-provider-differences);
-ordinary native errors, decisions and forward-recovery requirements remain intact.
-
-The 10.4.11 patch qualifies sparse mixed column/index/FK prerequisites
-against independently captured native endpoints, key/backing identities and
-accepted physical lifetimes. Native table-case equality is shared by live
-transition/backfill catalogs; connection-free generation selects exact/folded
-alternatives only under verified runtime guards. Unsafe multi-valued FK support
-and automatic-index name collisions remain blocking. Current row safety is not
-inferred from target-model nullability or a future operation.
-
-The adapter preserves exact column proofs after owned FK removals,
-supports data-proven nullability/backfill transitions, and uses two atomic
-InnoDB stages with an owned enforced CHECK for supported required additions.
-Interrupted additions recover only from their exact owned intermediate state;
-the two stages are not one transaction. Strict SQL mode, TIMESTAMP semantics,
-ENUM/SET domains and retained SET NULL/PRIMARY dependencies remain independently
-guarded. Comment matching is byte-exact, and native cleanup is bound to acquired
-setup. Runtime checks remain fresh even when analysis uses session-owned
-catalog copies. The 10.5.0 diagnostic API/schema/exception and Doka dependency
-changes are documented in [support and qualification](support-and-qualification.md).
-Migration source, policies and history remain unchanged; no server durability
-setting is modified.
-Earlier bounded analysis/runtime optimizations remain. Required data scans and
-DDL can still dominate large-table workloads; timing comparisons are informational.
+Changes per version are in the [changelog](../CHANGELOG.md); what an upgrade
+requires is in [Upgrade between versions](guides/upgrading.md).
 
 ## Operational summary
 
@@ -53,7 +17,7 @@ atomic migration transaction.
 - Decision/assertion state lives in the current session and temporary database
   objects; the intermediate CHECK is deliberately persistent across failures.
 - Prepared SQL contains provider-rendered DDL, not caller-provided SQL text.
-- SafeMigrations declares its user-variable capability through Doka 10.4.0.
+- SafeMigrations declares its user-variable capability through Doka.
   Doka supplies `AllowUserVariables=true` for a provider-owned string only when
   the option was omitted; contradictory owned values fail closed.
 - Caller-owned `DbConnection` and `MySqlDataSource` inputs are never mutated.
@@ -261,7 +225,7 @@ index names from that model so a completed strict batch remains idempotent.
 When neither batch nor target-model evidence is available, the alias is not
 accepted.
 
-Every schema- or data-bearing safe operation returns exactly one Doka 10.4.0
+Every schema- or data-bearing safe operation returns exactly one Doka
 scoped migration command. Its bounded fragment list contains ordered setup,
 exactly one guarded provider body, and reverse-order cleanup. The
 single-provider-command case retains the established prepared-statement hot
@@ -382,6 +346,8 @@ See [D-014](decisions/D-014-mariadb-catalog-snapshot-for-batched-classification.
 [MariaDB transaction modes](https://mariadb.com/docs/server/reference/sql-statements/transactions/start-transaction)
 and [MySqlConnector connection options](https://mysqlconnector.net/connection-options/).
 Timing improvements are measurements, not correctness or merge thresholds.
+Runtime checks remain fresh even when analysis uses session-owned catalog
+copies.
 
 ## Model-managed data
 
@@ -441,7 +407,7 @@ pairs fail before target DML.
 
 ## Database-default projection
 
-Doka 10.3.x renders `AlterDatabaseOperation` only as an optional
+Doka renders `AlterDatabaseOperation` only as an optional
 `ALTER DATABASE CHARACTER SET` default. That operation does not rewrite an
 existing table, column, index, constraint, or row, so the MySQL/MariaDB analyzer
 retains table-scoped preflight facts across it. It remains visible as
@@ -800,8 +766,7 @@ Ensure repair. A captured replacement reports
 `projected_foreign_key_set_null_unrepresentable` instead of borrowing stale
 nullable metadata or promoting a previous matching/missing result.
 
-The Doka contract, established in 10.4.2 and retained by the locked 10.7.1,
-removes synthetic defaults and marks additions
+The Doka contract removes synthetic defaults and marks additions
 or nullable-to-required alterations requiring explicit backfill. Its provider
 generator rejects required additions without an explicit default, computed
 expression or server-generated value:
@@ -950,6 +915,9 @@ An unknown opaque setup paired with a protocol certificate is rejected during
 generation. The original-mode certificate cannot survive an unproved setup's
 reinterpretation; no authored domain is rewritten to force compatibility.
 
+Strict SQL mode, TIMESTAMP semantics, ENUM/SET domains and retained SET
+NULL/PRIMARY dependencies remain independently guarded.
+
 TIMESTAMP additions are excluded because session-dependent implicit defaults
 need a separate full-transition certificate.
 Unsupported missing shapes use `column_atomic_add_unavailable`,
@@ -966,7 +934,7 @@ MariaDB documents atomic ALTER and independently mutable CHECK enforcement:
 
 ## Index prefixes and physical key limits
 
-Doka 10.3.0 exposes ordered index-prefix metadata through its typed public
+Doka exposes ordered index-prefix metadata through its typed public
 migration-operation contract. At design time, SafeMigrations consumes that
 metadata, removes the provider annotation from the operation EF renders, and
 writes the values into the generated SafeMigrations call. Zero represents the
@@ -1049,9 +1017,9 @@ dropping the expected name cannot remove that object.
 
 EF represents a drop and a create as ordered migration operations; the
 SafeMigrations projection follows that order without mutating the database
-during preflight. See the EF Core 10
-[`MigrationBuilder.DropIndex` API](https://learn.microsoft.com/en-us/dotnet/api/microsoft.entityframeworkcore.migrations.migrationbuilder.dropindex?view=efcore-10.0)
-(retrieved 2026-09-01).
+during preflight. See the EF Core 11
+[`MigrationBuilder.DropIndex` API](https://learn.microsoft.com/en-us/dotnet/api/microsoft.entityframeworkcore.migrations.migrationbuilder.dropindex?view=efcore-11.0)
+(retrieved 2026-12-08).
 
 ## Generated columns
 
@@ -1254,8 +1222,8 @@ permission. Primary contracts:
 
 - [MariaDB JSON data type](https://mariadb.com/docs/server/reference/data-types/string-data-types/json)
   (retrieved 2026-09-01);
-- [EF Core 10 `ColumnOperation.DefaultValueSql`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.entityframeworkcore.migrations.operations.columnoperation.defaultvaluesql?view=efcore-10.0)
-  (retrieved 2026-09-01).
+- [EF Core 11 `ColumnOperation.DefaultValueSql`](https://learn.microsoft.com/en-us/dotnet/api/microsoft.entityframeworkcore.migrations.operations.columnoperation.defaultvaluesql?view=efcore-11.0)
+  (retrieved 2026-12-08).
 
 ## Constraint and index semantic identity
 
@@ -1343,6 +1311,15 @@ names introduced in MariaDB 12.1 cannot cross-match another table. MySQL
 invisible indexes and MariaDB ignored indexes do not satisfy a visible expected
 index and do not block creation under a different name.
 
+Sparse mixed column/index/FK prerequisites are qualified against
+independently captured native endpoints, key/backing identities and accepted
+physical lifetimes. Native table-case equality is shared by live
+transition/backfill catalogs; connection-free generation selects exact/folded
+alternatives only under verified runtime guards. Unsafe multi-valued FK support
+and automatic-index name collisions remain blocking. Current row safety is not
+inferred from target-model nullability or a future operation. Exact column
+proofs are preserved after owned FK removals.
+
 ## Ordered constraint replacement
 
 An exact accepted FK drop can precede a replacement with different referential
@@ -1410,7 +1387,7 @@ the same addition independently of SafeMigrations projection. SafeMigrations
 does not change replication settings to admit it. See MySQL's
 [unsafe-statement contract](https://dev.mysql.com/doc/refman/8.4/en/replication-rbr-safe-unsafe.html).
 
-## Scoped cleanup in Doka 10.4.0
+## Scoped cleanup
 
 `RenderStandardOperation` exposes provider-validated `Setup`, `Body`, and
 `Cleanup` fragments. SafeMigrations embeds the exact body as UTF-8 hexadecimal
@@ -1465,29 +1442,28 @@ with `IF EXISTS`.
 If any cleanup command fails, Doka attempts the remaining cleanup commands,
 closes the relational and physical connection, clears the matching
 MySqlConnector pool generation, and reports the primary and cleanup failures.
+Native cleanup is bound to acquired setup. Owned asynchronous work and cleanup
+keep their resources until that work has finished.
 The required engine matrix must verify failed-body cleanup, cancellation
 cleanup, and physical-session replacement after an injected cleanup failure.
+
+Owned runtime diagnostics identify the authored owner and established
+rejection reason after native cleanup. Their managed outer exception and script
+result transport are described in [diagnostics](diagnostics.md#runtime-provider-differences);
+ordinary native errors, decisions and forward-recovery requirements remain intact.
 
 ## Implicit commit and retry
 
 Both engines can implicitly commit DDL. An application transaction cannot turn
-a multi-DDL migration into an all-or-nothing unit. In particular:
-
-- do not run migrations inside a business transaction that the caller expects
-  to roll back;
-- do not run `Down` as an incident-response shortcut;
-- retain a tested backup or snapshot before the deployment;
-- after failure, inspect the report and catalog, correct the classified cause,
-  and rerun the same forward migration;
-- EF writes the migration history row only after the migration completes, so a
-  partial DDL state remains pending and is eligible for guarded retry.
+a multi-DDL migration into an all-or-nothing unit. EF writes the migration
+history row only after the migration completes, so a partial DDL state remains
+pending and is eligible for guarded retry.
 
 Every successful generated path is tested for a second-run no-op. Integration
 tests also prove recovery after connection disposal and after a standard EF
 command precedes a failing safe command. The provider-executed cleanup guarantee
 applies to runtime migration-command execution. A generated SQL script is plain
-SQL; if an external script runner stops at the failing statement, operators must
-discard that failed script connection before retry.
+SQL. Follow [Deployment and recovery](runbooks/deployment-and-recovery.md).
 
 ## Concurrency
 
@@ -1543,7 +1519,9 @@ contract.
 
 ### GUID storage and native UUID
 
-The Doka dependency range is `[10.7.1,10.8.0)`. `Binary16` remains the default;
+The Doka dependency range is listed in
+[Support and qualification](support-and-qualification.md#product-baseline).
+`Binary16` remains the default;
 `Char36` is unchanged. Native `uuid` is an explicit Doka model choice through
 `DefaultGuidFormat(MySqlGuidFormat.Uuid)` or a property's
 `HasMySqlGuidFormat(MySqlGuidFormat.Uuid)`. It requires MariaDB 10.7 or later;

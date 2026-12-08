@@ -72,11 +72,8 @@ needs to run before the command starts. The targets are `mysql84`, `mysql97`,
 A plain `dotnet test` of an adapter test project uses the default server of
 the adapter: MariaDB 12.3.4, PostgreSQL 18.7 or SQL Server 2022.
 
-SQL Server runs only on an x64 host. On another architecture its live tests
-are skipped; a skipped test is not evidence, and the three SQL Server jobs of
-the CI must pass without a skipped test.
-
-### Parallel execution and resource ownership
+SQL Server tests count only from an x64 host; see
+[Evidence boundaries](docs/support-and-qualification.md#evidence-boundaries).
 
 `tests/Shared/xunit.runner.json` is copied to every test output and lets the
 test collections of an assembly run in parallel in the IDE and on the command
@@ -97,32 +94,8 @@ The EF Core tooling tests of an adapter share one run of the tools in a copy
 of the checkout and run one after another. The package consumer tests pack the
 packages into a temporary feed and build consumers against it.
 
-Elapsed times are information only. No test may assert a duration or a
-sampled allocation count; measure those with the benchmarks, see
-[Benchmarks](benchmarks/README.md).
-
-### Database images
-
-`docker/compose.yml` is the one place that pins a database image, by tag and
-index digest. When changing a pin, verify `repository@sha256:digest` with
-`docker manifest inspect`, without the tag: with a tag the command follows the
-tag first, and a republished tag would reject a pin that is still valid.
-
-### Test form
-
-Every test has one `// Arrange`, one `// Act` and one `// Assert` section, in
-that order, and shows one observable contract. The call under test stands in
-Act, also the delegate of an exception assertion. A migration, replay,
-recovery or concurrency scenario may contain several operations when their
-order is the contract; do not split it into tests that depend on each other.
-
-Share expensive immutable setup where it is safe, but keep database leases and
-mutable state owned by one test.
-
-Keep a synchronous lifecycle test synchronous when that is the behavior under
-test. If an IDE inspection suggests replacing that path, use one documented,
-single-use annotation such as `// ReSharper disable once UseAwaitUsing`; never
-disable an inspection for a file or a family of tests.
+`docker/compose.yml` is the one place that pins a database image; see
+[Update an image](docker/README.md#update-an-image).
 
 ## Required engineering gates
 
@@ -141,10 +114,11 @@ or one of the listed root documents.
 | Repository tests | `./eng/testing/test.sh` |
 | Provider tests | `./eng/testing/test-provider.sh <target> artifacts/providers/<target>` for each of the fourteen targets |
 | Coverage | after the test commands, from a checkout of `doka-labs/workflows`: `python3 -I tools/coverage/coverage.py --reports /path/to/Doka.EntityFrameworkCore.SafeMigrations/artifacts --policy /path/to/Doka.EntityFrameworkCore.SafeMigrations/.github/coverage-policy.json --release-policy /path/to/Doka.EntityFrameworkCore.SafeMigrations/.github/release-policy.json` |
-| Decision records | `docker run --rm --network none --volume "${PWD}:/work:ro" ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854 validate --profile doka docs/decisions` |
-| Architecture document | after a restore of the solution: `docker run --rm --network none --volume "${PWD}:${PWD}:ro" --volume "${HOME}/.nuget/packages:${HOME}/.nuget/packages:ro" --workdir "${PWD}" ghcr.io/kdominic89/as-built-dotnet@sha256:88bbc7c38b970c9100a648435a6a383044885f0ea81ebef22d3cf98736e99ffd check docs/architecture.md`; with `write` instead of `check` and a writable mount of the checkout, it updates the blocks it owns |
+| Decision records | `docker run --rm --network none --volume "${PWD}:/work:ro" ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854 validate --profile doka docs/decisions` and `docker run --rm --network none --volume "${PWD}:/work:ro" ghcr.io/kdominic89/madr-check@sha256:9a43142724a448422d145a1695ff6adbbb7a9fab665a70c2c62b37ed727ab854 index check --profile doka docs/decisions` |
+| Architecture document | after a restore of the solution: `packages="$(dotnet nuget locals global-packages --list \| sed -n 's/^global-packages: //p')"`, then `docker run --rm --network none --volume "${PWD}:${PWD}:ro" --volume "${packages}:${packages}:ro" --workdir "${PWD}" ghcr.io/kdominic89/as-built-dotnet@sha256:88bbc7c38b970c9100a648435a6a383044885f0ea81ebef22d3cf98736e99ffd check docs/architecture.md`; with `write` instead of `check` and a writable mount of the checkout, it updates the blocks it owns |
 | Release policy | from a checkout of `doka-labs/workflows` next to this one: `python3 -E -s -m tools.release_lines check --root ../Doka.EntityFrameworkCore.SafeMigrations --line refs/heads/main` |
-| Workflow lint | `actionlint`, `zizmor --offline --persona=regular .github/workflows` and `shellcheck --severity=warning --external-sources $(git ls-files '*.sh')` |
+| Workflow lint | `actionlint`, `zizmor --offline --persona=regular .github/workflows .github/actions` and `shellcheck --severity=warning --external-sources $(git ls-files '*.sh')` |
+| Dependency review | none; `dependency-review / Review` runs only on pull requests in CI, against the GitHub dependency graph of the base and head commits |
 | Pack and package check | `dotnet pack src/<package>/<package>.csproj --configuration Release` for each of the five projects under `src/`; the package check itself runs only in CI |
 
 Follow `.editorconfig` without running `dotnet format whitespace`; the two
@@ -169,26 +143,29 @@ style commands above only verify.
   the provider, and pass catalog inputs as parameters.
 - Never put connection data, credentials, object names or data values into
   low-cardinality telemetry tags.
-- Every owned asynchronous method, interface member, local function and
-  callback takes a required `CancellationToken cancellationToken` as its last
-  parameter and forwards the token it received; `CancellationToken.None` is
-  chosen only at a root that has no cancellation source. Overrides of EF Core
-  and ADO.NET keep the signatures of their framework. Cleanup that must finish
-  after a cancellation does not take the canceled token. The shared
-  cancellation contract tests enforce this.
+- The token of every owned asynchronous method, interface member, local
+  function and callback is a required `CancellationToken cancellationToken`;
+  the shared cancellation contract tests enforce the token rule.
+- Elapsed times are information only. No test asserts a duration or a sampled
+  allocation count; measure those with the
+  [benchmarks](benchmarks/README.md).
+- The call under test stands in `// Act`, also the delegate of an exception
+  assertion.
+- A migration, replay, recovery or concurrency scenario may contain several
+  operations when their order is the contract; do not split it into tests
+  that depend on each other.
+- Share expensive immutable setup where it is safe, but keep database leases
+  and mutable state owned by one test.
+- Keep a synchronous lifecycle test synchronous when that is the behavior
+  under test. If an IDE inspection suggests replacing that path, use one
+  documented, single-use annotation such as
+  `// ReSharper disable once UseAwaitUsing`; never disable an inspection for a
+  file or a family of tests.
 
-Every change of an operation or of a facet needs:
-
-- tests of the definition and of the planner;
-- live coverage of the missing, matching, different, unsupported and
-  data-blocked state, as far as each applies;
-- the same behavior on MySQL, MariaDB, PostgreSQL, SQLite and SQL Server, or
-  an explicit rejection by the adapter that cannot provide it;
-- the behavior through a real EF Core migration with its history row;
-- preflight and postflight behavior;
-- a second run that changes nothing, and recovery after a failure;
-- a review of the package consumers and of the public API when the surface
-  changes.
+Every change of an operation or facet meets
+[Required behavioral coverage](docs/support-and-qualification.md#required-behavioral-coverage)
+and has the same behavior on every adapter or an explicit rejection by the
+adapter that cannot provide it.
 
 A change of the design-time scaffolding needs in addition the generated
 strict and legacy source of every affected adapter, a build of that source,

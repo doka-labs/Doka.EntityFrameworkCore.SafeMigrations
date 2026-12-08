@@ -8,8 +8,8 @@
   `gh release verify-asset`.
 - `dotnet` 10, for `dotnet nuget verify`.
 
-Only public read access is needed; no account or token beyond an anonymous
-`gh` is required for a public repository.
+`gh` must be signed in with any GitHub account; only public read access to
+this repository is needed.
 
 The checks prove different properties: the signed tag proves who released the
 source, the provenance binds every artifact to the release workflow and the
@@ -48,7 +48,8 @@ mkdir release && gh release download "v$VERSION" --repo doka-labs/Doka.EntityFra
 ```
 
 Expected: the five `.nupkg` and `.snupkg` files, their `.spdx.json` SBOMs,
-`release-notes.md`, `symbol-probes.json` and `candidate.json`.
+`release-notes.md`, `symbol-probes.json`, `coverage-evidence.json`,
+`quality-evidence.json` and `candidate.json`.
 
 ## Verify build provenance
 
@@ -76,16 +77,22 @@ Expected: `Verification succeeded!` for each asset.
 
 ## Verify the NuGet packages
 
+The commands run next to the clone, not in it: the `global.json` of the clone
+selects the .NET SDK of its default branch and would fail without that exact
+SDK. The last command returns to the clone for the next section.
+
 ```sh
+cd ..
 mkdir nuget
 for id in Doka.EntityFrameworkCore.SafeMigrations Doka.EntityFrameworkCore.SafeMigrations.MySql \
   Doka.EntityFrameworkCore.SafeMigrations.PostgreSql Doka.EntityFrameworkCore.SafeMigrations.Sqlite \
   Doka.EntityFrameworkCore.SafeMigrations.SqlServer; do
   curl --fail --location --output "nuget/$id.$VERSION.nupkg" \
     "https://www.nuget.org/api/v2/package/$id/$VERSION"
-  dotnet nuget verify --all "nuget/$id.$VERSION.nupkg"
+  dotnet nuget verify --all --verbosity normal "nuget/$id.$VERSION.nupkg"
   unzip -p "nuget/$id.$VERSION.nupkg" "$id.nuspec" | grep '<repository'
 done
+cd Doka.EntityFrameworkCore.SafeMigrations
 ```
 
 Expected: `Successfully verified package` for each package, and a repository

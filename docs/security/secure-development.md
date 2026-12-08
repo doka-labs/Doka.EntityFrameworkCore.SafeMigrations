@@ -6,8 +6,8 @@ A pull request that changes a trust boundary of the
 [security design](security-design.md#trust-boundaries) updates the threats,
 controls and assurance cases there and the invariants in
 [SECURITY.md](../../SECURITY.md) in the same pull request; the review checks
-that the controls still hold. Every pull request needs one approval and
-resolved review threads under the ruleset `main` before it can be merged.
+that the controls still hold. Merging follows the rulesets in
+[Repository settings](../operations/repository-settings.md#rulesets-and-required-checks).
 
 A fix of a security or correctness defect reproduces the cause with synthetic
 input, adds a test that fails on the old behavior and one for the legitimate
@@ -122,9 +122,11 @@ The packages encrypt and decrypt nothing and handle no passwords or keys;
 the driver of each provider owns TLS and authentication. The core uses
 SHA-256 from the base class library for the model fingerprint and the
 operation contract fingerprint, and the SQL Server adapter uses it for the
-fingerprint of a constraint contract. These hashes detect a changed
-definition; they protect no secret. Signing of tags, packages and
-attestations happens in the release workflows, not in the libraries.
+fingerprint of a constraint contract and for the names of the SQL variables it
+generates for computed columns. These hashes detect a changed definition or
+derive a fixed-length name; they protect no secret. Signing of tags,
+packages and attestations happens in the release workflows, not in the
+libraries.
 
 ## Reports, advisories, and credentials
 

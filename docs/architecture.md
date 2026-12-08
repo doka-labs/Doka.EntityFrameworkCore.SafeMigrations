@@ -138,7 +138,7 @@ sequenceDiagram
     participant Analyzer as Provider analyzer
     participant Planner as Decision planner
     participant Database
-    Caller->>Runner: AnalyzeAsync or VerifyAsync
+    Caller->>Runner: AnalyzePendingMigrationsAsync, AnalyzeAsync or VerifyAsync
     Runner->>Analyzer: ordered safe operations
     Analyzer->>Database: bounded catalog queries
     Database-->>Analyzer: observed state
@@ -173,8 +173,8 @@ Every rejection has a stable code and names the affected object; see
 ### Trimming and deployment
 
 Safe operations run through `IMigrator`, the EF Core tools, migration scripts
-and migration bundles; which path each adapter supports is stated in
-[Support and qualification](support-and-qualification.md).
+and migration bundles; the paths an adapter rejects are listed in
+[Limitations](limitations.md).
 
 ## Verification architecture
 
@@ -560,6 +560,11 @@ folder and the consumer projects they build.
 ## Related documentation
 
 - [Decisions](decisions/README.md)
+- [Register the adapter](guides/provider-registration.md)
+- [Scaffold safe migrations](guides/scaffolding.md)
+- [Analyze and verify a migration](guides/preflight-and-postflight.md)
+- [Deploy migrations](guides/deploying-migrations.md)
+- [Converge legacy databases](guides/legacy-convergence.md)
 - [Vertical-slice architecture](vertical-slice-architecture.md)
 - [Implementation design](implementation-design.md)
 - [Migration authoring](migration-authoring.md)

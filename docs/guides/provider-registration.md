@@ -2,7 +2,7 @@
 
 How to add the SafeMigrations adapter to a context for each database, what each adapter requires of the connection, and how a derived context names its canonical model.
 
-## Providers
+## Add the adapter to a context
 
 MySQL and MariaDB use the same SafeMigrations adapter. Doka's server-version
 profile determines the active engine capabilities.
@@ -51,10 +51,9 @@ or cancellation. A SQL-script client must recover the same session or discard
 it after an attention or timeout; SQL Server `TRY/CATCH` does not catch those
 client interruptions.
 
-`UseMySqlSafeMigrations()` declares its user-variable requirement through the
-Doka 10.7 line. For a provider-owned connection string, Doka supplies
-`AllowUserVariables=true` when it was omitted. An explicitly contradictory
-setting is rejected. Caller-owned `DbConnection` and `MySqlDataSource` inputs
+`UseMySqlSafeMigrations()` declares its user-variable requirement to Doka.
+For a provider-owned connection string, Doka supplies `AllowUserVariables=true`
+when it was omitted. An explicitly contradictory setting is rejected. Caller-owned `DbConnection` and `MySqlDataSource` inputs
 are never mutated and must already use `AllowUserVariables=true` and
 `GuidFormat=Binary16`. Doka also requires matched-row semantics
 (`UseAffectedRows=false`) on every connection path. SafeMigrations retains a
@@ -96,6 +95,13 @@ services.AddEntityFrameworkSqlite();
 services.AddSqliteSafeMigrations();
 ```
 
+or:
+
+```csharp
+services.AddEntityFrameworkSqlServer();
+services.AddSqlServerSafeMigrations();
+```
+
 Missing or conflicting SafeMigrations integration fails before target DDL and
 before the migration history row is written.
 
@@ -108,16 +114,20 @@ behavior. A derived instance context must name its canonical base explicitly:
 options.UseMySqlSafeMigrations<ApplicationDbContext>();
 options.UsePostgreSqlSafeMigrations<ApplicationDbContext>();
 options.UseSqliteSafeMigrations<ApplicationDbContext>();
+options.UseSqlServerSafeMigrations<ApplicationDbContext>();
 ```
 
-The canonical type must be assignable from the runtime context. PostgreSQL
-applications with a custom migrations generator must compose it explicitly:
+The canonical type must be assignable from the runtime context. PostgreSQL,
+SQLite and SQL Server applications with a custom migrations SQL generator
+compose it explicitly; the MySQL adapter has no such overload:
 
 ```csharp
 options.UsePostgreSqlSafeMigrations<CustomNpgsqlMigrationsSqlGenerator, ApplicationDbContext>();
+options.UseSqliteSafeMigrations<CustomSqliteMigrationsSqlGenerator, ApplicationDbContext>();
+options.UseSqlServerSafeMigrations<CustomSqlServerMigrationsSqlGenerator, ApplicationDbContext>();
 ```
 
-## Multiple DbContext instances
+## Use one canonical model for several contexts
 
 All application instances may use a runtime class derived from one canonical
 `ApplicationDbContext`, but its effective relational model must equal the

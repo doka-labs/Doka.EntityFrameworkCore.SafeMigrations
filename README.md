@@ -319,7 +319,7 @@ definitions and the typed SQL expressions.
   and backfills.
 - Always run postflight and retain its report with deployment evidence.
 
-[Deploy migrations](docs/guides/deploying-migrations.md#operational-contract)
+[Deploy migrations](docs/guides/deploying-migrations.md#follow-the-operational-contract)
 lists the transaction behavior of each database and the bounds of the
 analysis; see also [Deployment and recovery](docs/runbooks/deployment-and-recovery.md)
 and [Failure codes](docs/runbooks/failure-codes.md).

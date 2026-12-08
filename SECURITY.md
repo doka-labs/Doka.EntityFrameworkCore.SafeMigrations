@@ -82,6 +82,8 @@ Severity uses the qualitative scale of the
 | Protection of credentials, database servers, reports and telemetry backends | the operator |
 | Writes or schema changes between an analysis and the execution | the operator |
 | A database server that misreports its own catalog | the operator |
+| Data loss without a tested backup after a failed MySQL or MariaDB migration | the operator |
+| Secrets or values of a single environment in model-managed data | the application |
 | Sensitive-data logging of EF Core or of a driver that the application enables | the application |
 | Vulnerabilities in `Microsoft.EntityFrameworkCore.*` | Microsoft, through the [MSRC Researcher Portal](https://msrc.microsoft.com/report) |
 | Vulnerabilities in `Doka.EntityFrameworkCore.MySql` | the [Doka.EntityFrameworkCore.MySql project](https://github.com/doka-labs/Doka.EntityFrameworkCore.MySql/security/advisories) |

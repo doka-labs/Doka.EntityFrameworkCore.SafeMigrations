@@ -1,65 +1,23 @@
 # SQL Server behavior
 
-The current source line targets .NET/EF Core 11 with SqlClient 7.1.2 minimum.
-Review the [11.0 upgrade](guides/upgrading.md#upgrade-to-1100), including
-optional Azure/Entra authentication packaging and explicit compatibility level
-150 for SQL Server 2019. Historical 10.x evidence below does not qualify a new
-11.x package; all three native x64 engine cells remain required.
-
-Version 10.7.3 fixes unproven application-lock results and owned scope cleanup
-without taking ownership of caller transactions or hiding primary failures.
-The scalar-predicate and CHECK parsing corrections from 10.7.2, UNKNOWN,
-certified computed/CHECK contracts and ordered native DROP blockers remain.
-Review the
-[current upgrade notes](guides/upgrading.md#upgrade-to-1073) for
-ownership, cleanup and SQL Server dependency floors, the
-[10.7.2 upgrade](guides/upgrading.md#upgrade-to-1072) for expression
-corrections, and the earlier
-[10.6.0 contract changes](guides/upgrading.md#upgrade-to-1060) for
-conditional fingerprint approvals and conservative boundaries.
-
-Runtime diagnostics introduced in 10.5.0 retain the native guard error
-number/state while adding bounded owner/reason text. Identity-scope recovery and ordinary native
-errors remain separate; see [diagnostics](diagnostics.md#runtime-provider-differences).
-
-The SQL Server adapter is a separate, optional package introduced in 10.4.6.
-Releases 10.4.2 through 10.4.5 contain only Core, MySQL/MariaDB, PostgreSQL,
-and SQLite. The 10.4.11 patch qualifies sparse FK endpoints and reference
-keys from compatible native physical evidence rather than requiring redundant
-principal convergence. Accepted lifetimes, name occupancy, permissions and
-current dependent-row proofs remain independent gates; no unproved storage or
-row compatibility is accepted. This source contract still requires native
-qualification on all three supported x86-64 engine versions.
-
-The adapter binds IDENTITY_INSERT recovery to this
-command's acquired ownership nonce and phase. Failure before acquisition
-cannot switch off inherited session state; uncertain acquisition quarantines
-the connection instead of guessing. Physical rename endpoints and canonical
-managed-key members retain independent provider identity. Proven integer
-widening, populated-table CHECK validation, permission-first catalog checks
-and trigger-aware freshness from 10.4.9 remain. Those earlier corrections
-preserved provider signatures, dependencies, migration source, policy selection
-and history. Report schemas and diagnostic transport remain as introduced in
-10.5.0; the separate 10.6.0 dependency and approval changes are described above.
-Native elapsed-time comparisons are informational; functional cancellation,
-ownership and evidence assertions remain blocking. Skipped Apple Silicon tests
-do not satisfy native x86-64 qualification. Selecting another provider does not
-introduce SQL Server runtime dependencies.
+Changes per version are in the [changelog](../CHANGELOG.md); what an upgrade
+requires is in [Upgrade between versions](guides/upgrading.md).
 
 ## Supported engine boundary
 
-The declared qualification matrix is SQL Server 2019, 2022, and 2025 on
-the official EF Core 11 SQL Server provider. Each major has a separate,
-digest-pinned Linux/x86-64 live test cell. Azure SQL Database, Azure SQL
-Managed Instance, and Synapse are not qualified by those cells and are not
-part of the declared support contract.
+Supported versions: see
+[Support and qualification](support-and-qualification.md#platform-matrix).
+
+The SQL Server adapter is a separate, optional package. Selecting another
+provider does not introduce SQL Server runtime dependencies. An application on
+SQL Server 2019 selects compatibility level 150 explicitly. Built-in
+Azure/Entra authentication needs the optional
+`Microsoft.Data.SqlClient.Extensions.Azure` package, which the application
+selects; SafeMigrations does not add it.
 
 [Microsoft supports SQL Server Linux containers only on x86-64 hosts](https://learn.microsoft.com/en-us/sql/linux/install-upgrade/quickstart-install-docker?view=sql-server-ver17).
-The Apple Silicon development host can run source and static tests, but an
-emulated local container is not release evidence. The GitHub-hosted
-`ubuntu-26.04` x64 matrix is the intended live qualification environment.
-The hosted image changes, not the digest-pinned SQL Server container images;
-successful native runs on that host remain required for release qualification.
+An emulated container on another architecture is not test evidence; see
+[Evidence boundaries](support-and-qualification.md#evidence-boundaries).
 
 ## Catalog and safety boundary
 
@@ -109,7 +67,8 @@ default schema is `dbo`; otherwise it rejects them before mutation and
 requires an explicit schema. This keeps the EF baseline and catalog contract
 on the same physical object. See [Microsoft's schema-resolution rules](https://learn.microsoft.com/en-us/sql/relational-databases/security/authentication-access/ownership-and-user-schema-separation?view=sql-server-ver17).
 Object-name comparisons also follow database collation rather than an
-unconditional case-insensitive .NET comparer.
+unconditional case-insensitive .NET comparer. Physical rename endpoints and
+canonical managed-key members retain independent provider identity.
 
 Authored identity columns must be non-NULL and default-free, with at most one
 `IDENTITY` column per table. Supported types are `tinyint`, `smallint`, `int`,
@@ -454,13 +413,21 @@ an observer or expiry of an artificial wait never frees an owner while its nativ
 operation is pending. Native command timeouts remain configured; they are not a
 wall-clock guarantee for disposal. Primary work failure/cancellation retains its
 identity when recovery also fails; an independent recovery failure remains an
-error. See [cleanup ownership](guides/deploying-migrations.md#cleanup-ownership).
+error. See [cleanup ownership](guides/deploying-migrations.md#own-the-cleanup).
 
 Catalog analysis also owns a unique temporary identifier scope. Failed cleanup
 preserves the original error with a sanitized recovery status and quarantines
 the analyzer; it attempts connection closure or disposal without explicitly
 rolling back a caller-owned transaction. Recreate that context and connection
 before retrying, including when the caller originally owned the transaction.
+
+SQL Server rejects unproven application-lock results and quarantines failed
+owned scope cleanup without taking ownership of caller transactions or hiding
+primary failures.
+
+Runtime diagnostics retain the native guard error number/state while adding
+bounded owner/reason text. Identity-scope recovery and ordinary native errors
+remain separate; see [diagnostics](diagnostics.md#runtime-provider-differences).
 
 String and binary model-managed values must fit their captured bounded store
 types without truncation. Non-ASCII ANSI strings additionally require a
@@ -641,10 +608,6 @@ history; genuine differences continue to require a reviewed transition.
 [cc]: https://learn.microsoft.com/en-us/sql/relational-databases/system-catalog-views/sys-computed-columns-transact-sql
 [ic]: https://learn.microsoft.com/sql/relational-databases/indexes/create-indexes-with-included-columns
 
-Source and static tests on ARM do not qualify these native compilation,
-temporary-object, session or index semantics. The independent SQL Server
-2019/2022/2025 x86-64 jobs remain required release evidence.
-
 ## Ordered key prerequisites
 
 SQL Server uniqueness compares the complete key tuple, including `NULL`:
@@ -795,17 +758,6 @@ binding collation-sensitive defaults. Managed type guards compare one expected
 column set per physical table, including builtin type provenance and every
 required facet; missing metadata and SQL `UNKNOWN` remain refusals.
 
-A local SQL Server 2022 experiment replayed the first complete 512-plan capture
-of the mixed stress contract against fresh synthetic databases on an emulated
-ARM64 development host. It retained four statements, 120 classifier rows and
-all nine result columns. Before scalar-proof separation, the shared shape's
-two warm captures took 14.13 s and 13.37 s; afterward they took 0.20 s and
-0.19 s. Native `SqlBatch` replay took 13.76 s before and 0.19 s afterward.
-All result columns matched the baseline exactly. These are bounded local
-relative measurements, not a native x86-64 qualification or a duration promise
-for the complete 100,000-operation contract. The required 2019/2022/2025 CI
-matrix remains blocking.
-
 The offline `SqlServerFullCatalogCaptureTests` can additionally replay on an
 explicit disposable development server. Set
 `SAFE_MIGRATIONS_SQLSERVER_DIAGNOSTIC_CONNECTION` to that server's connection
@@ -817,8 +769,10 @@ remain offline. The helper records complete SQL, synthetic nine-column results,
 raw engine statistics and cold/warm/native timings without logging credentials.
 
 ```sh
-dotnet test tests/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests.csproj -c Release --filter FullyQualifiedName~SqlServerFullCatalogCaptureTests
+dotnet test --project tests/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests.csproj --configuration Release --filter-class "*SqlServerFullCatalogCaptureTests"
 ```
+
+Expected: the test run summary reports the tests of that class as passed.
 
 Independent layout, key-header, key-column and final inventory statements use
 the same bounded transport. Layout and key-header statements retain 32-table
@@ -920,6 +874,11 @@ boundaries. Runtime still checks the actual key, storage, and rows before DDL.
 The successful bounded promotion reports
 `projected_foreign_key_prerequisites_ready` with projected state `Missing`.
 
+Sparse FK endpoints and reference keys qualify from compatible native physical
+evidence rather than requiring redundant principal convergence. Accepted
+lifetimes, name occupancy, permissions and current dependent-row proofs remain
+independent gates; no unproved storage or row compatibility is accepted.
+
 This promotion also preserves SQL Server's schema-wide constraint/object
 namespace. A name occupied by a live object or an earlier accepted table,
 primary key, unique constraint, CHECK, or foreign key remains `Different` with
@@ -960,39 +919,8 @@ for EF CLI scaffolding. The package-only consumer verifies that both direct
 `Microsoft.EntityFrameworkCore.Design` and EF Tools references produce safe
 migration source; without design assets, scaffolding must fail closed.
 
-The release gate scaffolds Strict and LegacyConvergence migrations separately,
-generates normal and idempotent SQL scripts for both, applies each migration
-twice, builds a migration bundle for each context, applies each bundle twice
-to another database, and independently checks exact migration history,
-model-managed rows, generated-column metadata and CASE results, computed-index
-keys and enabled/trusted CHECK enforcement on every target. Synthetic DML
-probes roll back; unrelated errors cannot satisfy the expected CHECK rejection.
-The three engine cells, package-content checks, locked restore, merged
-coverage, SBOM, and public NuGet readback are all
-blocking. A successful build or a skipped ARM64 live test is not a substitute
-for this evidence.
+EF CLI and bundle connections of the tooling tests use `Connect Timeout=120`
+and `Command Timeout=120`; `sqlcmd` runs with `-b -I -l 120 -t 120`. These are
+test settings, not product defaults.
 
-Owned tooling CLI and bundle connections use explicit finite
-`Connect Timeout=120` and `Command Timeout=120` budgets. In the qualified
-[SqlClient 6.1.6 implementation](https://github.com/dotnet/SqlClient/blob/v6.1.6/src/Microsoft.Data.SqlClient/netcore/src/Microsoft/Data/SqlClient/SqlInternalConnectionTds.cs#L1099-L1100),
-native transaction-manager requests, including the commit of EF's history
-bootstrap, use `ConnectTimeout`; changing EF's command timeout alone does not
-cover this path. These are test-harness settings, not product defaults or
-performance thresholds. Failed execution still rejects qualification without
-automatic retry or a higher CI job limit.
-
-Native `sqlcmd` execution and readback also use explicit 120-second login/query
-budgets; readiness and failure diagnostics use separate five-second budgets.
-Every native connection retains `-I` and error abort. Cleanup-only errors fail
-the gate, while a cleanup failure cannot replace the original execution error.
-
-Before failed tooling-container cleanup, the harness retains `server.log` and,
-when sqlcmd is available, `server-waits.log` under the existing tooling artifact
-directory. The metadata probe has separate five-second login and command
-budgets and contains no SQL text or row data. Diagnostic failures do not replace
-the original failing exit status. This captures evidence for unexplained server
-delays; it does not establish their cause or replace native x64 qualification.
-
-The SQL Server benchmark report is also retained. Its duration and allocation
-budget overruns are informational, not release blockers; malformed configuration,
-failed execution and missing output still fail qualification.
+Release evidence: see [Release governance](release-governance.md#required-evidence).

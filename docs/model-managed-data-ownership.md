@@ -75,11 +75,13 @@ optionsBuilder.UseMySqlSafeMigrations(safeMigrations =>
 });
 ```
 
-For PostgreSQL, use the same callback on
-`UsePostgreSqlSafeMigrations(...)`. The typed options builder already identifies
-`ExtendedApplicationDbContext` as the canonical migration context. Do not select
-`ApplicationDbContext` in a generic SafeMigrations overload for the extended
-lineage.
+For PostgreSQL, SQLite, and SQL Server, use the same callback on
+`UsePostgreSqlSafeMigrations(...)`, `UseSqliteSafeMigrations(...)`, or
+`UseSqlServerSafeMigrations(...)`; each adapter applies the option through the
+same decorated `IMigrationsModelDiffer`. The typed options builder already
+identifies `ExtendedApplicationDbContext` as the canonical migration context.
+Do not select `ApplicationDbContext` in a generic SafeMigrations overload for
+the extended lineage.
 
 The option is disabled by default. When enabled, the decorated
 `IMigrationsModelDiffer` removes only provider-generated
@@ -152,14 +154,8 @@ Before accepting an extended migration, verify all of the following:
 8. Pending-model detection uses the same ownership configuration as
    scaffolding.
 
-The repository's full shared/extended ownership tooling implements these checks
-for MySQL, MariaDB, and PostgreSQL. SQLite qualification independently verifies
-strict and legacy source generation, history, schema, model-managed data,
-integrity, replay, and Migration Bundle application on file databases. SQL Server
-qualification independently exercises strict/legacy tooling, model-managed rows,
-history, replay, and bundles in each native x86-64 engine cell. Core unit tests
-retain provider-neutral coverage of the eight ownership rules. Provider
-qualification still has to pass on the supported engine matrix before release.
+The qualification scope of these checks is described in
+[Support and qualification](support-and-qualification.md#test-ownership).
 
 ## Primary sources
 

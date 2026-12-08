@@ -36,11 +36,11 @@ A release starts only when:
 Qualification, candidate, tag, approval and publication are separate stages
 with separate identities: the release workflow qualifies and builds the
 candidate without any right to publish and checks it before the tag; a
-maintainer checks the release line before the run and signs, verifies and
-pushes the tag on their own machine; a reviewer of the `nuget` environment
-approves the publication; only the publish job obtains a short-lived nuget.org
-credential. No single stage can publish a package that the others did not
-check.
+maintainer checks the release line after the candidate and before the tag and
+signs, verifies and pushes the tag on their own machine; a reviewer of the
+`nuget` environment approves the publication; only the publish job obtains a
+short-lived nuget.org credential. No single stage can publish a package that
+the others did not check.
 
 ## Required evidence
 
@@ -78,11 +78,11 @@ describes each case.
 
 [D-018](decisions/D-018-release-lines-and-monotonic-publication.md) defines
 the release lines: a line is inactive, prepared or active; every line keeps
-its own branch, toolchain and complete checks; a preview is never Latest, and
-a lower major or a later patch of an older line never displaces a higher
-stable release as Latest. An affected publication is completed before its
-line is disabled or reassigned. The maintainers create, activate and end
-release lines through `.github/release-policy.json` on `main`; the
+its own branch, toolchain and complete checks; which release is Latest follows
+[Stable status and Latest](operations/release-lines.md#stable-status-and-latest).
+An affected publication is completed before its line is disabled or
+reassigned. The maintainers create, activate and end release lines through
+`.github/release-policy.json` on `main`; the
 [release lines runbook](operations/release-lines.md) describes the steps.
 [Support and qualification](support-and-qualification.md#framework-release-lines)
 lists the current lines.

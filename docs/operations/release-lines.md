@@ -20,10 +20,11 @@ version.
 ## Prepare and activate a line
 
 1. Create the branch of the line from the commit of the last release it
-   maintains, here `v10.7.3`; skip this step when the branch exists:
+   maintains, for `maintenance/10.x` the commit of `v10.7.4`; skip this step
+   when the branch exists:
 
    ```sh
-   git push origin "$(git rev-parse 'v10.7.3^{commit}')":refs/heads/maintenance/10.x
+   git push origin "$(git rev-parse 'v10.7.4^{commit}')":refs/heads/maintenance/10.x
    ```
 
 2. In a pull request into `main`, set the line in `lines` of
@@ -48,11 +49,19 @@ version.
    Copy that file into `.github/dependabot.yml` and push it to the pull
    request.
 
-3. Qualify the line without publishing:
+3. Qualify the line without publishing, with the next version of the line,
+   for `maintenance/10.x` `10.7.5`. The preflight reads the notes of that
+   version also without publishing, so the branch of the line first needs the
+   dated section `## [10.7.5] - YYYY-MM-DD` in `CHANGELOG.md`, merged in a
+   pull request into that branch:
 
    ```sh
-   gh workflow run release-candidate.yml --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --ref maintenance/10.x -f version=10.7.4 -f qualification-only=true
+   gh workflow run release-candidate.yml --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --ref maintenance/10.x -f version=10.7.5 -f qualification-only=true
    ```
+
+   Expected: a run of **Release Candidate** on the branch of the line in
+   which `preflight`, the tests, `coverage` and `qualification` succeed and
+   `candidate` and `publish` are skipped.
 
 4. In a second pull request into `main`, set the state of the line to
    `active`.
@@ -62,11 +71,13 @@ line, set its state to `inactive` in the same way.
 
 ## Stable status and Latest
 
-GitHub marks a release Latest only when it is a stable version strictly newer
-than the current Latest; a pre-release or a maintenance release of a lower
-version never becomes Latest. So Latest always shows the newest stable
-version, also when an older line publishes later. A 10.x maintenance release
-remains stable after a stable 11.x exists, but it does not become Latest.
+The publish job marks a release Latest only when it is a stable version
+strictly newer than the current Latest; without that flag GitHub would mark
+the most recently created release Latest. A pre-release or a maintenance
+release of a lower version never becomes Latest. So Latest always shows the
+newest stable version, also when an older line publishes later. A 10.x
+maintenance release remains stable after a stable 11.x exists, but it does not
+become Latest.
 
 ## Failure and recovery
 
@@ -85,7 +96,15 @@ gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/contents/.github/
 
 1. Correct the entry of the line or the `VersionPrefix` of its branch in a
    pull request.
-2. Start the failed run again.
+2. Start the failed run again. `RUN_ID` is the number at the end of the
+   run's address on GitHub, for example `RUN_ID=45412041265`:
+
+   ```sh
+   gh run rerun --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --failed "${RUN_ID}"
+   ```
+
+   A re-run keeps the commit of its first attempt; after a change of the
+   branch of the line, start a new run instead.
 
 **Verify.** The policy check passes for the line.
 

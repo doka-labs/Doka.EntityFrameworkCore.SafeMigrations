@@ -2,7 +2,7 @@
 
 How one migration sequence brings databases with different starting schemas to the same model, and which repairs a policy can approve.
 
-## Convergence from the model
+## Converge tables from the model
 
 The automatically scaffolded `ConvergeTableFromModel` call solves the case
 where one instance has no table, another has an empty copied table, and a third

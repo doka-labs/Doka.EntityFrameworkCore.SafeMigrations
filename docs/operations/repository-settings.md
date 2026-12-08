@@ -36,9 +36,8 @@ still valid.
 
 | Setting | Value | Reason |
 | --- | --- | --- |
-| Allowed actions | GitHub-owned actions, actions and reusable workflows of `doka-labs`, and the listed patterns, among them `NuGet/login@*` and `ossf/scorecard-action@*` | the workflows use only `actions/*`, `github/codeql-action`, `doka-labs/workflows`, `NuGet/login` and `ossf/scorecard-action` |
+| Allowed actions | GitHub-owned actions, actions and reusable workflows of `doka-labs`, and the patterns `NuGet/login@*`, `ossf/scorecard-action@*` and four commits of `kdominic89/sourcefield/.github/workflows/generate.yml`; actions of verified creators not allowed as a group | the workflows use only `actions/*`, `github/codeql-action`, `doka-labs/workflows`, `NuGet/login` and `ossf/scorecard-action`; no workflow of this repository uses `kdominic89/sourcefield` |
 | SHA pinning required | on | a workflow cannot run an action by a movable tag |
-
 | Default workflow permissions | `read` | a job gets a write permission only where its workflow declares it |
 | Fork pull request workflows | approval required for all external contributors | a workflow run of an outside contributor waits for a maintainer |
 
@@ -48,8 +47,13 @@ through the API replaces all patterns, so every entry that must stay is
 repeated:
 
 ```sh
-gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/actions/permissions/selected-actions --jq .patterns_allowed
+gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/actions/permissions/selected-actions --jq '{github_owned_allowed, verified_allowed, patterns_allowed}'
 ```
+
+Expected: `"github_owned_allowed":true`, `"verified_allowed":false`, and
+`patterns_allowed` with `NuGet/login@*`, `ossf/scorecard-action@*` and four
+entries `kdominic89/sourcefield/.github/workflows/generate.yml@` followed by
+a full commit SHA.
 
 An organization policy can restrict the same settings further. Reading it
 needs the scope `admin:org`; without it the two commands return `403`, which
@@ -68,7 +72,7 @@ read-only token; the workflows also check out with
 
 | Setting | Value | Reason |
 | --- | --- | --- |
-| Ruleset `main` on the default branch and `maintenance/10.x` | no deletion, no force push, linear history; pull request with one approval, approval of the last push, dismissal of stale approvals, resolved threads, squash only; CodeQL without errors and without high or critical alerts | every change of `main` is reviewed and checked |
+| Ruleset `main` on the default branch and `maintenance/10.x` | no deletion, no force push, linear history; pull request with one approval, approval of the last push, dismissal of stale approvals, resolved threads, squash only, one more approval for a pull request that Copilot opened without a human collaborator; CodeQL without errors and without high or critical alerts | every change of `main` is reviewed and checked |
 | Required checks of the ruleset `main` | `required / Required` and `dependency-review / Review`, against the current head of the line | the gate judges every job of the CI; dependency review runs on every pull request |
 | Ruleset `release-tags` on `refs/tags/v*` | no creation, update, deletion or force push | release tags come only from a maintainer |
 | Bypass of both rulesets | organization admins, always | the maintainer creates release tags; the push records the bypass |
@@ -142,7 +146,20 @@ checks it, not a workflow. See
 | Setting | Value | Reason |
 | --- | --- | --- |
 | Source | GitHub Actions | `api-reference.yml` deploys the API reference site from the release workflow |
-| Environment `github-pages`, deployment branches | selected branches, exactly `main` | the site shows the highest stable version, which `main` releases; no other branch can deploy the site |
+| Environment `github-pages`, deployment branches | selected branches, exactly `main` | the site shows the highest stable version; a release run on another line hands the deployment over to a run of `api-reference.yml` on `main` |
+
+The site is built from the release assets and from `.github/quality-dashboard.json`
+on `main`. After a change to that file, build the site of the highest stable
+release again; the first command reads its tag from the Latest release:
+
+```sh
+site_tag="$(gh release view --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --json tagName --jq .tagName)"
+gh workflow run api-reference.yml --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --ref main -f tag="${site_tag}"
+```
+
+Expected: a run of `.github/workflows/api-reference.yml` on `main` that builds
+and deploys the site; its Quality section and the badge images under
+`quality/badges/` follow the file on `main`.
 
 ## Read-only confirmation
 
@@ -167,6 +184,15 @@ Expected: `"visibility":"public"`, `"default_branch":"main"`,
 and branch update, `false` for wiki and projects.
 
 ```sh
+gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations --jq '{squash_merge_commit_title, squash_merge_commit_message, has_issues, has_discussions}'
+gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/teams --jq '[.[] | {slug, permission}]'
+```
+
+Expected:
+`{"has_discussions":false,"has_issues":true,"squash_merge_commit_message":"PR_BODY","squash_merge_commit_title":"PR_TITLE"}`
+and `[{"permission":"push","slug":"core-maintainers"}]`.
+
+```sh
 gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations --jq '.security_and_analysis | {secret_scanning: .secret_scanning.status, push_protection: .secret_scanning_push_protection.status, dependabot_security_updates: .dependabot_security_updates.status}'
 gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/private-vulnerability-reporting --jq .enabled
 gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/code-scanning/default-setup --jq '{state, languages}'
@@ -174,6 +200,14 @@ gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/code-scanning/def
 
 Expected: `enabled` three times, `true`, and `"state":"configured"` with
 `actions` and `csharp`.
+
+```sh
+gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/code-scanning/default-setup --jq '{query_suite, schedule}'
+gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations --jq '.security_and_analysis | {non_provider_patterns: .secret_scanning_non_provider_patterns.status, validity_checks: .secret_scanning_validity_checks.status}'
+```
+
+Expected: `{"query_suite":"default","schedule":"weekly"}` and
+`{"non_provider_patterns":"disabled","validity_checks":"disabled"}`.
 
 ```sh
 gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/actions/permissions/workflow --jq .default_workflow_permissions
@@ -194,13 +228,41 @@ Expected: `"allowed_actions":"selected"`, `"sha_pinning_required":true`, and
 the rulesets `main` (branch) and `release-tags` (tag), both `active`.
 
 ```sh
+gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/rulesets/21582212 --jq '{include: .conditions.ref_name.include, bypass: [.bypass_actors[] | {actor_type, bypass_mode}]}'
+gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/rulesets/21582212 --jq '.rules[] | select(.type == "required_status_checks") | .parameters | {strict: .strict_required_status_checks_policy, checks: [.required_status_checks[] | {context, integration_id}]}'
+gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/rulesets/21582212 --jq '.rules[] | select(.type == "pull_request") | .parameters | {required_approving_review_count, require_last_push_approval, dismiss_stale_reviews_on_push, required_review_thread_resolution, require_extra_approval_for_unattributed_changes, require_code_owner_review, allowed_merge_methods}'
+gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/rulesets/21582212 --jq '.rules[] | select(.type == "code_scanning") | .parameters.code_scanning_tools'
+```
+
+Expected:
+`{"bypass":[{"actor_type":"OrganizationAdmin","bypass_mode":"always"}],"include":["~DEFAULT_BRANCH","refs/heads/maintenance/10.x"]}`,
+`{"checks":[{"context":"required / Required","integration_id":15368},{"context":"dependency-review / Review","integration_id":15368}],"strict":true}`,
+`{"allowed_merge_methods":["squash"],"dismiss_stale_reviews_on_push":true,"require_code_owner_review":false,"require_extra_approval_for_unattributed_changes":true,"require_last_push_approval":true,"required_approving_review_count":1,"required_review_thread_resolution":true}`
+and
+`[{"alerts_threshold":"errors","security_alerts_threshold":"high_or_higher","tool":"CodeQL"}]`.
+
+```sh
+gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/rulesets/21582311 --jq '{include: .conditions.ref_name.include, rules: [.rules[].type], bypass: [.bypass_actors[] | {actor_type, bypass_mode}]}'
+```
+
+Expected:
+`{"bypass":[{"actor_type":"OrganizationAdmin","bypass_mode":"always"}],"include":["refs/tags/v*"],"rules":["deletion","non_fast_forward","creation","update"]}`.
+
+```sh
 gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/environments/nuget --jq '{name, reviewers: [.protection_rules[] | select(.type == "required_reviewers") | .reviewers[].reviewer.login], branch_policy: .deployment_branch_policy}'
 gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/environments/nuget/deployment-branch-policies --jq '[.branch_policies[] | {name, type}]'
 gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/environments/nuget/secrets --jq '[.secrets[].name]'
 ```
 
 Expected: the reviewer `kdominic89`, `"custom_branch_policies":true`, the
-branch policy `main` of type `branch`, and `["NUGET_USER"]`.
+branch policies `main` and `maintenance/10.x`, both of type `branch`, and
+`["NUGET_USER"]`.
+
+```sh
+gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/environments/nuget --jq '[.protection_rules[] | select(.type == "required_reviewers") | .prevent_self_review]'
+```
+
+Expected: `[false]`; the reviewer may approve their own runs.
 
 ```sh
 gh api repos/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/immutable-releases --jq .
@@ -222,8 +284,8 @@ temporarily active; it has no public API.
       `dependency-review / Review`; both can be selected after they reported
       once.
 - [x] Immutable releases are enforced.
-- [x] The environment `nuget` has the reviewer, exactly the branch `main` and
-      the secret `NUGET_USER`.
+- [x] The environment `nuget` has the reviewer, exactly the branches `main`
+      and `maintenance/10.x` and the secret `NUGET_USER`.
 - [x] GitHub Pages uses GitHub Actions as its source, and the environment
       `github-pages` allows exactly the branch `main`.
 - [x] The code scanning default setup lists exactly `actions` and `csharp`.

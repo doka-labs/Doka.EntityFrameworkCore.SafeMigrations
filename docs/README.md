@@ -22,7 +22,7 @@ describes every public type and member.
 | [Deploy migrations](guides/deploying-migrations.md) | Analyze before the window, migrate and verify one database. |
 | [Deployment and recovery](runbooks/deployment-and-recovery.md) | Prepare a deployment and recover from failures during operation. |
 | [Troubleshooting](troubleshooting.md) | Find the cause and fix of a run that ended with an exception. |
-| [Failure codes](runbooks/failure-codes.md) | Find the cause and remedy of a report code. |
+| [Failure-code runbook](runbooks/failure-codes.md) | Find the cause and remedy of a report code. |
 | [Observability and evidence handling](runbooks/observability.md) | Collect the traces, metrics and reports of a migration run. |
 | [Release lines](operations/release-lines.md) | Prepare, activate and service a release line. |
 | [Release publication](operations/release-publication.md) | Publish a version and recover from a failed publication. |
@@ -32,16 +32,15 @@ describes every public type and member.
 
 | Document | Purpose |
 | --- | --- |
-| [Public API guide](api-reference.md) | Inputs, outputs and failure boundaries of the public API. |
+| [Public API reference](api-reference.md) | Inputs, outputs and failure boundaries of the public API. |
 | [Errors and readable migration reports](diagnostics.md) | The diagnostic contract of errors, summaries and report schemas. |
 | [Support and qualification](support-and-qualification.md) | Supported platforms, release lines, maintenance and what the tests cover. |
 | [Supported operations](supported-operations.md) | The operation families and the expression model of their definitions. |
 | [Limitations](limitations.md) | What the packages reject, per database, and what stays with the application. |
-| [MySQL and MariaDB behavior](mysql-mariadb-ddl-behavior.md) | How the adapter classifies and changes MySQL and MariaDB objects. |
+| [MySQL and MariaDB DDL behavior](mysql-mariadb-ddl-behavior.md) | How the adapter classifies and changes MySQL and MariaDB objects. |
 | [PostgreSQL behavior](postgresql-behavior.md) | How the adapter classifies and changes PostgreSQL objects. |
 | [SQLite behavior](sqlite-behavior.md) | How the adapter classifies and changes SQLite objects. |
 | [SQL Server behavior](sqlserver-behavior.md) | How the adapter classifies and changes SQL Server objects. |
-| [EF Core and provider upgrade boundary](efcore-provider-upgrade-risk.md) | What an upgrade of EF Core or of a provider must pass. |
 | [Repository settings](operations/repository-settings.md) | Settings of the repository, its environments, GitHub Pages and nuget.org. |
 | [OpenSSF Best Practices evidence](openssf-best-practices.md) | Where each OpenSSF criterion is met. |
 
@@ -52,8 +51,9 @@ describes every public type and member.
 | [Architecture](architecture.md) | How the packages, the adapters and the tests fit together. |
 | [Vertical-slice architecture](vertical-slice-architecture.md) | How the source is divided by migration capability. |
 | [Implementation design](implementation-design.md) | How expected definitions, classification, planning and guarded execution work. |
+| [EF Core and provider upgrade boundary](efcore-provider-upgrade-risk.md) | How SafeMigrations depends on EF Core and provider contracts. |
 | [Release governance](release-governance.md) | The rules a release follows. |
 | [Release process](release-process.md) | The stages and guarantees of a release. |
 | [Security design](security/security-design.md) | Threats, controls, assurance cases and deployment requirements. |
 | [Secure development](security/secure-development.md) | The security checks of development. |
-| [Decisions](decisions/README.md) | The architecture decisions and their history. |
+| [Architecture decisions](decisions/README.md) | The architecture decisions and their history. |

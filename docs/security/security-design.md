@@ -36,15 +36,13 @@ tenant authorization.
 ```mermaid
 flowchart LR
     accTitle: Trust boundaries
-    accDescr: A migration author passes definitions to the core. The EF Core model differ and C# generator pass operations and source to the scaffolder at design time. The database returns catalog data to the classifier of an adapter, and the adapter sends guarded commands back. Reports go to operators and bounded telemetry to exporters. The repository passes source to the build and release workflows, which publish packages.
+    accDescr: Six trust boundaries, one edge each. A migration author passes definitions to the core. The EF Core model differ and C# generator pass operations and source to the scaffolder at design time. The database returns catalog data to the classifier of an adapter. Time and concurrent changes separate an analysis from the execution of a migration. Reports go to operators and bounded telemetry to exporters. The repository passes source to the build and release workflows.
     Author["Migration author"] --> Core["Core"]
     Differ["EF Core differ and generator"] --> Scaffolder["Scaffolder"]
-    Core --> Adapter["Adapter"]
-    Database["Database"] --> Adapter
-    Adapter --> Database
-    Adapter --> Reports["Reports and telemetry"]
+    Database["Database"] --> Classifier["Classifier of an adapter"]
+    Analysis["Analysis"] --> Execution["Execution"]
+    Report["Report and telemetry"] --> Recipients["Operators and telemetry exporters"]
     Repository["Repository"] --> Automation["Build and release workflows"]
-    Automation --> Packages["Packages on nuget.org"]
 ```
 
 ### Migration author to core
@@ -152,8 +150,10 @@ or MariaDB DDL statement commits before a later failure.
 **Threat.** Telemetry exposes credentials, SQL, row values or object names to
 its recipients.
 
-**Controls.** Telemetry has only bounded tags for provider, engine, mode,
-status and failure code; see
+**Controls.** Telemetry has only bounded tags for provider, engine
+(`db.system.name`), mode, status, failure code, operation count, analysis
+stage identifier, catalog batch counts and the `safe_migrations.runbook` URL;
+see
 [Telemetry carries no protected content](#telemetry-carries-no-protected-content).
 
 **Residual risk.** A report keeps object names and facet values by design and
@@ -334,8 +334,13 @@ and database names, row values, exception payloads and instance identifiers.
 
 **Argument.**
 [Telemetry](../../src/Doka.EntityFrameworkCore.SafeMigrations/Diagnostics/SafeMigrationTelemetry.cs)
-records only bounded tags for provider, engine, mode, status and failure
-code. Detailed expected and actual values stay in the report.
+records only bounded tags for provider, engine (`db.system.name`), mode,
+status, failure code, operation count and analysis stage identifier; the
+[runner](../../src/Doka.EntityFrameworkCore.SafeMigrations/Analysis/SafeMigrationRunner.cs)
+adds the `safe_migrations.runbook` URL of a failure code, and the
+[SQL Server adapter](../../src/Doka.EntityFrameworkCore.SafeMigrations.SqlServer/Analysis/SqlServerSafeMigrationProviderAnalyzer.CatalogBatching.cs)
+adds catalog batch counts. Detailed expected and actual values stay in the
+report.
 
 **Evidence.** The
 [run contract tests](../../tests/Doka.EntityFrameworkCore.SafeMigrations.Tests/Unit/Features/Lifecycle/SafeMigrationRunContractTests.cs)
@@ -423,6 +428,19 @@ exists only in the publish job.
   values.
 - Keep secrets and values of a single environment out of model-managed data:
   it is part of the source and of generated SQL.
+
+The catalog is read as untrusted input. Its analysis queries are bounded by the
+[query limits](../../src/Doka.EntityFrameworkCore.SafeMigrations/Analysis/SafeMigrationCatalogQueryLimits.cs);
+an application cannot change them.
+
+| Limit | Default | Recommended for untrusted input |
+| --- | --- | --- |
+| Operations per catalog statement | 32 | 32, fixed |
+| Statements per transport batch | 8 | 8, fixed |
+| Operations per plan capture | 512 | 512, fixed |
+| Values per inventory query | 512 | 512, fixed |
+| Parameters per catalog batch | 16,000; SQL Server 2,000 | The default, fixed |
+| UTF-8 payload per catalog batch | 4 MiB; MySQL and MariaDB the smaller of 4 MiB and half of `max_allowed_packet` | The default, fixed |
 
 ## Review triggers
 

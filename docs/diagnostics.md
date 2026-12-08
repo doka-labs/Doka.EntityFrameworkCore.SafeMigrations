@@ -3,19 +3,9 @@
 SafeMigrations diagnostics identify the authored operation, affected owner and
 established reason without changing the migration decision. No automatic
 preflight, data scan, new privilege or external logging service is required.
-The .NET/EF Core 11 migration retains this diagnostic contract; see the
-[11.0 upgrade](guides/upgrading.md#upgrade-to-1100) for framework and
-dependency changes. The version-specific notes below describe inherited behavior.
-Stable 10.5.0 introduced this diagnostic contract relative to 10.4.11.
-Version 10.7.3 retains its report schemas and exception transport. Owned
-work or cancellation remains the primary failure when cleanup also fails;
-cleanup-only errors and secondary cleanup evidence remain observable. See the
-[10.7.3 upgrade](guides/upgrading.md#upgrade-to-1073) for ownership
-and dependency requirements. The earlier
-[10.6.0 expression upgrade](guides/upgrading.md#upgrade-to-1060)
-did not advance them again; this release does not either. The earlier
-[explicit-token API change](guides/upgrading.md#upgrade-to-1070)
-does not change diagnostic codes or report formats.
+Owned work or cancellation remains the primary failure when cleanup also fails;
+cleanup-only errors and secondary cleanup evidence remain observable.
+[Upgrading](guides/upgrading.md) describes how earlier versions differ.
 
 ## Read a rejected operation
 
@@ -50,7 +40,7 @@ safety bypass. A postcondition error states that DDL may already have run.
 
 ## JSON owner identity
 
-Canonical reports now use schema version 4; selected views use view version 3.
+Reports use schema version 4; views use view version 3.
 Each assessment preserves its original `objectName` and adds:
 
 - `identityKnown`, `schema`, `table`, `identityObjectName` and `columns`;
@@ -72,9 +62,9 @@ still contains structural identifiers and must be protected as deployment
 evidence. Fingerprint formats and selection/order semantics are unchanged.
 
 The package retains all older schemas for saved evidence. Consumers validating
-the new output must select the matching schema; do not validate a version 4
+the output must select the matching schema; do not validate a version 4
 document against version 3. Rebuild consumers that reference the compiled
-`SafeMigrationRunReport.CurrentSchemaVersion` constant, now 4. See
+`SafeMigrationRunReport.CurrentSchemaVersion` constant when it changes. See
 [API reference](api-reference.md#reports-serialization-and-failure).
 
 ## Console and log summaries
@@ -107,16 +97,13 @@ earlier planner action. Text and JSON share the same selection rules.
 
 | Provider | Readable failure transport |
 | --- | --- |
-| MySQL/MariaDB .NET execution | Positively correlated assertions and exactly identified owned staging CHECK failures raise `SafeMigrationExecutionException` after Doka cleanup; the original `MySqlException` remains its exact `InnerException`. |
-| MySQL/MariaDB generated scripts | A full bounded diagnostic result row precedes an owned assertion. The native category remains 1062/23000 with its `doka_sm_*` key and bounded correlation. The script client must consume/display results before the subsequent error. |
+| MySQL/MariaDB | See [runtime database error identity](runbooks/failure-codes.md#runtime-database-error-identity). |
 | PostgreSQL | Required context is in native `MESSAGE`, with unchanged SQLSTATE and guard-token prefix. No `Include Error Detail` setting is enabled. |
 | SQL Server | Native `THROW` keeps its guard number/state and adds bounded text; identity-scope recovery remains separate. |
 | SQLite | Managed guards add owner and established analysis/decision context; transactional rollback remains unchanged. Safe-operation scripts remain explicitly unsupported. |
 
-The new MySQL/MariaDB owned-guard exception type is a caller-visible change. Code
-catching only `MySqlException` for SafeMigrations assertions must handle
-`SafeMigrationExecutionException` and inspect its original cause when needed.
-It exposes `GuardCode`, `ReasonCode`, `Identity`, `OperationOrdinal` and `Policy`.
+The MySQL/MariaDB owned-guard exception `SafeMigrationExecutionException`
+exposes `GuardCode`, `ReasonCode`, `Identity`, `OperationOrdinal` and `Policy`.
 It does not fabricate a migration ID. Guard codes are not a promise of rollback
 across earlier MySQL/MariaDB implicitly committed DDL.
 
@@ -127,12 +114,8 @@ such errors retain their native representation. This does not change the guarded
 DDL or its recovery contract.
 
 An arbitrary native exception, timeout, cancellation or uncertain provider
-cleanup failure remains its original exception. Error 1062 or a similarly named
-application constraint alone is not an owned SafeMigrations rejection. Never
-use localized sentence fragments as an application classifier contract. The
-MySQL/MariaDB adapter recognizes only its qualified native message grammar and
-exact command correlation; an unexpected rendering remains the original native
-exception rather than being guessed into a SafeMigrations rejection. See
+cleanup failure remains its original exception. Never use localized sentence
+fragments as an application classifier contract. See
 [failure codes](runbooks/failure-codes.md#runtime-database-error-identity).
 
 ## Other error phases and privacy

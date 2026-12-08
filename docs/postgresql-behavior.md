@@ -1,54 +1,19 @@
 # PostgreSQL behavior
 
-The current source line targets .NET/EF Core 11 and Npgsql 11. Npgsql's default
-PostgreSQL target is now 16; explicitly select an older target for PostgreSQL
-14/15. See the [11.0 upgrade](guides/upgrading.md#upgrade-to-1100).
-Historical 10.x evidence below does not qualify a new 11.x package.
-
-Version 10.7.3 preserves the temporal and relation-aware expression/index/collation
-corrections from 10.7.2 and fixes owned asynchronous work/cleanup lifetimes.
-Certified generated/CHECK contracts and native generated-source DROP guards
-remain. Review the
-[current upgrade notes](guides/upgrading.md#upgrade-to-1073) for
-ownership, cleanup and dependency floors, the
-[10.7.2 upgrade](guides/upgrading.md#upgrade-to-1072) for affected
-captured numeric-default approvals, and the earlier
-[10.6.0 contract changes](guides/upgrading.md#upgrade-to-1060) for
-conditional fingerprint approvals and conservative boundaries.
-
-Runtime diagnostics introduced in 10.5.0 put essential owner/reason context
-into native guard messages without enabling error-detail disclosure or changing SQLSTATE.
-See [diagnostics](diagnostics.md#runtime-provider-differences) for bounded text,
-privacy and report-schema compatibility.
-
-The 10.4.11 patch qualifies sparse live/projected endpoint and candidate-key
-prerequisites, structured CHECK bindings and native physical index-input types.
-Unresolved operator-class or access-method compatibility remains unsupported;
-ordinary Btree keys on `json` are rejected before DDL or duplicate-row probes.
-Eligible requests retain native identity and current row guards. Bounded
-two-stage prerequisite routing avoids unnecessary proof/JIT multiplication
-without changing session settings or invoking user functions.
-
-The adapter uses verified current-schema identity consistently
-across analysis, generation and postflight; mutable historical aliases, TEMP
-shadows and changed execution owners cannot fabricate that identity.
-Source-frozen managed deletes fence dependent writers and reclassify under the
-owned lock, requiring physically present enforced FK counterparts. Earlier
-column-contract and trigger-freshness fixes remain: supported unproven states
-need fresh runtime validation, while independent refusals remain blocking.
-Those earlier corrections preserved provider APIs, dependency ranges, migration
-source, policy selection and history. Report schemas and diagnostic transport
-remain as introduced in 10.5.0; the separate 10.6.0 upgrade above does not claim
-unchanged computed/CHECK contract fingerprints. Prior bounded plan-lifetime and matching
-fast paths remain; native timing comparisons are informational.
+Changes per version are in the [changelog](../CHANGELOG.md); what an upgrade
+requires is in [Upgrade between versions](guides/upgrading.md).
 
 ## Operational summary
 
 The PostgreSQL adapter composes Npgsql's EF Core 11 provider. It classifies
 SafeMigrations operations through parameterized catalog queries and renders
 guarded operations through the configured Npgsql migrations SQL generator.
-PostgreSQL 14 through 18 are qualified independently; the exact pinned matrix
-in the successful release run is the release evidence.
+Npgsql's default PostgreSQL target is 16; explicitly select an older target for
+PostgreSQL 14/15.
+
+Supported versions: see
+[Support and qualification](support-and-qualification.md#platform-matrix).
+Release evidence: see [Release governance](release-governance.md#required-evidence).
 
 ## Schema identity and search-path boundaries
 
@@ -343,6 +308,14 @@ duplicates outside it are not conflicts. PostgreSQL documents that a
 can use table columns other than its index keys, so those predicate columns
 are independent prerequisites rather than implied by the key definition.
 
+Sparse live/projected endpoint and candidate-key prerequisites, structured
+CHECK bindings and native physical index-input types are qualified.
+Unresolved operator-class or access-method compatibility remains unsupported;
+ordinary Btree keys on `json` are rejected before DDL or duplicate-row probes.
+Eligible requests retain native identity and current row guards. Bounded
+two-stage prerequisite routing avoids unnecessary proof/JIT multiplication
+without changing session settings or invoking user functions.
+
 Index keys with explicit collations retain their catalog name and schema
 checks independently of bundled plain-key comparisons. An unqualified explicit
 collation must be the visible native binding of that name, not a same-named
@@ -622,9 +595,9 @@ characters without a new execution wrapper or relaxed expression comparison.
 Normal and no-transactions script paths retain their authored transaction
 boundaries. This does not change session settings or repair an already altered
 default/comment value; existing differences still require a reviewed transition.
-See [EF's script writer](https://github.com/dotnet/efcore/blob/v10.0.13/src/EFCore.Relational/Migrations/Internal/Migrator.cs#L608-L615)
+See [EF's script writer](https://github.com/dotnet/efcore/blob/v11.0.0/src/EFCore.Relational/Migrations/Internal/Migrator.cs#L699-L709)
 and [PostgreSQL escape literals](https://www.postgresql.org/docs/18/sql-syntax-lexical.html#SQL-SYNTAX-STRINGS-ESCAPE)
-(primary sources; retrieved 2026-10-25).
+(primary sources; retrieved 2026-12-08).
 
 When no transaction is supplied, analysis creates a read-only
 `RepeatableRead` transaction and holds a transaction-scoped advisory analysis
@@ -642,6 +615,14 @@ unapplied. Transaction-suppressed provider operations or externally executed
 no-transaction scripts have different boundaries and require catalog/history
 inspection before retry. Follow the
 [deployment and recovery runbook](runbooks/deployment-and-recovery.md).
+
+Owned asynchronous work and cleanup keep their resources until that work has
+finished.
+
+Runtime diagnostics put essential owner/reason context into native guard
+messages without enabling error-detail disclosure or changing SQLSTATE.
+See [diagnostics](diagnostics.md#runtime-provider-differences) for bounded text,
+privacy and report-schema compatibility.
 
 ## Primary documentation
 

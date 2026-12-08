@@ -55,40 +55,43 @@ Run the steps in this order.
 
 ### Prepare the version
 
-In a pull request into `main`, add the dated section of the version, for
-example `## [10.7.4] - 2026-12-10`, with its link reference to
+In a pull request into the branch of the line, add the dated section of the
+version, for example `## [11.0.0] - 2026-12-10`, with its link reference to
 `CHANGELOG.md`, and set `version` and `date-released` in `CITATION.cff`.
 For a stable version, move the accumulated declarations of every
 `PublicAPI.Unshipped.txt` to its `PublicAPI.Shipped.txt` in the same pull
 request; a pre-release keeps new declarations in `PublicAPI.Unshipped.txt`.
 Merge it on GitHub after `required / Required` passed. Then, in the clone of
-Doka.EntityFrameworkCore.SafeMigrations, set the version, update `main` and record the
-candidate commit:
+Doka.EntityFrameworkCore.SafeMigrations, set the version and the branch of the
+line, update that branch and record the candidate commit:
 
 ```sh
-release_version='10.7.4'
+release_version='11.0.0'
 release_tag="v${release_version}"
+release_branch='main'  # or maintenance/10.x
 
-git switch main
+git switch "${release_branch}"
 git pull --rebase
 release_commit="$(git rev-parse HEAD)"
 ```
 
-Expected: `git pull` updates `main` to the merge commit of the pull request,
-and `release_commit` is that commit.
+Expected: `git pull` updates the branch of the line to the merge commit of the
+pull request, and `release_commit` is that commit.
 
 ### Start the candidate
 
 On GitHub, open **Actions** > **Release Candidate**, choose **Run workflow**,
-select the branch `main`, enter `release_version` without `v` as `version`
+select the branch of the line, enter `release_version` without `v` as
+`version`
 and start it. The run builds and tests the candidate and stores it as a
 draft release.
 
 Expected: every job up to `candidate / Tag check` succeeded, and `publish`
 waits for its approval. The summary of `candidate / Tag check` shows
 `All 7 checks passed.` It checks the changelog section, the tag and the
-version unused and no other tag on the commit, and that the draft holds this
-run's candidate and passes the verification the `publish` job runs. If a job
+version unused and no other tag on the commit, that the draft holds this
+run's candidate and passes the verification the `publish` job runs, and that
+`.github/allowed_signers` on `main` lists at least one key. If a job
 failed, see
 [Candidate failed or draft incomplete](#candidate-failed-or-draft-incomplete).
 Do not approve `publish` yet.
@@ -103,10 +106,10 @@ Run the local check of the release line:
 
 The check writes nothing. It fetches `doka-labs/workflows` at the commit the
 line pins into a temporary directory and checks the changelog section, the
-repository, immutable releases, a clean checkout on the current head of
-`main`, the tag and the version still unused on GitHub and nuget.org, no other
-version tag on the commit, the pull request qualification of the commit, and
-the signing setup of [One-time configuration](#one-time-configuration).
+repository, immutable releases, a clean checkout on the current head of the
+branch of the line, the tag and the version still unused on GitHub and
+nuget.org, no other version tag on the commit, the pull request qualification
+of the commit, and the signing setup of [One-time configuration](#one-time-configuration).
 Expected: `All 13 checks passed.` A `FAIL` line names its remedy; fix it
 before the tag is created.
 
@@ -116,9 +119,9 @@ Create one signed, annotated tag on the candidate commit:
 
 ```sh
 test "$(git rev-parse HEAD)" = "${release_commit}"
-test "$(git branch --show-current)" = main
-git fetch origin main
-git merge-base --is-ancestor "${release_commit}" origin/main
+test "$(git branch --show-current)" = "${release_branch}"
+git fetch origin "${release_branch}"
+git merge-base --is-ancestor "${release_commit}" "origin/${release_branch}"
 git tag -s "${release_tag}" "${release_commit}" -m "Doka.EntityFrameworkCore.SafeMigrations ${release_version}"
 git tag -v "${release_tag}"
 test "$(git rev-list -n 1 "${release_tag}")" = "${release_commit}"
@@ -134,7 +137,7 @@ create it again.
 
 Push only that tag; never use `git push --tags`. The push succeeds with the
 notice
-`Bypassed rule violations for refs/tags/v10.7.4: Cannot create ref due to creations being restricted.`;
+`Bypassed rule violations for refs/tags/v11.0.0: Cannot create ref due to creations being restricted.`;
 the ruleset `release-tags` lets only organization admins create tags and
 records the bypass. The tag push starts no second workflow. From the push on,
 the version is taken; if the publication then cannot complete, see
@@ -159,7 +162,7 @@ gh release verify "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.Saf
 
 Expected: `isDraft` false, `isImmutable` true, `isPrerelease` true exactly
 for a version with a suffix, the candidate assets, and
-`Release v10.7.4 verified!`. All five packages show the version on
+`Release v11.0.0 verified!`. All five packages show the version on
 nuget.org, for example
 `https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations`, and the
 `api-reference` job published the site. If that job failed for a reason
@@ -167,20 +170,6 @@ outside the repository, re-run it as in
 [Candidate failed or draft incomplete](#candidate-failed-or-draft-incomplete).
 Verify the release as a consumer with
 [Verify a release](../security/release-verification.md).
-
-### Build the site again
-
-The site is built from the release assets and from
-`.github/quality-dashboard.json` on `main`. After a change to that file, build
-the site of the highest stable release again:
-
-```sh
-gh workflow run api-reference.yml --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --ref main -f tag="${release_tag}"
-```
-
-Expected: the run of `.github/workflows/api-reference.yml` builds and deploys
-the site; its Quality section and the badge images under `quality/badges/`
-follow the settings on `main`.
 
 ## Failure and recovery
 
@@ -202,9 +191,9 @@ gh release view "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.SafeM
 
 **Act.**
 
-1. Fix the cause in a pull request into `main`, or, if the cause was outside
-   the repository, re-run the failed jobs, the same as **Re-run failed jobs**
-   in the run:
+1. Fix the cause in a pull request into the branch of the line, or, if the
+   cause was outside the repository, re-run the failed jobs, the same as
+   **Re-run failed jobs** in the run:
 
    ```sh
    gh run rerun --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --failed "${RUN_ID}"
@@ -273,7 +262,7 @@ gh release view "${release_tag}" --repo doka-labs/Doka.EntityFrameworkCore.SafeM
 
 1. Leave the tag in place; the version is taken.
 2. Fix the cause in a pull request with the next version in `CHANGELOG.md`,
-   for example `10.7.5`.
+   for example `11.0.1`.
 3. Publish the next version with this procedure.
 
 **Verify.** The next version passes [Confirm completion](#confirm-completion).
@@ -335,7 +324,12 @@ Trusted Publishing policy is missing or changed.
 
 1. Restore every setting that differs from
    [Repository settings](repository-settings.md).
-2. Re-run the failed job.
+2. Re-run the failed jobs of the run, with `RUN_ID` the number at the end of
+   the run's address on GitHub:
+
+   ```sh
+   gh run rerun --repo doka-labs/Doka.EntityFrameworkCore.SafeMigrations --failed "${RUN_ID}"
+   ```
 
 **Verify.** Every command of the read-only confirmation shows its expected
 output.
