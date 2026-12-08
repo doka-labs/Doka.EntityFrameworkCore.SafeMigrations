@@ -22,7 +22,7 @@
 | [D-018](D-018-release-lines-and-monotonic-publication.md) | Separate release-line qualification from publication authority | implemented | 2026-12-07 | - | - | D-006 | D-021 | - |
 | [D-019](D-019-explicit-table-storage-contracts.md) | Preserve explicit table storage contracts | proposed | 2026-11-19 | - | - | - | - | - |
 | [D-020](D-020-atomic-retiring-table-foreign-keys.md) | Certify foreign keys on atomically retiring tables | proposed | 2026-11-19 | - | - | D-013 | - | - |
-| [D-021](D-021-shared-workflows-replace-repository-tooling.md) | Run verification and releases through the shared workflows | proposed | 2026-12-07 | - | - | D-006, D-007, D-018 | - | - |
+| [D-021](D-021-shared-workflows-replace-repository-tooling.md) | Run verification and releases through the shared workflows | implemented | 2026-12-07 | - | - | D-006, D-007, D-018 | - | - |
 
 ## Relationships
 

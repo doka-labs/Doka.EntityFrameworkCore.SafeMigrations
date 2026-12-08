@@ -1,6 +1,6 @@
 ---
 id: D-021
-status: proposed
+status: implemented
 date: 2026-12-07
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
@@ -159,6 +159,8 @@ projects.
 - 2026-12-07: Decision recorded with status proposed.
 - 2026-12-07: Stated that the pre-tag check of a maintainer still runs the
   Python tools of the shared workflows.
+- 2026-12-07: Status changed from proposed to accepted.
+- 2026-12-07: Status changed from accepted to implemented.
 
 ### Implementation References
 
