@@ -2,8 +2,8 @@
 
 ## Inventory by responsibility
 
-A limitation listed here is a complete, fail-closed outcome: the operation is
-rejected before any target DDL, never compared or applied by guesswork.
+Each limitation names its effect; where the effect is a rejection, it happens
+before any target DDL.
 
 ### SafeMigrations
 

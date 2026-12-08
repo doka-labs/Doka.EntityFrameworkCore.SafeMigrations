@@ -2,15 +2,15 @@
 
 How the EF Core tools generate safe operations, how to select the scaffolding mode, and how model-managed data and migration ownership are generated. [Migration authoring paths](../migration-authoring.md) describes how to review the generated source.
 
-## Design-time integration
+## Enable design-time integration
 
-SafeMigrations integrates with EF Core's design-time service pipeline. With the
-normal direct `Microsoft.EntityFrameworkCore.Design` reference used by
-`dotnet ef`, or a direct `Microsoft.EntityFrameworkCore.Tools` reference used
-by Visual Studio's Package Manager Console, migration scaffolding automatically
-writes safe table and index calls. The Tools package supplies EF Design
-transitively; SafeMigrations recognizes both official package layouts. Do not
-copy a generated `CreateTable` body into `ExpectedTableDefinition` by hand.
+SafeMigrations integrates with EF Core's design-time service pipeline. With a
+direct `Microsoft.EntityFrameworkCore.Design` reference, used by `dotnet ef`
+and by the Package Manager Console together with
+`Microsoft.EntityFrameworkCore.Tools`, migration scaffolding writes safe table
+and index calls. From EF Core 11 on, the Tools package no longer brings Design.
+Do not copy a generated `CreateTable` body into `ExpectedTableDefinition` by
+hand.
 Every generated migration explicitly imports
 `Doka.EntityFrameworkCore.SafeMigrations`; no application global using is
 required for its extension methods or policy types.
@@ -64,6 +64,7 @@ The no-argument registration selects `Strict`:
 options.UseMySqlSafeMigrations();
 // or: options.UsePostgreSqlSafeMigrations();
 // or: options.UseSqliteSafeMigrations();
+// or: options.UseSqlServerSafeMigrations();
 ```
 
 This is equivalent to the explicit MySQL/MariaDB configuration:
@@ -99,6 +100,17 @@ options.UseSqliteSafeMigrations(safeMigrations =>
 });
 ```
 
+SQL Server uses the same options contract:
+
+```csharp
+using Doka.EntityFrameworkCore.SafeMigrations;
+
+options.UseSqlServerSafeMigrations(safeMigrations =>
+{
+    safeMigrations.UseScaffoldingMode(SafeMigrationScaffoldingMode.Strict);
+});
+```
+
 For each migration that deliberately adopts heterogeneous legacy
 installations, select the mode and policy before scaffolding. Omit
 `UseLegacyConvergencePolicy` to retain the fail-closed
@@ -128,11 +140,36 @@ options.UsePostgreSqlSafeMigrations(safeMigrations =>
 });
 ```
 
+The SQLite and SQL Server registrations take the same callback:
+
+```csharp
+options.UseSqliteSafeMigrations(safeMigrations =>
+{
+    safeMigrations
+        .UseScaffoldingMode(
+            SafeMigrationScaffoldingMode.LegacyConvergence)
+        .UseLegacyConvergencePolicy(
+            SafeMigrationPolicy.RepairIfSafe);
+});
+
+options.UseSqlServerSafeMigrations(safeMigrations =>
+{
+    safeMigrations
+        .UseScaffoldingMode(
+            SafeMigrationScaffoldingMode.LegacyConvergence)
+        .UseLegacyConvergencePolicy(
+            SafeMigrationPolicy.RepairIfSafe);
+});
+```
+
 Then create and review the migration normally:
 
 ```bash
 dotnet ef migrations add CoreLegacyConvergence
 ```
+
+Expected: `Done.` and a new migration file whose `Up` calls
+`ConvergeTableFromModel`.
 
 Before selecting a mode, review the complete
 [migration authoring guide](../migration-authoring.md). It shows the actual
@@ -166,10 +203,26 @@ options.UsePostgreSqlSafeMigrations<ApplicationDbContext>(safeMigrations =>
             SafeMigrationScaffoldingMode.LegacyConvergence)
         .UseLegacyConvergencePolicy(SafeMigrationPolicy.RepairIfSafe);
 });
+
+options.UseSqliteSafeMigrations<ApplicationDbContext>(safeMigrations =>
+{
+    safeMigrations
+        .UseScaffoldingMode(
+            SafeMigrationScaffoldingMode.LegacyConvergence)
+        .UseLegacyConvergencePolicy(SafeMigrationPolicy.RepairIfSafe);
+});
+
+options.UseSqlServerSafeMigrations<ApplicationDbContext>(safeMigrations =>
+{
+    safeMigrations
+        .UseScaffoldingMode(
+            SafeMigrationScaffoldingMode.LegacyConvergence)
+        .UseLegacyConvergencePolicy(SafeMigrationPolicy.RepairIfSafe);
+});
 ```
 
-An application that composes a custom PostgreSQL baseline generator can select
-the mode on that overload as well:
+An application that composes a custom PostgreSQL, SQLite or SQL Server
+baseline generator can select the mode on that overload as well:
 
 ```csharp
 options.UsePostgreSqlSafeMigrations<CustomNpgsqlMigrationsSqlGenerator, ApplicationDbContext>(
@@ -235,7 +288,7 @@ against a stable package API. They are scaffolder targets, not required
 hand-written boilerplate. For a manually authored index contract, use
 `CreateIndexIfNotExists` or `EnsureIndex` instead.
 
-## Model-managed data from `HasData`
+## Generate model-managed data from `HasData`
 
 Keep model-managed rows in the normal EF model:
 
@@ -270,8 +323,8 @@ the same relational mapping contract during preflight and guarded execution.
 
 The generated source contains the values by design. Model snapshots and SQL
 scripts already contain the same model-managed data. Do not place secrets,
-environment-specific values, mutable operational data, or large datasets in
-`HasData`; use EF Core `UseSeeding`/`UseAsyncSeeding` or an application-owned
+environment-specific values, mutable operational data, temporary test data, or
+large datasets in `HasData`; use EF Core `UseSeeding`/`UseAsyncSeeding` or an application-owned
 bootstrap workflow for those cases. Existing migration files are immutable:
 remove and re-scaffold an unapplied raw-data migration after upgrading, but
 correct an already applied migration only through a new forward migration.
@@ -279,7 +332,7 @@ correct an already applied migration only through a new forward migration.
 See [Model-managed data authoring](../migration-authoring.md#model-managed-data-from-hasdata)
 for the generated ensure, update, and delete source and conflict behavior.
 
-## Independent application and extended migration ownership
+## Separate application and extended migration ownership
 
 A derived `ExtendedApplicationDbContext` can retain shared application entities
 for runtime queries and relationships while `ApplicationDbContext` owns their
@@ -293,7 +346,7 @@ options.UseMySqlSafeMigrations(safeMigrations =>
 });
 ```
 
-The PostgreSQL registration exposes the same option. It suppresses only newly
+Every adapter registration exposes the same option. It suppresses only newly
 calculated EF model-managed insert, update, and delete differences for exact
 relational tables that the relevant source or target model excludes from
 migrations. It does not remove entities from the runtime model, reinterpret an

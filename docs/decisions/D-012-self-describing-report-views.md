@@ -151,7 +151,7 @@ recovery policy.
 - [Current report-view schema](../../schemas/safe-migration-report-view-v2.schema.json)
 - [Earlier report-view schema](../../schemas/safe-migration-report-view-v1.schema.json)
 - [API reference](../api-reference.md#reports-serialization-and-failure)
-- [Deployment runbook](../guides/deploying-migrations.md#preflight)
+- [Deployment runbook](../guides/deploying-migrations.md#run-preflight)
 
 ### Sources
 

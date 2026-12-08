@@ -54,6 +54,7 @@ tests/Doka.EntityFrameworkCore.SafeMigrations.Tests/Unit/Features/<slice>/
 tests/Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests/Integration/Features/<slice>/
 tests/Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests/Integration/Features/<slice>/
 tests/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests/Integration/
+tests/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests/Features/<slice>/
 tests/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests/Integration/
 benchmarks/Doka.EntityFrameworkCore.SafeMigrations.Benchmarks/
 benchmarks/Doka.EntityFrameworkCore.SafeMigrations.MySql.Benchmarks/
@@ -65,21 +66,27 @@ benchmarks/Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Benchmarks/
 This hybrid layout combines feature-owned partials with provider-specific
 analysis and SQL-generation orchestration. SQLite keeps its composition boundary
 in `Analysis` and `SqlGeneration`; shared responsibilities do not require a
-cosmetic folder mirror.
+cosmetic folder mirror. SQL Server additionally keeps cascading-action safety
+and the projected dependency graph in `Features/ForeignKeys` and the key-width
+check shared by primary keys, unique constraints and foreign keys in
+`Features/Constraints/Keys`; neither folder is a core slice.
 
-The provider test trees additionally contain `Lifecycle` and `Identifiers`;
-the core test tree contains `Lifecycle` for provider-neutral cross-slice
-contracts. Those areas verify behavior spanning more than one operation family
-and do not own product behavior.
+The MySQL and PostgreSQL test trees additionally contain `Lifecycle` and
+`Identifiers`; the core test tree contains `Lifecycle` for provider-neutral
+cross-slice contracts. Those areas verify behavior spanning more than one
+operation family and do not own product behavior.
 
 Design-time scaffolding is a cross-slice composition concern under Core's
 `Scaffolding` folder. It delegates provider-specific model differ and C#
 rendering behavior to EF Core, then maps reviewed table/index boundaries,
 complete standalone constraint operations, and exactly paired model-managed
 data into existing slice entry points. Provider
-`buildTransitive` assets own discovery. Provider column annotation comparison
-remains in each provider's `Columns` slice; scaffolding does not introduce a
-runtime feature registry.
+`buildTransitive` assets own discovery. MySQL and SQL Server add their own
+design-time services in `Scaffolding/MySqlSafeMigrationDesignTimeServices.cs`
+and `Infrastructure/SqlServerSafeMigrationDesignTimeServices.cs`; PostgreSQL
+and SQLite register the core design-time services. Provider column annotation
+comparison remains in each provider's `Columns` slice; scaffolding does not
+introduce a runtime feature registry.
 
 Excluded-table model-managed-data ownership remains in `Scaffolding` because
 it filters provider model differences before any feature slice owns or enriches
@@ -157,52 +164,12 @@ is an ownership boundary and does not create an API namespace migration.
 - No source-generated or reflection-based feature discovery is used for the
   closed operation set.
 
-## Performance constraints
-
-The architecture adds no runtime feature registries, per-operation dependency
-injection, reflection, or dynamic dispatch. Partial classes are a source-level
-ownership mechanism only and compile into the same static or sealed runtime
-types. Catalog classification remains ordered across bounded optimizer
-statements, ADO.NET transport batches, and MySQL/MariaDB provider-plan capture
-windows. Connections without advertised `DbBatch` support retain the same
-bounds through sequential commands. Whole-run allocations also depend on
-input/model size, assessments,
-and returned catalog inventory; bounded requests do not imply constant memory
-or an operation-count-only bound. Server-provider matrix tests retain
-deterministic scope contracts for clean and 1,000-table noisy catalogs, plus
-qualification with 100,000 ordered mixed operations spanning every observed
-state and planned action. SQLite separately budgets whole-catalog analysis at
-200 tables and at 1,000 indexed, foreign-key-bearing tables. Model-managed-data benchmarks measure
-intent/fingerprint and provider generation/analyzer allocations at 384 row
-transitions. Live gates execute and replay 50,000 mixed row transitions using
-the production row/cell batching limits and persist command/allocation evidence.
-Statistical native catalog and runtime measurements live in explicitly selected
-provider BenchmarkDotNet modes.
-
-The five isolated benchmark executables use BenchmarkDotNet 0.16.0-preview.2 rather than
-a shared handwritten timer or budget evaluator. Shared configuration and
-execution/export validation are compile-linked, not a cross-provider runtime
-dependency. Explicitly requested Dry runs verify execution and native full JSON;
-ordinary build/test/cleanup and default CI do not start measurement. Numeric
-performance is not a gate. Process-wide managed
-allocation diagnostics do not establish constant, peak or native memory bounds.
-
 ## Verification
 
-The vertical-slice architecture remains conformant only while:
-
-1. every operation kind is owned by exactly one core feature slice;
-2. all four provider packages mirror all feature slices or document their
-   provider-specific composition boundary;
-3. central dispatchers contain routing but no feature-specific rules;
-4. public API baselines match the reviewed contract, with shipped/unshipped
-   status maintained according to the release process;
-5. locked Release build and format checks pass;
-6. unit, provider live, EF tooling and package-consumer gates remain green,
-   with complete BenchmarkDotNet execution/export evidence whenever measurement
-   is explicitly requested;
-7. project references, namespace ownership, focused tests, and code review keep
-   feature behavior out of aggregate dispatchers and shared fixtures.
+Performance evidence is described in
+[Support and qualification](support-and-qualification.md#performance-evidence);
+the required behavioral coverage is described in
+[Required behavioral coverage](support-and-qualification.md#required-behavioral-coverage).
 
 MSBuild project references are the executable package boundary. The Release
 build and package-only consumer tests reject missing or provider-crossing
@@ -210,11 +177,11 @@ dependencies. Slice ownership remains visible in the directory structure and
 focused test projects without a second text parser for C# or project files.
 
 The repository uses MSBuild folder scoping deliberately. The root
-`Directory.Build.props` contains only repository-wide compiler, audit, lockfile,
-and artifact settings. `src`, `tests`, `benchmarks`, and `samples` import that
-root and add only their role-specific defaults. Provider dependencies remain in
-the corresponding project files so Rider and command-line reviews expose the
-same graph.
+`Directory.Build.props` contains the target framework and the repository-wide
+compiler, audit, lockfile, artifact, and project-default settings. `src`,
+`tests`, `benchmarks`, `samples`, and `eng` import that root and add only their
+role-specific defaults. Provider dependencies remain in the corresponding
+project files so Rider and command-line reviews expose the same graph.
 
 Primary references:
 

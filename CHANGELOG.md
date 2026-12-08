@@ -371,14 +371,6 @@ schemas, fingerprint formats and historical migrations remain unchanged from
 [upgrade notes](docs/guides/upgrading.md#upgrade-to-1061) for the
 consumer-visible dependency minimums. No database schema migration is required.
 
-### Security
-
-- Raise the MySQL/MariaDB provider's Doka dependency to `[10.6.3,10.7.0)`.
-  Its published MySqlConnector minimum is 2.6.1, addressing
-  [GHSA-473q-m89c-ghf8](https://github.com/advisories/GHSA-473q-m89c-ghf8),
-  and its System.IO.Hashing minimum is 10.0.14. Preserve provider isolation,
-  GUID storage and historical migrations.
-
 ### Changed
 
 - Promote the existing provider transports to published minimums:
@@ -415,6 +407,14 @@ consumer-visible dependency minimums. No database schema migration is required.
   weakening completed source, correlation or producer checks. Retain safe
   HTTP/identity failure categories so coordinator failures no longer discard
   the evidence needed to distinguish API visibility from a failed workload.
+
+### Security
+
+- Raise the MySQL/MariaDB provider's Doka dependency to `[10.6.3,10.7.0)`.
+  Its published MySqlConnector minimum is 2.6.1, addressing
+  [GHSA-473q-m89c-ghf8](https://github.com/advisories/GHSA-473q-m89c-ghf8),
+  and its System.IO.Hashing minimum is 10.0.14. Preserve provider isolation,
+  GUID storage and historical migrations.
 
 ## [10.6.0] - 2026-10-25
 
@@ -776,18 +776,6 @@ five-package primary/symbol set, provenance, SBOM and public readback remain
 required. Timing comparisons remain informational; functional, cancellation,
 invalid-evidence and artifact-write failures still block.
 
-### Security
-
-- Raise the SQL Server provider's transitive
-  `System.Security.Cryptography.Pkcs` minimum from 9.0.11 to 9.0.21, fixing
-  the publicly disclosed [CVE-2026-70162](https://github.com/dotnet/announcements/issues/454)
-  and [CVE-2026-84008](https://github.com/dotnet/announcements/issues/468).
-  Promote the central pin into the published NuGet dependency contract and
-  verify isolated consumers select the patched package. EF Core and SqlClient
-  versions, migration behavior and other provider runtime graphs are unchanged.
-  This package change does not update an application's installed .NET runtime
-  or SDK; apply Microsoft's platform servicing guidance separately.
-
 ### Fixed
 
 - Preserve independently captured MySQL/MariaDB column sources through accepted
@@ -853,6 +841,18 @@ invalid-evidence and artifact-write failures still block.
   mode-zero case-distinct owners, exact database qualifiers and independent
   column/index identity rules. A later unique declaration cannot be hidden by
   another spelling of the same native backfill owner.
+
+### Security
+
+- Raise the SQL Server provider's transitive
+  `System.Security.Cryptography.Pkcs` minimum from 9.0.11 to 9.0.21, fixing
+  the publicly disclosed [CVE-2026-70162](https://github.com/dotnet/announcements/issues/454)
+  and [CVE-2026-84008](https://github.com/dotnet/announcements/issues/468).
+  Promote the central pin into the published NuGet dependency contract and
+  verify isolated consumers select the patched package. EF Core and SqlClient
+  versions, migration behavior and other provider runtime graphs are unchanged.
+  This package change does not update an application's installed .NET runtime
+  or SDK; apply Microsoft's platform servicing guidance separately.
 
 ## [10.4.10] - 2026-10-13
 
@@ -1098,6 +1098,32 @@ the full qualification matrix, signed `v10.4.9` source identity, all five exact
 NuGet primary and symbol packages, and verified GitHub Release, SBOM,
 provenance, attestation, and public package readback evidence.
 
+### Changed
+
+- Trigger-affected ordered operations can now report
+  `RuntimeValidationRequired` rather than stale readiness or a false prerequisite
+  conflict. Deferred assessments retain `ValidateAtRuntime` and the actual
+  invalidating origin; runtime guards decide after the preceding mutation.
+  Independent permission, capability and invariant refusals still block.
+  Deployment consumers must distinguish deferred validation from both proven
+  readiness and rejection. SQLite affinity/CLR-domain or generation changes
+  without a lossless proof are rejected even when their old definition matches.
+- Skip unused SQL Server source/dependency captures for already matching integer
+  ALTER replays, including their unused row-growth reservations. Nonmatching
+  source and ordered dependency checks remain unchanged.
+- Bound PostgreSQL narrowing eligibility-plan lifetime to the current transport
+  statement and retain compact candidate identities instead of unused rendered
+  SQL. Submitted predicates, result attribution, deduplication, statement limits,
+  data checks and cancellation semantics remain unchanged.
+- Avoid evaluating SQL Server runtime repair predicates for matching states,
+  non-repair policies, or plans without a safe repair capability. Preserve fresh
+  classification, prerequisite gates, target postconditions, and transactions.
+- Classify fully matching PostgreSQL proof-bearing columns from fresh target
+  metadata before evaluating unused repair/data scopes, and avoid duplicate
+  explicit-collation OID lookups. Required row scans,
+  permissions, transaction boundaries, locked rechecks, and postconditions remain
+  authoritative; no cross-operation cache or new client roundtrip is introduced.
+
 ### Fixed
 
 - Reject unproved SQLite rebuild conversions under `RepairIfSafe`, including
@@ -1173,32 +1199,6 @@ provenance, attestation, and public package readback evidence.
   identifier mismatches remain blocking. Later supported immutable state and
   data classifications become runtime-validation assessments, not approval of
   their stale batch observations; already blocked assessments stay blocked.
-
-### Changed
-
-- Trigger-affected ordered operations can now report
-  `RuntimeValidationRequired` rather than stale readiness or a false prerequisite
-  conflict. Deferred assessments retain `ValidateAtRuntime` and the actual
-  invalidating origin; runtime guards decide after the preceding mutation.
-  Independent permission, capability and invariant refusals still block.
-  Deployment consumers must distinguish deferred validation from both proven
-  readiness and rejection. SQLite affinity/CLR-domain or generation changes
-  without a lossless proof are rejected even when their old definition matches.
-- Skip unused SQL Server source/dependency captures for already matching integer
-  ALTER replays, including their unused row-growth reservations. Nonmatching
-  source and ordered dependency checks remain unchanged.
-- Bound PostgreSQL narrowing eligibility-plan lifetime to the current transport
-  statement and retain compact candidate identities instead of unused rendered
-  SQL. Submitted predicates, result attribution, deduplication, statement limits,
-  data checks and cancellation semantics remain unchanged.
-- Avoid evaluating SQL Server runtime repair predicates for matching states,
-  non-repair policies, or plans without a safe repair capability. Preserve fresh
-  classification, prerequisite gates, target postconditions, and transactions.
-- Classify fully matching PostgreSQL proof-bearing columns from fresh target
-  metadata before evaluating unused repair/data scopes, and avoid duplicate
-  explicit-collation OID lookups. Required row scans,
-  permissions, transaction boundaries, locked rechecks, and postconditions remain
-  authoritative; no cross-operation cache or new client roundtrip is introduced.
 
 ## [10.4.8] - 2026-10-06
 

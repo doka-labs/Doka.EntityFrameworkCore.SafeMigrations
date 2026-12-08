@@ -808,25 +808,13 @@ runner regions emit it; not every preflight rejection is a failure metric.
 <a id="runtime_contract_invalid"></a>
 <a id="unexpected_failure"></a>
 
-| Code | Source | Response |
+| Code | Exception class | Response |
 | --- | --- | --- |
-| `model_contract_mismatch` | Derived runtime model differs from canonical migration snapshot/fingerprint. | Stop before catalog analysis; move instance-specific mappings to a separate context or restore the canonical model. |
-| `provider_command_failed` | Provider catalog or command returned a `DbException`. | Inspect protected provider error code, permissions, availability, lock state, and exact server version. |
-| `input_contract_invalid` | A definition, option, enum, or identifier violated construction rules. | Correct migration source; do not retry unchanged. |
-| `runtime_contract_invalid` | Adapter registration, provider identity, generated classifier boundary, or runtime invariant is invalid. | Stop; verify package graph and exactly one matching adapter registration. |
-| `unexpected_failure` | Exception is outside the classified families. | Treat as a defect/incident, preserve evidence, and do not auto-retry until bounded. |
+| `model_contract_mismatch` | `SafeMigrationModelMismatchException` | See [Troubleshooting](../troubleshooting.md#the-runtime-model-differs-from-the-migration-snapshot). |
+| `provider_command_failed` | `DbException` | See [Troubleshooting](../troubleshooting.md#a-database-command-failed). |
+| `input_contract_invalid` | `ArgumentException` | See [Troubleshooting](../troubleshooting.md#a-definition-or-option-is-invalid). |
+| `runtime_contract_invalid` | `InvalidOperationException` | See [Troubleshooting](../troubleshooting.md#the-adapter-or-the-package-graph-is-invalid). |
+| `unexpected_failure` | Any other exception | See [Troubleshooting](../troubleshooting.md#an-unclassified-failure-occurred). |
 
-## Stop-the-line conditions
-
-Always stop automated rollout for:
-
-- any `Blocked` report;
-- model or contract fingerprint mismatch;
-- missing or conflicting provider adapter;
-- postcondition failure;
-- an existing NuGet package that differs from qualified release bytes;
-- unknown provider state or failure code;
-- evidence of destructive or unbounded data change.
-
-Continue only after the underlying cause is fixed, preflight is repeated for
-the same instance, and the reviewed deployment contract remains unchanged.
+The conditions that stop automated rollout are listed in
+[Deployment and recovery](deployment-and-recovery.md#routing-table).

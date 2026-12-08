@@ -27,8 +27,9 @@ SQL Server, Doka's provider, Npgsql, or a provider-specific EF package.
 Source ownership follows the hybrid vertical-slice contract in
 [Vertical-slice architecture](vertical-slice-architecture.md). Public
 namespaces and package boundaries remain stable; core and provider behavior is
-co-located by `Schemas`, `Tables`, `Columns`, `Indexes`, and the four constraint
-families. Shared lifecycle orchestration remains centralized.
+co-located by `Schemas`, `Tables`, `Columns`, `Indexes`, the four constraint
+families, and `ModelManagedData`. Shared lifecycle orchestration remains
+centralized.
 
 ## Package boundaries
 
@@ -37,7 +38,7 @@ families. Shared lifecycle orchestration remains centralized.
 `Doka.EntityFrameworkCore.SafeMigrations` owns:
 
 - the exact `SafeMigrationOperation` envelope;
-- the closed set of 20 intent kinds;
+- the closed set of 23 intent kinds;
 - immutable table, column, index, and constraint definitions;
 - the closed typed SQL-expression tree and opaque-expression provenance;
 - `SafeMigrationPolicy` and `SafeMigrationTableMode`;
@@ -58,10 +59,10 @@ Doka's public SPI performs constant-time exact-type dispatch and remains owner
 of the provider migrations generator. SafeMigrations does not derive from,
 replace, reflect over, or copy Doka provider internals.
 
-Registration declares the required user-variable capability through Doka
-10.3.0. Doka normalizes only an omitted option in its provider-owned connection
-string and validates caller-owned connections or data sources without
-mutation. Its matched-row and Binary16 wire-transport invariants remain
+Registration declares the required user-variable capability through Doka's
+`RequireUserVariables()`. Doka normalizes only an omitted option in its
+provider-owned connection string and validates caller-owned connections or
+data sources without mutation. Its matched-row and Binary16 wire-transport invariants remain
 provider-owned. SafeMigrations then validates the actual runtime connection
 again before migration-history or catalog access.
 
@@ -105,22 +106,9 @@ and wraps only `SafeMigrationOperation`. Runtime catalog classification
 reads `sqlite_schema` and provider PRAGMAs from the active connection; `main`
 and an omitted qualifier share one identity while attached databases reject.
 
-SQLite structural operations that the engine cannot alter directly are
-analyzed as one contiguous batch. Once every operation is accepted, the
-official provider generates the corresponding rebuild sequence. SafeMigrations
-disables foreign-key enforcement outside one local transaction, executes the
-rebuild in that transaction, and verifies effective final postconditions before
-commit. When enforcement was originally enabled, the affected relationship
-closure must also pass `foreign_key_check`; a disabled original mode is
-preserved without adding that validation contract. The original enforcement
-mode is restored afterwards. A rebuild requires complete
-model ownership and rejects unknown triggers, views, virtual tables, expression
-or partial indexes, constraints, `STRICT`, and `WITHOUT ROWID`.
-
-Safe operations cannot be rendered into a standalone SQLite script because the
-engine has no procedural branch that can evaluate their catalog-dependent
-decision. Script generation therefore rejects before returning partial output.
-Runtime migration and Migration Bundles execute the guarded command objects.
+SQLite rebuilds, their exclusions, and the rejection of standalone scripts
+are described in [SQLite behavior](sqlite-behavior.md) and
+[Limitations](limitations.md).
 
 ### SQL Server
 
@@ -135,17 +123,15 @@ backing-index identity, whereas defaults are separate schema objects.
 
 Unqualified safe-operation names require the caller's default schema to be
 `dbo`; callers with another default schema must qualify the schema explicitly.
-This prevents a catalog/EF-baseline identity split. The first SQL Server
-release requires independent Linux/x86-64 qualification of 2019, 2022, and
-2025. Azure SQL services and
-Synapse are outside this first release's declared support matrix. See
+This prevents a catalog/EF-baseline identity split. See
 [SQL Server behavior](sqlserver-behavior.md).
 
 ## Fail-closed ownership
 
-A safe operation is never encoded as an annotation on an ordinary EF
-operation. Without the matching adapter, the provider cannot silently execute
-the operation as normal DDL:
+The ownership model is described in
+[Runtime composition](architecture.md#runtime-composition) and
+[Architectural invariants](architecture.md#architectural-invariants). Each
+provider fails closed as follows:
 
 - Doka rejects an unowned `SafeMigrationOperation`;
 - Npgsql rejects the unknown safe envelope when its adapter is absent;
@@ -193,11 +179,8 @@ or strip whitespace from expressions because doing so can change quoted
 literals. A null column collation means the provider-inferred effective
 default and is compared exactly; it is never a wildcard.
 
-`SafeMigrationCollationIdentifier` carries schema and name as separate ordinal
-fields, so a dot inside either identifier is data rather than a parser
-separator. PostgreSQL resolves the identity to one catalog OID. MySQL and
-MariaDB support only an unqualified collation name and classify a qualified
-identity as unsupported before target DDL.
+Collation identity is described in
+[Supported operations](supported-operations.md#operation-families).
 
 MySQL 8.4 and 9.7 expose typed check and generated-column expressions through
 `INFORMATION_SCHEMA` in canonical and parser-display forms. The latter escapes
@@ -276,7 +259,7 @@ CRLF convention and reject mixed line endings before returning generated code.
 
 Core accepts zero or one provider-owned create-index projector through an
 internal design-time interface. The MySQL/MariaDB package registers the single
-projector and reads Doka 10.4.0's typed migration-operation metadata. It
+projector and reads Doka's typed migration-operation metadata. It
 removes the consumed provider annotation from a copied EF operation and emits
 the ordered prefix values as an explicit SafeMigrations argument. Zero means a
 complete key. Multiple projectors, unrecognized operation metadata, malformed
@@ -802,7 +785,7 @@ retains the command-local unqualified path fence and certified command-free
 controls rather than treating every operation as an identity mutation.
 An unrelated named PK drop also cannot supersede the real key through a generic
 singleton identity; name independence requires the provider's explicit contract.
-The [postflight runbook](guides/deploying-migrations.md#postflight) owns
+The [postflight runbook](guides/deploying-migrations.md#run-postflight) owns
 these checks. Reports are immutable and can be streamed through a caller-owned
 `Utf8JsonWriter` without reflection or an intermediate DTO graph.
 
@@ -1285,12 +1268,12 @@ and unique constraint is physically qualified before execution, including the
 ordinal predicate per key part; classification never depends on a potentially
 truncated `GROUP_CONCAT` value.
 
-Provider-specific exemptions are internal and proof-based. Doka 10.3.x maps
+Provider-specific exemptions are internal and proof-based. Doka maps
 `AlterDatabaseOperation` only to the database character-set default, which does
 not mutate existing table, column, index, constraint, or row state. The
 MySQL/MariaDB adapter can therefore certify that exact bounded shape during
 scaffolding and retain existing table-scoped facts during preflight. Core does
-not grant that exemption by operation type: Npgsql 10.0.3 also uses
+not grant that exemption by operation type: Npgsql also uses
 `AlterDatabaseOperation` for extensions, enums, ranges, and other database
 artifacts. PostgreSQL and unknown-provider scaffolding therefore reject that
 new source; existing operations remain provider-owned at runtime.
@@ -1298,7 +1281,7 @@ new source; existing operations remain provider-owned at runtime.
 `AnalyzePendingMigrationsAsync` calls provider validation before EF's
 `IHistoryRepository.GetAppliedMigrationsAsync` path. This ordering is required
 because that EF service queries the history table; see the official
-[`IHistoryRepository` API](https://learn.microsoft.com/en-us/dotnet/api/microsoft.entityframeworkcore.migrations.ihistoryrepository?view=efcore-10.0).
+[`IHistoryRepository` API](https://learn.microsoft.com/en-us/dotnet/api/microsoft.entityframeworkcore.migrations.ihistoryrepository?view=efcore-11.0).
 
 The pending resolver also captures one actual migration ID per operation.
 Model-managed duplicate-key validation resets only at these internally
@@ -1312,19 +1295,18 @@ or the proof lifetimes of the full pending-stream projection.
 
 ## EF history and context ownership
 
-SafeMigrations uses normal EF migration execution and history. A successful
-migration receives one history row only after all of its commands complete. A
+SafeMigrations uses normal EF migration execution and history; see
+[Architectural invariants](architecture.md#architectural-invariants). A
 failed MySQL/MariaDB migration may have committed earlier DDL because the
 server performs implicit DDL commits; retry converges from that partial state.
 
-All application instances share one canonical Core model, migration assembly,
-ordered migration sequence, and Core history table. SafeMigrations replaces
-the scoped `IMigrationsAssembly`; the generic registration names the canonical
-context explicitly and affects runtime migration discovery, `IMigrator`,
-`dotnet ef`, scripts, and bundles. A derived runtime context is accepted only
-when its type is assignable to that canonical context and EF's relational
-model differ reports no difference from the canonical `ModelSnapshot`, when
-one is present. Without a snapshot, analysis still fingerprints the runtime
+The canonical context, migrations assembly and history table are described in
+[Runtime composition](architecture.md#runtime-composition). The generic
+registration names the canonical context explicitly and affects runtime
+migration discovery, `IMigrator`, `dotnet ef`, scripts, and bundles. A derived
+runtime context is accepted only when its type is assignable to that canonical
+context and EF's relational model differ reports no difference from the
+canonical `ModelSnapshot`, when one is present. Without a snapshot, analysis still fingerprints the runtime
 model but cannot compare it to the canonical snapshot. An independently
 established `ExpectedModelFingerprint` can bind a snapshot-free analysis;
 keep the canonical snapshot for normal EF migration deployments.
@@ -1338,14 +1320,13 @@ default.
 
 ## Concurrency and recovery
 
-Provider migration locks serialize multiple migrators for the same database.
-Different databases can proceed independently. SafeMigrations adds no process
-global lock or mutable static cache.
+Locking follows [Runtime composition](architecture.md#runtime-composition);
+different databases can proceed independently.
 
 Every multi-command provider plan is idempotent at command boundaries. Tests
 cover failure after earlier standard DDL, same-session recovery after a guard
 failure, cancellation during blocked DDL, cleanup failure with pool eviction,
-and repeat execution. Doka 10.4.0 executes every handler-authored guard as one
+and repeat execution. Doka executes every handler-authored guard as one
 bounded scope with ordered setup, one body containing the guarded provider
 sequence, and reverse-order cleanup. Cleanup runs after success, failure, or
 cancellation with an independent cancellation token. A cleanup failure closes
@@ -1393,58 +1374,14 @@ runtime and generation modes own the associated timing/allocation evidence;
 their results are not production speedup claims.
 See [MySQL/MariaDB runtime boundaries](mysql-mariadb-ddl-behavior.md#session-local-guard-shape).
 
-The repository measures construction, planning, all provider generators, and
-report serialization at 1, 100, and 1000 operations, plus blocker-view
-selection across 50,000 assessments. Core, MySQL/MariaDB, PostgreSQL, SQLite,
-and SQL Server have independent BenchmarkDotNet 0.16.0-preview.2 executables for their
-registered default parameterized cases. Canonical snapshot initialization,
-`IMigrationsModelDiffer` comparison and the runner's model fingerprint path
-remain separate workloads. Compile-linked configuration and a thin entry
-adapter select workloads and validate native full JSON evidence; BenchmarkDotNet
-owns timing, statistics and process-wide managed allocation diagnostics.
-There is no handwritten statistical benchmark runner, median sampler, custom
-benchmark result schema or budget evaluator. Dry requires explicit opt-in; default CI,
-tests and cleanup retain deterministic workload checks without starting it.
-Requested Dry execution is export smoke, not statistical comparison.
-Numeric results cannot fail qualification;
-invalid configuration, generated-build/execution errors, missing/failed selected
-cases and missing/invalid evidence still fail. Full measurement runs and old
-thread-local reports have different methodologies; see
-[performance and memory](../benchmarks/README.md).
-
-Provider integration tests verify the clean/noisy pooled-runner contract once
-per state against 100 expected tables and 1,000 foreign tables with columns and
-indexes. Matching assessments, exact counts/identities and server-side exclusion
-of foreign child objects remain mandatory. Native BenchmarkDotNet modes preserve
-the same diagnostic workloads, including PostgreSQL column runtime and MySQL
-migration/replay. They run only when explicitly selected; preparation/reset and
-functional validation are outside measurement. The old 20-call percentile
-collector and relative-budget JSON are retired rather than maintained as a
-second measurement system. Execution, cleanup and requested-export failures are
-not converted into timing verdicts or suppressed.
-
-Benchmark measurements and live comparisons are informational evidence.
-The live measurements retain same-runner relative context, not an
-absolute cross-machine throughput promise or a hardware-dependent CI gate.
+Benchmarks and measurements are described in
+[Support and qualification](support-and-qualification.md#performance-evidence).
 
 ## Verification surfaces
 
-Release qualification covers:
-
-- direct generator tests and real catalogs;
-- `Database.MigrateAsync` and `IMigrator.MigrateAsync`;
-- migration history success and failure paths;
-- normal, idempotent, and no-transaction scripts;
-- `dotnet ef database update` and Migration Bundle;
-- external internal-service-provider registration;
-- package-only consumers with no ProjectReference for direct Design,
-  Tools-only, runtime-only, and intentionally excluded SafeMigrations build-asset
-  layouts;
-- deterministic pairwise legacy states;
-- every supported PostgreSQL major, every qualified Doka engine profile, and
-  locked dependency graph;
-- conservatively merged product line and branch coverage floors;
-- byte-identical packages, SBOM, provenance, and NuGet readback.
+Release qualification is described in
+[Required behavioral coverage](support-and-qualification.md#required-behavioral-coverage)
+and [Release process](release-process.md).
 
 Primary boundaries are based on the public contracts documented by
 [EF Core migrations](https://learn.microsoft.com/ef/core/managing-schemas/migrations/),

@@ -72,10 +72,8 @@ Runtime-versus-snapshot comparisons continue normally when both models use the
 reviewed EF11 graph.
 
 BenchmarkDotNet 0.16.0-preview.2 is a nonshipping dependency required for its
-.NET 11 runtime support. Benchmark execution remains explicitly opted in, with
-timing/allocation values informational. A successful restore/build or upstream
-package publication is not native, package, CLI/script/bundle or release evidence.
-The complete hosted matrix, including native x64 SQL Server, remains blocking.
+.NET 11 runtime support. A successful restore/build or upstream package
+publication is not native, package, CLI/script/bundle or release evidence.
 See the [local verification levels](../support-and-qualification.md#local-verification-levels).
 
 Primary contracts checked on 2026-11-21 and 2026-12-08:

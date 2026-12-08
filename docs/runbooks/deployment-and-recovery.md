@@ -43,11 +43,26 @@ and metrics; [Failure codes](failure-codes.md) explains each code.
 
 ## Routing table
 
+Always stop automated rollout for:
+
+- any `Blocked` report;
+- model or contract fingerprint mismatch;
+- missing or conflicting provider adapter;
+- postcondition failure;
+- an existing NuGet package that differs from qualified release bytes;
+- unknown provider state or failure code;
+- evidence of destructive or unbounded data change.
+
+Continue only after the underlying cause is fixed, preflight is repeated for
+the same instance, and the reviewed deployment contract remains unchanged;
+[Resume criteria](#resume-criteria) names when normal operation resumes.
+
 | Symptom | Case |
 | --- | --- |
 | The preflight report has the status `Blocked` | [Preflight is blocked](#preflight-is-blocked) |
 | A migration on MySQL or MariaDB stops at a guard or a failed statement | [Guard failed on MySQL or MariaDB](#guard-failed-on-mysql-or-mariadb) |
 | A migration on PostgreSQL fails inside its transaction | [Transaction failed on PostgreSQL](#transaction-failed-on-postgresql) |
+| A migration on SQL Server fails with a `SqlException`, or the context refuses further migration commands | [Migration failed on SQL Server](#migration-failed-on-sql-server) |
 | A table rebuild on SQLite fails | [Rebuild failed on SQLite](#rebuild-failed-on-sqlite) |
 | The migrating process ended before it reported a result | [Process ended during a migration](#process-ended-during-a-migration) |
 | The history has the migration, but the postflight report is not `Ready` | [Postflight failed with the history row present](#postflight-failed-with-the-history-row-present) |
@@ -122,6 +137,35 @@ can have committed.
    do not change a referential action so that a retry passes; see the
    [delete contract](../postgresql-behavior.md#model-managed-data).
 4. Run the preflight again and then the same migration.
+
+**Verify.** The postflight report is `Ready`, and the history has exactly the
+expected new rows.
+
+## Migration failed on SQL Server
+
+**Detect.** A migration on SQL Server ends with a native `SqlException`. A
+SafeMigrations guard raises an error number from 51001 to 51005, a conflict of
+the private identity-insert scope raises 51007, and any other number comes from
+the statement itself. If the cleanup of an identity insert failed, the provider
+quarantines the session, and the next migration command or analysis of that
+context throws an `InvalidOperationException`.
+
+**Collect evidence.** The error number and the `doka_sm_*` name, the recovery
+status that the exception carries in its `Data`, the catalog state of the
+objects the migration names, and the history rows.
+
+**Act.**
+
+1. Keep the writes fenced and leave the history table unchanged.
+2. Dispose the failed `DbContext` and its connection; a new context over the
+   same uncertain session is not a recovery. See
+   [owned identity-insert cleanup](../sqlserver-behavior.md#owned-identity-insert-cleanup).
+3. If the migration ran as a SQL script, restore or discard the session in
+   the client, and check each statement that the script ran outside a
+   transaction on its own.
+4. Correct the cause: data, a permission, a capability or a reviewed defect
+   of the migration.
+5. Run the preflight again with a new context and then the same migration.
 
 **Verify.** The postflight report is `Ready`, and the history has exactly the
 expected new rows.
@@ -236,6 +280,7 @@ before the restore replaces the state.
    [MySQL](https://dev.mysql.com/doc/refman/8.4/en/backup-and-recovery.html),
    [MariaDB](https://mariadb.com/docs/server/server-usage/backing-up-and-restoring-databases),
    [PostgreSQL](https://www.postgresql.org/docs/current/backup.html),
+   [SQL Server](https://learn.microsoft.com/sql/relational-databases/backup-restore/back-up-and-restore-of-sql-server-databases),
    [SQLite](https://www.sqlite.org/backup.html).
 
 **Verify.** The preflight against the restored database returns the expected

@@ -10,8 +10,9 @@ line. It consists of the packages `Doka.EntityFrameworkCore.SafeMigrations`,
 `Doka.EntityFrameworkCore.SafeMigrations.Sqlite` and
 `Doka.EntityFrameworkCore.SafeMigrations.SqlServer`, which share one version,
 with their symbol packages on nuget.org and the immutable GitHub release of
-the tag, which holds the same packages, their SBOMs, the release notes and the
-candidate manifest.
+the tag, which holds the same packages and symbol packages, an SBOM per
+package, the release notes, the symbol probes, the coverage and quality
+evidence and the candidate manifest.
 
 ## Qualification stages
 
@@ -45,10 +46,10 @@ The stages run in this order:
 5. **Check before the tag** (`Tag check` job of the same workflow): checks the
    changelog section, the unused tag and version again, and that the draft
    holds this run's candidate and passes the publish verification. Started
-   after the SBOM attestations. Before the run, the maintainer has checked
-   the release line with `./eng/pre-tag-check.sh`, which runs the same
-   checks without the draft, plus the pull request qualification and the
-   local signing setup.
+   after the SBOM attestations. After this check and before the tag, the
+   maintainer checks the release line with `./eng/pre-tag-check.sh`, which
+   runs the same checks without the draft, plus the pull request
+   qualification and the local signing setup.
 6. **Tag**: the maintainer creates the SSH-signed annotated tag of the version
    on the candidate commit in the checkout of the line, verifies it with
    `git tag -v` and pushes only that tag.

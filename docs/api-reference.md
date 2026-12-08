@@ -12,7 +12,7 @@ completion/Quick Documentation for the selected package version. The
 and [SQL Server](../src/Doka.EntityFrameworkCore.SafeMigrations.SqlServer/PublicAPI.Shipped.txt)
 API baselines are review inventories, not substitutes for this guide or XML.
 This guide describes the current contract, not release history. Review the
-[upgrade notes](guides/upgrading.md#upgrade-to-1072) for caller changes,
+[upgrade notes](guides/upgrading.md) for caller changes,
 source-frozen migrations and approval renewal; the [changelog](../CHANGELOG.md)
 owns the chronological API and behavior history. All installed SafeMigrations
 packages must use matching versions because the adapters share Core's private ABI.
@@ -53,7 +53,7 @@ The external-service-provider overloads can explicitly select canonical
 context/generator configuration as documented in their XML reference.
 
 Registration does not create a database or execute migrations. MySQL/MariaDB
-registration calls Doka 10.4.0's `RequireUserVariables()`. Doka supplies
+registration calls Doka's `RequireUserVariables()`. Doka supplies
 `AllowUserVariables=true` when a provider-owned connection string omitted the
 option and rejects an explicit contradiction. Caller-owned `DbConnection` and
 `MySqlDataSource` instances are never mutated; they must already specify
@@ -62,25 +62,9 @@ use matched-row semantics (`UseAffectedRows=false`). SafeMigrations validates
 its command connection again before guarded execution. See
 [registration examples](../README.md#provider-registration).
 
-On MySQL/MariaDB, EF table `Schema` metadata is a database qualifier rather
-than a PostgreSQL-style namespace. An explicit qualifier is supported only
-when it exactly equals `DATABASE()` on the active connection; it then shares
-one physical identity with an omitted qualifier across analysis, generated
-transition catalogs, and postflight final-writer reduction. A different
-database fails closed with `database_qualifier_mismatch` before dependent
-catalog or data queries. Generated cross-operation catalogs merge a sole
-explicit qualifier with omitted qualifiers only while every SafeMigrations
-command in that stream carries the same runtime database guard. `EnsureSchema`
-for the selected database is a no-op, while database drops and cross-database
-operations remain unsupported. The comparison is exact and does not inherit
-environment-specific `lower_case_table_names` behavior. See
-[MySQL and MariaDB DDL behavior](mysql-mariadb-ddl-behavior.md#current-database-qualification).
-
-On SQLite, an explicit `main` qualifier and an omitted qualifier share one
-physical identity. Attached database qualifiers fail with
-`database_qualifier_mismatch`. Table rebuilds require complete model ownership;
-safe-operation SQL script generation is unsupported, while runtime migration
-and Migration Bundles are supported. See [SQLite behavior](sqlite-behavior.md).
+Database qualifiers follow the provider rules in
+[MySQL and MariaDB DDL behavior](mysql-mariadb-ddl-behavior.md#current-database-qualification)
+and [SQLite behavior](sqlite-behavior.md).
 
 ## Scaffolding configuration
 
@@ -92,6 +76,7 @@ using Doka.EntityFrameworkCore.SafeMigrations;
 using Doka.EntityFrameworkCore.SafeMigrations.MySql;
 // or: using Doka.EntityFrameworkCore.SafeMigrations.PostgreSql;
 // or: using Doka.EntityFrameworkCore.SafeMigrations.Sqlite;
+// or: using Doka.EntityFrameworkCore.SafeMigrations.SqlServer;
 ```
 
 The configure callback receives `SafeMigrationOptionsBuilder`. Its complete
@@ -240,10 +225,19 @@ project with neither package receives no attribute or warning.
 
 Local source references do not import NuGet `buildTransitive` assets. A
 generator that references the provider project directly must place EF's
-`DesignTimeServicesReferenceAttribute` for
-`MySqlSafeMigrationDesignTimeServices` in its startup assembly. This is only a
-registration reference: the provider continues to own the implementation, and
-the generator must not replace `IMigrationsCodeGenerator` itself.
+`DesignTimeServicesReferenceAttribute` for the adapter's design-time services
+type in its startup assembly:
+
+| Adapter | Design-time services type | Assembly |
+| --- | --- | --- |
+| MySQL/MariaDB | `Doka.EntityFrameworkCore.SafeMigrations.MySql.MySqlSafeMigrationDesignTimeServices` | `Doka.EntityFrameworkCore.SafeMigrations.MySql` |
+| PostgreSQL | `Doka.EntityFrameworkCore.SafeMigrations.SafeMigrationDesignTimeServices` | `Doka.EntityFrameworkCore.SafeMigrations` |
+| SQLite | `Doka.EntityFrameworkCore.SafeMigrations.SafeMigrationDesignTimeServices` | `Doka.EntityFrameworkCore.SafeMigrations` |
+| SQL Server | `Doka.EntityFrameworkCore.SafeMigrations.SqlServer.SqlServerSafeMigrationDesignTimeServices` | `Doka.EntityFrameworkCore.SafeMigrations.SqlServer` |
+
+This is only a registration reference: the provider continues to own the
+implementation, and the generator must not replace `IMigrationsCodeGenerator`
+itself.
 
 Every non-empty model difference produced while SafeMigrations scaffolding is
 enabled starts with an internal design-time-services guard. The SafeMigrations
@@ -496,22 +490,11 @@ Captured EF computed/CHECK SQL also retains its validated original spelling
 for DDL, equality and fingerprints, including native numeric-token typing.
 The internal source evidence is not a new public raw-SQL escape hatch.
 
-This capture changes `SafeMigrationContractFingerprint.Create(...)` for
-successfully parsed EF computed-column and CHECK definitions. If an artifact
-stores an approved contract fingerprint, review the affected migration
-artifact, regenerate that fingerprint and obtain a new approval before use.
-Do not reuse an earlier approval, suppress fingerprint mismatch checks or
-rewrite historical migration source. Ordinary SQL-default parsing,
-opaque/unparsed SQL, explicit uncaptured definitions and provider-owned
-operation fingerprint encoding remain unchanged; this does not change the
-relational `ModelFingerprint` format.
-
 Captured CHECK definitions compare authored SQL ordinally in addition to
 their parsed structure. Whitespace or redundant parentheses can consequently
 make two authored definitions `Different` even when their trees agree; this
 is distinct from an `Unsupported` native capability. Computed-column source
-was already exact and remains so: a changed source is not automatically
-repairable. Review the intended contract rather than normalizing it or
+is exact: a changed source is not automatically repairable. Review the intended contract rather than normalizing it or
 changing policy to bypass that refusal. Provider-certified native catalog
 quote/deparse equivalence is a separate, bounded comparison and does not
 establish general authored-source equivalence.
@@ -519,18 +502,8 @@ establish general authored-source equivalence.
 Unsupported grammar stays opaque or rejects scaffolding according to the owning
 API; this does not turn arbitrary `Opaque` input into a trusted expression.
 
-For MySQL/MariaDB, `Literal(value, storeType)` and `Cast(value, storeType)`
-accept provider store types only when they map exactly to the CAST grammar
-shared by both engines. Column aliases are normalized to canonical targets;
-unsupported or extended type clauses produce `structured_cast_type` before
-DDL. Typed nulls preserve the explicit store type on every provider.
-PostgreSQL accepts a structured cast target only when Npgsql's relational type
-mapping recognizes it. SafeMigrations then renders documented built-in aliases
-in their catalog-canonical form so catalog-normalized expressions remain
-stable. Unknown or appended type grammar receives the same fail-closed
-classification. The SQL-standard PostgreSQL aliases `float` and `float(p)` are
-bounded to precision 1 through 53 and normalized to `real` or
-`double precision`, including array forms.
+Store types of `Literal(value, storeType)` and `Cast(value, storeType)` are
+described in [Supported operations](supported-operations.md#operation-families).
 Generated-column result type, physical nullability, storage and indexability
 remain independent provider contracts. A logically required MariaDB or SQL
 Server computed result needs the provider's separate bounded non-null proof
@@ -570,7 +543,7 @@ For a provider-certified column rename with verified source lineage, postflight
 can compare an earlier strict-table definition in its reviewed final shape.
 This retains unrelated facets and dependency checks; arbitrary additions,
 alterations and unproved owner changes cannot simply remove that complete
-table check. See the [postflight contract](guides/deploying-migrations.md#postflight).
+table check. See the [postflight contract](guides/deploying-migrations.md#run-postflight).
 
 `SafeMigrationRunOptions` requires a nonempty pseudonymous `instanceId` and
 optionally takes `targetMigrationId` and `expectedModelFingerprint`. The
@@ -673,7 +646,7 @@ original operation ordinal and authored contract fingerprint. Freeze the chosen
 contract before
 execution and bind its fingerprint to the same artifact, target migration, and
 model. Require equal preflight/postflight contract fingerprints only when the
-lists are identical. See [postflight](guides/deploying-migrations.md#postflight).
+lists are identical. See [postflight](guides/deploying-migrations.md#run-postflight).
 
 Pass your cancellation token, or `CancellationToken.None` when intentionally
 uncancellable. Do not use a `DbContext` concurrently. Analysis opens/closes a
@@ -709,12 +682,6 @@ token parameter, even when they belong to the enclosing operation. Forward that
 same operation token; do not substitute a token merely because it is in scope.
 Framework adapters and protected cleanup retain their distinct contracts below.
 
-Removing the optional defaults is a source compatibility break for callers
-that omitted the token, including named-argument calls. Existing compiled
-callers retain their binary signatures and already supply the previously
-compiled default. Provider SPI implementations should also remove their own
-defaults; all callers must make the cancellation choice explicitly.
-
 EF/ADO.NET overrides and implementations of external framework interfaces
 retain the framework-owned parameter convention. This exception does not
 extend to SafeMigrations-owned interfaces or helpers with similar names.
@@ -728,7 +695,7 @@ completion. No observer-only deadline may abandon pending cleanup or disposal.
 Configured native command timeouts and session quarantine remain in force; they
 are not replaced by a canceled wait. Primary work failure or cancellation retains
 its identity if cleanup also fails, while cleanup-only failure remains observable.
-See the canonical [ownership and recovery contract](guides/deploying-migrations.md#cleanup-ownership).
+See the canonical [ownership and recovery contract](guides/deploying-migrations.md#own-the-cleanup).
 
 ## Provider analyzer SPI
 
@@ -741,6 +708,9 @@ MySQL/MariaDB uses it to inspect the actual current connection's
 `AllowUserVariables` setting, including replacement connections that share an
 EF internal service provider. PostgreSQL currently validates only the non-null
 context contract because it has no equivalent connection-string prerequisite.
+SQLite requires a `Microsoft.Data.Sqlite` connection. SQL Server requires the
+EF Core SQL Server provider and rejects a context whose connection was
+quarantined after a failed session recovery.
 
 ## Reports, serialization, and failure
 
@@ -801,8 +771,8 @@ digest.
 `SafeMigrationObservedState.TransitionReady` is used only when a captured
 source row is present and a guarded update or delete may attempt its
 compare-and-swap transition. It is not a repair classification and does not
-mean that the target postcondition already holds. The new operation kinds are
-`EnsureModelManagedData`, `UpdateModelManagedData`, and
+mean that the target postcondition already holds. The model-managed operation
+kinds are `EnsureModelManagedData`, `UpdateModelManagedData`, and
 `DeleteModelManagedData`; their stable JSON names use the corresponding
 snake-case values.
 
@@ -899,8 +869,9 @@ identity mismatches and invariant contract refusals retain precedence; a support
 missing or different fact can itself be stale after risk-bearing trigger DDL.
 Already blocked assessments remain `Blocked`; the boundary does not change
 their aggregate precedence. The
-[version 1 view schema](../schemas/safe-migration-report-view-v1.schema.json)
-remains available for previously persisted views.
+[version 1](../schemas/safe-migration-report-view-v1.schema.json) and
+[version 2](../schemas/safe-migration-report-view-v2.schema.json) view schemas
+remain available for previously persisted views.
 
 Invalid input can throw `ArgumentException`/derived exceptions; canonical model
 drift throws `SafeMigrationModelMismatchException`; invalid integration can

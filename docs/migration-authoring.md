@@ -1,4 +1,4 @@
-# Migration Authoring Paths
+# Migration authoring paths
 
 SafeMigrations supports two generated paths and one explicit hand-authored
 path. They share the same runtime contracts, but they serve different database
@@ -18,9 +18,9 @@ does not add a third mode; it uses the public builder API directly inside a
 migration.
 
 The generated examples below show the representative MySQL/MariaDB shape for
-one model. PostgreSQL and SQLite generate the same SafeMigrations method calls
-with their own store types and provider annotations. Names, store types,
-defaults, constraints, and annotations always come from the consuming
+one model. PostgreSQL, SQLite and SQL Server generate the same SafeMigrations
+method calls with their own store types and provider annotations. Names, store
+types, defaults, constraints, and annotations always come from the consuming
 application's EF model.
 
 Every generated migration explicitly imports
@@ -37,6 +37,7 @@ Strict scaffolding is the default:
 options.UseMySqlSafeMigrations();
 // or: options.UsePostgreSqlSafeMigrations();
 // or: options.UseSqliteSafeMigrations();
+// or: options.UseSqlServerSafeMigrations();
 ```
 
 Create the migration normally:
@@ -457,25 +458,17 @@ migrationBuilder.DeleteModelManagedDataFromModel(
     ]);
 ```
 
-The generated calls have fixed fail-closed semantics in both scaffolding
-modes:
+The generated calls have the fail-closed semantics of
+[Generate model-managed data from `HasData`](guides/scaffolding.md#generate-model-managed-data-from-hasdata)
+in both scaffolding modes; multiple rows are partitioned deterministically
+into at most 128 rows and 4,096 value cells per generated operation.
 
-- ensure inserts only an absent primary-key row; an equal row is a no-op and a
-  different row is rejected;
-- update changes only a row whose key and captured old managed values still
-  match; an already-target row is a no-op;
-- delete removes only a row whose complete captured source values still match
-  and whose incoming dependencies would not be changed implicitly;
-- every applied transition validates its target state before completing;
-- multiple rows are partitioned deterministically into at most 128 rows and
-  4,096 value cells per generated operation.
-
-An initial migration may create a table and populate its `HasData` rows in the
-same ordered operation stream. Preflight treats a preceding accepted table
-creation as proof that the complete projected table is empty, so the generated
-ensure is `Missing`/`Apply`. That proof is intentionally narrow: existing
-tables remain catalog-backed, and ordinary data operations, opaque SQL,
-incomplete columns, or a partially known row invalidate the inference.
+[Generate model-managed data from `HasData`](guides/scaffolding.md#generate-model-managed-data-from-hasdata)
+describes how preflight projects an accepted table creation before the
+generated ensure of an initial migration, which makes the ensure
+`Missing`/`Apply`. That proof is intentionally narrow: existing tables remain
+catalog-backed, and ordinary data operations, opaque SQL, incomplete columns,
+or a partially known row invalidate the inference.
 
 The providers use null-safe comparisons for captured values. MySQL and MariaDB
 use `<=>` for keys and ordinary scalar values; PostgreSQL uses `IS NOT DISTINCT
@@ -495,23 +488,14 @@ and its original CLR type. The provider mapping then applies its configured
 converter before producing a command parameter or SQL literal. This is required
 for shapes such as `char(1)`, enum values, and Doka Char36 or Binary16 Guid
 storage; choosing a mapping from the store type alone can select an incompatible
-provider CLR type. This follows EF Core 10.0.11's
-[`RelationalTypeMapping.GenerateSqlLiteral`](https://github.com/dotnet/efcore/blob/v10.0.11/src/EFCore.Relational/Storage/RelationalTypeMapping.cs)
-contract (retrieved 2026-09-05).
+provider CLR type. This follows EF Core 11.0.0's
+[`RelationalTypeMapping.GenerateSqlLiteral`](https://github.com/dotnet/efcore/blob/v11.0.0/src/EFCore.Relational/Storage/RelationalTypeMapping.cs#L634-L644)
+contract (retrieved 2026-12-08).
 
-The values are source-controlled in the EF model, snapshot, generated
-migration, and generated SQL script. Do not place secrets, per-environment
-values, mutable operational data, temporary test data, or large datasets in
-`HasData`. Use EF Core `UseSeeding`/`UseAsyncSeeding` or an application-owned
-bootstrap workflow for those cases. See the official
+[Generate model-managed data from `HasData`](guides/scaffolding.md#generate-model-managed-data-from-hasdata)
+lists the values that stay out of `HasData` and how existing migration source
+is corrected; see also the official
 [EF Core model-managed-data guidance](https://learn.microsoft.com/en-us/ef/core/modeling/data-seeding).
-
-SafeMigrations never rewrites or reinterprets existing migration source. An
-ordinary EF operation in an older migration reaches the configured provider
-unchanged by SafeMigrations; the report lists it as not analyzed. Only
-migrations scaffolded after the upgrade use the safe builder calls. Never
-replace an already applied migration; express the correction as a new forward
-migration.
 
 New scaffolding rejects hand-authored raw data operations because SafeMigrations
 cannot prove their model origin or reconstruct missing old values. Operations
@@ -520,18 +504,14 @@ in already published migrations remain provider-owned and are reported as
 
 ### Excluded-table ownership in an extended application context
 
-An `ExtendedApplicationDbContext` that inherits `ApplicationDbContext` mappings
-may exclude those relational tables from its own migration lineage. EF can
-still calculate model-managed operations from inherited `HasData` declarations,
-so table exclusion alone is not a complete data-ownership statement.
-
-Configure `ExcludeModelManagedDataForExcludedTables()` on that extended context
-when another migration lineage owns both the excluded schema and its managed
-data. The option is default-off, applies symmetrically to forward and inverse
-model differences, and fails closed on unresolved or changing ownership. It
-does not modify existing migrations or remove shared entities from the runtime
-model. The [ownership guide](model-managed-data-ownership.md) defines the
-context, project, snapshot, history, command, and review boundaries.
+[Separate application and extended migration ownership](guides/scaffolding.md#separate-application-and-extended-migration-ownership)
+configures `ExcludeModelManagedDataForExcludedTables()` on an extended context.
+EF can still calculate model-managed operations from inherited `HasData`
+declarations, so table exclusion alone is not a complete data-ownership
+statement. The option applies symmetrically to forward and inverse model
+differences and fails closed on unresolved or changing ownership. The
+[ownership guide](model-managed-data-ownership.md) defines the context,
+project, snapshot, history, command, and review boundaries.
 
 ## Generated legacy convergence
 
@@ -926,6 +906,6 @@ For every generated or hand-authored migration:
 5. Preserve the reviewed migration source. A later scaffolding-mode change does
    not and must not mutate its contract.
 
-See [deployment and recovery](runbooks/deployment-and-recovery.md) for the
-instance-by-instance operational sequence and [API reference](api-reference.md)
-for the complete builder surface.
+See [Deploy migrations](guides/deploying-migrations.md) for the
+instance-by-instance sequence and [API reference](api-reference.md) for the
+complete builder surface.

@@ -94,7 +94,7 @@ override the externally reported Passing result.
 | Criterion | Class | Readiness | Repository evidence | Remaining assessment evidence | Owner |
 | --- | --- | --- | --- | --- | --- |
 | `description_good` | MUST | External | Public [README](../README.md) problem and package overview | Record the exact public evidence URL in the assessment | M |
-| `interact` | MUST | External | Public [guide](README.md), issue tracker, installation, and support links | Confirm the package download route after the first publication | M |
+| `interact` | MUST | External | Public [guide](README.md), issue tracker, installation, and support links | Confirm the package download route on nuget.org | M |
 | `contribution` | MUST | External | Public [Contributing](../CONTRIBUTING.md) PR process | Demonstrate use of the accepted process | M |
 | `contribution_requirements` | SHOULD | Prepared | [Contributing](../CONTRIBUTING.md) tests/style/API rules | Public URL and review use | C |
 | `floss_license` | MUST | External | [MIT license](../LICENSE), package metadata | Actual public release under stated license | R |
@@ -124,7 +124,7 @@ override the externally reported Passing result.
 | `vulnerability_report_private` | MUST | External | Enabled GitHub private vulnerability reporting, [security intake](https://github.com/doka-labs/.github/blob/main/SECURITY.md), and [settings](operations/repository-settings.md) | Test only through an approved non-disruptive exercise and retain private evidence | M |
 | `vulnerability_report_response` | MUST | Evidence | [Development](security/secure-development.md) private response record | Every report in the last six months receives an initial response within 14 days; upstream permits N/A if none were received | M |
 | `build` | MUST | Prepared | [Contributing](../CONTRIBUTING.md) locked SDK/build | Successful reproducible invocation from reviewed source | C |
-| `build_common_tools` | SUGGESTED | Prepared | .NET SDK/MSBuild, shell, Python | Document required tools and execute build | C |
+| `build_common_tools` | SUGGESTED | Prepared | .NET SDK/MSBuild, shell | Document required tools and execute build | C |
 | `build_floss_tools` | SHOULD | Prepared | SDK and repository-owned scripts | Verify tool licensing; Rider is not required to build | C |
 | `test` | MUST | Prepared | [Qualification](support-and-qualification.md) five suites | Complete results for the assessed commit/engine matrix | R |
 | `test_invocation` | SHOULD | Prepared | [Contributing](../CONTRIBUTING.md) test commands | New contributor reproduces documented invocation with Docker | C |
@@ -148,15 +148,15 @@ override the externally reported Passing result.
 | `crypto_password_storage` | MUST | Assess | No inbound user-authentication/password store | Distinguish outgoing DB credentials; justify applicability in the form | M |
 | `crypto_random` | MUST | Assess | No product secret/key generation API | Inspect any security-sensitive randomness in dependencies/tooling before answering | C |
 | `delivery_mitm` | MUST | Prepared | HTTPS sources, [Verification](security/release-verification.md) | Public download/signature/provenance verification | R |
-| `delivery_unsigned` | MUST | Prepared | Checksums, signed identity, and [portable provenance](security/release-verification.md) | Confirm the immutable Release contains and cryptographically verifies `release-provenance.intoto.jsonl`; no HTTP-only hash trust path | R |
+| `delivery_unsigned` | MUST | Prepared | Checksums, signed identity, and [portable provenance](security/release-verification.md) | Confirm `gh release verify` and `gh attestation verify` pass for the immutable release and its assets; no HTTP-only hash trust path | R |
 | `vulnerabilities_fixed_60_days` | MUST | Evidence | [Development](security/secure-development.md) advisory dates | Current public vulnerability inventory and actual patched release dates | M |
 | `vulnerabilities_critical_fixed` | SHOULD | Evidence | Private escalation process | Demonstrate prompt critical-fix handling, not a generic 90-day target | M |
 | `no_leaked_credentials` | MUST | Evidence | Secret scanning and push protection are enabled; [Development](security/secure-development.md) defines handling | Review current reachable history/tree results plus triage and revocation if needed | M |
 | `static_analysis` | MUST | Evidence | SDK .NET analyzers and successful [CodeQL run](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/actions/runs/33116946605) | Preserve enabled rules, SDK, assessed commit, and successful analysis; justify coverage | C |
-| `static_analysis_common_vulnerabilities` | SUGGESTED | Evidence | CodeQL C#/Python/Actions analysis and [Development](security/secure-development.md) analysis review | Preserve actual language/query coverage and results; do not infer complete weakness coverage | C |
+| `static_analysis_common_vulnerabilities` | SUGGESTED | Evidence | CodeQL C#/Actions analysis and [Development](security/secure-development.md) analysis review | Preserve actual language/query coverage and results; do not infer complete weakness coverage | C |
 | `static_analysis_fixed` | MUST | Evidence | Analysis findings and review records | Close applicable medium/high findings before release | C |
 | `static_analysis_often` | SUGGESTED | External | Hosted CI and CodeQL default setup | Record actual run frequency, triggers, and retained results | M |
-| `dynamic_analysis` | SUGGESTED | Evidence | [Dynamic evidence](security/secure-development.md#dynamic-analysis-evidence) measured 84.29% Core, 85.34% MySQL/MariaDB, and 86.88% PostgreSQL branch coverage | Preserve the exact qualifying run; configured floors alone are insufficient | R |
+| `dynamic_analysis` | SUGGESTED | Evidence | [Dynamic evidence](security/secure-development.md#dynamic-analysis-evidence): database tests against real servers and property tests | Preserve the exact qualifying run; configured floors alone are insufficient | R |
 | `dynamic_analysis_unsafe` | SUGGESTED | Assess | Managed product source; provider/runtime boundaries | Inspect memory-unsafe/native scope and applicable analysis tools | C |
 | `dynamic_analysis_enable_assertions` | SUGGESTED | Evidence | Release-mode tests and explicit runtime guards | Check required assertions/guards remain active during analysis | C |
 | `dynamic_analysis_fixed` | MUST | Evidence | [Development](security/secure-development.md) regression discipline | Resolve relevant dynamic-analysis findings with tests | C |
@@ -171,7 +171,7 @@ automatically.
 | --- | --- | --- | --- | --- | --- |
 | `achieve_passing` | MUST | External | Passing matrix above | Actual achieved Passing state | M |
 | `contribution_requirements` | MUST | Prepared | [Contributing](../CONTRIBUTING.md) | Public enforceable contribution requirements | M |
-| `dco` | SHOULD | Open | Contribution terms, MIT license | DCO or equivalent legal mechanism not adopted by this task; owner decision needed | M |
+| `dco` | SHOULD | Open | Contribution terms, MIT license | DCO or equivalent legal mechanism not adopted; owner decision needed | M |
 | `governance` | MUST | Prepared | [Governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) | Maintainer review and public availability | M |
 | `code_of_conduct` | MUST | Prepared | [Conduct](https://github.com/doka-labs/.github/blob/main/CODE_OF_CONDUCT.md) | Confirm private enforcement contact | M |
 | `roles_responsibilities` | MUST | Prepared | [Governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) | Confirm actual authority/access for role holders | M |
@@ -190,12 +190,12 @@ automatically.
 | `report_tracker` | MUST | External | Enabled public issue tracker and issue forms | Record the tracker URL and criterion justification | M |
 | `vulnerability_report_credit` | MUST | Evidence | [Development](security/secure-development.md) credit process | Actual advisory credit/anonymity decisions or justified no-report case | M |
 | `vulnerability_response_process` | MUST | Prepared | [Development](security/secure-development.md), security intake | Confirm the responsible responder and evidence of the documented private response process | M |
-| `coding_standards` | MUST | Prepared | [Contributing](../CONTRIBUTING.md), [.editorconfig](../.editorconfig) | Review C#, Python, shell, YAML, and documentation conventions | C |
+| `coding_standards` | MUST | Prepared | [Contributing](../CONTRIBUTING.md), [.editorconfig](../.editorconfig) | Review C#, shell, YAML, and documentation conventions | C |
 | `coding_standards_enforced` | MUST | Evidence | Build/style/import gates plus required documentation review | Verify enforced FLOSS-tool coverage; Rider-only layouts and documentation remain manually reviewed | C |
 | `build_standard_variables` | MUST | Assess | Managed SDK build and package outputs | Inspect native-binary scope and CC/CFLAGS/CXX/CXXFLAGS/LDFLAGS propagation; upstream permits N/A if no native binaries are generated | C |
 | `build_preserve_debug` | SHOULD | Prepared | Portable PDB/source-symbol packages | Qualified package and public symbol readback | R |
 | `build_non_recursive` | MUST | Prepared | Solution/project-reference MSBuild graph | Inspect actual build graph and absence of recursive source-build misuse | C |
-| `build_repeatable` | MUST | Evidence | Locked restore, deterministic double-pack | Repeat build evidence; double-pack alone is not independent rebuild | R |
+| `build_repeatable` | MUST | Evidence | Locked restore, deterministic build settings | Repeat build evidence; no check builds twice and compares the packages | R |
 | `installation_common` | MUST | Prepared | [README](../README.md#installation) NuGet packaging | Verify real installation and uninstallation using the package manager | R |
 | `installation_standard_variables` | MUST | Prepared | NuGet/.NET standard restore mechanisms | Verify applicable SDK package-cache/source configuration | C |
 | `installation_development_quick` | MUST | Evidence | [Contributing](../CONTRIBUTING.md) setup | Timed clean developer setup; Docker/image downloads accounted for | C |
@@ -219,7 +219,7 @@ automatically.
 | `crypto_verification_private` | MUST | Assess | Product TLS and HTTP dependency boundary | Determine applicability and prove certificate verification precedes private HTTP headers; release-signature verification is not this criterion | R |
 | `signed_releases` | MUST | External | [Verification](security/release-verification.md), release gates | Actual signed release and user-verifiable trust bootstrap | R |
 | `version_tags_signed` | SUGGESTED | External | Authorized SSH-signed tag procedure | Actual valid release tag | R |
-| `input_validation` | MUST | Evidence | [Design](security/security-design.md) S1/S2/S4 | Positive/negative boundary tests on assessed revision | C |
+| `input_validation` | MUST | Evidence | [Trust boundaries](security/security-design.md#trust-boundaries) and [threats and controls](security/security-design.md#threats-and-controls) | Positive/negative boundary tests on assessed revision | C |
 | `hardening` | SHOULD | Evidence | Managed runtime and platform/dependency boundary | Identify and verify mechanisms that reduce exploitability of defects; upstream excludes least privilege as hardening evidence | C |
 | `assurance_case` | MUST | Prepared | [Security design and assurance](security/security-design.md) | Maintainer/human review of complete arguments and evidence | M |
 | `static_analysis_common_vulnerabilities` | MUST | Evidence | SDK analyzers and analysis policy | Actual enabled security-rule coverage and results | C |
@@ -244,11 +244,11 @@ or two-person review history.
 | `secure_2FA` | SHOULD | External | Access/recovery procedure | Verify cryptographic 2FA; TOTP qualifies, SMS alone does not, and phishing resistance is stronger than the requirement | M |
 | `code_review_standards` | MUST | Prepared | [Contributing](../CONTRIBUTING.md), [Governance](https://github.com/doka-labs/.github/blob/main/GOVERNANCE.md) | Public review requirements and their use | M |
 | `two_person_review` | MUST | People | Review process | Measured independent human review of at least half of changes before release; bots/AI do not supply independence | M |
-| `build_reproducible` | MUST | Evidence | Deterministic settings and double-pack | Independent clean-environment bit-for-bit rebuild; same-build double-pack is insufficient | R |
+| `build_reproducible` | MUST | Evidence | Deterministic settings | Independent clean-environment bit-for-bit rebuild | R |
 | `test_invocation` | MUST | Prepared | [Contributing](../CONTRIBUTING.md) | Reproducible test invocation by a new contributor | C |
 | `test_continuous_integration` | MUST | External | Enabled shared CI workflow and public run history | Evidence that protected acceptance continuously requires the complete intended gate | M |
-| `test_statement_coverage90` | MUST | Evidence | Product line floors at least 90% | Measured statement evidence or justified mapping; exclude only legitimate non-product scope | R |
-| `test_branch_coverage80` | MUST | Evidence | Core 80%, MySQL/MariaDB 75%, PostgreSQL 84%, SQLite 75%, SQL Server 75% floors | Actual applicable branch coverage; current floor cannot guarantee this criterion | R |
+| `test_statement_coverage90` | MUST | Evidence | Floors in [Required behavioral coverage](support-and-qualification.md#required-behavioral-coverage) | Measured statement evidence or justified mapping; exclude only legitimate non-product scope | R |
+| `test_branch_coverage80` | MUST | Evidence | Floors in [Required behavioral coverage](support-and-qualification.md#required-behavioral-coverage) | Actual applicable branch coverage; current floor cannot guarantee this criterion | R |
 | `crypto_used_network` | MUST | Assess | Hosting/connector transport boundaries | Actual required production transport evidence | M |
 | `crypto_tls12` | MUST | Assess | Delegated TLS configuration | Verify applicable protocol/cipher settings | M |
 | `hardened_site` | MUST | External | GitHub/NuGet hosted sites | Check applicable site headers/host controls; no project site is invented | M |
@@ -268,9 +268,9 @@ or two-person review history.
    evidence without disclosing reports or credentials.
 4. Review security-policy commitments, continuity, developer knowledge, and
    human-review claims with the actual owner. Documentation cannot create people.
-5. After the Scorecard workflow reaches public `main`, run it once and verify
-   its Actions result, artifact, code-scanning import, API record, and viewer
-   before treating the displayed score as evidence.
+5. After a run of the Scorecard workflow on `main`, verify its Actions
+   result, artifact, code-scanning import, API record, and viewer before
+   treating the displayed score as evidence.
 6. Do not present Silver or Gold as assessed until their complete inventories
    are answered and the official project entry reports the corresponding state.
 7. Reassess on release, criteria change, relevant finding, role change, or hosted

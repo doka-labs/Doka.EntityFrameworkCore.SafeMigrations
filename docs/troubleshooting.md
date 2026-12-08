@@ -1,8 +1,9 @@
 # Troubleshooting
 
-Each section covers one code of the failure metric
-`safe_migrations.run.failure.count`: a run that ended with an exception whose
-cause lies in configuration, environment or operation. A code inside a report,
+Each section covers a run that ended with an exception whose cause lies in
+configuration, environment or operation. Where the failure metric
+`safe_migrations.run.failure.count` counts such a failure, the section names
+its code. A code inside a report,
 such as `data_blocked`, describes the state of one database and is explained
 in [Failure codes](runbooks/failure-codes.md).
 [Observability and evidence handling](runbooks/observability.md) describes
@@ -10,7 +11,10 @@ the traces and metrics that carry these codes.
 
 ## The runtime model differs from the migration snapshot
 
-**Symptom.** An analysis ends before any catalog query with the failure code
+**Symptom.** An analysis throws `SafeMigrationModelMismatchException` before
+any catalog query. The failure metric does not count it, because model
+validation runs before the instrumented region; the exception class belongs to
+the failure code
 [`model_contract_mismatch`](runbooks/failure-codes.md#model_contract_mismatch).
 
 **Cause.** The model of the running context differs from the model snapshot
@@ -48,8 +52,8 @@ not granted, or a server version outside the
 
 ## A definition or option is invalid
 
-**Symptom.** Building a migration or starting a run throws with the failure
-code
+**Symptom.** Building a migration or starting a run throws an
+`ArgumentException`; inside an analysis the failure metric records it as
 [`input_contract_invalid`](runbooks/failure-codes.md#input_contract_invalid).
 
 **Cause.** A definition, an option, an enumeration value or an identifier of
@@ -65,9 +69,11 @@ or a facet that the column type does not have.
 
 ## The adapter or the package graph is invalid
 
-**Symptom.** A run ends with the failure code
-[`runtime_contract_invalid`](runbooks/failure-codes.md#runtime_contract_invalid),
-often at the first safe operation.
+**Symptom.** A run throws an `InvalidOperationException`, often at the first
+safe operation. When the adapter rejects the context, this happens before any
+catalog query and before the instrumented region; the failure metric records
+[`runtime_contract_invalid`](runbooks/failure-codes.md#runtime_contract_invalid)
+only for failures inside that region.
 
 **Cause.** No adapter is registered for the provider of the context, more
 than one is registered, the adapter belongs to another provider, or the

@@ -15,9 +15,11 @@ The public API of Doka.EntityFrameworkCore.SafeMigrations is:
 - the names of the activity source, the meter, their activities, instruments
   and tags, as `SafeMigrationDiagnostics` publishes them.
 
-Not part of the public API are `internal` types, the exact text of generated
-SQL, and the texts of error and log messages. An application that reacts to a
-failure checks the exception type or the report code, not a message.
+Not part of the public API are `internal` types, including those the core
+package exposes to its adapter packages through `InternalsVisibleTo`, the exact
+text of generated SQL, and the texts of error and log messages. An application
+that reacts to a failure checks the exception type or the report code, not a
+message.
 
 ## Semantic versioning
 
@@ -61,13 +63,14 @@ changelog, and removed no earlier than the next major version.
 `PublicAPI.Shipped.txt` and `PublicAPI.Unshipped.txt`; a public element missing
 from them fails the build, so every change of the public API is visible in a
 pull request. Package validation (`EnablePackageValidation`) runs at pack
-time and compares each package with the last stable version of its release
-line on nuget.org.
+time and checks the assemblies of each package against each other; after the
+first stable release of a major version it also compares each package with the
+last stable version of that major on nuget.org.
 
 ## Package versions
 
 The five packages are released together with the same version. Their major
-version is the major version of .NET and EF Core they target: `10.x` targets
-.NET 10 and EF Core 10. Each adapter package depends on exactly the core
-package of the same release, for example `[10.7.3]`; no adapter package
+version is the major version of .NET and EF Core they target: `11.x` targets
+.NET 11 and EF Core 11. Each adapter package depends on exactly the core
+package of the same release, for example `[11.0.0]`; no adapter package
 depends on another adapter package.

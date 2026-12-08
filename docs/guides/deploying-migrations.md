@@ -1,6 +1,6 @@
 # Deploy migrations
 
-Use this runbook for each database instance. Instances may have different
+Run this sequence for each database instance. Instances may have different
 legacy schemas and legacy history tables; they do not need a shared starting
 snapshot. They must share the same reviewed Core migration assembly, canonical
 Core model, ordered Core migration sequence, and Core history-table contract.
@@ -10,7 +10,7 @@ migrate, verify afterwards.
 [Deployment and recovery](../runbooks/deployment-and-recovery.md) lists what
 must be in place before a deployment and what to do after a failure.
 
-## Operational contract
+## Follow the operational contract
 
 - Run one migrator per database. Provider migration locks serialize competing
   replicas against the same database; different databases may migrate in
@@ -71,7 +71,7 @@ bounds and command-timeout semantics.
 See [Deployment and recovery](../runbooks/deployment-and-recovery.md) and
 [Failure codes](../runbooks/failure-codes.md).
 
-## Preflight
+## Run preflight
 
 1. Connect with the same provider configuration and migration assembly that
    will execute the migration.
@@ -101,9 +101,9 @@ EF migration IDs establish separate validation groups. An explicit
 a target option does not divide its duplicate-key validation. Projection still
 evaluates the complete pending sequence in operation order.
 
-The contract fingerprint binds safe intent, definitions, policy, and order.
-Ordinary EF operations contribute only their CLR type names, not their SQL or
-other properties. Always retain and check the immutable migration artifact
+The contract fingerprint binds safe intent, definitions, policy, operation
+annotations, and order. Ordinary EF operations contribute only their CLR type
+names, not their SQL or other properties. Always retain and check the immutable migration artifact
 digest as well; equal contract hashes alone do not prove ordinary SQL identity.
 
 PostgreSQL preflight and postflight normally create their own read-only
@@ -134,7 +134,7 @@ them unless a separate reviewed migration explicitly owns their removal.
 report when reviewing additive live inventory. A filtered view records source
 totals and fingerprints but does not prove the content of omitted entries.
 
-## Time-of-check/time-of-use controls
+## Control time-of-check and time-of-use
 
 Preflight is read-only and cannot reserve the catalog state. Before execution:
 
@@ -159,7 +159,7 @@ still reject a concurrent overlength write without truncation. Keep the write
 fence active. `TableRewritePossible` requires an independent maintenance-window,
 lock-duration, storage, and rollback assessment; it is not an online-DDL claim.
 
-## Migration
+## Run the migration
 
 1. Capture the pre-migration Core history rows.
 2. Execute `Database.MigrateAsync`, `IMigrator.MigrateAsync`, the qualified EF
@@ -181,7 +181,7 @@ scripts. Treat both as source-controlled deployment artifacts and do not copy
 their contents into general logs or tickets. `HasData` must not contain secrets
 or environment-specific values.
 
-### Externally executed SQL scripts
+### Run externally executed SQL scripts
 
 Use a reviewed script generated for the exact analyzed migration range and
 bind its digest to the deployment record. Require an exclusive execution
@@ -202,7 +202,7 @@ catalog decisions and guarded rebuilds in a portable static script. Use the
 qualified runtime migration, EF CLI database-update, or Migration Bundle path
 instead; do not translate the runtime command batch into hand-authored SQL.
 
-## Postflight
+## Run postflight
 
 Call `ISafeMigrationRunner.VerifyAsync` with the final-state contract reviewed
 before the deployment, and retain the JSON report. This API checks effective
@@ -264,7 +264,7 @@ Then verify:
 
 Only then release the write fence and mark the instance complete.
 
-## Cleanup ownership
+## Own the cleanup
 
 Wait for the actual owned operation to finish before disposing its command,
 transaction or connection owner. Analysis and execution cleanup continue after
@@ -290,7 +290,7 @@ execute synchronously; changing the observer cannot make that operation safely
 preemptible. Preserve write fences and wait for ownership completion before an
 operator-approved retry.
 
-## Multiple application instances
+## Deploy multiple application instances
 
 Run the sequence independently for every database. A green report for one
 instance says nothing about another. Deployment orchestration may process

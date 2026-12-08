@@ -2,7 +2,7 @@
 
 How to analyze pending migrations without changing the database, how to read the report, and how to verify the result afterwards. [Deploy migrations](deploying-migrations.md) puts these calls into the sequence of a deployment.
 
-## Analysis and verification
+## Analyze and verify
 
 Sparse ordered operations can combine preceding accepted additions with
 independently captured unchanged live members. Adding a nullable FK column does
@@ -57,23 +57,15 @@ await context.GetService<IMigrator>().MigrateAsync(targetMigration, Cancellation
 ```
 
 This narrow example executes only a safe-only `Ready` report and binds execution
-to the exact analyzed target, not the latest migration in the assembly.
-`ReadyWithProviderOperations` also covers ordinary EF and provider operations
-from existing or manually authored migrations. SafeMigrations does not analyze
-their effects; this status is not their safety approval and requires independent
-artifact and postcondition review. `NoOperations` requires
-checking intended history and postconditions rather than executing an
-unqualified target. A blocked report must stop deployment. Propagate a
-deployment cancellation token when available.
-
-`RuntimeValidationRequired` is not accepted by this safe-only example:
-review the preceding SQL and its deployment effects separately, then rely on
-the later safe operations' runtime guards in the approved execution path.
+to the exact analyzed target, not the latest migration in the assembly; it
+does not accept `RuntimeValidationRequired`.
+[Run preflight](deploying-migrations.md#run-preflight) states what every report
+status requires of the operator.
 
 Keep the migration assembly fixed and the required write/DDL fences in place;
-preflight does not reserve database state. The
-[deployment runbook](../runbooks/deployment-and-recovery.md) owns these checks
-and postflight. EF's [targeted migrator](https://learn.microsoft.com/en-us/dotnet/api/microsoft.entityframeworkcore.migrations.imigrator.migrateasync?view=efcore-10.0)
+preflight does not reserve database state.
+[Deploy migrations](deploying-migrations.md) owns these checks and postflight.
+EF's [targeted migrator](https://learn.microsoft.com/en-us/dotnet/api/microsoft.entityframeworkcore.migrations.imigrator.migrateasync?view=efcore-11.0)
 uses a null target to mean latest, so the example rejects a missing target.
 
 For an explicit execution contract, use `AnalyzeAsync` before migration. Use
@@ -85,7 +77,7 @@ writer as authoritative. Earlier assessments remain ordered and report
 owns both its source and destination identities for final-writer selection, but
 its own postcondition proves source absence only. Add an explicit ensure for
 the destination when its complete final definition must be verified.
-The [postflight procedure](deploying-migrations.md#postflight)
+The [postflight procedure](deploying-migrations.md#run-postflight)
 binds each contract's fingerprint to the same deployment artifact and target.
 
 Reports include provider and engine identity, model and operation-contract
@@ -97,13 +89,10 @@ in metric labels, and model-managed values remain redacted. A blocked preflight
 can be raised as `SafeMigrationPreflightException` through
 `report.ThrowIfBlocked()` while retaining the complete immutable report.
 
-The contract fingerprint covers safe intents, definitions, policies, operation
-annotations, and order. Ordinary EF operations in published migrations retain
-their provider-owned behavior and contribute only their CLR type; their SQL and
-properties are not captured by this fingerprint. Newly scaffolded
-`LegacyConvergence` source may use a different policy and fingerprint from
-strict source. Retain the immutable artifact digest and independent review for
-every provider-owned operation.
+[Run preflight](deploying-migrations.md#run-preflight) states what the
+contract fingerprint covers and why the migration artifact digest is retained
+as well. Newly scaffolded `LegacyConvergence` source may use a different
+policy and fingerprint from strict source.
 Serialize with `SafeMigrationReportJson`; the package includes the current
 [`safe-migration-run-report-v4` schema](../../schemas/safe-migration-run-report-v4.schema.json).
 The [version 1](../../schemas/safe-migration-run-report-v1.schema.json) and
