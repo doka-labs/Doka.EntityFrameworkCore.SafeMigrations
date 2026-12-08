@@ -36,7 +36,7 @@ still valid.
 
 | Setting | Value | Reason |
 | --- | --- | --- |
-| Allowed actions | GitHub-owned actions, actions and reusable workflows of `doka-labs`, and the patterns `NuGet/login@*`, `ossf/scorecard-action@*` and four commits of `kdominic89/sourcefield/.github/workflows/generate.yml`; actions of verified creators not allowed as a group | the workflows use only `actions/*`, `github/codeql-action`, `doka-labs/workflows`, `NuGet/login` and `ossf/scorecard-action`; no workflow of this repository uses `kdominic89/sourcefield` |
+| Allowed actions | GitHub-owned actions, actions and reusable workflows of `doka-labs`, and the patterns `NuGet/login@*`, `ossf/scorecard-action@*` and four commits of `kdominic89/sourcefield/.github/workflows/generate.yml`; actions of verified creators not allowed as a group | the workflows use only `actions/*`, `github/codeql-action`, `doka-labs/workflows`, `NuGet/login` and `ossf/scorecard-action`; the list is inherited from the organization `doka-labs`, whose profile repository `doka-labs/.github` generates and updates the organization profile with `kdominic89/sourcefield`, and no workflow of this repository uses it |
 | SHA pinning required | on | a workflow cannot run an action by a movable tag |
 | Default workflow permissions | `read` | a job gets a write permission only where its workflow declares it |
 | Fork pull request workflows | approval required for all external contributors | a workflow run of an outside contributor waits for a maintainer |

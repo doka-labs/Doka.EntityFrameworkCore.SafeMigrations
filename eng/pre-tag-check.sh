@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Purpose: check, before the release candidate starts, that the checked-out
-# release line can release VERSION. Every check prints one OK or FAIL line;
-# nothing is written. Needs git, gh (signed in) and python3.
+# Purpose: check, after the release candidate run and before the tag, that the
+# checked-out release line can release VERSION. Every check prints one OK or
+# FAIL line; nothing is written. Needs git, gh (signed in) and python3.
 #
 # Usage: eng/pre-tag-check.sh VERSION    for example eng/pre-tag-check.sh 1.0.0-rc.1
 set -euo pipefail

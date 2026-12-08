@@ -2,8 +2,9 @@
 
 Five executables, one for the core and one for each adapter, measure
 SafeMigrations paths with BenchmarkDotNet. They are started explicitly:
-ordinary builds, tests and CI start no measurement. No benchmark value or
-relative change is a test, build, CI or release threshold.
+ordinary builds, tests and CI start no measurement. Measurements are not a
+gate; see
+[Performance evidence](../docs/support-and-qualification.md#performance-evidence).
 
 ## Run settings
 
@@ -14,6 +15,11 @@ dotnet build Doka.EntityFrameworkCore.SafeMigrations.slnx --configuration Releas
 dotnet run --project benchmarks/Doka.EntityFrameworkCore.SafeMigrations.Benchmarks --configuration Release --no-build -- --list flat
 dotnet run --project benchmarks/Doka.EntityFrameworkCore.SafeMigrations.Benchmarks --configuration Release --no-build -- --filter '*' --job Dry --artifacts artifacts/performance/core
 ```
+
+Expected: the build ends with `Build succeeded.`, `--list flat` prints one
+benchmark per line, and the dry run exits with code 0 and writes one
+`*-report-full.json` per benchmark type to
+`artifacts/performance/core/results`.
 
 The other executables are `Doka.EntityFrameworkCore.SafeMigrations.MySql.Benchmarks`,
 `Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Benchmarks`,
@@ -65,6 +71,10 @@ dotnet run --project benchmarks/Doka.EntityFrameworkCore.SafeMigrations.PostgreS
   --artifacts artifacts/performance/maintenance-postgresql-bdn
 ```
 
+Expected: the command exits with code 0, writes `postgresql-eligibility-*.json`
+to `artifacts/performance/maintenance-postgresql` and `*-report-full.json` to
+`artifacts/performance/maintenance-postgresql-bdn/results`.
+
 `SAFE_MIGRATIONS_ATTRIBUTION_OUTPUT` selects the output of the structural
 evidence, separate from BenchmarkDotNet's JSON. A relative directory is
 resolved against the working directory of the caller before BenchmarkDotNet
@@ -97,6 +107,9 @@ dotnet run --project benchmarks/Doka.EntityFrameworkCore.SafeMigrations.MySql.Be
   --configuration Release -- --live-catalog --filter '*' --job Short \
   --artifacts artifacts/performance/live-bdn/mysql
 ```
+
+Expected: the command exits with code 0 and writes `*-report-full.json` to
+`artifacts/performance/live-bdn/mysql/results`.
 
 `--list flat` after a mode lists its cases without contacting a server.
 

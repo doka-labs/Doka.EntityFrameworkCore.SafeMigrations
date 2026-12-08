@@ -42,6 +42,18 @@ docker buildx imagetools inspect mariadb:12.3.4 --format '{{json .Manifest.Diges
 Expected: the digest of the multi-platform index in quotes, `"sha256:..."`;
 without the quotes it is the value after `@` in the `image:` line.
 
+Verify the new pin as `repository@sha256:digest`, without the tag: with a tag
+the command follows the tag first, and a republished tag would reject a pin
+that is still valid.
+
+```sh
+docker manifest inspect mariadb@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+```
+
+Expected: the JSON of the index with
+`"mediaType": "application/vnd.oci.image.index.v1+json"` and its `manifests`
+list; a digest the registry does not hold prints `no such manifest`.
+
 ## Run a database locally
 
 Start a service and wait until it is healthy:
@@ -50,10 +62,11 @@ Start a service and wait until it is healthy:
 docker compose -f docker/compose.yml up -d --wait mariadb123
 ```
 
-Expected: `Container doka-safemigrations-mariadb123-1 Healthy`. The services
-are for checking a result by hand and for running an application against an
-existing server. The SQL Server services have no health check; `--wait`
-returns for them when the container runs.
+Expected: `Container doka-safemigrations-mariadb123-1 Healthy`. Replace
+`mariadb123` with any service from [Images](#images). The services are for
+checking a result by hand and for running an application against an existing
+server. The SQL Server services have no health check; `--wait` returns for
+them when the container runs.
 
 ## Connect from an IDE
 
@@ -87,9 +100,11 @@ service, for example `SAFE_MIGRATIONS_DEV_MYSQL84_PORT`, overrides its port.
 docker compose -f docker/compose.yml down
 ```
 
-stops the servers and keeps their data. This command deletes the data as
-well:
+Expected: the command exits with code 0. It stops the servers and keeps their
+data. This command deletes the data as well:
 
 ```sh
 docker compose -f docker/compose.yml down --volumes
 ```
+
+Expected: the command exits with code 0.
