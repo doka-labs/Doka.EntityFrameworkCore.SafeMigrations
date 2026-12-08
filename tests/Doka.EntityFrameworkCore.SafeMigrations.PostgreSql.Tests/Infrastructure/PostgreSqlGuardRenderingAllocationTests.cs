@@ -33,11 +33,7 @@ public sealed class PostgreSqlGuardRenderingAllocationTests
             .TrimEnd();
 
         var escaped = Assert
-            .Single(
-                generator.Generate(
-                    builder.Operations,
-                    context.Model,
-                    MigrationsSqlGenerationOptions.Idempotent))
+            .Single(generator.Generate(builder.Operations, context.Model, MigrationsSqlGenerationOptions.Idempotent))
             .CommandText
             .TrimEnd();
 
@@ -150,9 +146,7 @@ public sealed class PostgreSqlGuardRenderingAllocationTests
 
         Assert.Contains(" IN ACCESS EXCLUSIVE MODE;", guarded, StringComparison.Ordinal);
         Assert.Contains(
-            "        IF NOT COALESCE((\n            "
-            + plan.Postcondition
-            + "\n        ), FALSE) THEN\n",
+            "        IF NOT COALESCE((\n            " + plan.Postcondition + "\n        ), FALSE) THEN\n",
             guarded,
             StringComparison.Ordinal);
     }
@@ -221,14 +215,16 @@ public sealed class PostgreSqlGuardRenderingAllocationTests
                 "COMMENT ON COLUMN proof_rows.value IS 'canonical';",
             ]);
 
-        var appendActionCase = BindPrivateRenderer<
-            Action<StringBuilder, SafeMigrationOperation, SafeMigrationRepairCapability>>("AppendActionCase");
+        var appendActionCase =
+            BindPrivateRenderer<Action<StringBuilder, SafeMigrationOperation, SafeMigrationRepairCapability>>(
+                "AppendActionCase");
 
-        var appendActionSql = BindPrivateRenderer<
-            Action<StringBuilder, IReadOnlyList<MigrationCommand>, string>>("AppendActionSql");
+        var appendActionSql =
+            BindPrivateRenderer<Action<StringBuilder, IReadOnlyList<MigrationCommand>, string>>("AppendActionSql");
 
-        var appendDataProbe = BindPrivateRenderer<
-            Action<StringBuilder, PostgreSqlSafeMigrationDataProbe, string, string>>("AppendDataProbeEvaluationSql");
+        var appendDataProbe =
+            BindPrivateRenderer<Action<StringBuilder, PostgreSqlSafeMigrationDataProbe, string, string>>(
+                "AppendDataProbeEvaluationSql");
 
         string Direct() => RenderPreparedComponents(
             operation,
@@ -301,9 +297,7 @@ public sealed class PostgreSqlGuardRenderingAllocationTests
             ? "$doka_safe_migration$"
             : "$doka_safe_migration_" + collisionDepth.ToString(CultureInfo.InvariantCulture) + "$";
 
-        var outerTag = "$doka_safe_migration_"
-            + (collisionDepth + 1).ToString(CultureInfo.InvariantCulture)
-            + "$";
+        var outerTag = "$doka_safe_migration_" + (collisionDepth + 1).ToString(CultureInfo.InvariantCulture) + "$";
 
         // Act
         var commands = context
@@ -314,10 +308,7 @@ public sealed class PostgreSqlGuardRenderingAllocationTests
         var guarded = Assert.Single(commands)
             .CommandText;
 
-        Assert.Contains(
-            "EXECUTE " + innerTag + expectedIndexSql + innerTag + ";",
-            guarded,
-            StringComparison.Ordinal);
+        Assert.Contains("EXECUTE " + innerTag + expectedIndexSql + innerTag + ";", guarded, StringComparison.Ordinal);
 
         Assert.StartsWith("DO " + outerTag + "\nDECLARE\n", guarded, StringComparison.Ordinal);
         Assert.EndsWith("END\n" + outerTag + ";" + Environment.NewLine, guarded, StringComparison.Ordinal);
@@ -361,8 +352,9 @@ public sealed class PostgreSqlGuardRenderingAllocationTests
             NullabilityDataProbe = new PostgreSqlSafeMigrationNullabilityDataProbe("TRUE", "TRUE", nullQuery, table),
         };
 
-        var render = BindPrivateRenderer<Func<SafeMigrationOperation, PostgreSqlSafeMigrationRuntimePlan,
-            IReadOnlyList<MigrationCommand>, IReadOnlyList<MigrationCommand>, string>>("BuildGuardedSql");
+        var render =
+            BindPrivateRenderer<Func<SafeMigrationOperation, PostgreSqlSafeMigrationRuntimePlan,
+                IReadOnlyList<MigrationCommand>, IReadOnlyList<MigrationCommand>, string>>("BuildGuardedSql");
 
         var expectedTag = hasDataProbe
             ? "$doka_safe_migration_1$"
@@ -451,7 +443,8 @@ public sealed class PostgreSqlGuardRenderingAllocationTests
     )
         where TDelegate : Delegate
     {
-        var renderer = typeof(PostgreSqlSafeMigrationsSqlGenerator).GetMethod(
+        var renderer =
+            typeof(PostgreSqlSafeMigrationsSqlGenerator).GetMethod(
                 methodName,
                 BindingFlags.NonPublic | BindingFlags.Static)
             ?? throw new InvalidOperationException("The PostgreSQL renderer was not found: " + methodName + ".");
@@ -646,8 +639,7 @@ public sealed class PostgreSqlGuardRenderingAllocationTests
     {
         0 => ([], []),
         1 => (["SELECT 1"], ["SELECT 2;"]),
-        2 => (["SELECT 1\r\n-- retained CRLF\r\n", " SELECT 2;\t \r\n", " \t\r\n"],
-            ["SELECT 3;\nSELECT 4\r\n", "\t"]),
+        2 => (["SELECT 1\r\n-- retained CRLF\r\n", " SELECT 2;\t \r\n", " \t\r\n"], ["SELECT 3;\nSELECT 4\r\n", "\t"]),
         3 => (["SELECT '$doka_safe_migration$';"], ["SELECT 2;"]),
         4 => (["SELECT 1;"], ["SELECT '$doka_safe_migration$';"]),
         5 => (["SELECT '$doka_safe_migration$';"], ["SELECT '$doka_safe_migration_1$';"]),
@@ -752,8 +744,8 @@ public sealed class PostgreSqlGuardRenderingAllocationTests
                     SafeMigrationAction.RejectUnsupported => "reject_unsupported",
                     SafeMigrationAction.RejectDataBlocked => "reject_data_blocked",
                     SafeMigrationAction.RejectPrerequisiteMissing => "reject_prerequisite_missing",
-                    SafeMigrationAction.Repair or SafeMigrationAction.ValidateAtRuntime =>
-                        throw new InvalidOperationException("The legacy oracle encountered an unexpected action."),
+                    SafeMigrationAction.Repair or SafeMigrationAction.ValidateAtRuntime => throw
+                        new InvalidOperationException("The legacy oracle encountered an unexpected action."),
                     _ => throw new InvalidOperationException("The legacy oracle encountered an unexpected action."),
                 };
 

@@ -30,9 +30,7 @@ public sealed class SqlServerLiveQualificationEvidenceTests
                 lines,
                 line => Assert.Equal(
                     TimeSpan.Zero,
-                    DateTimeOffset.Parse(
-                            line[..line.IndexOf('\t')],
-                            CultureInfo.InvariantCulture)
+                    DateTimeOffset.Parse(line[..line.IndexOf('\t')], CultureInfo.InvariantCulture)
                         .Offset));
         }
         finally
@@ -57,11 +55,11 @@ public sealed class SqlServerLiveQualificationEvidenceTests
         const string validIdentifier = "probe";
 
         // Act
-        var workloadFailure = Record.Exception(() =>
-            SqlServerLiveQualificationEvidence.WriteStage(value, validIdentifier));
+        var workloadFailure =
+            Record.Exception(() => SqlServerLiveQualificationEvidence.WriteStage(value, validIdentifier));
 
-        var stageFailure = Record.Exception(() =>
-            SqlServerLiveQualificationEvidence.WriteStage(validIdentifier, value));
+        var stageFailure =
+            Record.Exception(() => SqlServerLiveQualificationEvidence.WriteStage(validIdentifier, value));
 
         // Assert
         Assert.IsType<ArgumentException>(workloadFailure, exactMatch: false);

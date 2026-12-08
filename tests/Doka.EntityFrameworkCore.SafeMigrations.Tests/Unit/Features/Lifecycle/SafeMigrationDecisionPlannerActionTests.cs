@@ -9,8 +9,9 @@ public sealed class SafeMigrationDecisionPlannerActionTests
     {
         get
         {
-            var result = new TheoryData<SafeMigrationOperationKind, SafeMigrationObservedState,
-                SafeMigrationPolicy, SafeMigrationRepairCapability>();
+            var result =
+                new TheoryData<SafeMigrationOperationKind, SafeMigrationObservedState, SafeMigrationPolicy,
+                    SafeMigrationRepairCapability>();
 
             foreach (var kind in Enum.GetValues<SafeMigrationOperationKind>())
             {
@@ -96,11 +97,11 @@ public sealed class SafeMigrationDecisionPlannerActionTests
         var repairCapability = (SafeMigrationRepairCapability)repair;
 
         // Act
-        var publicException = Record.Exception(() =>
-            SafeMigrationDecisionPlanner.Plan(operationKind, observedState, conflictPolicy, repairCapability));
+        var publicException = Record.Exception(()
+            => SafeMigrationDecisionPlanner.Plan(operationKind, observedState, conflictPolicy, repairCapability));
 
-        var actionException = Record.Exception(() =>
-            SafeMigrationDecisionPlanner.PlanAction(operationKind, observedState, conflictPolicy, repairCapability));
+        var actionException = Record.Exception(()
+            => SafeMigrationDecisionPlanner.PlanAction(operationKind, observedState, conflictPolicy, repairCapability));
 
         // Assert
         Assert.Equal(

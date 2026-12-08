@@ -294,9 +294,7 @@ public sealed partial class SafeMigrationModelManagedKeyIdentityTests
             projection,
             Operation(
                 new EnsureTableIntent(
-                    new ExpectedTableDefinition(
-                        "Items",
-                        [Column("Id"), Column("Value"), Column("Payload")]),
+                    new ExpectedTableDefinition("Items", [Column("Id"), Column("Value"), Column("Payload")]),
                     SafeMigrationTableMode.StrictDefinition)));
 
         Accept(

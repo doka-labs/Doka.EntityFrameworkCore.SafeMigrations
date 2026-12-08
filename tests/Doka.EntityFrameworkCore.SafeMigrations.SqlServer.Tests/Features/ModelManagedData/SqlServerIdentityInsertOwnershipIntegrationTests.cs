@@ -624,15 +624,13 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
 
         var commands = context
             .GetService<IMigrationsSqlGenerator>()
-            .Generate(
-                builder.Operations,
-                context.Model,
-                MigrationsSqlGenerationOptions.Script);
+            .Generate(builder.Operations, context.Model, MigrationsSqlGenerationOptions.Script);
 
         return Assert.Single(
                 commands,
-                static command =>
-                    command.CommandText.Contains("DECLARE @doka_identity_insert", StringComparison.Ordinal))
+                static command => command.CommandText.Contains(
+                    "DECLARE @doka_identity_insert",
+                    StringComparison.Ordinal))
             .CommandText;
     }
 

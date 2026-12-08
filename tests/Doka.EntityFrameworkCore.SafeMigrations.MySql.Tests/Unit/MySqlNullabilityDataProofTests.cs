@@ -93,9 +93,7 @@ public sealed class MySqlNullabilityDataProofTests
                 ? SafeMigrationDefaultValue.None
                 : SafeMigrationDefaultValue.Literal(1));
 
-        var operation = new SafeMigrationOperation(
-            new EnsureColumnIntent("proof_rows", definition),
-            policy);
+        var operation = new SafeMigrationOperation(new EnsureColumnIntent("proof_rows", definition), policy);
 
         // Act
         var command = Assert.Single(
@@ -107,9 +105,7 @@ public sealed class MySqlNullabilityDataProofTests
         Assert.False(MySqlSafeMigrationCatalogSqlBuilder.CanUseRequiredColumnAddProtocol(definition));
         Assert.DoesNotContain(
             DecodePayloads(command.CommandText),
-            sql => sql.Contains(
-                "INTO @doka_sm_nullability_blocked",
-                StringComparison.Ordinal));
+            sql => sql.Contains("INTO @doka_sm_nullability_blocked", StringComparison.Ordinal));
 
         Assert.DoesNotContain("@doka_sm_nullability_blocked = FALSE;", command.CommandText, StringComparison.Ordinal);
     }
@@ -204,10 +200,7 @@ public sealed class MySqlNullabilityDataProofTests
                 StringComparison.Ordinal);
 
         var expectedRuntime = template
-            .Replace(
-                MySqlSafeMigrationRuntimePlan.DataProbePlaceholder,
-                "length_cache",
-                StringComparison.Ordinal)
+            .Replace(MySqlSafeMigrationRuntimePlan.DataProbePlaceholder, "length_cache", StringComparison.Ordinal)
             .Replace(
                 MySqlSafeMigrationRuntimePlan.TransitionInvariantPlaceholder,
                 "eligible_cache",

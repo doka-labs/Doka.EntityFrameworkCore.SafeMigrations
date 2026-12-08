@@ -419,9 +419,7 @@ public sealed class BenchmarkProgramSourceBoundTests
     {
         var method = generator
                 .GetType()
-                .GetMethod(
-                    "GetBuildArtifactsDirectoryPath",
-                    BindingFlags.Instance | BindingFlags.NonPublic)
+                .GetMethod("GetBuildArtifactsDirectoryPath", BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new MissingMethodException("Native builder build-directory calculation is unavailable.");
 
         return method.Invoke(generator, [partition, programName]) as string

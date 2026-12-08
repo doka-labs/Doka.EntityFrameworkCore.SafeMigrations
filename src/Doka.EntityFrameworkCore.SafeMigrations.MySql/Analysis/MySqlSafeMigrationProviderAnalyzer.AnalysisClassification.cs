@@ -36,8 +36,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             cancellationToken);
 
         var workIndex = 0;
-        var captureDropCompleteness = plans.Any(static plan =>
-            plan.DropLeavesNoGeneratedColumnsExpression is not null);
+        var captureDropCompleteness = plans.Any(static plan => plan.DropLeavesNoGeneratedColumnsExpression is not null);
 
         while (workIndex < workOrder.Length)
         {

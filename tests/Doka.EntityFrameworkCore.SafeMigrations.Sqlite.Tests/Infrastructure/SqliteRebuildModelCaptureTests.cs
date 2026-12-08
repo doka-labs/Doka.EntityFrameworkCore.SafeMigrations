@@ -148,9 +148,7 @@ public sealed class SqliteRebuildModelCaptureTests : SqliteIntegrationTestBase
         Assert.True(candidateWithDrop);
         Assert.False(candidateAfterClear);
         Assert.Single(
-            Assert.IsType<IReadOnlyList<MigrationOperation>>(
-                Field(beforeDrop, "_operations"),
-                exactMatch: false));
+            Assert.IsType<IReadOnlyList<MigrationOperation>>(Field(beforeDrop, "_operations"), exactMatch: false));
 
         Assert.Equal(
             2,
@@ -158,9 +156,7 @@ public sealed class SqliteRebuildModelCaptureTests : SqliteIntegrationTestBase
                 .Count);
 
         Assert.Empty(
-            Assert.IsType<IReadOnlyList<MigrationOperation>>(
-                Field(afterClear, "_operations"),
-                exactMatch: false));
+            Assert.IsType<IReadOnlyList<MigrationOperation>>(Field(afterClear, "_operations"), exactMatch: false));
 
         Assert.Same(Field(beforeDrop, "_tables"), Field(afterClear, "_tables"));
     }
@@ -409,9 +405,7 @@ public sealed class SqliteRebuildModelCaptureTests : SqliteIntegrationTestBase
         Assert.Equal(SafeMigrationObservedState.Matching, analysis.ObservedState);
         Assert.Equal("classified_matching", analysis.Code);
         Assert.Equal(1, captures());
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>Observes the catalog boundary on this connection without changing production instrumentation.</summary>

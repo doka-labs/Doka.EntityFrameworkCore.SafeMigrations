@@ -313,14 +313,15 @@ public sealed class PostgreSqlEfToolingScaffoldingTests : PostgreSqlIntegrationT
                 select (
                     Assembly: ScaffoldedMigrationAssembly.PathOf(
                         run.WorkspaceRoot,
-                        EfToolingRun.OwnershipProjectName(lineage)),
-                    Name: lineage + "Ownership" + kind))
+                        EfToolingRun.OwnershipProjectName(lineage)), Name: lineage + "Ownership" + kind))
             .ToArray();
 
         // Act
         var operationCounts = migrations
-            .Select(static migration => ScaffoldedMigrationAssembly
-                .ReadUpOperations(migration.Assembly, migration.Name, "Npgsql.EntityFrameworkCore.PostgreSQL")
+            .Select(static migration => ScaffoldedMigrationAssembly.ReadUpOperations(
+                    migration.Assembly,
+                    migration.Name,
+                    "Npgsql.EntityFrameworkCore.PostgreSQL")
                 .Count)
             .ToArray();
 

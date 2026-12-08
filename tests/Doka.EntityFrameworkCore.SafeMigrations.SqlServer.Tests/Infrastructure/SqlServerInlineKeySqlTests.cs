@@ -5,8 +5,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// </summary>
 public sealed class SqlServerInlineKeySqlTests
 {
-    private const string ConnectionString =
-        "Server=127.0.0.1,1433;Database=inline_keys;"
+    private const string ConnectionString = "Server=127.0.0.1,1433;Database=inline_keys;"
         + "User ID=sa;Password=unused;TrustServerCertificate=True";
 
     /// <summary>

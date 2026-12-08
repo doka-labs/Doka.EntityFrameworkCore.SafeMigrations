@@ -62,8 +62,8 @@ public sealed class MySqlCatalogQueryParameterizerTests
         var parameterizer = new MySqlCatalogQueryParameterizer(command);
 
         // Act
-        var capturedException = Record.Exception(() =>
-            parameterizer.Rollback(new MySqlCatalogQueryParameterizer.Checkpoint(1, 0)));
+        var capturedException =
+            Record.Exception(() => parameterizer.Rollback(new MySqlCatalogQueryParameterizer.Checkpoint(1, 0)));
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(capturedException);

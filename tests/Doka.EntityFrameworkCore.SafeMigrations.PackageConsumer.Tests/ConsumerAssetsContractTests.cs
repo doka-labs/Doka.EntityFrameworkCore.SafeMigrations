@@ -113,8 +113,7 @@ public sealed class ConsumerAssetsContractTests
     public void ReadLibraries_ReadsIdVersionAndKind()
     {
         // Arrange
-        const string assets =
-            """
+        const string assets = """
             {
               "version": 3,
               "libraries": {

@@ -175,8 +175,8 @@ internal sealed partial class SafeMigrationPreflightProjection
                 return true;
             }
 
-            return UniqueConstraints.Any(constraint =>
-                IdentifierEquals(_objectIdentityNormalizer, constraint.Table, table)
+            return UniqueConstraints.Any(constraint
+                => IdentifierEquals(_objectIdentityNormalizer, constraint.Table, table)
                 && StringComparer.Ordinal.Equals(
                     NormalizeSchema(_objectIdentityNormalizer, constraint.Schema),
                     NormalizeSchema(_objectIdentityNormalizer, schema))

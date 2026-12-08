@@ -109,8 +109,8 @@ public sealed class MySqlColumnDependencyTransportTests
         var observed = 0;
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            MySqlSafeMigrationProviderAnalyzer.ReadColumnDependenciesAsync(
+        var exception = await Record.ExceptionAsync(()
+            => MySqlSafeMigrationProviderAnalyzer.ReadColumnDependenciesAsync(
                 connection,
                 requests,
                 4 * 1024 * 1024,
@@ -182,9 +182,7 @@ public sealed class MySqlColumnDependencyTransportTests
     {
         // Arrange
         var requests = Requests(4);
-        await using var connection = new CatalogStatementTestConnection(
-            native,
-            (sql, _) => Results(sql, requests));
+        await using var connection = new CatalogStatementTestConnection(native, (sql, _) => Results(sql, requests));
 
         Dictionary<int, (bool Primary, IReadOnlySet<string>? Names)> facts = [];
 
@@ -230,9 +228,7 @@ public sealed class MySqlColumnDependencyTransportTests
     {
         // Arrange
         var requests = Requests(1);
-        await using var connection = new CatalogStatementTestConnection(
-            true,
-            (sql, _) => Results(sql, requests));
+        await using var connection = new CatalogStatementTestConnection(true, (sql, _) => Results(sql, requests));
 
         IReadOnlySet<string>? captured = null;
         await MySqlSafeMigrationProviderAnalyzer.ReadColumnDependenciesAsync(
@@ -272,9 +268,7 @@ public sealed class MySqlColumnDependencyTransportTests
     {
         // Arrange
         var requests = Requests(290);
-        await using var connection = new CatalogStatementTestConnection(
-            native,
-            (sql, _) => Results(sql, requests));
+        await using var connection = new CatalogStatementTestConnection(native, (sql, _) => Results(sql, requests));
 
         HashSet<int> observed = [];
         int[] expectedBatches = native
@@ -327,9 +321,7 @@ public sealed class MySqlColumnDependencyTransportTests
     {
         // Arrange
         var requests = Requests(40, new string('x', 100));
-        await using var connection = new CatalogStatementTestConnection(
-            true,
-            (sql, _) => Results(sql, requests));
+        await using var connection = new CatalogStatementTestConnection(true, (sql, _) => Results(sql, requests));
 
         HashSet<int> observed = [];
 
@@ -383,8 +375,8 @@ public sealed class MySqlColumnDependencyTransportTests
         var observed = 0;
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            MySqlSafeMigrationProviderAnalyzer.ReadColumnDependenciesAsync(
+        var exception = await Record.ExceptionAsync(()
+            => MySqlSafeMigrationProviderAnalyzer.ReadColumnDependenciesAsync(
                 connection,
                 requests,
                 4 * 1024 * 1024,
@@ -412,9 +404,7 @@ public sealed class MySqlColumnDependencyTransportTests
         using var cancellation = new CancellationTokenSource();
         var requests = Requests(4);
         var reads = 0;
-        await using var connection = new CatalogStatementTestConnection(
-            native,
-            (sql, _) => Results(sql, requests))
+        await using var connection = new CatalogStatementTestConnection(native, (sql, _) => Results(sql, requests))
         {
             BeforeRead = () =>
             {
@@ -430,8 +420,8 @@ public sealed class MySqlColumnDependencyTransportTests
         var observed = 0;
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            MySqlSafeMigrationProviderAnalyzer.ReadColumnDependenciesAsync(
+        var exception = await Record.ExceptionAsync(()
+            => MySqlSafeMigrationProviderAnalyzer.ReadColumnDependenciesAsync(
                 connection,
                 requests,
                 4 * 1024 * 1024,
@@ -481,8 +471,9 @@ public sealed class MySqlColumnDependencyTransportTests
         Assert.Equal(3, capture.Requests.Count);
         Assert.Same(original, capture.Requests[0].Operation);
         var consumers = Assert.Single(
-            Assert.IsType<IReadOnlyDictionary<int,
-                HashSet<SafeMigrationOperation>>>(capture.Aliases, exactMatch: false));
+            Assert.IsType<IReadOnlyDictionary<int, HashSet<SafeMigrationOperation>>>(
+                capture.Aliases,
+                exactMatch: false));
 
         Assert.Equal(0, consumers.Key);
         Assert.Same(alias, Assert.Single(consumers.Value));
@@ -564,10 +555,7 @@ public sealed class MySqlColumnDependencyTransportTests
         bool nullable,
         string? schema = null
     ) => new(
-        new EnsureColumnIntent(
-            table,
-            new ExpectedColumnDefinition(column, typeof(int), nullable, "int"),
-            schema),
+        new EnsureColumnIntent(table, new ExpectedColumnDefinition(column, typeof(int), nullable, "int"), schema),
         SafeMigrationPolicy.RepairIfSafe);
 
     /// <summary>Supplies a source-proven safe repair independently of dependency metadata.</summary>
@@ -584,9 +572,7 @@ public sealed class MySqlColumnDependencyTransportTests
     private static int[] Ordinals(
         string sql
     ) => Regex
-        .Matches(
-            sql,
-            @"SELECT (\d+) AS request_ordinal,")
+        .Matches(sql, @"SELECT (\d+) AS request_ordinal,")
         .Select(match => int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture))
         .Distinct()
         .Order()

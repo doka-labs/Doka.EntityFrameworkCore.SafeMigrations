@@ -97,8 +97,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             .ToArray();
 
         if (candidates.Length == 0
-            && operations.All(static operation =>
-                operation.Intent is not EnsureCheckConstraintIntent))
+            && operations.All(static operation => operation.Intent is not EnsureCheckConstraintIntent))
         {
             return;
         }
@@ -112,8 +111,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             })
             .ToDictionary(
                 static group => group.Key,
-                group => group.Sum(operation =>
-                    _catalogSqlBuilder.IntegerWideningGrowth((AlterColumnIntent)operation.Intent)));
+                group => group.Sum(operation
+                    => _catalogSqlBuilder.IntegerWideningGrowth((AlterColumnIntent)operation.Intent)));
 
         var analyses = new SafeMigrationProviderAnalysis[candidates.Length];
 
@@ -168,9 +167,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             .ToArray();
 
         Dictionary<TransitionDependency, TransitionDependency> capturedDrops = [];
-        var dependencyStatements = (candidates.Length
-                + SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement
-                - 1)
+        var dependencyStatements =
+            (candidates.Length + SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement - 1)
             / SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement;
 
         var dropStatements = (requestedDrops.Length + SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement - 1)
@@ -272,8 +270,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             CaptureProjectedIntegerWidening(
                 candidates[index],
                 analyses[index],
-                (IReadOnlyCollection<TransitionDependency>?)dependencies[index]
-                ?? []);
+                (IReadOnlyCollection<TransitionDependency>?)dependencies[index] ?? []);
         }
 
         foreach (var pair in capturedDrops)
@@ -299,14 +296,26 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
     ) => intent switch
     {
         DropIndexIntent value => new TransitionDependency("index", value.Schema ?? "dbo", value.Table, value.Name),
-        DropPrimaryKeyIntent value
-            => new TransitionDependency("primary", value.Schema ?? "dbo", value.Table, value.Name),
-        DropUniqueConstraintIntent value
-            => new TransitionDependency("unique", value.Schema ?? "dbo", value.Table, value.Name),
-        DropCheckConstraintIntent value
-            => new TransitionDependency("check", value.Schema ?? "dbo", value.Table, value.Name),
-        DropForeignKeyIntent value
-            => new TransitionDependency("foreign", value.Schema ?? "dbo", value.Table, value.Name),
+        DropPrimaryKeyIntent value => new TransitionDependency(
+            "primary",
+            value.Schema ?? "dbo",
+            value.Table,
+            value.Name),
+        DropUniqueConstraintIntent value => new TransitionDependency(
+            "unique",
+            value.Schema ?? "dbo",
+            value.Table,
+            value.Name),
+        DropCheckConstraintIntent value => new TransitionDependency(
+            "check",
+            value.Schema ?? "dbo",
+            value.Table,
+            value.Name),
+        DropForeignKeyIntent value => new TransitionDependency(
+            "foreign",
+            value.Schema ?? "dbo",
+            value.Table,
+            value.Name),
         _ => null,
     };
 
@@ -527,8 +536,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             case EnsureForeignKeyIntent foreign:
                 _transitionStructureChanged.Add((foreign.Definition.Schema ?? "dbo", foreign.Definition.Table));
                 _transitionStructureChanged.Add(
-                    (foreign.Definition.PrincipalSchema ?? "dbo",
-                        foreign.Definition.PrincipalTable));
+                    (foreign.Definition.PrincipalSchema ?? "dbo", foreign.Definition.PrincipalTable));
 
                 break;
         }

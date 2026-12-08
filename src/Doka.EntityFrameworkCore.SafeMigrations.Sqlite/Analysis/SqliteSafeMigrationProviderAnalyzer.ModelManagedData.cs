@@ -19,8 +19,8 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
 
         if (intent is DeleteModelManagedDataIntent deletion)
         {
-            if (deletion.ForeignKeys.Any(foreignKey =>
-                !snapshot.Tables.TryGetValue(foreignKey.Table, out var dependentTable)
+            if (deletion.ForeignKeys.Any(foreignKey
+                => !snapshot.Tables.TryGetValue(foreignKey.Table, out var dependentTable)
                 || foreignKey.Columns.Any(column => !dependentTable.Columns.ContainsKey(column))))
             {
                 return PrerequisiteMissing();
@@ -57,29 +57,35 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
 
         var analysis = intent switch
         {
-            EnsureModelManagedDataIntent when states.All(static state =>
-                state == SafeMigrationModelManagedRowState.Target) => Matching(postconditionSatisfied: true),
-            EnsureModelManagedDataIntent when states.Any(static state =>
-                    state == SafeMigrationModelManagedRowState.Different) =>
-                Different("model_managed_row", "target", "different"),
+            EnsureModelManagedDataIntent when states.All(static state
+                => state == SafeMigrationModelManagedRowState.Target) => Matching(postconditionSatisfied: true),
+            EnsureModelManagedDataIntent when states.Any(static state
+                => state == SafeMigrationModelManagedRowState.Different) => Different(
+                "model_managed_row",
+                "target",
+                "different"),
             EnsureModelManagedDataIntent when uniqueCollision => DataBlocked("model_managed_unique_collision"),
             EnsureModelManagedDataIntent => Missing(postconditionSatisfied: false),
-            UpdateModelManagedDataIntent when states.Any(static state =>
-                state == SafeMigrationModelManagedRowState.Missing) => PrerequisiteMissing(),
-            UpdateModelManagedDataIntent when states.Any(static state =>
-                    state == SafeMigrationModelManagedRowState.Different) =>
-                Different("model_managed_row", "source_or_target", "different"),
+            UpdateModelManagedDataIntent when states.Any(static state
+                => state == SafeMigrationModelManagedRowState.Missing) => PrerequisiteMissing(),
+            UpdateModelManagedDataIntent when states.Any(static state
+                => state == SafeMigrationModelManagedRowState.Different) => Different(
+                "model_managed_row",
+                "source_or_target",
+                "different"),
             UpdateModelManagedDataIntent when uniqueCollision => DataBlocked("model_managed_unique_collision"),
-            UpdateModelManagedDataIntent when states.All(static state =>
-                state == SafeMigrationModelManagedRowState.Target) => Matching(postconditionSatisfied: true),
+            UpdateModelManagedDataIntent when states.All(static state
+                => state == SafeMigrationModelManagedRowState.Target) => Matching(postconditionSatisfied: true),
             UpdateModelManagedDataIntent => TransitionReady(),
-            DeleteModelManagedDataIntent when states.Any(static state =>
-                    state == SafeMigrationModelManagedRowState.Different) =>
-                Different("model_managed_row", "source_or_missing", "different"),
-            DeleteModelManagedDataIntent when dependencyCounts.Any(static count => count > 0) =>
-                DataBlocked("model_managed_dependency"),
-            DeleteModelManagedDataIntent when states.All(static state =>
-                state == SafeMigrationModelManagedRowState.Missing) => Missing(postconditionSatisfied: true),
+            DeleteModelManagedDataIntent when states.Any(static state
+                => state == SafeMigrationModelManagedRowState.Different) => Different(
+                "model_managed_row",
+                "source_or_missing",
+                "different"),
+            DeleteModelManagedDataIntent when dependencyCounts.Any(static count => count > 0) => DataBlocked(
+                "model_managed_dependency"),
+            DeleteModelManagedDataIntent when states.All(static state
+                => state == SafeMigrationModelManagedRowState.Missing) => Missing(postconditionSatisfied: true),
             DeleteModelManagedDataIntent => TransitionReady(),
             _ => throw new UnreachableException(),
         };
@@ -231,13 +237,13 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
 
         var keyPredicate = string.Join(
             " AND ",
-            intent.KeyColumns.Select((column,
-                    index) => $"stored.{Delimit(column)} IS expected.{Delimit($"key_{index}")}"));
+            intent.KeyColumns.Select((column, index)
+                => $"stored.{Delimit(column)} IS expected.{Delimit($"key_{index}")}"));
 
         var sourcePredicate = string.Join(
             " AND ",
-            intent.Columns.Select((column,
-                    index) => $"stored.{Delimit(column)} IS expected.{Delimit($"source_{index}")}"));
+            intent.Columns.Select((column, index)
+                => $"stored.{Delimit(column)} IS expected.{Delimit($"source_{index}")}"));
 
         var targetPredicate = target switch
         {
@@ -245,8 +251,8 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
             _ when ReferenceEquals(source, target) => sourcePredicate,
             _ => string.Join(
                 " AND ",
-                intent.Columns.Select((column,
-                        index) => $"stored.{Delimit(column)} IS expected.{Delimit($"target_{index}")}")),
+                intent.Columns.Select((column, index)
+                    => $"stored.{Delimit(column)} IS expected.{Delimit($"target_{index}")}")),
         };
 
         const string marker = "__doka_sm_present_8f29d0d2";
@@ -405,18 +411,17 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
 
         var uniqueMatch = string.Join(
             " AND ",
-            uniqueKey.Columns.Select((column,
-                    index) => $"stored.{Delimit(column)} IS incoming.{Delimit($"unique_{index}")}"));
+            uniqueKey.Columns.Select((column, index)
+                => $"stored.{Delimit(column)} IS incoming.{Delimit($"unique_{index}")}"));
 
         var nonNullTarget = string.Join(
             " AND ",
-            uniqueKey.Columns.Select((_,
-                    index) => $"incoming.{Delimit($"unique_{index}")} IS NOT NULL"));
+            uniqueKey.Columns.Select((_, index) => $"incoming.{Delimit($"unique_{index}")} IS NOT NULL"));
 
         var samePrimaryKey = string.Join(
             " AND ",
-            intent.KeyColumns.Select((column,
-                    index) => $"stored.{Delimit(column)} IS incoming.{Delimit($"key_{index}")}"));
+            intent.KeyColumns.Select((column, index)
+                => $"stored.{Delimit(column)} IS incoming.{Delimit($"key_{index}")}"));
 
         command.CommandText = $"""
             WITH incoming ({string.Join(", ", cteColumns.Select(Delimit))}) AS (
@@ -525,8 +530,8 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
 
         var dependencyMatch = string.Join(
             " AND ",
-            foreignKey.Columns.Select((column,
-                    index) => $"dependent.{Delimit(column)} IS incoming.{Delimit($"principal_{index}")}"));
+            foreignKey.Columns.Select((column, index)
+                => $"dependent.{Delimit(column)} IS incoming.{Delimit($"principal_{index}")}"));
 
         command.CommandText = $"""
             WITH incoming ({string.Join(", ", cteColumns.Select(Delimit))}) AS (
@@ -562,13 +567,13 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
                 var principalColumns = foreignKey.PrincipalColumns.Any(static column => column.Length > 0) switch
                 {
                     true => foreignKey.PrincipalColumns,
-                    _ when snapshot.Tables.TryGetValue(intent.Table, out var principalTable) =>
-                        principalTable.PrimaryKeyColumns,
+                    _ when snapshot.Tables.TryGetValue(intent.Table, out var principalTable) => principalTable
+                        .PrimaryKeyColumns,
                     _ => foreignKey.PrincipalColumns,
                 };
 
-                var modeled = intent.ForeignKeys.Any(expected =>
-                    s_identifierComparer.Equals(expected.Table, dependentTable.Name)
+                var modeled = intent.ForeignKeys.Any(expected
+                    => s_identifierComparer.Equals(expected.Table, dependentTable.Name)
                     && IdentifiersEqual(expected.Columns, foreignKey.Columns)
                     && IdentifiersEqual(expected.PrincipalColumns, principalColumns));
 

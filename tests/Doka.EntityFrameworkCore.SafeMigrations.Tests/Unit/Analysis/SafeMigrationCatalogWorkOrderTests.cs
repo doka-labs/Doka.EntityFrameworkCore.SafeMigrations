@@ -233,8 +233,8 @@ public sealed class SafeMigrationCatalogWorkOrderTests
         var consumed = initialConsumed;
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationCatalogWorkOrder.ValidateResultOrdinal(ordinal, submitted, ref consumed));
+        var exception = Record.Exception(()
+            => SafeMigrationCatalogWorkOrder.ValidateResultOrdinal(ordinal, submitted, ref consumed));
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);

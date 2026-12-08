@@ -51,8 +51,8 @@ public sealed class SqlServerManagedTypeGuardIntegrationTests : SqlServerIntegra
             var setup = actualType switch
             {
                 "alias" => "CREATE TABLE dbo.managed_types (Id int NOT NULL PRIMARY KEY, Value dbo.guard_alias NULL);",
-                "missing_column"
-                    => "CREATE TABLE dbo.managed_types (Id int NOT NULL PRIMARY KEY, OtherValue int NULL);",
+                "missing_column" =>
+                    "CREATE TABLE dbo.managed_types (Id int NOT NULL PRIMARY KEY, OtherValue int NULL);",
                 _ => "CREATE TABLE dbo.managed_types (Id int NOT NULL PRIMARY KEY, Value " + actualType + " NULL);",
             };
 
@@ -141,11 +141,7 @@ public sealed class SqlServerManagedTypeGuardIntegrationTests : SqlServerIntegra
         if (mode == "conflicting")
         {
             foreignKeys.Add(
-                new ExpectedModelManagedDataForeignKeyDefinition(
-                    "type_dependents",
-                    ["ReferenceId"],
-                    ["Code"],
-                    "dbo"));
+                new ExpectedModelManagedDataForeignKeyDefinition("type_dependents", ["ReferenceId"], ["Code"], "dbo"));
         }
 
         var intent = new DeleteModelManagedDataIntent(

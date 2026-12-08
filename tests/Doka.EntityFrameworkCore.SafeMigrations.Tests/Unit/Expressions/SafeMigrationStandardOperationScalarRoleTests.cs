@@ -134,10 +134,7 @@ public sealed class SafeMigrationStandardOperationScalarRoleTests
                     [new ExpectedIndexKeyDefinition("source")],
                     structuredFilter: expression))
             : new EnsureCheckConstraintIntent(
-                ExpectedCheckConstraintDefinition.FromExpression(
-                    "ck_items",
-                    "items",
-                    expression));
+                ExpectedCheckConstraintDefinition.FromExpression("ck_items", "items", expression));
 
         // Act
         var operation = SafeMigrationStandardOperationFactory.Create(

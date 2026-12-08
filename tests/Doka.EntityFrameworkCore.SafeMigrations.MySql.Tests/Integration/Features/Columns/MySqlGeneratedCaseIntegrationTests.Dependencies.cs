@@ -558,10 +558,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         builder.EnsureColumn(Table, CaseColumn(stored: false), SafeMigrationPolicy.ThrowIfDifferent);
         builder.EnsureIndex(
-            new ExpectedIndexDefinition(
-                "ix_created_case",
-                Table,
-                [new ExpectedIndexKeyDefinition("has_descendants")]),
+            new ExpectedIndexDefinition("ix_created_case", Table, [new ExpectedIndexKeyDefinition("has_descendants")]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act

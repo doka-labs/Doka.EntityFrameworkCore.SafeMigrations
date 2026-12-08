@@ -64,12 +64,10 @@ internal static class SafeMigrationStateSpaceGenerator
         }
 
         return rows
-            .Select((row,
-                index) => new SafeMigrationStateScenario(
+            .Select((row, index) => new SafeMigrationStateScenario(
                 index,
                 dimensions
-                    .Select((dimension,
-                        dimensionIndex) => new KeyValuePair<string, string>(
+                    .Select((dimension, dimensionIndex) => new KeyValuePair<string, string>(
                         dimension.Name,
                         dimension.Values[row[dimensionIndex]]))
                     .ToDictionary(static pair => pair.Key, static pair => pair.Value, StringComparer.Ordinal)))

@@ -4,8 +4,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer;
 internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
 {
     /// <summary>Proves both permissions required by the protected expression-dependency view.</summary>
-    internal const string ExpressionDependencyReadPermission =
-        """
+    internal const string ExpressionDependencyReadPermission = """
         COALESCE(HAS_PERMS_BY_NAME(DB_NAME(),N'DATABASE',N'VIEW DEFINITION'),0)=1
         AND COALESCE(HAS_PERMS_BY_NAME(N'sys.sql_expression_dependencies',N'OBJECT',N'SELECT'),0)=1
         """;
@@ -143,14 +142,14 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         return plan with
         {
             RequiresDelayedBinding = true,
-            StateEvaluationGuardExpression = Bit(
-                $"({ExpressionDependencyReadPermission}) "
-                + $"AND ({plan.StateEvaluationGuardExpression})=1"),
+            StateEvaluationGuardExpression =
+            Bit($"({ExpressionDependencyReadPermission}) " + $"AND ({plan.StateEvaluationGuardExpression})=1"),
             StateEvaluationGuardFailureExpression = "N'unsupported'",
             AnalysisOuterStateGuardExpression = plan.AnalysisOuterStateGuardExpression is null
                 ? null
                 : Bit($"({ExpressionDependencyReadPermission}) AND ({plan.AnalysisOuterStateGuardExpression})=1"),
-            PrerequisiteFailureCodeExpression = $"CASE WHEN NOT ({ExpressionDependencyReadPermission}) "
+            PrerequisiteFailureCodeExpression =
+            $"CASE WHEN NOT ({ExpressionDependencyReadPermission}) "
             + "THEN N'dependency_catalog_permission' "
             + $"ELSE ({plan.PrerequisiteFailureCodeExpression ?? "CONVERT(nvarchar(128),NULL)"}) END",
             ClassificationCodeExpression = $"CASE WHEN NOT ({ExpressionDependencyReadPermission}) "
@@ -198,11 +197,10 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                 value.Definition.Table,
                 value.Definition.Schema,
                 value.Definition.Columns),
-            EnsureCheckConstraintIntent value
-                => TableAndColumnsExist(
-                    value.Definition.Table,
-                    value.Definition.Schema,
-                    SafeMigrationPrerequisiteColumns.Local(value)),
+            EnsureCheckConstraintIntent value => TableAndColumnsExist(
+                value.Definition.Table,
+                value.Definition.Schema,
+                SafeMigrationPrerequisiteColumns.Local(value)),
             EnsureForeignKeyIntent value => ForeignKeyPrerequisites(value.Definition),
             ModelManagedDataIntent value => BuildModelManagedDataPrerequisite(value),
             _ => "1 = 1",
@@ -306,16 +304,16 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                 return "table_fixed_row_limit";
             }
 
-            if (table.Definition.ForeignKeys.Any(foreignKey =>
-                !InlineForeignKeyPhysicalWidthIsSupported(table.Definition, foreignKey)))
+            if (table.Definition.ForeignKeys.Any(foreignKey
+                => !InlineForeignKeyPhysicalWidthIsSupported(table.Definition, foreignKey)))
             {
                 return "foreign_key_unproven_width";
             }
 
             if ((table.Definition.PrimaryKey is { } inlinePrimaryKey
                     && !InlineKeyWidthIsSupported(table.Definition, inlinePrimaryKey.Columns, 900))
-                || table.Definition.UniqueConstraints.Any(unique =>
-                    !InlineKeyWidthIsSupported(table.Definition, unique.Columns, 1700)))
+                || table.Definition.UniqueConstraints.Any(unique
+                    => !InlineKeyWidthIsSupported(table.Definition, unique.Columns, 1700)))
             {
                 return "key_unproven_width";
             }
@@ -830,8 +828,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             ? _typeMappingSource.FindMapping(storeType)
             : _typeMappingSource.FindMapping(value.GetType(), storeType);
 
-        return (mapping
-                ?? throw new NotSupportedException($"SQL Server has no type mapping for '{storeType}'."))
+        return (mapping ?? throw new NotSupportedException($"SQL Server has no type mapping for '{storeType}'."))
             .GenerateSqlLiteral(value);
     }
 

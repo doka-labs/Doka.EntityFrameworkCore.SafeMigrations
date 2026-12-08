@@ -15,11 +15,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             new ExpectedUniqueConstraintDefinition("uq_items_code_alias", "items", ["code"]));
 
         ObserveColumnsOnExistingTable(projection, "items", Column("code"));
-        ObserveAccepted(
-            projection,
-            constraint,
-            SafeMigrationObservedState.Matching,
-            "uq_items_code");
+        ObserveAccepted(projection, constraint, SafeMigrationObservedState.Matching, "uq_items_code");
 
         ObserveAccepted(
             projection,
@@ -62,16 +58,9 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 unique: true));
 
         ObserveColumnsOnExistingTable(projection, "items", Column("code"));
-        ObserveAccepted(
-            projection,
-            index,
-            SafeMigrationObservedState.Matching,
-            "uq_items_code");
+        ObserveAccepted(projection, index, SafeMigrationObservedState.Matching, "uq_items_code");
 
-        ObserveAccepted(
-            projection,
-            new DropIndexIntent("uq_items_code", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropIndexIntent("uq_items_code", "items"), SafeMigrationObservedState.Matching);
 
         var constraint = new EnsureUniqueConstraintIntent(
             new ExpectedUniqueConstraintDefinition("uq_items_code_alias", "items", ["code"]));
@@ -110,10 +99,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 unique: true));
 
         // Act
-        var analysis = Project(
-            projection,
-            index,
-            SafeMigrationObservedState.Missing);
+        var analysis = Project(projection, index, SafeMigrationObservedState.Missing);
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Matching, analysis.ObservedState);
@@ -132,16 +118,9 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             new ExpectedUniqueConstraintDefinition("uq_items_code", "items", ["code"]));
 
         ObserveColumnsOnExistingTable(projection, "items", Column("code"));
-        ObserveAccepted(
-            projection,
-            constraint,
-            SafeMigrationObservedState.Matching,
-            "uq_items_code");
+        ObserveAccepted(projection, constraint, SafeMigrationObservedState.Matching, "uq_items_code");
 
-        ObserveAccepted(
-            projection,
-            new DropIndexIntent("uq_items_code", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropIndexIntent("uq_items_code", "items"), SafeMigrationObservedState.Matching);
 
         projection.ObserveProviderPostcondition(
             new InsertDataOperation
@@ -155,10 +134,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             new ExpectedUniqueConstraintDefinition("uq_items_code", "items", ["code"]));
 
         // Act
-        var analysis = Project(
-            projection,
-            replacement,
-            SafeMigrationObservedState.Matching);
+        var analysis = Project(projection, replacement, SafeMigrationObservedState.Matching);
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing, analysis.ObservedState);

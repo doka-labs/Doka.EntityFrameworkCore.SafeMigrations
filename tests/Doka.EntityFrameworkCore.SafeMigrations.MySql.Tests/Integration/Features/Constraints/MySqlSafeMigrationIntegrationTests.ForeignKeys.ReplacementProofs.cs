@@ -191,8 +191,7 @@ public sealed class MySqlForeignKeysReplacementProofsIntegrationTests : MySqlSaf
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         var remaining = await ScalarIntAsync(
@@ -246,8 +245,7 @@ public sealed class MySqlForeignKeysReplacementProofsIntegrationTests : MySqlSaf
             cancellationToken: CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         var foreignKeys = await ReplacementForeignKeyCountAsync(
@@ -389,8 +387,7 @@ public sealed class MySqlForeignKeysReplacementProofsIntegrationTests : MySqlSaf
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         var foreignKeys = await ReplacementForeignKeyCountAsync(
@@ -457,8 +454,7 @@ public sealed class MySqlForeignKeysReplacementProofsIntegrationTests : MySqlSaf
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         var requiredColumns = await ScalarIntAsync(
@@ -986,8 +982,7 @@ public sealed class MySqlForeignKeysReplacementProofsIntegrationTests : MySqlSaf
         else
         {
             exception = await AssertOwnedGuardFailureAsync(
-                operationToken =>
-                    ExecuteOperationsAsync(context, builder.Operations, operationToken),
+                operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
                 cancellationToken: CancellationToken.None);
         }
 
@@ -1328,8 +1323,7 @@ public sealed class MySqlForeignKeysReplacementProofsIntegrationTests : MySqlSaf
             cancellationToken: CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         var exactForeignKeys = await ReplacementForeignKeyCountAsync(
@@ -1378,8 +1372,7 @@ public sealed class MySqlForeignKeysReplacementProofsIntegrationTests : MySqlSaf
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         var foreignKeys = await ScalarIntAsync(

@@ -41,22 +41,15 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
             case RenameTableIntent table:
                 (_expiredGeneratedLiveOwners ??= []).Add(LiveColumnKey(table.Name, table.Schema, string.Empty));
                 _expiredGeneratedLiveOwners.Add(
-                    LiveColumnKey(
-                        table.NewName ?? table.Name,
-                        table.NewSchema ?? table.Schema,
-                        string.Empty));
+                    LiveColumnKey(table.NewName ?? table.Name, table.NewSchema ?? table.Schema, string.Empty));
 
                 VacateSymbol(table.Name, table.Schema);
                 OccupySymbol(table.NewName ?? table.Name, table.NewSchema ?? table.Schema);
                 break;
             case EnsureColumnIntent column when analysis.ObservedState == SafeMigrationObservedState.Missing
-                && PostgreSqlSafeMigrationCatalogSqlBuilder
-                    .RequiresGeneratedCaseInputCapture(column):
+                && PostgreSqlSafeMigrationCatalogSqlBuilder.RequiresGeneratedCaseInputCapture(column):
                 (_acceptedGeneratedCaseColumns ??= []).Add(
-                    LiveColumnKey(
-                        column.Table,
-                        column.Schema,
-                        column.Definition.Name));
+                    LiveColumnKey(column.Table, column.Schema, column.Definition.Name));
 
                 break;
             case EnsureTableIntent table:
@@ -130,8 +123,8 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
         void VacateSymbol(
             string name,
             string? schema
-        ) => _occupiedGeneratedIndexSymbols?
-            .Remove((PostgreSqlSafeMigrationSchemaIdentity.Normalize(schema, _currentSchema), name));
+        ) => _occupiedGeneratedIndexSymbols?.Remove(
+            (PostgreSqlSafeMigrationSchemaIdentity.Normalize(schema, _currentSchema), name));
     }
 
     /// <summary>Distinguishes unchanged physical input from an old column or owner lifetime.</summary>
@@ -160,10 +153,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
             || index.Definition.StructuredFilter is not null
             || _acceptedGeneratedCaseColumns is null
             || _expiredGeneratedLiveOwners?.Contains(
-                LiveColumnKey(
-                    index.Definition.Table,
-                    index.Definition.Schema,
-                    string.Empty))
+                LiveColumnKey(index.Definition.Table, index.Definition.Schema, string.Empty))
             == true)
         {
             return null;
@@ -197,8 +187,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
 
         if (accepted is null
             && (_occupiedGeneratedIndexSymbols?.Contains(
-                    (
-                        PostgreSqlSafeMigrationSchemaIdentity.Normalize(definition.Schema, _currentSchema),
+                    (PostgreSqlSafeMigrationSchemaIdentity.Normalize(definition.Schema, _currentSchema),
                         definition.Name))
                 == true
                 || _indexInputProofs?.TryGetValue(GeneratedIndexAbsenceIdentity(definition), out var absent) != true
@@ -233,10 +222,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
             }
 
             if (!_acceptedGeneratedCaseColumns.Contains(
-                LiveColumnKey(
-                    definition.Table,
-                    definition.Schema,
-                    member.Name)))
+                LiveColumnKey(definition.Table, definition.Schema, member.Name)))
             {
                 continue;
             }
@@ -308,8 +294,8 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
             && _generatedCaseRequalificationCandidates?.Contains(ordinal) == true
             && analysis.ObservedState switch
             {
-                SafeMigrationObservedState.Unsupported
-                    => analysis.Code is "generated_case_operand_type" or "structured_check_operand_type",
+                SafeMigrationObservedState.Unsupported => analysis.Code is "generated_case_operand_type"
+                    or "structured_check_operand_type",
                 SafeMigrationObservedState.PrerequisiteMissing => analysis.Code == "projected_structure_state_unknown",
                 _ => false,
             };
@@ -317,10 +303,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
         if (requalify
             && operation.Intent is EnsureCheckConstraintIntent check
             && _occupiedProjectedConstraintNames?.ContainsKey(
-                LiveForeignKeyName(
-                    check.Definition.Table,
-                    check.Definition.Schema,
-                    check.Definition.Name))
+                LiveForeignKeyName(check.Definition.Table, check.Definition.Schema, check.Definition.Name))
             == true)
         {
             // WHY: Initial exact absence expires when an accepted prefix

@@ -275,8 +275,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             Postcondition = terminalMatching,
             ExecutionPostcondition = terminalMatching,
             PrerequisiteExpression = tableExists,
-            StateExpression =
-            $"""
+            StateExpression = $"""
             CASE WHEN NOT {tableExists}
             THEN 'prerequisite_missing'
             WHEN ({status}) = 'complete'

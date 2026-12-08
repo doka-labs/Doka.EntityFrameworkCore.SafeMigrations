@@ -23,9 +23,7 @@ public sealed class PostgreSqlTablesIntegrationTests : PostgreSqlSafeMigrationIn
             {
                 amount = table.Column<int>(type: "integer", nullable: false),
             },
-            constraints: table => table.CheckConstraint(
-                "ck_generated_check_orders_amount",
-                "\"amount\" >= 0"));
+            constraints: table => table.CheckConstraint("ck_generated_check_orders_amount", "\"amount\" >= 0"));
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -496,16 +494,10 @@ public sealed class PostgreSqlTablesIntegrationTests : PostgreSqlSafeMigrationIn
                 new ExpectedColumnDefinition("id", typeof(int), false, "integer"),
                 new ExpectedColumnDefinition("parent_id", typeof(int), true, "integer"),
             ],
-            primaryKey: new ExpectedPrimaryKeyDefinition(
-                "pk_transition_children",
-                "transition_children",
-                ["id"]));
+            primaryKey: new ExpectedPrimaryKeyDefinition("pk_transition_children", "transition_children", ["id"]));
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureTable(
-            definition,
-            SafeMigrationTableMode.StrictDefinition,
-            SafeMigrationPolicy.ThrowIfDifferent);
+        builder.EnsureTable(definition, SafeMigrationTableMode.StrictDefinition, SafeMigrationPolicy.ThrowIfDifferent);
 
         builder.AddForeignKeyIfNotExists(
             "fk_transition_children_parent",

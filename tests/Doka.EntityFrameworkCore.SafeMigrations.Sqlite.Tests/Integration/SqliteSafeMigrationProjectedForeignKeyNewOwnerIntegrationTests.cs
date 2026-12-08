@@ -1,8 +1,9 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests;
 
 /// <summary>Exercises projected foreign key new owner with independently owned SQLite state.</summary>
-public sealed partial class SqliteSafeMigrationProjectedForeignKeyNewOwnerIntegrationTests
-    : SqliteSafeMigrationCatalogIntegrationTests, IClassFixture<SqliteConstraintShapeServiceFixture>
+public sealed partial class
+    SqliteSafeMigrationProjectedForeignKeyNewOwnerIntegrationTests : SqliteSafeMigrationCatalogIntegrationTests,
+    IClassFixture<SqliteConstraintShapeServiceFixture>
 {
     private readonly SqliteConstraintShapeServiceFixture _constraintShapeServices;
 
@@ -78,13 +79,9 @@ public sealed partial class SqliteSafeMigrationProjectedForeignKeyNewOwnerIntegr
         Assert.All(postflight.Assessments, item => Assert.True(item.PostconditionSatisfied));
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
         Assert.All(replay.Assessments, item => Assert.Equal(SafeMigrationAction.NoOp, item.Action));
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>A separate column does not silently weaken a strict creator's exact original column contract.</summary>
@@ -127,13 +124,9 @@ public sealed partial class SqliteSafeMigrationProjectedForeignKeyNewOwnerIntegr
 
         Assert.StartsWith("doka_sm_postcondition:", postconditionFailure.Message, StringComparison.Ordinal);
         Assert.Contains("constraint_children", postconditionFailure.Message, StringComparison.Ordinal);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>A newly accepted empty child can reference an unchanged independently captured native parent.</summary>
@@ -200,13 +193,9 @@ public sealed partial class SqliteSafeMigrationProjectedForeignKeyNewOwnerIntegr
         Assert.All(postflight.Assessments, item => Assert.True(item.PostconditionSatisfied));
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
         Assert.All(replay.Assessments, item => Assert.Equal(SafeMigrationAction.NoOp, item.Action));
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>Only accepted ordered table creation and a real native principal may authorize a future FK.</summary>
@@ -332,13 +321,9 @@ public sealed partial class SqliteSafeMigrationProjectedForeignKeyNewOwnerIntegr
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>Creates the modular table before its standalone index and FK without model/parent seeding.</summary>
@@ -369,10 +354,7 @@ public sealed partial class SqliteSafeMigrationProjectedForeignKeyNewOwnerIntegr
                 ? SafeMigrationPolicy.ThrowIfDifferent
                 : SafeMigrationPolicy.ExistenceOnly);
 
-        builder.CreateIndexIfNotExists(
-            "ix_constraint_children_parent_id",
-            "constraint_children",
-            ["ParentId"]);
+        builder.CreateIndexIfNotExists("ix_constraint_children_parent_id", "constraint_children", ["ParentId"]);
 
         builder.AddForeignKeyIfNotExists(
             "fk_constraint_children_parent",

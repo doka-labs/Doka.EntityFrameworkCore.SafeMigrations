@@ -71,11 +71,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             return NullableColumnPrimaryKeyDependency();
         }
 
-        if (columns.HasProjectedSetNullForeignKey(
-            table,
-            schema,
-            column.Name,
-            StringComparer.OrdinalIgnoreCase))
+        if (columns.HasProjectedSetNullForeignKey(table, schema, column.Name, StringComparer.OrdinalIgnoreCase))
         {
             return RequiredColumnSetNullDependency();
         }
@@ -178,10 +174,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
         // dependency is a property of the target, not of the authoring API.
         (table, schema, column) = intent switch
         {
-            AlterColumnIntent alter
-                => (alter.Table, alter.Schema, alter.Definition),
-            EnsureColumnIntent ensure
-                => (ensure.Table, ensure.Schema, ensure.Definition),
+            AlterColumnIntent alter => (alter.Table, alter.Schema, alter.Definition),
+            EnsureColumnIntent ensure => (ensure.Table, ensure.Schema, ensure.Definition),
             _ => (null, null, null),
         };
 

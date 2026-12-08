@@ -37,8 +37,7 @@ public sealed class SqlServerCatalogCompilationBudgetTests
                 new SafeMigrationOperation(
                     new EnsureTableIntent(
                         new ExpectedTableDefinition(
-                            "expected_perf_"
-                            + index.ToString("D4", CultureInfo.InvariantCulture),
+                            "expected_perf_" + index.ToString("D4", CultureInfo.InvariantCulture),
                             [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
                         SafeMigrationTableMode.StrictDefinition),
                     SafeMigrationPolicy.ThrowIfDifferent)))
@@ -60,10 +59,7 @@ public sealed class SqlServerCatalogCompilationBudgetTests
         Assert.True(connection.RecordedStatements.Count > 4);
         Assert.All(
             connection.RecordedStatements,
-            statement => Assert.InRange(
-                Encoding.UTF8.GetByteCount(statement),
-                1,
-                CompilerBudget));
+            statement => Assert.InRange(Encoding.UTF8.GetByteCount(statement), 1, CompilerBudget));
 
         Assert.Equal(
             Enumerable
@@ -141,8 +137,7 @@ public sealed class SqlServerCatalogCompilationBudgetTests
                 new SafeMigrationOperation(
                     new EnsureTableIntent(
                         new ExpectedTableDefinition(
-                            "absent_perf_"
-                            + index.ToString("D4", CultureInfo.InvariantCulture),
+                            "absent_perf_" + index.ToString("D4", CultureInfo.InvariantCulture),
                             [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
                         SafeMigrationTableMode.StrictDefinition),
                     SafeMigrationPolicy.ThrowIfDifferent),
@@ -216,12 +211,7 @@ public sealed class SqlServerCatalogCompilationBudgetTests
             ? new[]
             {
                 id,
-                new ExpectedColumnDefinition(
-                    "derived",
-                    typeof(int),
-                    true,
-                    "int",
-                    computedColumnSql: "[id] + 1"),
+                new ExpectedColumnDefinition("derived", typeof(int), true, "int", computedColumnSql: "[id] + 1"),
             }
             : [id];
 
@@ -242,9 +232,7 @@ public sealed class SqlServerCatalogCompilationBudgetTests
                 : []);
 
         var operation = new SafeMigrationOperation(
-            new EnsureTableIntent(
-                definition,
-                SafeMigrationTableMode.StrictDefinition),
+            new EnsureTableIntent(definition, SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -299,17 +287,12 @@ public sealed class SqlServerCatalogCompilationBudgetTests
         // Assert
         Assert.Contains(
             connection.RecordedStatements,
-            statement => statement.Contains(
-                    "cheap_",
-                    StringComparison.Ordinal)
+            statement => statement.Contains("cheap_", StringComparison.Ordinal)
                 && statement.Contains("complex_", StringComparison.Ordinal));
 
         Assert.All(
             connection.RecordedStatements,
-            statement => Assert.InRange(
-                Encoding.UTF8.GetByteCount(statement),
-                1,
-                CompilerBudget));
+            statement => Assert.InRange(Encoding.UTF8.GetByteCount(statement), 1, CompilerBudget));
 
         Assert.Equal(
             Enumerable
@@ -385,8 +368,8 @@ public sealed class SqlServerCatalogCompilationBudgetTests
         Assert.Equal(2, connection.RecordedStatements.Count);
         Assert.Equal(
             expectedWidths,
-            connection.RecordedParameters.Select(parameters => parameters.Count(static parameter =>
-                parameter.ParameterName.StartsWith("@doka_ordinal", StringComparison.Ordinal))));
+            connection.RecordedParameters.Select(parameters => parameters.Count(static parameter
+                => parameter.ParameterName.StartsWith("@doka_ordinal", StringComparison.Ordinal))));
 
         Assert.True(Encoding.UTF8.GetByteCount(connection.RecordedStatements[0]) > CompilerBudget);
         Assert.Equal(1, connection.BatchExecutions);
@@ -411,8 +394,8 @@ public sealed class SqlServerCatalogCompilationBudgetTests
         await using var connection = new SqlServerCatalogTestConnection();
         var first = Plan(0, delayed: false) with { StateExpression = "N'missing' /**/" };
         var second = Plan(1, delayed: false);
-        var baseBytes = Encoding.UTF8.GetByteCount(
-                SqlServerSafeMigrationProviderAnalyzer.BuildCatalogSelection(0, first))
+        var baseBytes =
+            Encoding.UTF8.GetByteCount(SqlServerSafeMigrationProviderAnalyzer.BuildCatalogSelection(0, first))
             + Encoding.UTF8.GetByteCount(SafeMigrationCatalogQueryLimits.Separator)
             + Encoding.UTF8.GetByteCount(SqlServerSafeMigrationProviderAnalyzer.BuildCatalogSelection(1, second));
 
@@ -439,15 +422,11 @@ public sealed class SqlServerCatalogCompilationBudgetTests
             connection.RecordedStatements.Count);
 
         Assert.True(
-            connection.RecordedStatements[0].Length
-            < Encoding.UTF8.GetByteCount(connection.RecordedStatements[0]));
+            connection.RecordedStatements[0].Length < Encoding.UTF8.GetByteCount(connection.RecordedStatements[0]));
 
         Assert.All(
             connection.RecordedStatements,
-            statement => Assert.InRange(
-                Encoding.UTF8.GetByteCount(statement),
-                1,
-                CompilerBudget));
+            statement => Assert.InRange(Encoding.UTF8.GetByteCount(statement), 1, CompilerBudget));
 
         Assert.Equal(1, connection.BatchExecutions);
         Assert.Equal(new[] { State(0), State(1) }, results.Select(static item => item.ObservedState));
@@ -486,10 +465,7 @@ public sealed class SqlServerCatalogCompilationBudgetTests
         Assert.All(connection.RecordedStatements, statement => Assert.Equal(1, StatementWidth(statement)));
         Assert.All(
             connection.RecordedStatements,
-            statement => Assert.InRange(
-                Encoding.UTF8.GetByteCount(statement),
-                CompilerBudget + 1,
-                4 * 1024 * 1024));
+            statement => Assert.InRange(Encoding.UTF8.GetByteCount(statement), CompilerBudget + 1, 4 * 1024 * 1024));
 
         Assert.Equal(1, connection.BatchExecutions);
         Assert.Equal(
@@ -550,8 +526,8 @@ public sealed class SqlServerCatalogCompilationBudgetTests
         var results = new SafeMigrationProviderAnalysis[plans.Length];
 
         // Act
-        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,
@@ -595,8 +571,7 @@ public sealed class SqlServerCatalogCompilationBudgetTests
         DifferentDifference = new SafeMigrationFacetDifference(
             "probe",
             "expected",
-            ordinal.ToString(
-                CultureInfo.InvariantCulture)),
+            ordinal.ToString(CultureInfo.InvariantCulture)),
     };
 
     /// <summary>Counts only direct UNION branches, never nested SELECT clauses.</summary>

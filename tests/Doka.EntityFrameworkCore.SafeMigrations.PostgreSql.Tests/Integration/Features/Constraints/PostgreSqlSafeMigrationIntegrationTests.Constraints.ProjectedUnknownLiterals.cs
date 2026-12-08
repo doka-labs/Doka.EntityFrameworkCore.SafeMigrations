@@ -39,14 +39,13 @@ public sealed class
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var exception = await Assert.ThrowsAsync<PostgresException>(() =>
-            context
-                .GetService<ISafeMigrationRunner>()
-                .AnalyzeAsync(
-                    context,
-                    builder.Operations,
-                    new SafeMigrationRunOptions("native-integer-range-boundary"),
-                    CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<PostgresException>(() => context
+            .GetService<ISafeMigrationRunner>()
+            .AnalyzeAsync(
+                context,
+                builder.Operations,
+                new SafeMigrationRunOptions("native-integer-range-boundary"),
+                CancellationToken.None));
 
         // Assert
         // WHY: PostgreSQL independently binds the existing validation probe;
@@ -102,10 +101,7 @@ public sealed class
 
         var comparison = useIn
             ? SafeMigrationSql.In(SafeMigrationSql.Identifier("new_int"), [SafeMigrationSql.Literal(literal)])
-            : SqlBinary(
-                SafeMigrationSql.Identifier("new_int"),
-                SafeMigrationSqlBinaryOperator.Equal,
-                operand);
+            : SqlBinary(SafeMigrationSql.Identifier("new_int"), SafeMigrationSqlBinaryOperator.Equal, operand);
 
         builder.EnsureCheckConstraint(
             ExpectedCheckConstraintDefinition.FromExpression(

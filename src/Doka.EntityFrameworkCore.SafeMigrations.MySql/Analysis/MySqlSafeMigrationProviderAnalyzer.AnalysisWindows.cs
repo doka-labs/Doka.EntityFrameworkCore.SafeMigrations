@@ -149,12 +149,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
                 await AnalyzeClassificationBatchesAsync(
                     connection,
                     catalog,
-                    new AnalysisWindow(
-                        operationWindow,
-                        plans,
-                        shortCircuitStates,
-                        dataProbeResults,
-                        operationOffset),
+                    new AnalysisWindow(operationWindow, plans, shortCircuitStates, dataProbeResults, operationOffset),
                     results,
                     cancellationToken);
 

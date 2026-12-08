@@ -151,11 +151,7 @@ public sealed class SqlServerManagedTypeGuardSqlTests
             .Guard;
 
         // Assert
-        Assert.Equal(
-            1,
-            Occurrences(
-                guard,
-                "(N'Id', N'int', CAST(NULL AS int), CAST(NULL AS int), CAST(NULL AS int))"));
+        Assert.Equal(1, Occurrences(guard, "(N'Id', N'int', CAST(NULL AS int), CAST(NULL AS int), CAST(NULL AS int))"));
 
         Assert.Equal(1, Occurrences(guard, "LEFT JOIN sys.types ty"));
     }

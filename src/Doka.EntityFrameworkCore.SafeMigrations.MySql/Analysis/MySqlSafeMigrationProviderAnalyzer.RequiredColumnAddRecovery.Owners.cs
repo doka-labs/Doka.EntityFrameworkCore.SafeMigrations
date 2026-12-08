@@ -21,10 +21,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var (authored, physical) = FindRequiredColumnAddRecoveryOwnerCandidates(
-            operations,
-            findings,
-            _currentDatabase);
+        var (authored, physical) = FindRequiredColumnAddRecoveryOwnerCandidates(operations, findings, _currentDatabase);
 
         if (authored.Length == 0)
         {
@@ -77,9 +74,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             {
                 var parameters = new MySqlCatalogQueryParameterizer(command, _typeMappingSource);
                 var selections = new List<string>(
-                    Math.Min(
-                        SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement,
-                        authored.Length - offset));
+                    Math.Min(SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement, authored.Length - offset));
 
                 var sqlBytes = Encoding.UTF8.GetByteCount(BuildRequiredColumnAddRecoveryOwnerQuery(string.Empty));
                 while (offset + selections.Count < authored.Length

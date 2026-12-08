@@ -94,8 +94,8 @@ public sealed class MySqlKeyChangeColumnProofTests
 
         var state = evidence switch
         {
-            "matching" or "matching-unsatisfied" or "matching-unsupported-target"
-                => SafeMigrationObservedState.Matching,
+            "matching" or "matching-unsatisfied" or "matching-unsupported-target" =>
+                SafeMigrationObservedState.Matching,
             "unsupported" => SafeMigrationObservedState.Unsupported,
             "data-blocked" => SafeMigrationObservedState.DataBlocked,
             "missing" => SafeMigrationObservedState.Missing,
@@ -114,8 +114,7 @@ public sealed class MySqlKeyChangeColumnProofTests
                 or "column_comment"
                 or "column_annotation"
                 or "column_nullabilty"
-                or "column_nullability_other"
-                => [Difference(evidence)],
+                or "column_nullability_other" => [Difference(evidence)],
             _ => new[] { Difference("column_nullability") },
         };
 
@@ -500,12 +499,7 @@ public sealed class MySqlKeyChangeColumnProofTests
         "primary-create" => new EnsurePrimaryKeyIntent(
             new ExpectedPrimaryKeyDefinition("pk_items", "items", ["reference_id"])),
         "foreign-create" => new EnsureForeignKeyIntent(
-            new ExpectedForeignKeyDefinition(
-                "fk_items_parent",
-                "items",
-                ["reference_id"],
-                "parents",
-                ["id"])),
+            new ExpectedForeignKeyDefinition("fk_items_parent", "items", ["reference_id"], "parents", ["id"])),
         "index-drop" => new DropIndexIntent("ix_reference", "items"),
         "column-drop" => new DropColumnIntent("other_id", "items"),
         _ => new EnsureIndexIntent(Index(change)),

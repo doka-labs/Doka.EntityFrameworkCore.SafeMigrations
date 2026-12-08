@@ -323,8 +323,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                 MayRequireNullabilityDataProof = nullabilityProbe is not null,
                 StateEvaluationGuardExpression = ColumnExists(intent.Table, intent.Definition.Name),
                 StateEvaluationGuardFailureExpression = "'different'",
-                ClassificationCodeExpression =
-                transition.HasDataProbe
+                ClassificationCodeExpression = transition.HasDataProbe
                     ? $"CASE WHEN {transition
                         .DataBlockedExpression} THEN 'varchar_narrowing_value_too_long' ELSE NULL END"
                     : null,

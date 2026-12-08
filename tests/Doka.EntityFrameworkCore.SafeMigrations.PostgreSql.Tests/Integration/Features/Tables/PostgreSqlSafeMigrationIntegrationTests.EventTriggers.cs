@@ -251,8 +251,7 @@ public sealed class PostgreSqlEventTriggersIntegrationTests : PostgreSqlSafeMigr
 
         await InstallEventTriggerAsync(
             connectionString,
-            "DROP INDEX ix_event_existing; "
-            + "CREATE INDEX ix_event_existing ON event_existing_values(value);",
+            "DROP INDEX ix_event_existing; " + "CREATE INDEX ix_event_existing ON event_existing_values(value);",
             "ENABLE",
             cancellationToken: CancellationToken.None);
 
@@ -358,10 +357,7 @@ public sealed class PostgreSqlEventTriggersIntegrationTests : PostgreSqlSafeMigr
         // WHY: The SQL helper now structurally parses this simple predicate.
         // Only an explicitly opaque definition exercises unsupported-contract precedence.
         builder.EnsureCheckConstraint(
-            new ExpectedCheckConstraintDefinition(
-                "ck_event_values",
-                "event_created_values",
-                "id > 0"),
+            new ExpectedCheckConstraintDefinition("ck_event_values", "event_created_values", "id > 0"),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act

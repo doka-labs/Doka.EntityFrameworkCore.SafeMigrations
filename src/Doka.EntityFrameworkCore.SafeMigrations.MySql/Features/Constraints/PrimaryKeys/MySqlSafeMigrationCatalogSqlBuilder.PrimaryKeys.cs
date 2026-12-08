@@ -11,9 +11,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         var exists = PrimaryKeyExists(definition.Table);
         var matching = ConstraintColumnsMatch(definition.Table, "PRIMARY", definition.Columns, "PRIMARY KEY");
         var dataBlocked = PrimaryKeyDataBlocked(definition);
-        var physicallyAchievable = BuildUnprefixedKeyPhysicalShapeSupported(
-            definition.Table,
-            definition.Columns);
+        var physicallyAchievable = BuildUnprefixedKeyPhysicalShapeSupported(definition.Table, definition.Columns);
 
         return Plan(
                 $"""

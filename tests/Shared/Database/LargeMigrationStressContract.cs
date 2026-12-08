@@ -158,13 +158,9 @@ internal static class LargeMigrationStressContract
             isNullable: true,
             storeType: "tinyint(1)");
 
-        var matchingIndex = Index(
-            "ix_large_migration_target_indexed",
-            ["indexed_value", "matching_value"]);
+        var matchingIndex = Index("ix_large_migration_target_indexed", ["indexed_value", "matching_value"]);
 
-        var parentIndex = Index(
-            "ix_large_migration_target_parent",
-            ["parent_id", "parent_tenant_id"]);
+        var parentIndex = Index("ix_large_migration_target_parent", ["parent_id", "parent_tenant_id"]);
 
         var secondaryParentIndex = Index(
             "ix_large_migration_target_secondary_parent",
@@ -176,10 +172,7 @@ internal static class LargeMigrationStressContract
             matchingIndex.Keys,
             unique: true);
 
-        var primaryKey = new ExpectedPrimaryKeyDefinition(
-            "pk_large_migration_target",
-            TargetTable,
-            ["id"]);
+        var primaryKey = new ExpectedPrimaryKeyDefinition("pk_large_migration_target", TargetTable, ["id"]);
 
         var uniqueConstraint = new ExpectedUniqueConstraintDefinition(
             "uq_large_migration_target_value",
@@ -374,9 +367,7 @@ internal static class LargeMigrationStressContract
                 postconditionSatisfied: true),
             Scenario(
                 (migrationBuilder, ordinal) => migrationBuilder.EnsureIndex(
-                    Index(
-                        MissingIndex(ordinal),
-                        [MissingColumn(ordinal - MissingIndexColumnLag), "id"]),
+                    Index(MissingIndex(ordinal), [MissingColumn(ordinal - MissingIndexColumnLag), "id"]),
                     SafeMigrationPolicy.ThrowIfDifferent),
                 MissingIndex,
                 SafeMigrationOperationKind.EnsureIndex,
@@ -640,12 +631,7 @@ internal static class LargeMigrationStressContract
             new ExpectedColumnDefinition("blocked_value", typeof(string), true, textStoreType, maxLength: 40),
             new ExpectedColumnDefinition("widening_value", typeof(string), true, textStoreType, maxLength: 40),
             new ExpectedColumnDefinition("narrowing_value", typeof(string), true, textStoreType, maxLength: 40),
-            new ExpectedColumnDefinition(
-                "blocked_narrowing_value",
-                typeof(string),
-                true,
-                textStoreType,
-                maxLength: 40),
+            new ExpectedColumnDefinition("blocked_narrowing_value", typeof(string), true, textStoreType, maxLength: 40),
             new ExpectedColumnDefinition("boolean_value", typeof(bool), true, booleanStoreType),
             new ExpectedColumnDefinition("indexed_value", typeof(int), false, integerStoreType),
             new ExpectedColumnDefinition("unique_value", typeof(int), false, integerStoreType),
@@ -656,10 +642,7 @@ internal static class LargeMigrationStressContract
             new ExpectedColumnDefinition("secondary_parent_tenant_id", typeof(int), false, integerStoreType),
         ],
         comment: comment,
-        primaryKey: new ExpectedPrimaryKeyDefinition(
-            "pk_large_migration_target",
-            TargetTable,
-            ["id"]),
+        primaryKey: new ExpectedPrimaryKeyDefinition("pk_large_migration_target", TargetTable, ["id"]),
         uniqueConstraints:
         [
             new ExpectedUniqueConstraintDefinition(
@@ -690,10 +673,7 @@ internal static class LargeMigrationStressContract
     private static ExpectedIndexDefinition Index(
         string name,
         IEnumerable<string> columns
-    ) => new(
-        name,
-        TargetTable,
-        columns.Select(static column => new ExpectedIndexKeyDefinition(column)));
+    ) => new(name, TargetTable, columns.Select(static column => new ExpectedIndexKeyDefinition(column)));
 
     // WHY: SQL Server uses its separate certified scenario inventory; other unrecognized dialects must reject.
     // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
@@ -949,8 +929,7 @@ internal sealed class LargeMigrationStressExpectation
             var scenario = _scenarios[scenarioIndex];
             var assessment = report.Assessments[ordinal];
             var alreadyConverged = convergedScenarios[scenarioIndex];
-            var mutatesModelManagedData = scenario.OperationKind is
-                SafeMigrationOperationKind.EnsureModelManagedData
+            var mutatesModelManagedData = scenario.OperationKind is SafeMigrationOperationKind.EnsureModelManagedData
                 or SafeMigrationOperationKind.UpdateModelManagedData
                 or SafeMigrationOperationKind.DeleteModelManagedData;
 
@@ -958,9 +937,7 @@ internal sealed class LargeMigrationStressExpectation
             // can fire triggers and invalidate even a live Missing/NoOp result.
             // Deferred writes also advance the origin without inventing row facts.
             var deferred = mutatesModelManagedData && projectedDataMutationSeen;
-            var proofInvalidated = !alreadyConverged
-                && scenario.RequiresLiveDataProof
-                && projectedDataMutationSeen;
+            var proofInvalidated = !alreadyConverged && scenario.RequiresLiveDataProof && projectedDataMutationSeen;
 
             SafeMigrationObservedState? expectedState = deferred
                 ? null

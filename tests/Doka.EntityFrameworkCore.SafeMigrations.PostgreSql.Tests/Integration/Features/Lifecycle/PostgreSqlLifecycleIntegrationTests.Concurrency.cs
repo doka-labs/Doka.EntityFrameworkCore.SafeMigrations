@@ -111,10 +111,7 @@ public sealed partial class PostgreSqlLifecycleIntegrationTests
         Exception? primaryFailure = null;
         try
         {
-            await WaitForMigrationAdmissionAsync(
-                barrier.Admitted,
-                [leftMigration, rightMigration],
-                cancellationToken);
+            await WaitForMigrationAdmissionAsync(barrier.Admitted, [leftMigration, rightMigration], cancellationToken);
 
             bothIncomplete = !leftMigration.IsCompleted && !rightMigration.IsCompleted;
         }

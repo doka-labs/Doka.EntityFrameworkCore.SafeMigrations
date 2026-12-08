@@ -118,16 +118,13 @@ public sealed class MySqlAlterPhysicalCaptureTests
             {
                 var result = Results(sql, parameters);
                 var columns = sql.StartsWith("SELECT c.TABLE_NAME", StringComparison.Ordinal);
-                if ((columns
-                        && fault == "foreign_column")
-                    || (!columns
-                        && fault == "foreign_index"))
+                if ((columns && fault == "foreign_column")
+                    || (!columns && fault == "foreign_index"))
                 {
                     result
                         .Rows[0][0] = "unowned_table";
                 }
-                else if (columns
-                    && fault == "duplicate_column")
+                else if (columns && fault == "duplicate_column")
                 {
                     result.Rows.Add(result.Rows[0].ItemArray);
                 }
@@ -144,8 +141,8 @@ public sealed class MySqlAlterPhysicalCaptureTests
         var operations = Operations(1);
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            MySqlSafeMigrationProviderAnalyzer.ReadProjectedAlterPhysicalSnapshotsAsync(
+        var exception = await Record.ExceptionAsync(()
+            => MySqlSafeMigrationProviderAnalyzer.ReadProjectedAlterPhysicalSnapshotsAsync(
                 connection,
                 operations,
                 Environments(operations),
@@ -182,8 +179,8 @@ public sealed class MySqlAlterPhysicalCaptureTests
         var operations = Operations(2);
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            MySqlSafeMigrationProviderAnalyzer.ReadProjectedAlterPhysicalSnapshotsAsync(
+        var exception = await Record.ExceptionAsync(()
+            => MySqlSafeMigrationProviderAnalyzer.ReadProjectedAlterPhysicalSnapshotsAsync(
                 connection,
                 operations,
                 Environments(operations),
@@ -203,10 +200,7 @@ public sealed class MySqlAlterPhysicalCaptureTests
     ) => Enumerable
         .Range(0, count)
         .Select(index => new SafeMigrationOperation(
-            new AlterColumnIntent(
-                $"physical_{index:D4}",
-                Column("varchar(80)"),
-                Column("longtext")),
+            new AlterColumnIntent($"physical_{index:D4}", Column("varchar(80)"), Column("longtext")),
             SafeMigrationPolicy.RepairIfSafe))
 
         // WHY: Retain this explicit materialization/copy path and its collection lowering.
@@ -228,11 +222,7 @@ public sealed class MySqlAlterPhysicalCaptureTests
 
     private static ExpectedColumnDefinition Column(
         string type
-    ) => new(
-        "value",
-        typeof(string),
-        isNullable: false,
-        storeType: type);
+    ) => new("value", typeof(string), isNullable: false, storeType: type);
 
     private static DataTable Results(
         string sql,

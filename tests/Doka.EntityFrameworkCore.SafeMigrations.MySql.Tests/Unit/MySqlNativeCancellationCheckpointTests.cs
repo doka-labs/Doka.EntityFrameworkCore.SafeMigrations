@@ -38,9 +38,7 @@ public sealed class MySqlNativeCancellationCheckpointTests
 
         // Assert
         var invalid = Assert.IsType<InvalidOperationException>(exception);
-        Assert.Equal(
-            "The operation completed before its native cancellation checkpoint.",
-            invalid.Message);
+        Assert.Equal("The operation completed before its native cancellation checkpoint.", invalid.Message);
 
         Assert.True(cancellation.IsCancellationRequested);
         Assert.True(operation.IsCompleted);

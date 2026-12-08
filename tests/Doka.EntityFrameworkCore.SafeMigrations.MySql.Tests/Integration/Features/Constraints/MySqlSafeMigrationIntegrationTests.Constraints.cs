@@ -177,13 +177,9 @@ public sealed class MySqlConstraintsIntegrationTests : MySqlSafeMigrationIntegra
         List<MySqlException> failures = [];
         foreach (var operation in builder.Operations)
         {
-            var exception =
-                await AssertOwnedGuardFailureAsync(
-                    operationToken => ExecuteOperationsAsync(
-                        context,
-                        [operation],
-                        operationToken),
-                    cancellationToken: CancellationToken.None);
+            var exception = await AssertOwnedGuardFailureAsync(
+                operationToken => ExecuteOperationsAsync(context, [operation], operationToken),
+                cancellationToken: CancellationToken.None);
 
             failures.Add(exception);
         }
@@ -201,8 +197,7 @@ public sealed class MySqlConstraintsIntegrationTests : MySqlSafeMigrationIntegra
         Assert.Equal(builder.Operations.Count, failures.Count);
         Assert.All(
             failures,
-            exception =>
-                Assert.Contains("doka_sm_different", exception.Message, StringComparison.OrdinalIgnoreCase));
+            exception => Assert.Contains("doka_sm_different", exception.Message, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Rejects invalid rows before creating the requested constraint or unique index.</summary>
@@ -255,13 +250,9 @@ public sealed class MySqlConstraintsIntegrationTests : MySqlSafeMigrationIntegra
         List<MySqlException> failures = [];
         foreach (var operation in builder.Operations)
         {
-            var exception =
-                await AssertOwnedGuardFailureAsync(
-                    operationToken => ExecuteOperationsAsync(
-                        context,
-                        [operation],
-                        operationToken),
-                    cancellationToken: CancellationToken.None);
+            var exception = await AssertOwnedGuardFailureAsync(
+                operationToken => ExecuteOperationsAsync(context, [operation], operationToken),
+                cancellationToken: CancellationToken.None);
 
             failures.Add(exception);
         }
@@ -294,8 +285,10 @@ public sealed class MySqlConstraintsIntegrationTests : MySqlSafeMigrationIntegra
         Assert.Equal(builder.Operations.Count, failures.Count);
         Assert.All(
             failures,
-            exception =>
-                Assert.Contains("doka_sm_data_blocked", exception.Message, StringComparison.OrdinalIgnoreCase));
+            exception => Assert.Contains(
+                "doka_sm_data_blocked",
+                exception.Message,
+                StringComparison.OrdinalIgnoreCase));
 
         Assert.Equal(0, remainingConstraints);
         Assert.Equal(0, remainingIndexes);

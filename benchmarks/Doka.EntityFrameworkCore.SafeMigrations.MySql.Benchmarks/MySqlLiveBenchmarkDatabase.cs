@@ -146,9 +146,7 @@ internal sealed class MySqlLiveBenchmarkDatabase : IAsyncDisposable
             owner._databaseMayExist = true;
             try
             {
-                await owner.ExecuteAdministrationAsync(
-                    $"CREATE DATABASE `{owner._database}`;",
-                    cancellationToken);
+                await owner.ExecuteAdministrationAsync($"CREATE DATABASE `{owner._database}`;", cancellationToken);
             }
             catch (MySqlException exception) when (exception.Number == 1007)
             {

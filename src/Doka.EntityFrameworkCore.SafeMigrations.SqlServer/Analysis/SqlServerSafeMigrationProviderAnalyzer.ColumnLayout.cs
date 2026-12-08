@@ -116,8 +116,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
                 case EnsureCheckConstraintIntent check when requested.TryGetValue(
                     (check.Definition.Schema ?? "dbo", check.Definition.Table),
                     out var checkNames):
-                    if (SqlServerSafeMigrationCatalogSqlBuilder.GetCheckRenamePrerequisiteColumns(check.Definition)
-                        is { } checkSources)
+                    if (SqlServerSafeMigrationCatalogSqlBuilder.GetCheckRenamePrerequisiteColumns(check.Definition) is
+                        { } checkSources)
                     {
                         // WHY: Bind CHECK-role aliases in this already-required
                         // column metadata batch. A CLR case-folding guess or an
@@ -193,8 +193,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
 
         // WHY: The requested inventory is frozen here. Stream it into bounded chunks
         // instead of retaining a second complete tuple array alongside the catalog maps.
-        var bindings = requested.SelectMany(static pair => pair.Value.Select(name =>
-            (pair.Key.Schema, pair.Key.Table, Name: name)));
+        var bindings = requested.SelectMany(static pair
+            => pair.Value.Select(name => (pair.Key.Schema, pair.Key.Table, Name: name)));
 
         using var chunks = bindings
             .Chunk(SafeMigrationCatalogQueryLimits.MaximumInventoryValues)
@@ -365,8 +365,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             .OfType<RenameTableIntent>())
         {
             var source = (table.Schema ?? "dbo", table.Name);
-            renamedSources[(table.NewSchema ?? table.Schema ?? "dbo", table.NewName ?? table.Name)]
-                = renamedSources.GetValueOrDefault(source, source);
+            renamedSources[(table.NewSchema ?? table.Schema ?? "dbo", table.NewName ?? table.Name)] =
+                renamedSources.GetValueOrDefault(source, source);
         }
 
         foreach (var column in operations
@@ -501,8 +501,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
         };
 
         if (!structureUnknown
-            && (analysis.IsOpaqueProjectionUnknown
-                || analysis.ObservedState != SafeMigrationObservedState.Missing))
+            && (analysis.IsOpaqueProjectionUnknown || analysis.ObservedState != SafeMigrationObservedState.Missing))
         {
             return analysis;
         }

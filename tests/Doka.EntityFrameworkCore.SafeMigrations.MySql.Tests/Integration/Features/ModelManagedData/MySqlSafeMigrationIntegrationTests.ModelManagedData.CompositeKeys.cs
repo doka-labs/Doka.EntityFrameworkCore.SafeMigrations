@@ -54,10 +54,7 @@ public sealed class MySqlModelManagedDataCompositeKeysIntegrationTests : MySqlSa
         Assert.Equal(SafeMigrationAction.Apply, preflight.Assessments[0].Action);
         Assert.Equal(SafeMigrationAction.ValidateAtRuntime, preflight.Assessments[1].Action);
         Assert.Equal(SafeMigrationAction.ValidateAtRuntime, preflight.Assessments[2].Action);
-        Assert.All(
-            replay.Assessments,
-            static assessment =>
-                Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
+        Assert.All(replay.Assessments, static assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
 
         Assert.Equal(
             2,

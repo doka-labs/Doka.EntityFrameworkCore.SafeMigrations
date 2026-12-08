@@ -47,8 +47,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
     ) => contract.ExpectationKind switch
     {
         CollationExpectationKind.Expression => contract.ExpectationSource,
-        CollationExpectationKind.InheritedTableDefault =>
-            $"""
+        CollationExpectationKind.InheritedTableDefault => $"""
             COALESCE((SELECT t.TABLE_COLLATION FROM INFORMATION_SCHEMA.TABLES t
             WHERE t.TABLE_SCHEMA = DATABASE() AND t.TABLE_NAME = {Literal(contract.ExpectationSource)}), 'none')
             """,

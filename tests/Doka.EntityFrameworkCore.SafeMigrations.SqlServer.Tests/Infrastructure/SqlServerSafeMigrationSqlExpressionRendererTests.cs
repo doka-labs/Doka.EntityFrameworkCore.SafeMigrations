@@ -54,8 +54,7 @@ public sealed class SqlServerSafeMigrationSqlExpressionRendererTests
 
         // Assert
         Assert.Contains(
-            "CASE WHEN ([value] > 0) THEN CAST(1 AS bit) WHEN NOT ([value] > 0) "
-            + "THEN CAST(0 AS bit) ELSE NULL END",
+            "CASE WHEN ([value] > 0) THEN CAST(1 AS bit) WHEN NOT ([value] > 0) " + "THEN CAST(0 AS bit) ELSE NULL END",
             sql,
             StringComparison.Ordinal);
 
@@ -160,9 +159,7 @@ public sealed class SqlServerSafeMigrationSqlExpressionRendererTests
         const string source = "CONVERT(bit, CASE WHEN [right_bound] > [left_bound] THEN 1 ELSE 0 END)";
 
         // Act
-        var parsed = SafeMigrationSqlExpressionParser.TryParse(
-            source,
-            out var expression);
+        var parsed = SafeMigrationSqlExpressionParser.TryParse(source, out var expression);
 
         var sql = expression is null
             ? null

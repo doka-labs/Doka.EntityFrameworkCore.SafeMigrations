@@ -130,6 +130,6 @@ internal static class SqliteSafeMigrationOperationClassifier
 
     private static bool RequiresCustomIndexSql(
         ExpectedIndexDefinition definition
-    ) => definition.Keys.Any(static key =>
-        key.Expression is not null || key.StructuredExpression is not null || key.Collation is not null);
+    ) => definition.Keys.Any(static key
+        => key.Expression is not null || key.StructuredExpression is not null || key.Collation is not null);
 }

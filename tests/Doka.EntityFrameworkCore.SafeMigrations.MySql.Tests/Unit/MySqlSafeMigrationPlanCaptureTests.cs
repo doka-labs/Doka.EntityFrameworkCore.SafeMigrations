@@ -197,12 +197,7 @@ public sealed class MySqlSafeMigrationPlanCaptureTests
             SafeMigrationTableMode.StrictDefinition,
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        builder.AddForeignKeyIfNotExists(
-            "fk_users_parent",
-            "users",
-            ["id"],
-            "users",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_users_parent", "users", ["id"], "users", ["id"]);
 
         builder.CreateIndexIfNotExists("ux_users_id", "users", ["id"], unique: true);
         var tableIntent = (EnsureTableIntent)((SafeMigrationOperation)builder.Operations[0]).Intent;
@@ -288,11 +283,7 @@ public sealed class MySqlSafeMigrationPlanCaptureTests
         var operation = new SafeMigrationOperation(
             new EnsureColumnIntent(
                 "records",
-                new ExpectedColumnDefinition(
-                    "caption",
-                    typeof(string),
-                    isNullable: true,
-                    storeType: "longtext")),
+                new ExpectedColumnDefinition("caption", typeof(string), isNullable: true, storeType: "longtext")),
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
@@ -313,9 +304,7 @@ public sealed class MySqlSafeMigrationPlanCaptureTests
         var generator = new MySqlSafeMigrationsSqlGenerator(new ThrowingSqlGenerator(), capture);
 
         // Act
-        var exception = Record.Exception(() => generator.Generate(
-            [Operation("schema")],
-            model: null));
+        var exception = Record.Exception(() => generator.Generate([Operation("schema")], model: null));
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
@@ -444,20 +433,13 @@ public sealed class MySqlSafeMigrationPlanCaptureTests
             SafeMigrationTableMode.StrictDefinition,
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        builder.CreateIndexIfNotExists(
-            "ux_users_id",
-            "users",
-            ["id"],
-            schema: "foreign",
-            unique: true);
+        builder.CreateIndexIfNotExists("ux_users_id", "users", ["id"], schema: "foreign", unique: true);
 
         // Act
         using var generation = capture.BeginGeneration(builder.Operations);
 
         // Assert
-        Assert.Equal(
-            ["application", "foreign"],
-            capture.GenerationDatabaseQualifiers);
+        Assert.Equal(["application", "foreign"], capture.GenerationDatabaseQualifiers);
 
         Assert.Empty(capture.GetGenerationUniqueIndexes("users", "application"));
         Assert.Empty(capture.GetGenerationUniqueIndexes("users", "foreign"));
@@ -510,9 +492,7 @@ public sealed class MySqlSafeMigrationPlanCaptureTests
         var capture = new MySqlSafeMigrationPlanCapture();
         var builder = new MigrationBuilder("Provider");
         builder.EnsureTable(
-            new ExpectedTableDefinition(
-                "rows",
-                [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
+            new ExpectedTableDefinition("rows", [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
             SafeMigrationTableMode.StrictDefinition,
             SafeMigrationPolicy.ThrowIfDifferent);
 
@@ -560,9 +540,7 @@ public sealed class MySqlSafeMigrationPlanCaptureTests
         var capture = new MySqlSafeMigrationPlanCapture();
         var builder = new MigrationBuilder("Provider");
         builder.EnsureTable(
-            new ExpectedTableDefinition(
-                "rows",
-                [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
+            new ExpectedTableDefinition("rows", [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
             SafeMigrationTableMode.StrictDefinition,
             SafeMigrationPolicy.ThrowIfDifferent);
 
@@ -670,9 +648,7 @@ public sealed class MySqlSafeMigrationPlanCaptureTests
 
         var next = new MigrationBuilder("Provider");
         next.EnsureTable(
-            new ExpectedTableDefinition(
-                "next_rows",
-                [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
+            new ExpectedTableDefinition("next_rows", [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
             SafeMigrationTableMode.StrictDefinition,
             SafeMigrationPolicy.ThrowIfDifferent);
 

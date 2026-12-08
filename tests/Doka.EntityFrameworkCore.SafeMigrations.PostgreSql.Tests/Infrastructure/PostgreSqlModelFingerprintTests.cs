@@ -137,8 +137,8 @@ public sealed class PostgreSqlModelFingerprintTests
         var actual = Fingerprint(context);
 
         // Act
-        var failure = Record.Exception(() =>
-            SafeMigrationModelFingerprint.ValidateExpected(actual, new string('a', 64)));
+        var failure =
+            Record.Exception(() => SafeMigrationModelFingerprint.ValidateExpected(actual, new string('a', 64)));
 
         // Assert
         var exception = Assert.IsType<ArgumentException>(failure);
@@ -365,8 +365,7 @@ public sealed class PostgreSqlModelFingerprintTests
     {
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        ) => optionsBuilder.UseNpgsql(
-            "Host=localhost;Database=fingerprint;Username=test;Password=test");
+        ) => optionsBuilder.UseNpgsql("Host=localhost;Database=fingerprint;Username=test;Password=test");
 
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
@@ -481,8 +480,7 @@ public sealed class PostgreSqlModelFingerprintTests
         }
     }
 
-    private sealed class DisposableDictionaryAnnotationContext
-        : FingerprintContext
+    private sealed class DisposableDictionaryAnnotationContext : FingerprintContext
     {
         private readonly DisposableEnumeratorDictionary _dictionary;
 

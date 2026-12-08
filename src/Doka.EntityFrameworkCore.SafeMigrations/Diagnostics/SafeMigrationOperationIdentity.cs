@@ -8,8 +8,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations;
 [PublicAPI]
 public sealed class SafeMigrationOperationIdentity
 {
-    private static readonly ReadOnlyCollection<string> s_emptyColumns
-        = Array.AsReadOnly(Array.Empty<string>());
+    private static readonly ReadOnlyCollection<string> s_emptyColumns = Array.AsReadOnly(Array.Empty<string>());
 
     private SafeMigrationOperationIdentity(
         SafeMigrationOperationKind? operationKind,

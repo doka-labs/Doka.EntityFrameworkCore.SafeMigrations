@@ -52,8 +52,7 @@ public sealed class MySqlColumnsStructuredExpressionsIntegrationTests : MySqlSaf
 
         var timestampedRowCount = await ScalarIntAsync(
             connectionString,
-            "SELECT COUNT(*) FROM `structured_expression_columns` "
-            + "WHERE `id` = 7 AND `created_at` IS NOT NULL;",
+            "SELECT COUNT(*) FROM `structured_expression_columns` " + "WHERE `id` = 7 AND `created_at` IS NOT NULL;",
             cancellationToken: CancellationToken.None);
 
         var drift = new MigrationBuilder(context.Database.ProviderName!);
@@ -100,9 +99,7 @@ public sealed class MySqlColumnsStructuredExpressionsIntegrationTests : MySqlSaf
                         typeof(DateTime),
                         true,
                         "datetime(6)",
-                        computedExpression: SafeMigrationSql.Cast(
-                            SafeMigrationSql.Identifier("id"),
-                            "timestamp(6)"),
+                        computedExpression: SafeMigrationSql.Cast(SafeMigrationSql.Identifier("id"), "timestamp(6)"),
                         isStored: true),
                 ],
                 primaryKey: new ExpectedPrimaryKeyDefinition(

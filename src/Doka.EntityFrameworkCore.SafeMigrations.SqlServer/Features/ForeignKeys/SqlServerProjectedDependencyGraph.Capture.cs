@@ -307,8 +307,8 @@ internal sealed partial class SqlServerProjectedDependencyGraph
             // runtime ObjectExists guard rather than assuming only root names collide.
             var values = string.Join(
                 ", ",
-                chunk.Select(static request =>
-                    "("
+                chunk.Select(static request
+                    => "("
                     + Literal(request.Schema)
                     + ", "
                     + Literal(request.Table)
@@ -444,8 +444,8 @@ internal sealed partial class SqlServerProjectedDependencyGraph
         // Prune it after bindings so a newly added operand consumes only its
         // authored alternatives in the existing bounded metadata transport.
         inline = inline
-            .Where(request =>
-                !request.IsSparse
+            .Where(request
+                => !request.IsSparse
                 || request.Table is not null
                 || graph.HasLiveColumn(
                     request.ForeignKey.Table,
@@ -473,8 +473,10 @@ internal sealed partial class SqlServerProjectedDependencyGraph
                     + ", CONVERT(bit, CASE WHEN "
                     + request switch
                     {
-                        { IsSparse: true } when sparsePrerequisite is not null
-                            => sparsePrerequisite(request.Table, request.InitialForeignKey, request.OperandOrdinal),
+                        { IsSparse: true } when sparsePrerequisite is not null => sparsePrerequisite(
+                            request.Table,
+                            request.InitialForeignKey,
+                            request.OperandOrdinal),
                         { Table: null } => "1 = 0",
                         _ => inlinePrerequisite(request.Table, request.InitialForeignKey),
                     }

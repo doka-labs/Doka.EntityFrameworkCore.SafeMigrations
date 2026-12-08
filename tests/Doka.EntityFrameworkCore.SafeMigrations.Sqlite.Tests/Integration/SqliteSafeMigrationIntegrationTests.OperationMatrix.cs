@@ -25,11 +25,7 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.DropColumnIfExists("LegacyCode", "column_transition");
         builder.RenameColumnIfExists("old_code", "column_transition", "renamed_code");
-        builder.AddColumnIfNotExists<string>(
-            "AddedCode",
-            "column_transition",
-            type: "TEXT",
-            nullable: true);
+        builder.AddColumnIfNotExists<string>("AddedCode", "column_transition", type: "TEXT", nullable: true);
 
         // Act
         await ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None);
@@ -37,8 +33,7 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM column_transition "
-            + "WHERE Id = 1 AND renamed_code = 'kept' AND AddedCode IS NULL;",
+            "SELECT COUNT(*) FROM column_transition " + "WHERE Id = 1 AND renamed_code = 'kept' AND AddedCode IS NULL;",
             cancellationToken: CancellationToken.None);
 
         var observedScalar2 = await ScalarIntAsync(
@@ -48,13 +43,9 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            0,
-            observedScalar2);
+        Assert.Equal(0, observedScalar2);
     }
 
     /// <summary>
@@ -74,15 +65,11 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
         await using var context = new SqliteColumnTransitionTestContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.RenameColumnIfExists("old_code", "rename_target", "renamed_code");
-        builder.AddColumnIfNotExists<int>(
-            "renamed_code",
-            "rename_target",
-            type: "INTEGER",
-            nullable: true);
+        builder.AddColumnIfNotExists<int>("renamed_code", "rename_target", type: "INTEGER", nullable: true);
 
         // Act
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None));
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
@@ -91,9 +78,7 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
 
         // Assert
         Assert.Contains("projected_structure_state_unknown", exception.Message, StringComparison.Ordinal);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -144,9 +129,7 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationAction.NoOp, assessment.Action);
         Assert.True(assessment.PostconditionSatisfied);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -217,24 +200,17 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
 
         var observedScalar3 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM pragma_table_xinfo('rebuild_entities') "
-            + "WHERE name = 'Code' AND \"notnull\" = 1;",
+            "SELECT COUNT(*) FROM pragma_table_xinfo('rebuild_entities') " + "WHERE name = 'Code' AND \"notnull\" = 1;",
             cancellationToken: CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
         Assert.All(report.Assessments, assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            0,
-            observedScalar2);
+        Assert.Equal(0, observedScalar2);
 
-        Assert.Equal(
-            1,
-            observedScalar3);
+        Assert.Equal(1, observedScalar3);
     }
 
     /// <summary>A generated arithmetic column applies, replays and retains its physical SQLite facets.</summary>
@@ -289,9 +265,7 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>A string default and collation apply, replay and match their physical persisted facets.</summary>
@@ -392,9 +366,7 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal("stored_generated_column_add", assessment.AnalysisCode);
         Assert.Equal(SafeMigrationAction.RejectUnsupported, assessment.Action);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -442,8 +414,7 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM pragma_table_xinfo('unsupported_columns') "
-            + "WHERE name = 'unsupported_value';",
+            "SELECT COUNT(*) FROM pragma_table_xinfo('unsupported_columns') " + "WHERE name = 'unsupported_value';",
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -451,9 +422,7 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal(expectedCode, assessment.AnalysisCode);
         Assert.Equal(SafeMigrationAction.RejectUnsupported, assessment.Action);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>The SQLite main schema is already present and needs no migration command.</summary>
@@ -546,11 +515,7 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddColumnIfNotExists<string>(
-            "metadata",
-            "search_documents",
-            type: "TEXT",
-            nullable: true);
+        builder.AddColumnIfNotExists<string>("metadata", "search_documents", type: "TEXT", nullable: true);
 
         // Act
         var report = await context
@@ -563,16 +528,13 @@ public sealed class SqliteSafeMigrationOperationMatrixIntegrationTests : SqliteS
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM main.sqlite_schema "
-            + "WHERE type = 'table' AND name = 'search_documents';",
+            "SELECT COUNT(*) FROM main.sqlite_schema " + "WHERE type = 'table' AND name = 'search_documents';",
             cancellationToken: CancellationToken.None);
 
         // Assert
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal("virtual_table", assessment.AnalysisCode);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 }

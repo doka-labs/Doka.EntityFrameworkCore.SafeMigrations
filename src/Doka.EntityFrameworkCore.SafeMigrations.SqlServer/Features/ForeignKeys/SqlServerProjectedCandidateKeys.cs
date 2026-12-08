@@ -98,8 +98,7 @@ internal sealed class SqlServerProjectedCandidateKeys
                     false when reader
                             .GetString(6)
                             .TrimEnd()
-                        == "PK"
-                        => SafeMigrationDatabaseObjectKind.PrimaryKey,
+                        == "PK" => SafeMigrationDatabaseObjectKind.PrimaryKey,
                     false => SafeMigrationDatabaseObjectKind.UniqueConstraint,
                 };
 
@@ -339,8 +338,7 @@ internal sealed class SqlServerProjectedCandidateKeys
         }
 
         foreach (var index in keys
-            .Where(pair => pair.Value.Any(column => column.Name == name
-                || (columnId > 0 && column.Id == columnId)))
+            .Where(pair => pair.Value.Any(column => column.Name == name || (columnId > 0 && column.Id == columnId)))
             .Select(static pair => pair.Key)
 
             // WHY: Retain this explicit fluent snapshot instead of a collection-spread rewrite.

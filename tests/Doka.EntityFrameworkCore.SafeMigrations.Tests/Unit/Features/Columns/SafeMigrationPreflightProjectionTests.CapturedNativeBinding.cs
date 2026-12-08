@@ -47,8 +47,11 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var original = new HashSet<string>(StringComparer.Ordinal);
 
         // Act
-        var exists = ((ISafeMigrationProjectedColumnSource)projection)
-            .TryGetProjectedColumn("items", null, "computed_value", out var stored);
+        var exists = ((ISafeMigrationProjectedColumnSource)projection).TryGetProjectedColumn(
+            "items",
+            null,
+            "computed_value",
+            out var stored);
 
         var replay = projection.Project(operation, Live(SafeMigrationObservedState.Missing));
         if (stored is not null)
@@ -84,9 +87,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Apply(
             projection,
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "items",
-                    [Column("left_bound"), Column("Left_Bound"), quoted]),
+                new ExpectedTableDefinition("items", [Column("left_bound"), Column("Left_Bound"), quoted]),
                 SafeMigrationTableMode.StrictDefinition));
 
         var target = CaptureProjectionComputed("Left_Bound + 1");

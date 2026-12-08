@@ -273,8 +273,8 @@ public sealed class PostgreSqlSchemaIdentityIntegrationTests : PostgreSqlSafeMig
                 new SafeMigrationRunOptions("search-path-fallback"),
                 CancellationToken.None);
 
-        var failure = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Assert.ThrowsAsync<PostgresException>(()
+            => ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Unsupported, report.Assessments[0].ObservedState);
@@ -457,8 +457,8 @@ public sealed class PostgreSqlSchemaIdentityIntegrationTests : PostgreSqlSafeMig
                 new SafeMigrationRunOptions("foreign-transition-contract"),
                 CancellationToken.None);
 
-        var failure = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Assert.ThrowsAsync<PostgresException>(()
+            => ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Different, report.Assessments[0].ObservedState);
@@ -506,8 +506,8 @@ public sealed class PostgreSqlSchemaIdentityIntegrationTests : PostgreSqlSafeMig
                 new SafeMigrationRunOptions("temporary-owner-shadow"),
                 CancellationToken.None);
 
-        var failure = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Assert.ThrowsAsync<PostgresException>(()
+            => ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
         // Assert
         Assert.Equal("schema_search_path_mismatch", report.Assessments[0].AnalysisCode);
@@ -588,8 +588,8 @@ public sealed class PostgreSqlSchemaIdentityIntegrationTests : PostgreSqlSafeMig
                 new SafeMigrationRunOptions("unqualified-no-default-schema"),
                 CancellationToken.None);
 
-        var failure = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Assert.ThrowsAsync<PostgresException>(()
+            => ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
         // Assert
         Assert.Equal("schema_search_path_mismatch", report.Assessments[0].AnalysisCode);
@@ -618,11 +618,7 @@ public sealed class PostgreSqlSchemaIdentityIntegrationTests : PostgreSqlSafeMig
 
         builder.Sql("SET search_path TO public;");
         builder.EnsureUniqueConstraint(
-            new ExpectedUniqueConstraintDefinition(
-                "uq_identity_target",
-                "identity_target",
-                ["id"],
-                "public"),
+            new ExpectedUniqueConstraintDefinition("uq_identity_target", "identity_target", ["id"], "public"),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -1096,11 +1092,7 @@ public sealed class PostgreSqlSchemaIdentityIntegrationTests : PostgreSqlSafeMig
             case "primary":
                 builder.DropPrimaryKeyIfExists("pk_identity_target", "identity_target", dropSchema);
                 builder.EnsurePrimaryKey(
-                    new ExpectedPrimaryKeyDefinition(
-                        "pk_identity_target",
-                        "identity_target",
-                        ["id"],
-                        ensureSchema),
+                    new ExpectedPrimaryKeyDefinition("pk_identity_target", "identity_target", ["id"], ensureSchema),
                     SafeMigrationPolicy.ThrowIfDifferent);
 
                 break;

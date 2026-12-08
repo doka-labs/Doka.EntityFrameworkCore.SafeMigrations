@@ -334,8 +334,7 @@ internal sealed partial class SafeMigrationPreflightProjection
         && (!_prerequisites.TryGetValue(key, out var prerequisites) || !prerequisites.NewlyCreated)
         && (!IsProjectedTableStructureUnknown(key.Table, key.Schema)
             || _certifiedColumnDropOrigins?.ContainsKey(key) == true)
-        && (!_projectedUnknownPhysicalKeys.Contains(key)
-            || _certifiedColumnDropOrigins?.ContainsKey(key) == true)
+        && (!_projectedUnknownPhysicalKeys.Contains(key) || _certifiedColumnDropOrigins?.ContainsKey(key) == true)
         && DataMutationVersion == 0
         && !HasUnanalyzedDataChanges(key.Table, key.Schema)
         && !IsProjectedColumnMissing(key.Table, key.Schema, column)
@@ -587,8 +586,7 @@ internal sealed partial class SafeMigrationPreflightProjection
             ObserveIndependentColumnDrop(intent);
             var key = new TableKey(intent.Table, intent.Schema);
             _ = _prerequisites.TryGetValue(key, out var nativeOwner);
-            var nativeEmptyGeneratedSet =
-                liveAnalysis is
+            var nativeEmptyGeneratedSet = liveAnalysis is
                 {
                     DropLeavesNoGeneratedColumns: true, ObservedState: SafeMigrationObservedState.Matching,
                 }
@@ -706,8 +704,8 @@ internal sealed partial class SafeMigrationPreflightProjection
                         static value => value.Name,
                         StringComparer.Ordinal);
 
-                    knownPrerequisites.CheckConstraints.Rebind(value =>
-                        renamedChecks.TryGetValue(value.Name, out var renamed)
+                    knownPrerequisites.CheckConstraints.Rebind(value
+                        => renamedChecks.TryGetValue(value.Name, out var renamed)
                             ? renamed
                             : value);
 
@@ -824,13 +822,12 @@ internal sealed partial class SafeMigrationPreflightProjection
             }
         }
 
-        var repair =
-            SafeMigrationColumnRepairHelper.CanSafelyAlterColumn(
-                actual,
-                intent.Definition,
-                _objectIdentityNormalizer?.ColumnIdentifierComparer)
-                ? SafeMigrationRepairCapability.Safe
-                : SafeMigrationRepairCapability.None;
+        var repair = SafeMigrationColumnRepairHelper.CanSafelyAlterColumn(
+            actual,
+            intent.Definition,
+            _objectIdentityNormalizer?.ColumnIdentifierComparer)
+            ? SafeMigrationRepairCapability.Safe
+            : SafeMigrationRepairCapability.None;
 
         if (tightensNullability
             && !provesEmpty
@@ -897,8 +894,8 @@ internal sealed partial class SafeMigrationPreflightProjection
         var preservesDomain = decision.Action switch
         {
             SafeMigrationAction.NoOp => hasPrevious && previous.PreservesLiveValueDomain,
-            SafeMigrationAction.Apply =>
-                analysis is { RequiredColumnAddResumesOwnedStaging: true, RepairMutatesData: false }
+            SafeMigrationAction.Apply => analysis is
+                    { RequiredColumnAddResumesOwnedStaging: true, RepairMutatesData: false }
                 && (hadUnchangedSource || (hasPrevious && previous.PreservesLiveValueDomain)),
             SafeMigrationAction.Repair => !analysis.RepairMutatesData
                 && (analysis.RepairPreservesLiveValueDomain || preservesOriginalValues)

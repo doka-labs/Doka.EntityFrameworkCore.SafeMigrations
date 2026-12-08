@@ -79,19 +79,20 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             switch (intent)
             {
                 case DropForeignKeyIntent foreignKey:
-                    (removalOwners ??= new HashSet<(string? Schema, string Table)>(PhysicalOwnerComparer))
-                        .Add((NormalizeProofSchema(foreignKey.Schema), foreignKey.Table));
+                    (removalOwners ??= new HashSet<(string? Schema, string Table)>(PhysicalOwnerComparer)).Add(
+                        (NormalizeProofSchema(foreignKey.Schema), foreignKey.Table));
 
                     break;
-                case DropIndexIntent index when
-                    analyses[ordinal].ObservedState == SafeMigrationObservedState.Unsupported
+                case DropIndexIntent index
+                    when analyses[ordinal].ObservedState == SafeMigrationObservedState.Unsupported
                     && !analyses[ordinal].IsInvariantUnsupported
                     && analyses[ordinal].Code == "foreign_key_multi_valued_supporting_index"
                     && removalOwners?.Contains((NormalizeProofSchema(index.Schema), index.Table)) == true:
                     (requests ??=
-                            new Dictionary<(string? Schema, string Table, string Name), DropIndexIntent>(
-                                PhysicalMemberComparer))
-                        .TryAdd((NormalizeProofSchema(index.Schema), index.Table, index.Name), index);
+                        new Dictionary<(string? Schema, string Table, string Name), DropIndexIntent>(
+                            PhysicalMemberComparer)).TryAdd(
+                        (NormalizeProofSchema(index.Schema), index.Table, index.Name),
+                        index);
 
                     break;
             }
@@ -106,8 +107,9 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
         // ownership rather than replacing this boundary with a spread.
         // ReSharper disable once UseCollectionExpression
         var targets = requests.ToArray();
-        var captured = new Dictionary<(string? Schema, string Table, string Name), MultiValuedIndexDropProof>(
-            PhysicalMemberComparer);
+        var captured =
+            new Dictionary<(string? Schema, string Table, string Name), MultiValuedIndexDropProof>(
+                PhysicalMemberComparer);
 
         var version = MySqlServerVersion.AutoDetect(
             context.Database.GetDbConnection(),

@@ -91,9 +91,7 @@ internal sealed partial class SafeMigrationPreflightProjection
             for (var column = 0; column < definition.Columns.Count; column++)
             {
                 if (!columnComparer.Equals(definition.Columns[column], modeled.Columns[column])
-                    || !columnComparer.Equals(
-                        definition.PrincipalColumns[column],
-                        modeled.PrincipalColumns[column]))
+                    || !columnComparer.Equals(definition.PrincipalColumns[column], modeled.PrincipalColumns[column]))
                 {
                     matching = false;
                     break;

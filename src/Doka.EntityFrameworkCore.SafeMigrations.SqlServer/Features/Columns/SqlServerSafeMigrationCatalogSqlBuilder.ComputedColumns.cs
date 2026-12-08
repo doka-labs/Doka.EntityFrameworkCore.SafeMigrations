@@ -138,8 +138,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                 continue;
             }
 
-            var expression = SqlServerComputedColumnContract.Expression(column)
-                ?? throw new UnreachableException();
+            var expression = SqlServerComputedColumnContract.Expression(column) ?? throw new UnreachableException();
 
             var referenced = new HashSet<string>(StringComparer.Ordinal);
             SafeMigrationSqlExpressionInspector.CollectIdentifiers(expression, referenced);
@@ -161,12 +160,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                 : null;
 
             var temporary = "#doka_sm_computed_"
-                + ContractFingerprint(
-                        "computed_probe",
-                        schema,
-                        table,
-                        column.Name,
-                        ComputedSql(column, expression))
+                + ContractFingerprint("computed_probe", schema, table, column.Name, ComputedSql(column, expression))
                     .AsSpan(0, 24)
                     .ToString();
 
@@ -491,8 +485,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         // typing from its CLR-rendered form (for example a large numeric constant).
         // Compile exactly the same text as Core's baseline, not a rewritten spelling.
         => definition.CapturedComputedSql
-            ?? definition.ComputedColumnSql
-            ?? _expressionRenderer.RenderScalar(expression);
+            ?? definition.ComputedColumnSql ?? _expressionRenderer.RenderScalar(expression);
 
     private static string[] ComputedPrerequisiteColumns(
         ExpectedColumnDefinition definition

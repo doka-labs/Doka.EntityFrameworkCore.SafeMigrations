@@ -105,9 +105,7 @@ public sealed class SqlServerProjectedColumnLayoutTests
         var matching = Live(SafeMigrationObservedState.Matching);
         projection.Observe(drop, matching, matching, Decision(drop, matching));
         var column = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "layout_probe",
-                new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
+            new EnsureColumnIntent("layout_probe", new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -290,9 +288,7 @@ public sealed class SqlServerProjectedColumnLayoutTests
             projectedDependencyAnalyzer: analyzer);
 
         var column = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "layout_probe",
-                new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
+            new EnsureColumnIntent("layout_probe", new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var matching = Live(SafeMigrationObservedState.Matching);
@@ -377,9 +373,7 @@ public sealed class SqlServerProjectedColumnLayoutTests
         projection.Observe(drop, matching, matching, Decision(drop, matching));
         projection.Observe(rename, matching, matching, Decision(rename, matching));
         var column = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "layout_probe",
-                new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
+            new EnsureColumnIntent("layout_probe", new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -422,9 +416,7 @@ public sealed class SqlServerProjectedColumnLayoutTests
 
         projection.Observe(create, missing, missing, Decision(create, missing));
         var column = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "layout_probe",
-                new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
+            new EnsureColumnIntent("layout_probe", new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -448,9 +440,7 @@ public sealed class SqlServerProjectedColumnLayoutTests
         string name,
         string storeType
     ) => new(
-        new EnsureColumnIntent(
-            "layout_probe",
-            new ExpectedColumnDefinition(name, typeof(string), true, storeType)),
+        new EnsureColumnIntent("layout_probe", new ExpectedColumnDefinition(name, typeof(string), true, storeType)),
         SafeMigrationPolicy.ThrowIfDifferent);
 
     private static SafeMigrationProviderAnalysis Live(

@@ -3,8 +3,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.MySql.SplitGenerator;
 /// <summary>
 /// Creates the split migration-owning context for EF Core design-time commands.
 /// </summary>
-public sealed class SplitPackageDbContextDesignFactory
-    : IDesignTimeDbContextFactory<SplitPackageDbContext>
+public sealed class SplitPackageDbContextDesignFactory : IDesignTimeDbContextFactory<SplitPackageDbContext>
 {
     /// <inheritdoc />
     public SplitPackageDbContext CreateDbContext(

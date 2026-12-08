@@ -24,10 +24,7 @@ public sealed class MySqlIndexesReplacementIntegrationTests : MySqlSafeMigration
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.DropIndex("ix_provider_index_replacement", "provider_index_replacement");
-        builder.CreateIndexIfNotExists(
-            "ix_provider_index_replacement",
-            "provider_index_replacement",
-            ["code"]);
+        builder.CreateIndexIfNotExists("ix_provider_index_replacement", "provider_index_replacement", ["code"]);
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -75,10 +72,7 @@ public sealed class MySqlIndexesReplacementIntegrationTests : MySqlSafeMigration
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.DropIndexIfExists("ix_safe_index_replacement", "safe_index_replacement");
-        builder.CreateIndexIfNotExists(
-            "ix_safe_index_replacement",
-            "safe_index_replacement",
-            ["code"]);
+        builder.CreateIndexIfNotExists("ix_safe_index_replacement", "safe_index_replacement", ["code"]);
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -135,10 +129,7 @@ public sealed class MySqlIndexesReplacementIntegrationTests : MySqlSafeMigration
         var builder = new MigrationBuilder(context.Database.ProviderName!);
 
         _ = builder.DropIndexIfExists(indexName, tableName);
-        _ = builder.AlterTable(
-            name: tableName,
-            comment: "target table comment",
-            oldComment: "source table comment");
+        _ = builder.AlterTable(name: tableName, comment: "target table comment", oldComment: "source table comment");
 
         _ = builder.AlterColumn<string>(
             name: "Code",
@@ -182,25 +173,13 @@ public sealed class MySqlIndexesReplacementIntegrationTests : MySqlSafeMigration
         var options = new SafeMigrationRunOptions("metadata-prefix-index-replacement");
 
         // Act
-        var preflight = await runner.AnalyzeAsync(
-            context,
-            builder.Operations,
-            options,
-            CancellationToken.None);
+        var preflight = await runner.AnalyzeAsync(context, builder.Operations, options, CancellationToken.None);
 
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
 
-        var postflight = await runner.VerifyAsync(
-            context,
-            builder.Operations,
-            options,
-            CancellationToken.None);
+        var postflight = await runner.VerifyAsync(context, builder.Operations, options, CancellationToken.None);
 
-        var replay = await runner.AnalyzeAsync(
-            context,
-            builder.Operations,
-            options,
-            CancellationToken.None);
+        var replay = await runner.AnalyzeAsync(context, builder.Operations, options, CancellationToken.None);
 
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
 

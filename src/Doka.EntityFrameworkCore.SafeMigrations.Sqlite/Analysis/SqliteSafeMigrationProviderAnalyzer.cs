@@ -288,8 +288,7 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer : ISafeMigrati
         // case needs neither a model-sharing map nor an empty base contract.
         var lastStructuralIndex = operations.Count - 1;
         while (lastStructuralIndex >= 0
-            && !SqliteSafeMigrationOperationClassifier.CanParticipateInStructuralBatch(
-                operations[lastStructuralIndex]))
+            && !SqliteSafeMigrationOperationClassifier.CanParticipateInStructuralBatch(operations[lastStructuralIndex]))
         {
             lastStructuralIndex--;
         }
@@ -331,10 +330,7 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer : ISafeMigrati
                 if (modelArtifacts is null
                     && index > lastStructuralIndex)
                 {
-                    contract = SqliteRebuildArtifactContract.FromModel(
-                        initializedModel,
-                        cumulativeOperations,
-                        segment);
+                    contract = SqliteRebuildArtifactContract.FromModel(initializedModel, cumulativeOperations, segment);
                 }
                 else
                 {
@@ -458,14 +454,14 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer : ISafeMigrati
             DropPrimaryKeyIntent value => AnalyzeDropPrimaryKey(snapshot, value),
             EnsureUniqueConstraintIntent value => AnalyzeEnsureUnique(snapshot, connection, transaction, value),
             DropUniqueConstraintIntent value => AnalyzeDropUnique(snapshot, value),
-            EnsureCheckConstraintIntent value =>
-                AnalyzeEnsureCheck(snapshot, connection, transaction, value, rebuildArtifacts),
-            DropCheckConstraintIntent value => AnalyzeDropCheck(snapshot, value),
-            EnsureForeignKeyIntent value => AnalyzeEnsureForeignKey(
+            EnsureCheckConstraintIntent value => AnalyzeEnsureCheck(
                 snapshot,
                 connection,
                 transaction,
-                value),
+                value,
+                rebuildArtifacts),
+            DropCheckConstraintIntent value => AnalyzeDropCheck(snapshot, value),
+            EnsureForeignKeyIntent value => AnalyzeEnsureForeignKey(snapshot, connection, transaction, value),
             DropForeignKeyIntent value => AnalyzeDropForeignKey(snapshot, value),
             ModelManagedDataIntent value => AnalyzeModelManagedData(snapshot, connection, transaction, value),
             _ => InvariantUnsupported("operation_kind"),

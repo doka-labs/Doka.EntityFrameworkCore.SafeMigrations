@@ -317,8 +317,7 @@ internal sealed partial class SafeMigrationPreflightProjection
         }
 
         var firstMutation = _projectedStructurallyModifiedTables.Add(key);
-        if (preservesIndexDropColumnSources
-            && (firstMutation || _projectedIndexDropOnlyTables?.Contains(key) == true))
+        if (preservesIndexDropColumnSources && (firstMutation || _projectedIndexDropOnlyTables?.Contains(key) == true))
         {
             // WHY: Column values survive a qualified index removal, not arbitrary
             // table DDL. Keep this lineage separate from PRIMARY/FK certificates

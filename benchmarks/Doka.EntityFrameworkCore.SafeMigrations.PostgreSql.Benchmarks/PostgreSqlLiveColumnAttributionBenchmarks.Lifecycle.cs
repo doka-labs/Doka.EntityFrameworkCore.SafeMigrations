@@ -21,10 +21,7 @@ public partial class PostgreSqlLiveColumnAttributionBenchmarks
 
                 var replay = await context
                     .GetService<ISafeMigrationProviderAnalyzer>()
-                    .AnalyzeAsync(
-                        context,
-                        _repairs,
-                        CancellationToken.None);
+                    .AnalyzeAsync(context, _repairs, CancellationToken.None);
 
                 MaintenanceAttribution.Require(
                     replay.Count == ColumnCount

@@ -38,11 +38,7 @@ public sealed class SqliteCoreConvergenceMigration : Migration
             policy: SafeMigrationPolicy.ExistenceOnly,
             mode: SafeMigrationTableMode.ConvergenceContainer);
 
-        migrationBuilder.AddColumnIfNotExists<string>(
-            "payload",
-            "pipeline_state",
-            type: "TEXT",
-            nullable: true);
+        migrationBuilder.AddColumnIfNotExists<string>("payload", "pipeline_state", type: "TEXT", nullable: true);
     }
 
     /// <inheritdoc />

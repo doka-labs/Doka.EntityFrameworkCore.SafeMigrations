@@ -102,9 +102,7 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
         Assert.Contains("decision=", rejection.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("private-row-value", rejection.Message, StringComparison.Ordinal);
         Assert.InRange(rejection.Message.Length, 1, 2048);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
         Assert.Null(
             context.GetService<IRelationalConnection>()
@@ -188,9 +186,7 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
         Assert.Equal(1, native.SqliteErrorCode);
         Assert.Contains("diagnostic_collision", native.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("doka_sm_", native.Message, StringComparison.Ordinal);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>Owned postcondition failures include identity and roll back the incorrect baseline DDL.</summary>
@@ -306,17 +302,11 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
         Assert.Contains("foreignKeyOrdinal=0", rejection.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("987654321", rejection.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain("876543219", rejection.ToString(), StringComparison.Ordinal);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
 
-        Assert.Equal(
-            0,
-            observedScalar3);
+        Assert.Equal(0, observedScalar3);
 
         Assert.Null(
             context.GetService<IRelationalConnection>()
@@ -360,13 +350,9 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
         var cancelled = Assert.IsType<OperationCanceledException>(exception, exactMatch: false);
         Assert.Equal(cancellation.Token, cancelled.CancellationToken);
         Assert.DoesNotContain("doka_sm_", cancelled.Message, StringComparison.Ordinal);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            0,
-            observedScalar2);
+        Assert.Equal(0, observedScalar2);
 
         Assert.Null(
             context.GetService<IRelationalConnection>()
@@ -405,9 +391,7 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
         Assert.Contains("script_owner", unsupported.Message, StringComparison.Ordinal);
         Assert.Contains("operation 1", unsupported.Message, StringComparison.Ordinal);
         Assert.Contains("bundle", unsupported.Message, StringComparison.Ordinal);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>Missing computed-column mappings report owner rather than only an ambiguous column name.</summary>
@@ -524,9 +508,7 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
         Assert.Null(
             context.GetService<IRelationalConnection>()
@@ -585,13 +567,9 @@ public sealed class SqliteActionableDiagnosticsTests : SqliteIntegrationTestBase
         Assert.Contains("diagnostic_migration", rejection.Message, StringComparison.Ordinal);
         Assert.Contains("RequiredValue", rejection.Message, StringComparison.Ordinal);
         Assert.DoesNotContain("123456789", rejection.Message, StringComparison.Ordinal);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            0,
-            observedScalar2);
+        Assert.Equal(0, observedScalar2);
     }
 
     /// <summary>Routes both command entry points through the same isolated execution fixture.</summary>

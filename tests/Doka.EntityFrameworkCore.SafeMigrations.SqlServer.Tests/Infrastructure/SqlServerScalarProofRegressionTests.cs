@@ -47,8 +47,8 @@ public sealed class SqlServerScalarProofRegressionTests
         var plan = Plan() with { StateExpression = state };
 
         // Act
-        var failure = Record.Exception(() =>
-            SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogSelection(7, plan));
+        var failure =
+            Record.Exception(() => SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogSelection(7, plan));
 
         // Assert
         Assert.True(rawBytes < SafeMigrationCatalogQueryLimits.MaximumUtf8PayloadBytes);
@@ -206,9 +206,7 @@ public sealed class SqlServerScalarProofRegressionTests
         {
             Assert.Contains(parameter.Name + " = " + parameter.Name + ",", template, StringComparison.Ordinal);
             Assert.Contains(
-                parameter.Name
-                + " = @doka_source0_"
-                + parameter.Name["@doka_value".Length..],
+                parameter.Name + " = @doka_source0_" + parameter.Name["@doka_value".Length..],
                 dispatch,
                 StringComparison.Ordinal);
         }
@@ -527,10 +525,9 @@ public sealed class SqlServerScalarProofRegressionTests
         {
             AnalysisParameters = plan
                 .AnalysisParameters
-                .Select((parameter, index) =>
-                    index == 1_999
-                        ? parameter with { Value = -1 }
-                        : parameter)
+                .Select((parameter, index) => index == 1_999
+                    ? parameter with { Value = -1 }
+                    : parameter)
                 .ToArray(),
         };
 
@@ -698,11 +695,7 @@ public sealed class SqlServerScalarProofRegressionTests
         foreach (var parameter in plan.AnalysisParameters)
         {
             command.Parameters.Add(
-                parameter.Mapping.CreateParameter(
-                    command,
-                    parameter.ExternalName,
-                    parameter.Value,
-                    nullable: false));
+                parameter.Mapping.CreateParameter(command, parameter.ExternalName, parameter.Value, nullable: false));
         }
 
         Assert.Equal(plan.AnalysisParameters.Count, command.Parameters.Count);

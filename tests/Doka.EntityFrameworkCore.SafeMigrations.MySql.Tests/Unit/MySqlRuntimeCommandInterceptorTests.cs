@@ -59,9 +59,7 @@ public sealed class MySqlRuntimeCommandInterceptorTests
     [InlineData(
         "SET @doka_sm_transition_eligible = CASE WHEN @doka_sm_state IS NULL THEN TRUE ELSE FALSE END;",
         "column_data_probe")]
-    [InlineData(
-        "SET @doka_sm_data_probe_required = FALSE, @doka_sm_data_blocked = FALSE;",
-        "column_data_probe")]
+    [InlineData("SET @doka_sm_data_probe_required = FALSE, @doka_sm_data_blocked = FALSE;", "column_data_probe")]
     [InlineData(
         $"""
         SET @doka_sm_sql = CASE WHEN @doka_sm_data_probe_required
@@ -69,9 +67,7 @@ public sealed class MySqlRuntimeCommandInterceptorTests
         ELSE 'DO 0' END;{PreparedEvaluation}
         """,
         "column_data_probe")]
-    [InlineData(
-        "SET @doka_sm_state = ('matching'), @doka_sm_repair_ok = (FALSE);",
-        "state_classification_repair")]
+    [InlineData("SET @doka_sm_state = ('matching'), @doka_sm_repair_ok = (FALSE);", "state_classification_repair")]
     [InlineData(
         "SET @doka_sm_repair_ok = CASE WHEN @doka_sm_state = 'different' "
         + "THEN COALESCE((TRUE), FALSE) ELSE FALSE END;",
@@ -125,8 +121,7 @@ public sealed class MySqlRuntimeCommandInterceptorTests
     /// <param name="expectedCategory">The category of the complete assignment and prepared-control group.</param>
     [Theory]
     [InlineData(
-        "SELECT CASE WHEN NOT COALESCE((TRUE), FALSE) THEN 'data_blocked' ELSE NULL END "
-        + "INTO @doka_sm_state",
+        "SELECT CASE WHEN NOT COALESCE((TRUE), FALSE) THEN 'data_blocked' ELSE NULL END " + "INTO @doka_sm_state",
         "column_data_probe")]
     [InlineData(
         "SELECT ('matching'), COALESCE((FALSE), FALSE) INTO @doka_sm_state, @doka_sm_repair_ok",

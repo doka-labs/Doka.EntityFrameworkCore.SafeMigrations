@@ -14,8 +14,8 @@ public sealed class SqliteConcurrentStartBarrierTests
     {
         // Arrange
         var databasePath = SqliteSafeMigrationExecutionIntegrationTests.CreateOwnedDatabasePath();
-        var connectionString = SqliteSafeMigrationExecutionIntegrationTests.CreateOwnedFileConnectionString(
-            databasePath);
+        var connectionString =
+            SqliteSafeMigrationExecutionIntegrationTests.CreateOwnedFileConnectionString(databasePath);
 
         using var start = new Barrier(2);
         using var cancellation = new CancellationTokenSource();
@@ -94,8 +94,8 @@ public sealed class SqliteConcurrentStartBarrierTests
     {
         // Arrange
         var databasePath = SqliteSafeMigrationExecutionIntegrationTests.CreateOwnedDatabasePath();
-        var connectionString = SqliteSafeMigrationExecutionIntegrationTests.CreateOwnedFileConnectionString(
-            databasePath);
+        var connectionString =
+            SqliteSafeMigrationExecutionIntegrationTests.CreateOwnedFileConnectionString(databasePath);
 
         using var start = new Barrier(2);
         var releaseSecond = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

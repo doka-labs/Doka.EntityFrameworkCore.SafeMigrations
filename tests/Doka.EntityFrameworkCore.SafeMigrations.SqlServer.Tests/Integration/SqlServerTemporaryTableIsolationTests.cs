@@ -80,12 +80,11 @@ public sealed class SqlServerTemporaryTableIsolationTests : SqlServerIntegration
                 transaction: peerTransaction,
                 cancellationToken: CancellationToken.None));
 
-        var ownerReadFailure = await Record.ExceptionAsync(async () =>
-            ownerSentinel = await ReadSessionIntAsync(
-                owner,
-                "SELECT Sentinel FROM #doka_sm_identifiers;",
-                transaction: null,
-                cancellationToken: CancellationToken.None));
+        var ownerReadFailure = await Record.ExceptionAsync(async () => ownerSentinel = await ReadSessionIntAsync(
+            owner,
+            "SELECT Sentinel FROM #doka_sm_identifiers;",
+            transaction: null,
+            cancellationToken: CancellationToken.None));
 
         var peerSentinel = await ReadSessionIntAsync(
             peer,
@@ -263,8 +262,7 @@ public sealed class SqlServerTemporaryTableIsolationTests : SqlServerIntegration
         Assert.Equal(73, callerSentinel);
         Assert.Equal(91, peerSentinel);
         Assert.True(
-            originalFailure is null
-            || !originalFailure.Data.Contains("Doka.SafeMigrations.SqlServer.RecoveryStatus"));
+            originalFailure is null || !originalFailure.Data.Contains("Doka.SafeMigrations.SqlServer.RecoveryStatus"));
     }
 
     /// <summary>Executes authored setup or actual provider statements on one retained native session.</summary>

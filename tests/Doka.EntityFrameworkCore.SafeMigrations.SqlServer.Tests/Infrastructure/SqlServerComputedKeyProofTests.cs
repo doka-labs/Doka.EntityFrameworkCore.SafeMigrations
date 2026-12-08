@@ -333,8 +333,7 @@ public sealed class SqlServerComputedKeyProofTests
         Assert.Equal(1, shape.DeclaredBytes);
     }
 
-    private sealed class Source
-        : ISafeMigrationProjectedColumnSource, ISafeMigrationProjectedTableSource
+    private sealed class Source : ISafeMigrationProjectedColumnSource, ISafeMigrationProjectedTableSource
     {
         private readonly ExpectedColumnDefinition? _definition;
         private readonly bool _recreated;

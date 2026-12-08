@@ -5,8 +5,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// </summary>
 public sealed class SqlServerServiceCompositionTests
 {
-    private const string ConnectionString =
-        "Server=127.0.0.1,1433;Database=composition;"
+    private const string ConnectionString = "Server=127.0.0.1,1433;Database=composition;"
         + "User ID=sa;Password=unused;TrustServerCertificate=True";
 
     /// <summary>
@@ -36,9 +35,7 @@ public sealed class SqlServerServiceCompositionTests
         // Arrange
         using var context = new SafeMigrationDbContext(ConnectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateTable(
-            "ordinary_table",
-            table => new { Id = table.Column<int>(type: "int", nullable: false) });
+        builder.CreateTable("ordinary_table", table => new { Id = table.Column<int>(type: "int", nullable: false) });
 
         // Act
         var commands = context
@@ -81,14 +78,13 @@ public sealed class SqlServerServiceCompositionTests
         await cancellation.CancelAsync();
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            context
-                .GetService<ISafeMigrationRunner>()
-                .AnalyzeAsync(
-                    context,
-                    builder.Operations,
-                    new SafeMigrationRunOptions("sqlserver-cancelled"),
-                    cancellation.Token));
+        var exception = await Record.ExceptionAsync(() => context
+            .GetService<ISafeMigrationRunner>()
+            .AnalyzeAsync(
+                context,
+                builder.Operations,
+                new SafeMigrationRunOptions("sqlserver-cancelled"),
+                cancellation.Token));
 
         // Assert
         Assert.IsType<OperationCanceledException>(exception, exactMatch: false);

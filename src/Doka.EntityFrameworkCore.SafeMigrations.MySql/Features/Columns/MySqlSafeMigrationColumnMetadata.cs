@@ -108,8 +108,7 @@ internal readonly record struct MySqlSafeMigrationColumnMetadata(
     /// <returns><see langword="true" /> when repair is provider-proven safe.</returns>
     public static bool CanSafelyConverge(
         ExpectedColumnDefinition definition
-    ) => SafeMigrationColumnRepairHelper.HasRepairableIntrinsicShape(definition)
-        && TryCreate(definition, out _);
+    ) => SafeMigrationColumnRepairHelper.HasRepairableIntrinsicShape(definition) && TryCreate(definition, out _);
 
     private static bool Supports(
         MySqlValueGenerationStrategy? strategy

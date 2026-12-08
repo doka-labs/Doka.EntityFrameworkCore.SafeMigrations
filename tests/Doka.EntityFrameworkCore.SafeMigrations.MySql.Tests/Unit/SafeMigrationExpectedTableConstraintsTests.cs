@@ -63,10 +63,7 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
             .Model;
 
         // Act
-        var constraints = SafeMigrationExpectedTableConstraints.FromModel(
-            model,
-            "external_table",
-            schema: null);
+        var constraints = SafeMigrationExpectedTableConstraints.FromModel(model, "external_table", schema: null);
 
         // Assert
         Assert.Null(constraints);
@@ -146,9 +143,7 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
             {
                 entity.ToTable(
                     "constraint_contract_rows",
-                    table => table.HasCheckConstraint(
-                        "CK_constraint_contract_rows_TenantId",
-                        "`TenantId` >= 0"));
+                    table => table.HasCheckConstraint("CK_constraint_contract_rows_TenantId", "`TenantId` >= 0"));
 
                 entity.HasKey(value => value.Id);
                 entity.HasAlternateKey(value => new

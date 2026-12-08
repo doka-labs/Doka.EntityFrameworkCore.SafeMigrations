@@ -60,8 +60,7 @@ public abstract class SafeMigrationScaffoldingDbContext : DbContext
             {
                 entity.ToTable(
                     "scaffolding_generated_nodes",
-                    table =>
-                        table.HasCheckConstraint("ck_scaffolding_generated_bounds", "`RightBound` > `LeftBound`"));
+                    table => table.HasCheckConstraint("ck_scaffolding_generated_bounds", "`RightBound` > `LeftBound`"));
 
                 entity
                     .Property<int>("Id")
@@ -166,8 +165,7 @@ public abstract class SafeMigrationScaffoldingDbContext : DbContext
             entity
                 .Property<SafeMigrationAttributedWorkItemKind>("AttributedDiscriminator")
                 .HasConversion<SafeMigrationAttributedEnumValueConverter<SafeMigrationAttributedWorkItemKind>>()
-                .HasMaxLength(
-                    SafeMigrationAttributedEnumName.MaximumLength<SafeMigrationAttributedWorkItemKind>());
+                .HasMaxLength(SafeMigrationAttributedEnumName.MaximumLength<SafeMigrationAttributedWorkItemKind>());
 
             entity
                 .HasDiscriminator<SafeMigrationAttributedWorkItemKind>("AttributedDiscriminator")
@@ -348,8 +346,9 @@ public enum SafeMigrationAttributedWorkItemKind
 
 /// <summary>Creates the strict design-time context for real EF scaffolding probes.</summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class StrictSafeMigrationScaffoldingDbContextFactory
-    : IDesignTimeDbContextFactory<StrictSafeMigrationScaffoldingDbContext>
+public sealed class
+    StrictSafeMigrationScaffoldingDbContextFactory : IDesignTimeDbContextFactory<
+    StrictSafeMigrationScaffoldingDbContext>
 {
     /// <inheritdoc />
     public StrictSafeMigrationScaffoldingDbContext CreateDbContext(
@@ -366,8 +365,9 @@ public sealed class StrictSafeMigrationScaffoldingDbContextFactory
 
 /// <summary>Creates the legacy design-time context for real EF scaffolding probes.</summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class LegacySafeMigrationScaffoldingDbContextFactory
-    : IDesignTimeDbContextFactory<LegacySafeMigrationScaffoldingDbContext>
+public sealed class
+    LegacySafeMigrationScaffoldingDbContextFactory : IDesignTimeDbContextFactory<
+    LegacySafeMigrationScaffoldingDbContext>
 {
     /// <inheritdoc />
     public LegacySafeMigrationScaffoldingDbContext CreateDbContext(
@@ -541,8 +541,8 @@ public abstract class SafeMigrationDataTransitionScaffoldingDbContext : DbContex
 }
 
 /// <summary>Captures managed-data transitions under strict scaffolding policy.</summary>
-public sealed class StrictSafeMigrationDataTransitionScaffoldingDbContext
-    : SafeMigrationDataTransitionScaffoldingDbContext
+public sealed class
+    StrictSafeMigrationDataTransitionScaffoldingDbContext : SafeMigrationDataTransitionScaffoldingDbContext
 {
     /// <summary>Initializes the isolated model and explicit provider dependencies.</summary>
     /// <param name="connectionString">The uniquely owned native test database.</param>
@@ -554,8 +554,8 @@ public sealed class StrictSafeMigrationDataTransitionScaffoldingDbContext
 }
 
 /// <summary>Captures managed-data transitions under legacy-convergence policy.</summary>
-public sealed class LegacySafeMigrationDataTransitionScaffoldingDbContext
-    : SafeMigrationDataTransitionScaffoldingDbContext
+public sealed class
+    LegacySafeMigrationDataTransitionScaffoldingDbContext : SafeMigrationDataTransitionScaffoldingDbContext
 {
     /// <summary>Initializes the isolated model and explicit provider dependencies.</summary>
     /// <param name="connectionString">The uniquely owned native test database.</param>
@@ -605,8 +605,9 @@ internal sealed class SafeMigrationDataTransitionAuxiliary
 
 /// <summary>Creates strict seeded design-time models for real transition scaffolding.</summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class StrictSafeMigrationDataTransitionScaffoldingDbContextFactory
-    : IDesignTimeDbContextFactory<StrictSafeMigrationDataTransitionScaffoldingDbContext>
+public sealed class
+    StrictSafeMigrationDataTransitionScaffoldingDbContextFactory : IDesignTimeDbContextFactory<
+    StrictSafeMigrationDataTransitionScaffoldingDbContext>
 {
     /// <inheritdoc />
     public StrictSafeMigrationDataTransitionScaffoldingDbContext CreateDbContext(
@@ -623,8 +624,9 @@ public sealed class StrictSafeMigrationDataTransitionScaffoldingDbContextFactory
 
 /// <summary>Creates legacy seeded design-time models for real transition scaffolding.</summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class LegacySafeMigrationDataTransitionScaffoldingDbContextFactory
-    : IDesignTimeDbContextFactory<LegacySafeMigrationDataTransitionScaffoldingDbContext>
+public sealed class
+    LegacySafeMigrationDataTransitionScaffoldingDbContextFactory : IDesignTimeDbContextFactory<
+    LegacySafeMigrationDataTransitionScaffoldingDbContext>
 {
     /// <inheritdoc />
     public LegacySafeMigrationDataTransitionScaffoldingDbContext CreateDbContext(

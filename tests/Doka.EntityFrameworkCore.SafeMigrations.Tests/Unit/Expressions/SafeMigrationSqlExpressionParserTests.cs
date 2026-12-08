@@ -11,10 +11,7 @@ public sealed class SafeMigrationSqlExpressionParserTests
         const string sql = "`Amount` >= 0";
 
         // Act
-        var parsed = SafeMigrationSqlExpressionParser.TryParse(
-            sql,
-            out var expression,
-            out var failureCode);
+        var parsed = SafeMigrationSqlExpressionParser.TryParse(sql, out var expression, out var failureCode);
 
         // Assert
         var binary = Assert.IsType<SafeMigrationSqlBinaryExpression>(expression);

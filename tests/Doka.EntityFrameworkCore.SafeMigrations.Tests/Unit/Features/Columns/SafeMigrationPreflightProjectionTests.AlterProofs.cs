@@ -393,9 +393,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         // Assert
         Assert.NotNull(provider.Context);
-        Assert.Equal(
-            certified && !unknownPriorChange && !mutateRows,
-            provider.Context.Value.PreservesLiveValueDomain);
+        Assert.Equal(certified && !unknownPriorChange && !mutateRows, provider.Context.Value.PreservesLiveValueDomain);
     }
 
     /// <summary>Every accepted model-managed DML kind can fire triggers, but replay does not mutate rows.</summary>
@@ -599,10 +597,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         ObserveAccepted(
             projection,
             new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "ix_items",
-                    "items",
-                    [new ExpectedIndexKeyDefinition("id")])),
+                new ExpectedIndexDefinition("ix_items", "items", [new ExpectedIndexKeyDefinition("id")])),
             SafeMigrationObservedState.Matching);
 
         var first = new SafeMigrationOperation(

@@ -100,8 +100,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         var operations = CreateMetadataCleanupOperations(stage);
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            analyzer.AnalyzeAsync(context, operations, CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => analyzer.AnalyzeAsync(context, operations, CancellationToken.None));
 
         // Assert
         Assert.Same(secondary, failure);
@@ -186,8 +186,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         var operations = CreateMetadataCleanupOperations(stage);
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            analyzer.AnalyzeAsync(context, operations, CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => analyzer.AnalyzeAsync(context, operations, CancellationToken.None));
 
         // Assert
         Assert.Same(later, failure);

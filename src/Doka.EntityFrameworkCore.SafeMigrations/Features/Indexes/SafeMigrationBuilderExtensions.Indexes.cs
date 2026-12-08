@@ -70,8 +70,7 @@ public static partial class SafeMigrationBuilderExtensions
             throw new ArgumentException("Null orders must have the same length as columns.", nameof(nullOrders));
         }
 
-        var keys = columnSnapshot.Select((column,
-            index) => new ExpectedIndexKeyDefinition(
+        var keys = columnSnapshot.Select((column, index) => new ExpectedIndexKeyDefinition(
             column,
             sortOrder: sortOrderSnapshot?[index] ?? SafeMigrationIndexSortOrder.ProviderDefault,
             nullOrder: nullOrderSnapshot?[index] ?? SafeMigrationIndexNullOrder.ProviderDefault));

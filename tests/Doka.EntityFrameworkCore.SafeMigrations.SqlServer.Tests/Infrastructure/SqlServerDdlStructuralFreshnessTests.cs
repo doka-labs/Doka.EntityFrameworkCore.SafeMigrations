@@ -150,9 +150,7 @@ public sealed class SqlServerDdlStructuralFreshnessTests
 
         var matching = Analysis(SafeMigrationObservedState.Matching);
         var target = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "other",
-                new ExpectedColumnDefinition("Value", typeof(int), false, "int")),
+            new EnsureColumnIntent("other", new ExpectedColumnDefinition("Value", typeof(int), false, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var rejected = new SafeMigrationProviderAnalysis(
@@ -195,9 +193,7 @@ public sealed class SqlServerDdlStructuralFreshnessTests
 
         var drop = new SafeMigrationOperation(new DropTableIntent("source"), SafeMigrationPolicy.ThrowIfDifferent);
         var column = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "source",
-                new ExpectedColumnDefinition("Value", typeof(int), true, "int")),
+            new EnsureColumnIntent("source", new ExpectedColumnDefinition("Value", typeof(int), true, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var matching = Analysis(SafeMigrationObservedState.Matching);

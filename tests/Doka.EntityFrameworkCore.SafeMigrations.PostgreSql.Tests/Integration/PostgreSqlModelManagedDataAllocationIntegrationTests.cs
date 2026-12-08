@@ -28,10 +28,7 @@ public sealed class PostgreSqlModelManagedDataAllocationIntegrationTests : Postg
         await using var context = CreateContext(connectionString);
         context.Database.SetCommandTimeout(PerformanceFixtureCommandTimeoutSeconds);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        var expectation = ModelManagedDataLargeExecutionContract.Populate(
-            builder,
-            "integer",
-            "character varying(32)");
+        var expectation = ModelManagedDataLargeExecutionContract.Populate(builder, "integer", "character varying(32)");
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -49,13 +46,11 @@ public sealed class PostgreSqlModelManagedDataAllocationIntegrationTests : Postg
             CancellationToken.None);
 
         var initialExecution = await ModelManagedDataLargeExecutionEvidence.MeasureAsync(
-            callbackCancellationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, callbackCancellationToken),
+            callbackCancellationToken => ExecuteOperationsAsync(context, builder.Operations, callbackCancellationToken),
             CancellationToken.None);
 
         var replayExecution = await ModelManagedDataLargeExecutionEvidence.MeasureAsync(
-            callbackCancellationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, callbackCancellationToken),
+            callbackCancellationToken => ExecuteOperationsAsync(context, builder.Operations, callbackCancellationToken),
             CancellationToken.None);
 
         var replay = await ModelManagedDataLargeExecutionEvidence.MeasureAsync(

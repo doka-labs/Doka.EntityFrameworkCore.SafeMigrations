@@ -244,8 +244,8 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
                 ?.Value as bool?
             ?? false;
 
-        var unsupportedAnnotation = expected.ProviderAnnotations.Any(static annotation =>
-            annotation.Name != "Sqlite:Autoincrement");
+        var unsupportedAnnotation =
+            expected.ProviderAnnotations.Any(static annotation => annotation.Name != "Sqlite:Autoincrement");
 
         return !unsupportedAnnotation
             && expected.Comment is null

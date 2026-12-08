@@ -216,8 +216,7 @@ public sealed class MySqlConstraintsDriftMatrixIntegrationTests : MySqlSafeMigra
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -267,8 +266,7 @@ public sealed class MySqlConstraintsDriftMatrixIntegrationTests : MySqlSafeMigra
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -395,8 +393,7 @@ public sealed class MySqlConstraintsDriftMatrixIntegrationTests : MySqlSafeMigra
         foreach (var operation in builder.Operations)
         {
             var exception = await AssertOwnedGuardFailureAsync(
-                operationToken =>
-                    ExecuteOperationsAsync(context, [operation], operationToken),
+                operationToken => ExecuteOperationsAsync(context, [operation], operationToken),
                 cancellationToken: CancellationToken.None);
 
             failures.Add(exception);
@@ -422,15 +419,12 @@ public sealed class MySqlConstraintsDriftMatrixIntegrationTests : MySqlSafeMigra
                 Assert.Equal(SafeMigrationAction.RejectDifferent, assessment.Action);
             });
 
-        Assert.Equal(
-            0,
-            preservedConstraintCount);
+        Assert.Equal(0, preservedConstraintCount);
 
         Assert.Equal(builder.Operations.Count, failures.Count);
         Assert.All(
             failures,
-            exception =>
-                Assert.Contains("doka_sm_different", exception.Message, StringComparison.OrdinalIgnoreCase));
+            exception => Assert.Contains("doka_sm_different", exception.Message, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Uses the native MariaDB version boundary for foreign-key constraint-name scope.</summary>
@@ -482,8 +476,7 @@ public sealed class MySqlConstraintsDriftMatrixIntegrationTests : MySqlSafeMigra
         if (schemaScoped)
         {
             collisionFailure = await AssertOwnedGuardFailureAsync(
-                operationToken =>
-                    ExecuteOperationsAsync(context, builder.Operations, operationToken),
+                operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
                 cancellationToken: CancellationToken.None);
         }
         else
@@ -673,10 +666,7 @@ public sealed class MySqlConstraintsDriftMatrixIntegrationTests : MySqlSafeMigra
             ["id"],
             onDelete: ReferentialAction.Cascade);
 
-        builder.CreateIndexIfNotExists(
-            "ix_identity_precedence_expected",
-            "identity_precedence_children",
-            ["code"]);
+        builder.CreateIndexIfNotExists("ix_identity_precedence_expected", "identity_precedence_children", ["code"]);
 
         // Act
         var report = await context
@@ -691,8 +681,7 @@ public sealed class MySqlConstraintsDriftMatrixIntegrationTests : MySqlSafeMigra
         foreach (var operation in builder.Operations)
         {
             var exception = await AssertOwnedGuardFailureAsync(
-                operationToken =>
-                    ExecuteOperationsAsync(context, [operation], operationToken),
+                operationToken => ExecuteOperationsAsync(context, [operation], operationToken),
                 cancellationToken: CancellationToken.None);
 
             failures.Add(exception);
@@ -717,15 +706,12 @@ public sealed class MySqlConstraintsDriftMatrixIntegrationTests : MySqlSafeMigra
                 Assert.Equal(SafeMigrationAction.RejectDifferent, assessment.Action);
             });
 
-        Assert.Equal(
-            2,
-            preservedConstraintCount);
+        Assert.Equal(2, preservedConstraintCount);
 
         Assert.Equal(builder.Operations.Count, failures.Count);
         Assert.All(
             failures,
-            exception =>
-                Assert.Contains("doka_sm_different", exception.Message, StringComparison.OrdinalIgnoreCase));
+            exception => Assert.Contains("doka_sm_different", exception.Message, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>
@@ -1069,15 +1055,13 @@ public sealed class MySqlConstraintsDriftMatrixIntegrationTests : MySqlSafeMigra
             new ExpectedColumnDefinition("parent_id", typeof(int), true, "int"),
             new ExpectedColumnDefinition("alternate_parent_id", typeof(int), true, "int"),
         ],
-        primaryKey:
-        new ExpectedPrimaryKeyDefinition(
+        primaryKey: new ExpectedPrimaryKeyDefinition(
             useAliasNames
                 ? "pk_constraint_matrix_alias"
                 : "pk_constraint_matrix_children",
             "constraint_matrix_children",
             ["id", "alternate_id"]),
-        uniqueConstraints
-        :
+        uniqueConstraints:
         [
             new ExpectedUniqueConstraintDefinition(
                 useAliasNames

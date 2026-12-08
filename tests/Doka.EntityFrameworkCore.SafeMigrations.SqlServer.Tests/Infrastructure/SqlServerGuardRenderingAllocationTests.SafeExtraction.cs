@@ -98,8 +98,8 @@ public sealed partial class SqlServerGuardRenderingAllocationTests
         };
 
         // Act
-        var failure = Record.Exception(() =>
-            SqlServerSafeMigrationsSqlGenerator.ExtractSafeOperations(operations, count));
+        var failure =
+            Record.Exception(() => SqlServerSafeMigrationsSqlGenerator.ExtractSafeOperations(operations, count));
 
         // Assert
         Assert.Contains(
@@ -125,8 +125,8 @@ public sealed partial class SqlServerGuardRenderingAllocationTests
         var operations = new List<MigrationOperation> { new SqlOperation { Sql = "SELECT 7;" } };
 
         // Act
-        var failure = Record.Exception(() =>
-            SqlServerSafeMigrationsSqlGenerator.ExtractSafeOperations(operations, count));
+        var failure =
+            Record.Exception(() => SqlServerSafeMigrationsSqlGenerator.ExtractSafeOperations(operations, count));
 
         // Assert
         Assert.Equal(

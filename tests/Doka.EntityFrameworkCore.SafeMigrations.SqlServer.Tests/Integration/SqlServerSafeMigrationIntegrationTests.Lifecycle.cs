@@ -19,8 +19,7 @@ public sealed class SqlServerSafeMigrationLifecycleIntegrationTests : SqlServerS
         var connectionString = await CreateDatabaseAsync(cancellationToken: CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE dbo.old_orders (Id int NOT NULL); "
-            + "INSERT INTO dbo.old_orders (Id) VALUES (19);",
+            "CREATE TABLE dbo.old_orders (Id int NOT NULL); " + "INSERT INTO dbo.old_orders (Id) VALUES (19);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -56,8 +55,7 @@ public sealed class SqlServerSafeMigrationLifecycleIntegrationTests : SqlServerS
         var connectionString = await CreateDatabaseAsync(cancellationToken: CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE dbo.rename_source (Id int NOT NULL); "
-            + "CREATE TABLE dbo.rename_target (Id int NOT NULL);",
+            "CREATE TABLE dbo.rename_source (Id int NOT NULL); " + "CREATE TABLE dbo.rename_target (Id int NOT NULL);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);

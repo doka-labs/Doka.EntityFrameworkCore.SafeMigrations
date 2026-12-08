@@ -5,8 +5,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// </summary>
 public sealed class SqlServerOperationCoverageTests
 {
-    private const string ConnectionString =
-        "Server=127.0.0.1,1433;Database=coverage;"
+    private const string ConnectionString = "Server=127.0.0.1,1433;Database=coverage;"
         + "User ID=sa;Password=unused;TrustServerCertificate=True";
 
     /// <summary>
@@ -36,9 +35,7 @@ public sealed class SqlServerOperationCoverageTests
         Assert.All(generated, Assert.NotEmpty);
         Assert.All(
             generated,
-            commands => Assert.All(
-                commands,
-                command => Assert.False(string.IsNullOrWhiteSpace(command.CommandText))));
+            commands => Assert.All(commands, command => Assert.False(string.IsNullOrWhiteSpace(command.CommandText))));
     }
 
     private static List<MigrationOperation> CreateOperationMatrix(

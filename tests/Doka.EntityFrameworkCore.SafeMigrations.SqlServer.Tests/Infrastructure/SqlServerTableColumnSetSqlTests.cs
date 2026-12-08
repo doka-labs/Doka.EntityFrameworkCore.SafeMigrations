@@ -440,7 +440,8 @@ public sealed class SqlServerTableColumnSetSqlTests
 
         var operation = TableOperation(
         [
-            identity, new ExpectedColumnDefinition(
+            identity,
+            new ExpectedColumnDefinition(
                 "Value",
                 typeof(int),
                 true,

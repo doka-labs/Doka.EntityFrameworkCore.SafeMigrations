@@ -325,8 +325,7 @@ public sealed class PostgreSqlProviderProjectionIntegrationTests : PostgreSqlSaf
         // Assert
         var constraints = preflight
             .Assessments
-            .Where(static assessment => assessment.OperationKind is
-                SafeMigrationOperationKind.EnsurePrimaryKey
+            .Where(static assessment => assessment.OperationKind is SafeMigrationOperationKind.EnsurePrimaryKey
                 or SafeMigrationOperationKind.EnsureUniqueConstraint
                 or SafeMigrationOperationKind.EnsureCheckConstraint)
             .ToArray();
@@ -335,9 +334,7 @@ public sealed class PostgreSqlProviderProjectionIntegrationTests : PostgreSqlSaf
         Assert.Equal(3, constraints.Length);
         Assert.All(
             constraints,
-            static assessment => Assert.Equal(
-                SafeMigrationObservedState.Missing,
-                assessment.ObservedState));
+            static assessment => Assert.Equal(SafeMigrationObservedState.Missing, assessment.ObservedState));
 
         Assert.All(constraints, static assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
@@ -451,8 +448,8 @@ public sealed class PostgreSqlProviderProjectionIntegrationTests : PostgreSqlSaf
 
         Assert.Equal(
             5,
-            preflight.Assessments.Count(static assessment => assessment.OperationKind is
-                    SafeMigrationOperationKind.DropPrimaryKey
+            preflight.Assessments.Count(static assessment
+                => assessment.OperationKind is SafeMigrationOperationKind.DropPrimaryKey
                     or SafeMigrationOperationKind.DropUniqueConstraint
                     or SafeMigrationOperationKind.DropCheckConstraint
                     or SafeMigrationOperationKind.DropForeignKey
@@ -484,10 +481,7 @@ public sealed class PostgreSqlProviderProjectionIntegrationTests : PostgreSqlSaf
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.DropUniqueConstraintIfExists(constraint, table);
-        builder.InsertData(
-            table,
-            ["id", "code"],
-            new object[,] { { 1, 7 }, { 2, 7 } });
+        builder.InsertData(table, ["id", "code"], new object[,] { { 1, 7 }, { 2, 7 } });
 
         builder.AddUniqueConstraintIfNotExists(constraint, table, ["code"]);
         var runner = context.GetService<ISafeMigrationRunner>();
@@ -536,10 +530,7 @@ public sealed class PostgreSqlProviderProjectionIntegrationTests : PostgreSqlSaf
             table => new
             {
                 id = table.Column<int>(type: "integer", nullable: false),
-                parent_id = table.Column<int>(
-                    type: "integer",
-                    nullable: true,
-                    defaultValue: defaultValue),
+                parent_id = table.Column<int>(type: "integer", nullable: true, defaultValue: defaultValue),
             },
             constraints: table =>
             {
@@ -627,10 +618,7 @@ public sealed class PostgreSqlProviderProjectionIntegrationTests : PostgreSqlSaf
                 ExpectedCheckConstraintDefinition.FromExpression(
                     expectedCheckConstraint,
                     parentTable,
-                    SqlColumnAndInt(
-                        "quantity",
-                        SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
-                        0)),
+                    SqlColumnAndInt("quantity", SafeMigrationSqlBinaryOperator.GreaterThanOrEqual, 0)),
                 SafeMigrationPolicy.ThrowIfDifferent);
 
             builder.CreateIndexIfNotExists(expectedIndex, parentTable, ["quantity"]);
@@ -655,10 +643,7 @@ public sealed class PostgreSqlProviderProjectionIntegrationTests : PostgreSqlSaf
             ExpectedCheckConstraintDefinition.FromExpression(
                 expectedCheckConstraint,
                 parentTable,
-                SqlColumnAndInt(
-                    "quantity",
-                    SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
-                    0)),
+                SqlColumnAndInt("quantity", SafeMigrationSqlBinaryOperator.GreaterThanOrEqual, 0)),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         builder.CreateIndexIfNotExists(expectedIndex, parentTable, ["quantity"]);
@@ -709,9 +694,7 @@ public sealed class PostgreSqlProviderProjectionIntegrationTests : PostgreSqlSaf
             "alias_projection_parents",
             ["code"]);
 
-        builder.DropUniqueConstraintIfExists(
-            "uq_alias_projection_parents_code",
-            "alias_projection_parents");
+        builder.DropUniqueConstraintIfExists("uq_alias_projection_parents_code", "alias_projection_parents");
 
         builder.AddForeignKeyIfNotExists(
             "fk_alias_projection_children_parents",
@@ -730,19 +713,13 @@ public sealed class PostgreSqlProviderProjectionIntegrationTests : PostgreSqlSaf
     {
         var builder = new MigrationBuilder(context.Database.ProviderName!);
 
-        builder.AddUniqueConstraintIfNotExists(
-            $"uq_{prefix}_code_alias",
-            $"{prefix}_parents",
-            ["code"]);
+        builder.AddUniqueConstraintIfNotExists($"uq_{prefix}_code_alias", $"{prefix}_parents", ["code"]);
 
         builder.EnsureCheckConstraint(
             ExpectedCheckConstraintDefinition.FromExpression(
                 $"ck_{prefix}_quantity_alias",
                 $"{prefix}_parents",
-                SqlColumnAndInt(
-                    "quantity",
-                    SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
-                    0)),
+                SqlColumnAndInt("quantity", SafeMigrationSqlBinaryOperator.GreaterThanOrEqual, 0)),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         builder.AddForeignKeyIfNotExists(
@@ -753,10 +730,7 @@ public sealed class PostgreSqlProviderProjectionIntegrationTests : PostgreSqlSaf
             ["id"],
             onDelete: ReferentialAction.Cascade);
 
-        _ = builder.CreateIndexIfNotExistsFromModel(
-            $"ix_{prefix}_quantity_alias",
-            $"{prefix}_parents",
-            "quantity");
+        _ = builder.CreateIndexIfNotExistsFromModel($"ix_{prefix}_quantity_alias", $"{prefix}_parents", "quantity");
 
         return builder;
     }

@@ -32,21 +32,12 @@ public sealed class MySqlMemberRenameEvidenceTests
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            expectedTargets,
-            analyses.Select(static result =>
-                result.RenameTargetExists));
+        Assert.Equal(expectedTargets, analyses.Select(static result => result.RenameTargetExists));
 
         Assert.All(analyses, result => Assert.Equal(SafeMigrationObservedState.Missing, result.ObservedState));
-        Assert.Equal(
-            expectedSources,
-            analyses.Select(static result =>
-                result.RenameSourceSupported));
+        Assert.Equal(expectedSources, analyses.Select(static result => result.RenameSourceSupported));
 
-        Assert.Equal(
-            expectedTargetSupport,
-            analyses.Select(static result =>
-                result.RenameTargetSupported));
+        Assert.Equal(expectedTargetSupport, analyses.Select(static result => result.RenameTargetSupported));
 
         var submission = Assert.Single(connection.Submissions);
         Assert.Contains("INFORMATION_SCHEMA.COLUMNS", submission.Sql, StringComparison.Ordinal);
@@ -153,8 +144,8 @@ public sealed class MySqlMemberRenameEvidenceTests
             });
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            MySqlSafeMigrationProviderAnalyzer.ReadMemberRenameTargetEvidenceAsync(
+        var exception = await Record.ExceptionAsync(()
+            => MySqlSafeMigrationProviderAnalyzer.ReadMemberRenameTargetEvidenceAsync(
                 connection,
                 operations,
                 analyses,
@@ -179,12 +170,8 @@ public sealed class MySqlMemberRenameEvidenceTests
         // Arrange
         SafeMigrationOperation[] operations =
         [
-            new(
-                new RenameColumnIntent("source", "items", "target", "foreign"),
-                SafeMigrationPolicy.ThrowIfDifferent),
-            new(
-                new RenameIndexIntent("source_index", "items", "target_index"),
-                SafeMigrationPolicy.ThrowIfDifferent),
+            new(new RenameColumnIntent("source", "items", "target", "foreign"), SafeMigrationPolicy.ThrowIfDifferent),
+            new(new RenameIndexIntent("source_index", "items", "target_index"), SafeMigrationPolicy.ThrowIfDifferent),
             new(new DropColumnIntent("unrelated", "items"), SafeMigrationPolicy.ThrowIfDifferent),
         ];
 
@@ -293,8 +280,8 @@ public sealed class MySqlMemberRenameEvidenceTests
         };
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            MySqlSafeMigrationProviderAnalyzer.ReadMemberRenameTargetEvidenceAsync(
+        var exception = await Record.ExceptionAsync(()
+            => MySqlSafeMigrationProviderAnalyzer.ReadMemberRenameTargetEvidenceAsync(
                 connection,
                 operations,
                 analyses,
@@ -326,12 +313,8 @@ public sealed class MySqlMemberRenameEvidenceTests
         // Arrange
         SafeMigrationOperation[] operations =
         [
-            new(
-                new RenameColumnIntent("source_value", "items", "target_value"),
-                SafeMigrationPolicy.ThrowIfDifferent),
-            new(
-                new RenameIndexIntent("source_index", "items", target),
-                SafeMigrationPolicy.ThrowIfDifferent),
+            new(new RenameColumnIntent("source_value", "items", "target_value"), SafeMigrationPolicy.ThrowIfDifferent),
+            new(new RenameIndexIntent("source_index", "items", target), SafeMigrationPolicy.ThrowIfDifferent),
         ];
 
         var analyses = Analyses(2);
@@ -390,9 +373,7 @@ public sealed class MySqlMemberRenameEvidenceTests
         table.Columns.Add("ordinal", typeof(int));
         table.Columns.Add("exists", typeof(long));
         table.Columns.Add("source", typeof(object));
-        foreach (Match match in Regex.Matches(
-            sql,
-            @"SELECT (\d+),"))
+        foreach (Match match in Regex.Matches(sql, @"SELECT (\d+),"))
         {
             var ordinal = int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
             table.Rows.Add(

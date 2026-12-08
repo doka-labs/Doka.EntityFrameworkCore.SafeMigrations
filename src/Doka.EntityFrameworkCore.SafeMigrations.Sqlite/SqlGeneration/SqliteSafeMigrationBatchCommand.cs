@@ -286,10 +286,7 @@ internal sealed class SqliteSafeMigrationBatchCommand : MigrationCommand
 
         // WHY: PK alias identity requires the fresh final-catalog proof. Reuse
         // these classifications for verification instead of querying twice.
-        var postflight = new SafeMigrationPostflightProjection(
-            _operations,
-            _analyzer,
-            liveAnalyses: postconditions);
+        var postflight = new SafeMigrationPostflightProjection(_operations, _analyzer, liveAnalyses: postconditions);
 
         var safeOrdinal = 0;
 
@@ -492,8 +489,7 @@ internal sealed class SqliteSafeMigrationBatchCommand : MigrationCommand
 
     private static bool RequiresForeignKeySuspension(
         IReadOnlyList<MigrationOperation> operations
-    ) => operations.Any(static operation =>
-        SqliteSafeMigrationOperationClassifier.RequiresTableRebuild(operation));
+    ) => operations.Any(static operation => SqliteSafeMigrationOperationClassifier.RequiresTableRebuild(operation));
 
     private HashSet<string> ReadForeignKeyValidationTables(
         SqliteCatalogSnapshot snapshot
@@ -517,8 +513,7 @@ internal sealed class SqliteSafeMigrationBatchCommand : MigrationCommand
             // ReSharper disable once ConvertSwitchStatementToSwitchExpression
             switch (operation)
             {
-                case SafeMigrationOperation { Intent: RenameTableIntent value }
-                    when rebuilt.Remove(value.Name):
+                case SafeMigrationOperation { Intent: RenameTableIntent value } when rebuilt.Remove(value.Name):
                     _ = rebuilt.Add(value.NewName ?? value.Name);
                     break;
                 case RenameTableOperation value when rebuilt.Remove(value.Name):
@@ -639,7 +634,5 @@ internal sealed class SqliteSafeMigrationBatchCommand : MigrationCommand
         .CommandText
         .AsSpan()
         .Trim()
-        .StartsWith(
-            "PRAGMA foreign_keys",
-            StringComparison.OrdinalIgnoreCase);
+        .StartsWith("PRAGMA foreign_keys", StringComparison.OrdinalIgnoreCase);
 }

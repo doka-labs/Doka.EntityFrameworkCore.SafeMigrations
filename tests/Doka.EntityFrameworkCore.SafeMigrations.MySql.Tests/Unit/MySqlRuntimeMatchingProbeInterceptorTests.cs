@@ -9,8 +9,7 @@ public sealed class MySqlRuntimeMatchingProbeInterceptorTests
         ELSE 'ordinary' END
         """;
 
-    private const string RequiredAddStatusPrefix =
-        "SET @doka_sm_add_status = CASE WHEN @doka_sm_state IS NULL THEN (";
+    private const string RequiredAddStatusPrefix = "SET @doka_sm_add_status = CASE WHEN @doka_sm_state IS NULL THEN (";
 
     private const string RequiredAddStatusSuffix = ") ELSE NULL END;";
 
@@ -77,14 +76,10 @@ public sealed class MySqlRuntimeMatchingProbeInterceptorTests
         ELSE FALSE END;
         """)]
     [InlineData(
-        "SET @doka_sm_future_add_status = CASE WHEN @doka_sm_state IS NULL "
-        + "THEN ('complete') ELSE NULL END;")]
+        "SET @doka_sm_future_add_status = CASE WHEN @doka_sm_state IS NULL " + "THEN ('complete') ELSE NULL END;")]
+    [InlineData("SET @doka_sm_add_status = CASE WHEN @doka_sm_state IS NOT NULL " + "THEN ('complete') ELSE NULL END;")]
     [InlineData(
-        "SET @doka_sm_add_status = CASE WHEN @doka_sm_state IS NOT NULL "
-        + "THEN ('complete') ELSE NULL END;")]
-    [InlineData(
-        "SET @doka_sm_add_status = CASE WHEN @doka_sm_state IS NULL "
-        + "THEN ('complete') ELSE 'ordinary' END;")]
+        "SET @doka_sm_add_status = CASE WHEN @doka_sm_state IS NULL " + "THEN ('complete') ELSE 'ordinary' END;")]
     [InlineData("EXECUTE doka_sm_statement;SET @doka_sm_post_ok = TRUE;")]
     public void CapturedFactReadsAndUnknownShapesDoNotInventMatchingInstrumentation(
         string sql
@@ -132,18 +127,12 @@ public sealed class MySqlRuntimeMatchingProbeInterceptorTests
         Assert.Equal(1, observer.FinalRepairInstrumentations);
         Assert.Equal(2, observer.CatalogInstrumentations);
         Assert.Equal(2, observer.RowInstrumentations);
-        Assert.Contains(
-            MatchingCounterPrefix + RequiredAddCatalogExpression,
-            instrumented,
-            StringComparison.Ordinal);
+        Assert.Contains(MatchingCounterPrefix + RequiredAddCatalogExpression, instrumented, StringComparison.Ordinal);
 
         Assert.Contains("@runtime_matching_transition_visits", instrumented, StringComparison.Ordinal);
         Assert.Contains("@runtime_matching_repair_visits", instrumented, StringComparison.Ordinal);
         Assert.Contains("@runtime_matching_final_repair_visits", instrumented, StringComparison.Ordinal);
-        Assert.Contains(
-            Convert.ToHexString("@runtime_matching_null_visits"u8),
-            instrumented,
-            StringComparison.Ordinal);
+        Assert.Contains(Convert.ToHexString("@runtime_matching_null_visits"u8), instrumented, StringComparison.Ordinal);
 
         Assert.Contains(
             Convert.ToHexString("@runtime_matching_length_visits"u8),

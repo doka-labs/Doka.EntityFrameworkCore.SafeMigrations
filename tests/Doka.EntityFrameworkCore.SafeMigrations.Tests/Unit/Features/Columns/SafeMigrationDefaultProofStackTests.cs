@@ -92,10 +92,7 @@ public sealed class SafeMigrationDefaultProofStackTests
     {
         // Arrange
         var candidate = SafeMigrationDefaultValue.Sql(
-            SafeMigrationSql.Function(
-                "COALESCE",
-                SafeMigrationSql.Literal(null),
-                new UnknownExpression()));
+            SafeMigrationSql.Function("COALESCE", SafeMigrationSql.Literal(null), new UnknownExpression()));
 
         // Act
         var exception = Record.Exception(() => SafeMigrationColumnRepairHelper.HasProvablyNonNullDefault(candidate));

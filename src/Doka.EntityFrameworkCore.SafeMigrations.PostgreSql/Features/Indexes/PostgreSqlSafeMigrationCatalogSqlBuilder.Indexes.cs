@@ -21,10 +21,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         var exists = IndexExists(definition.Name, definition.Schema);
         var matching = IndexMatches(definition, requireExpectedName: true);
         var semanticAlias = IndexMatches(definition, requireExpectedName: false);
-        var nonCanonicalAlias = IndexMatches(
-            definition,
-            requireExpectedName: false,
-            requireIndependentIdentity: false);
+        var nonCanonicalAlias = IndexMatches(definition, requireExpectedName: false, requireIndependentIdentity: false);
 
         // PostgreSQL indexes share the schema relation namespace with tables,
         // views, sequences, and materialized views. Catalog classification must
@@ -110,9 +107,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         ExpectedIndexDefinition definition
     )
     {
-        var expectedKeys = string.Join(
-            ",",
-            definition.Keys.Select(static key => key.Column ?? "[expression]"));
+        var expectedKeys = string.Join(",", definition.Keys.Select(static key => key.Column ?? "[expression]"));
 
         const string actualKeysExpression = """
             array_to_string(ARRAY(SELECT CASE WHEN key.attnum = 0
@@ -272,8 +267,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             // Attached partition indexes and constraint-owned backing indexes
             // are not independently managed EF indexes even when keys match.
             conditions.Add(
-                "NOT EXISTS (SELECT 1 FROM pg_catalog.pg_inherits inh "
-                + "WHERE inh.inhrelid = i.indexrelid)");
+                "NOT EXISTS (SELECT 1 FROM pg_catalog.pg_inherits inh " + "WHERE inh.inhrelid = i.indexrelid)");
 
             conditions.Add(
                 """
@@ -385,8 +379,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             else if (key.Column is null
                 && key.StructuredExpression is not SafeMigrationSqlIdentifierExpression)
             {
-                conditions.Add(
-                    ExpressionIndexDefaultCollationMatches(definition, key, optionIndex));
+                conditions.Add(ExpressionIndexDefaultCollationMatches(definition, key, optionIndex));
             }
 
             conditions.Add(
@@ -649,9 +642,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         if (storedExpression is not null)
         {
             var catalogCandidate = _expressionRenderer.RenderCatalogCandidateSql(storedExpression, Literal);
-            var deparsedCandidate = _expressionRenderer.RenderCatalogDeparsedCandidateSql(
-                storedExpression,
-                Literal);
+            var deparsedCandidate = _expressionRenderer.RenderCatalogDeparsedCandidateSql(storedExpression, Literal);
 
             roots.Add((catalogCandidate, true));
             roots.Add(($"({Literal("(")} || {catalogCandidate} || {Literal(")")})", true));
@@ -882,8 +873,8 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             ]);
         }
 
-        if (_expressionRenderer.RenderCatalogTemporalPrecisionCandidateSql(expected, Literal, relationOid)
-            is { } temporalPrecision)
+        if (_expressionRenderer.RenderCatalogTemporalPrecisionCandidateSql(expected, Literal, relationOid) is
+            { } temporalPrecision)
         {
             candidates = candidates.Concat(
             [

@@ -49,17 +49,10 @@ public sealed class PostgreSqlColumnAttributionIntegrationTests : PostgreSqlSafe
         var generator = context.GetService<IMigrationsSqlGenerator>();
         var table = $"attribution_{count}_{mixed}_{drift}";
         var columns = AttributionColumns(count, mixed);
-        await PrepareAttributionFixtureAsync(
-            connectionString,
-            count,
-            mixed,
-            drift,
-            CancellationToken.None);
+        await PrepareAttributionFixtureAsync(connectionString, count, mixed, drift, CancellationToken.None);
 
         var tableOperation = new SafeMigrationOperation(
-            new EnsureTableIntent(
-                new ExpectedTableDefinition(table, columns),
-                SafeMigrationTableMode.StrictDefinition),
+            new EnsureTableIntent(new ExpectedTableDefinition(table, columns), SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var repairs = columns
@@ -139,9 +132,7 @@ public sealed class PostgreSqlColumnAttributionIntegrationTests : PostgreSqlSafe
             "SELECT COUNT(*) FROM "
             + PostgreSqlIdentifier(table)
             + " WHERE "
-            + string.Join(
-                " AND ",
-                columns.Select(column => PostgreSqlIdentifier(column.Name) + " = 'preserved'"))
+            + string.Join(" AND ", columns.Select(column => PostgreSqlIdentifier(column.Name) + " = 'preserved'"))
             + ";",
             cancellationToken: CancellationToken.None);
 

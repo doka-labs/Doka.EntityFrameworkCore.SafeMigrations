@@ -591,8 +591,7 @@ public sealed partial class MySqlSafeMigrationSqlExpressionRendererTests
         // Act
         var sql = MySqlSafeMigrationSqlExpressionRenderer.RenderStringDefault(value);
         var decoded = Encoding.UTF8.GetString(
-            Convert.FromHexString(
-                sql.AsSpan(prefix.Length, sql.Length - prefix.Length - suffix.Length)));
+            Convert.FromHexString(sql.AsSpan(prefix.Length, sql.Length - prefix.Length - suffix.Length)));
 
         // Assert
         Assert.StartsWith(prefix, sql, StringComparison.Ordinal);

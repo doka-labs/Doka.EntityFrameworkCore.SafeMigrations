@@ -17,8 +17,8 @@ public sealed class PostgreSqlServiceCompositionTests
         strict.UsePostgreSqlSafeMigrations();
 
         var legacy = new DbContextOptionsBuilder();
-        legacy.UsePostgreSqlSafeMigrations(options =>
-            options.UseScaffoldingMode(SafeMigrationScaffoldingMode.LegacyConvergence));
+        legacy.UsePostgreSqlSafeMigrations(options
+            => options.UseScaffoldingMode(SafeMigrationScaffoldingMode.LegacyConvergence));
 
         var strictInfo = strict.Options.FindExtension<PostgreSqlSafeMigrationsOptionsExtension>()!.Info;
         var legacyInfo = legacy.Options.FindExtension<PostgreSqlSafeMigrationsOptionsExtension>()!.Info;
@@ -51,8 +51,7 @@ public sealed class PostgreSqlServiceCompositionTests
         defaults.UsePostgreSqlSafeMigrations();
 
         var ownership = new DbContextOptionsBuilder();
-        ownership.UsePostgreSqlSafeMigrations(options =>
-            options.ExcludeModelManagedDataForExcludedTables());
+        ownership.UsePostgreSqlSafeMigrations(options => options.ExcludeModelManagedDataForExcludedTables());
 
         var defaultExtension = defaults.Options.FindExtension<PostgreSqlSafeMigrationsOptionsExtension>()!;
         var ownershipExtension = ownership.Options.FindExtension<PostgreSqlSafeMigrationsOptionsExtension>()!;
@@ -74,9 +73,8 @@ public sealed class PostgreSqlServiceCompositionTests
         var options = new DbContextOptionsBuilder();
 
         // Act
-        var failure = Record.Exception(() =>
-            options.UsePostgreSqlSafeMigrations(configuration =>
-                configuration.UseLegacyConvergencePolicy(SafeMigrationPolicy.RepairIfSafe)));
+        var failure = Record.Exception(() => options.UsePostgreSqlSafeMigrations(configuration
+            => configuration.UseLegacyConvergencePolicy(SafeMigrationPolicy.RepairIfSafe)));
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(failure);
@@ -92,8 +90,7 @@ public sealed class PostgreSqlServiceCompositionTests
         var options = new DbContextOptionsBuilder();
 
         // Act
-        var failure = Record.Exception(() =>
-            options.UsePostgreSqlSafeMigrations(configure: null!));
+        var failure = Record.Exception(() => options.UsePostgreSqlSafeMigrations(configure: null!));
 
         // Assert
         Assert.IsType<ArgumentNullException>(failure);
@@ -139,9 +136,8 @@ public sealed class PostgreSqlServiceCompositionTests
         }
 
         var extension = (family < 2
-                ? untyped.Options
-                : typed.Options)
-            .FindExtension<PostgreSqlSafeMigrationsOptionsExtension>();
+            ? untyped.Options
+            : typed.Options).FindExtension<PostgreSqlSafeMigrationsOptionsExtension>();
 
         // Assert
         Assert.NotNull(extension);
@@ -215,9 +211,7 @@ public sealed class PostgreSqlServiceCompositionTests
         var generator = context.GetService<IMigrationsSqlGenerator>();
 
         // Act
-        var commands = generator.Generate(
-            [new SafeMigrationDesignTimeServicesRequiredOperation()],
-            context.Model);
+        var commands = generator.Generate([new SafeMigrationDesignTimeServicesRequiredOperation()], context.Model);
 
         // Assert
         Assert.Empty(commands);
@@ -311,9 +305,7 @@ public sealed class PostgreSqlServiceCompositionTests
         var generator = context.GetService<IMigrationsSqlGenerator>();
 
         // Act
-        var commands = generator.Generate(
-            [new SqlOperation { Sql = "SELECT 1;" }],
-            model: null);
+        var commands = generator.Generate([new SqlOperation { Sql = "SELECT 1;" }], model: null);
 
         // Assert
         var command = Assert.Single(commands);
@@ -373,8 +365,7 @@ public sealed class PostgreSqlServiceCompositionTests
         // Arrange
         var options = new DbContextOptionsBuilder<SafeMigrationDbContext>();
         options.UseNpgsql("Host=localhost;Database=composition;Username=test;Password=test");
-        options
-            .UsePostgreSqlSafeMigrations<RecordingNpgsqlMigrationsSqlGenerator, SafeMigrationDbContext>();
+        options.UsePostgreSqlSafeMigrations<RecordingNpgsqlMigrationsSqlGenerator, SafeMigrationDbContext>();
 
         using var context = new SafeMigrationDbContext(options.Options);
         var generator = context.GetService<IMigrationsSqlGenerator>();
@@ -409,8 +400,7 @@ public sealed class PostgreSqlServiceCompositionTests
         // Arrange
         var options = new DbContextOptionsBuilder<SafeMigrationDbContext>();
         options.UseNpgsql("Host=localhost;Database=composition;Username=test;Password=test");
-        options
-            .UsePostgreSqlSafeMigrations<RecordingNpgsqlMigrationsSqlGenerator, SafeMigrationDbContext>();
+        options.UsePostgreSqlSafeMigrations<RecordingNpgsqlMigrationsSqlGenerator, SafeMigrationDbContext>();
 
         using var context = new SafeMigrationDbContext(options.Options);
         var generator = context.GetService<IMigrationsSqlGenerator>();
@@ -470,10 +460,9 @@ public sealed class PostgreSqlServiceCompositionTests
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
-        var commands =
-            context
-                .GetService<IMigrationsSqlGenerator>()
-                .Generate(migrationBuilder.Operations, context.Model);
+        var commands = context
+            .GetService<IMigrationsSqlGenerator>()
+            .Generate(migrationBuilder.Operations, context.Model);
 
         // Assert
         var command = Assert.Single(commands);
@@ -518,18 +507,13 @@ public sealed class PostgreSqlServiceCompositionTests
         var migrationBuilder = new MigrationBuilder(context.Database.ProviderName!);
         migrationBuilder.EnsureColumn(
             "items",
-            new ExpectedColumnDefinition(
-                "value",
-                typeof(int),
-                isNullable: true,
-                storeType: "integer"),
+            new ExpectedColumnDefinition("value", typeof(int), isNullable: true, storeType: "integer"),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var commands =
-            context
-                .GetService<IMigrationsSqlGenerator>()
-                .Generate(migrationBuilder.Operations, context.Model);
+        var commands = context
+            .GetService<IMigrationsSqlGenerator>()
+            .Generate(migrationBuilder.Operations, context.Model);
 
         // Assert
         var command = Assert.Single(commands);

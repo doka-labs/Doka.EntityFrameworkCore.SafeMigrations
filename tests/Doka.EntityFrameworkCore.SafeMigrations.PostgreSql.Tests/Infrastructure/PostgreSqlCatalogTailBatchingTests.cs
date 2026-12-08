@@ -41,8 +41,8 @@ public sealed class PostgreSqlCatalogTailBatchingTests
             (sql, parameters) => Results(sql, parameters, false));
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            PostgreSqlSafeMigrationProviderAnalyzer.ReadUnexpectedInventoryAsync(
+        var failure = await Record.ExceptionAsync(()
+            => PostgreSqlSafeMigrationProviderAnalyzer.ReadUnexpectedInventoryAsync(
                 connection,
                 expected,
                 71,
@@ -60,8 +60,8 @@ public sealed class PostgreSqlCatalogTailBatchingTests
             Assert.NotEmpty(connection.Submissions);
             Assert.Contains(
                 connection.Submissions,
-                submission =>
-                    submission.Parameters.Any(parameter => StringComparer.Ordinal.Equals(parameter.Value, name)));
+                submission => submission.Parameters.Any(parameter
+                    => StringComparer.Ordinal.Equals(parameter.Value, name)));
 
             Assert.All(
                 connection.Submissions,
@@ -200,8 +200,8 @@ public sealed class PostgreSqlCatalogTailBatchingTests
         };
 
         // Act
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            PostgreSqlSafeMigrationProviderAnalyzer.ReadUnexpectedInventoryAsync(
+        await Assert.ThrowsAsync<InvalidOperationException>(()
+            => PostgreSqlSafeMigrationProviderAnalyzer.ReadUnexpectedInventoryAsync(
                 connection,
                 Inventory(513, false),
                 71,
@@ -251,8 +251,8 @@ public sealed class PostgreSqlCatalogTailBatchingTests
         };
 
         // Act
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            PostgreSqlSafeMigrationProviderAnalyzer.ReadUnexpectedInventoryAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()
+            => PostgreSqlSafeMigrationProviderAnalyzer.ReadUnexpectedInventoryAsync(
                 connection,
                 Inventory(513, false),
                 71,
@@ -291,8 +291,8 @@ public sealed class PostgreSqlCatalogTailBatchingTests
         };
 
         // Act
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            PostgreSqlSafeMigrationProviderAnalyzer.ReadUnexpectedInventoryAsync(
+        await Assert.ThrowsAsync<InvalidOperationException>(()
+            => PostgreSqlSafeMigrationProviderAnalyzer.ReadUnexpectedInventoryAsync(
                 connection,
                 expected,
                 71,

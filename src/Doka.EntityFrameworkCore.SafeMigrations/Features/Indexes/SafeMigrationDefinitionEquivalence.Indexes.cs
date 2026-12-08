@@ -5,8 +5,7 @@ internal static partial class SafeMigrationDefinitionEquivalence
     public static bool Index(
         ExpectedIndexDefinition left,
         ExpectedIndexDefinition right
-    ) => StringComparer.Ordinal.Equals(left.Name, right.Name)
-        && IndexSemantics(left, right);
+    ) => StringComparer.Ordinal.Equals(left.Name, right.Name) && IndexSemantics(left, right);
 
     public static bool IndexSemantics(
         ExpectedIndexDefinition left,

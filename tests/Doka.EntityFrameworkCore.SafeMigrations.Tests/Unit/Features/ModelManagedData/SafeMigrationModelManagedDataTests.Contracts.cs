@@ -320,8 +320,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
                 uniqueKeys: null));
 
         // Act
-        var duplicateException = Assert.Throws<InvalidOperationException>(() =>
-            SafeMigrationModelManagedDataContractValidator.Validate([duplicate, duplicate]));
+        var duplicateException = Assert.Throws<InvalidOperationException>(()
+            => SafeMigrationModelManagedDataContractValidator.Validate([duplicate, duplicate]));
 
         // Assert
         Assert.DoesNotContain(secret, duplicateException.Message, StringComparison.Ordinal);

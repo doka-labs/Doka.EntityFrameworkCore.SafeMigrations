@@ -18,9 +18,7 @@ public sealed class MySqlGeneratedColumnDependencyContractCatalogTests
         operations.Add(
             Safe(
                 new EnsureTableIntent(
-                    new ExpectedTableDefinition(
-                        "ambiguous",
-                        [Ordinary("VALUE"), Ordinary("value")]),
+                    new ExpectedTableDefinition("ambiguous", [Ordinary("VALUE"), Ordinary("value")]),
                     SafeMigrationTableMode.StrictDefinition)));
 
         var ambiguous = Safe(new DropColumnIntent("retired", "ambiguous"));
@@ -411,12 +409,13 @@ public sealed class MySqlGeneratedColumnDependencyContractCatalogTests
         var second = Safe(new DropColumnIntent("value", "rows"));
         var firstColumn = Generated("derived", SafeMigrationSql.Identifier("value"));
         var secondColumn = Generated("derived", SafeMigrationSql.Identifier("other"));
-        var models = new Dictionary<SafeMigrationOperation, IReadOnlyList<ExpectedTableDefinition>>(
-            ReferenceEqualityComparer.Instance)
-        {
-            [first] = [new ExpectedTableDefinition("rows", [firstColumn])],
-            [second] = [new ExpectedTableDefinition("rows", [secondColumn])],
-        };
+        var models =
+            new Dictionary<SafeMigrationOperation, IReadOnlyList<ExpectedTableDefinition>>(
+                ReferenceEqualityComparer.Instance)
+            {
+                [first] = [new ExpectedTableDefinition("rows", [firstColumn])],
+                [second] = [new ExpectedTableDefinition("rows", [secondColumn])],
+            };
 
         // Act
         var catalog = MySqlGeneratedColumnDependencyContractCatalog.Create(
@@ -531,9 +530,7 @@ public sealed class MySqlGeneratedColumnDependencyContractCatalogTests
 
         // Act
         var contract = MySqlGeneratedColumnDependencyContractCatalog
-            .Create(
-                [rename],
-                targetModelCandidates: ModelCandidates(rename, model))
+            .Create([rename], targetModelCandidates: ModelCandidates(rename, model))
             .GetModelCandidate(rename);
 
         // Assert
@@ -807,9 +804,7 @@ public sealed class MySqlGeneratedColumnDependencyContractCatalogTests
             .Get(rename);
 
         var folded = MySqlGeneratedColumnDependencyContractCatalog
-            .Create(
-                operations,
-                tableComparer: StringComparer.OrdinalIgnoreCase)
+            .Create(operations, tableComparer: StringComparer.OrdinalIgnoreCase)
             .Get(rename);
 
         // Assert
@@ -857,8 +852,7 @@ public sealed class MySqlGeneratedColumnDependencyContractCatalogTests
     private static Dictionary<SafeMigrationOperation, IReadOnlyList<ExpectedTableDefinition>> ModelCandidates(
         SafeMigrationOperation operation,
         params ExpectedTableDefinition[] definitions
-    ) => new(
-        ReferenceEqualityComparer.Instance)
+    ) => new(ReferenceEqualityComparer.Instance)
     {
         [operation] = definitions,
     };

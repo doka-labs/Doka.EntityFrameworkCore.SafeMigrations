@@ -44,8 +44,7 @@ public sealed class MySqlBinaryCatalogComparisonTests
 
         // Assert
         Assert.Contains(
-            "CAST(primary_column.CONSTRAINT_SCHEMA AS BINARY) = "
-            + "CAST(primary_key.CONSTRAINT_SCHEMA AS BINARY)",
+            "CAST(primary_column.CONSTRAINT_SCHEMA AS BINARY) = " + "CAST(primary_key.CONSTRAINT_SCHEMA AS BINARY)",
             sql,
             StringComparison.Ordinal);
 

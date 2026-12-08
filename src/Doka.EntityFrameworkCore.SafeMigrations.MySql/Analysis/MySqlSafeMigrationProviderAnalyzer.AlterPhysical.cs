@@ -48,13 +48,12 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
                     // WHY: A proof is tied to the captured physical owner and member,
                     // not merely to a caller-supplied index name on another table.
                     (_indexDropPhysicalSnapshots ??=
-                            new Dictionary<SafeMigrationProviderAnalysis, IndexDropColumnSourceProof>(
-                                ReferenceEqualityComparer.Instance))[analyses[index]] =
-                        new IndexDropColumnSourceProof(
-                            drop.Table,
-                            NormalizeProofSchema(drop.Schema),
-                            drop.Name,
-                            dropSnapshot);
+                        new Dictionary<SafeMigrationProviderAnalysis, IndexDropColumnSourceProof>(
+                            ReferenceEqualityComparer.Instance))[analyses[index]] = new IndexDropColumnSourceProof(
+                        drop.Table,
+                        NormalizeProofSchema(drop.Schema),
+                        drop.Name,
+                        dropSnapshot);
 
                     break;
             }

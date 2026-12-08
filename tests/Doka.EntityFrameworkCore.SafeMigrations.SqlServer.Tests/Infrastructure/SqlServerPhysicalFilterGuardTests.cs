@@ -124,9 +124,7 @@ public sealed class SqlServerPhysicalFilterGuardTests
 
         // Act
         var plan = catalog.Build(
-            new SafeMigrationOperation(
-                new EnsureIndexIntent(definition),
-                SafeMigrationPolicy.ThrowIfDifferent));
+            new SafeMigrationOperation(new EnsureIndexIntent(definition), SafeMigrationPolicy.ThrowIfDifferent));
 
         // Assert
         var support = Assert.IsType<string>(plan.IndexFilterSupportExpression);

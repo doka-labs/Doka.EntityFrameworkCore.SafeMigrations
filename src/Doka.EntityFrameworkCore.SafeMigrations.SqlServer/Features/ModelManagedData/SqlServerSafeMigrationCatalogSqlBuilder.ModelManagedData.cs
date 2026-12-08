@@ -990,8 +990,9 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         string expected
     ) => string.Join(
         " AND ",
-        intent.KeyColumns.Select((column,
-            index) => NullSafeSqlEqual($"{actual}.{Delimited(column)}", $"{expected}.{Delimited($"k{index}")}")));
+        intent.KeyColumns.Select((column, index) => NullSafeSqlEqual(
+            $"{actual}.{Delimited(column)}",
+            $"{expected}.{Delimited($"k{index}")}")));
 
     private string ColumnMatch(
         IReadOnlyList<string> columns,
@@ -1000,8 +1001,9 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         string prefix
     ) => string.Join(
         " AND ",
-        columns.Select((column,
-            index) => ExactValueMatch($"{actual}.{Delimited(column)}", $"{expected}.{Delimited($"{prefix}{index}")}")));
+        columns.Select((column, index) => ExactValueMatch(
+            $"{actual}.{Delimited(column)}",
+            $"{expected}.{Delimited($"{prefix}{index}")}")));
 
     private static string NullSafeSqlEqual(
         string left,
@@ -1085,8 +1087,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         {
             string.Join(
                 " AND ",
-                intent.KeyColumns.Select((_,
-                    index) => NullSafeSqlEqual(
+                intent.KeyColumns.Select((_, index) => NullSafeSqlEqual(
                     $"doka_expected.{Delimited($"k{index}")}",
                     $"doka_other.{Delimited($"k{index}")}"))),
         };
@@ -1136,8 +1137,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         {
             var match = string.Join(
                 " AND ",
-                foreignKey.Columns.Select((column,
-                    index) =>
+                foreignKey.Columns.Select((column, index) =>
                 {
                     var ordinal = ColumnOrdinal(intent.Columns, foreignKey.PrincipalColumns[index]);
 
@@ -1186,8 +1186,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         return "("
             + string.Join(
                 " + ',' + ",
-                counts.Select(static (count,
-                    index) => index == 0
+                counts.Select(static (count, index) => index == 0
                     ? $"CONVERT(varchar(max), {count})"
                     : count))
             + ")";
@@ -1201,8 +1200,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         {
             var expected = string.Join(
                 ", ",
-                foreignKey.Columns.Select((column,
-                        index) => $"({index + 1}, {Literal(column)}, {Literal(foreignKey.PrincipalColumns[index])})"));
+                foreignKey.Columns.Select((column, index)
+                    => $"({index + 1}, {Literal(column)}, {Literal(foreignKey.PrincipalColumns[index])})"));
 
             return $"""
                 (fk.parent_object_id = {TableId(foreignKey.Table, foreignKey.Schema)}

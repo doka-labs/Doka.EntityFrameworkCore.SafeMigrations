@@ -302,8 +302,6 @@ public sealed class GeneratedInitialMigrationPreflightTests : MySqlIntegrationTe
         command.CommandText = sql;
         command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
 
-        return Convert.ToInt32(
-            await command.ExecuteScalarAsync(cancellationToken),
-            CultureInfo.InvariantCulture);
+        return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
     }
 }

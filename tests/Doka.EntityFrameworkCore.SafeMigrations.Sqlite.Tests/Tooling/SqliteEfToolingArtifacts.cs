@@ -7,8 +7,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests;
 /// </remarks>
 public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
 {
-    private const string Project =
-        "tests/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests/"
+    private const string Project = "tests/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests/"
         + "Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests.csproj";
 
     private const string ConnectionVariable = "SAFE_MIGRATIONS_SQLITE_CONNECTION_STRING";
@@ -86,8 +85,7 @@ public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
         var workspace = await EfToolingWorkspace.CreateAsync(cancellationToken);
         _workspace = workspace;
         run.WorkspaceRoot = workspace.Root;
-        var databases = Directory
-            .CreateDirectory(Path.Combine(workspace.Root, "databases"))
+        var databases = Directory.CreateDirectory(Path.Combine(workspace.Root, "databases"))
             .FullName;
 
         await workspace.PrepareAsync(Project, cancellationToken);

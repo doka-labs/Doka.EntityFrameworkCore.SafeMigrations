@@ -266,9 +266,7 @@ internal sealed partial class SafeMigrationPreflightProjection
 
                 ordinal = Math.Max(
                     ordinal,
-                    _modelManagedLocalOrigins.GetValueOrDefault(
-                        new TableKey(foreignKey.Table, foreignKey.Schema),
-                        -1));
+                    _modelManagedLocalOrigins.GetValueOrDefault(new TableKey(foreignKey.Table, foreignKey.Schema), -1));
             }
         }
 
@@ -429,9 +427,8 @@ internal sealed partial class SafeMigrationPreflightProjection
                         continue;
                     }
 
-                    if (ordinals.All(ordinal => candidate.Values.TryGetValue(
-                            intent.Columns[ordinal],
-                            out var candidateValue)
+                    if (ordinals.All(ordinal
+                        => candidate.Values.TryGetValue(intent.Columns[ordinal], out var candidateValue)
                         && SafeMigrationModelManagedValue.AreEqual(
                             candidateValue,
                             targets.GetUnsafeValue(row, ordinal))))
@@ -878,9 +875,7 @@ internal sealed partial class SafeMigrationPreflightProjection
         public bool Equals(
             ModelManagedRowKey left,
             ModelManagedRowKey right
-        ) => _tableComparer.Equals(
-                new TableKey(left.Table, left.Schema),
-                new TableKey(right.Table, right.Schema))
+        ) => _tableComparer.Equals(new TableKey(left.Table, left.Schema), new TableKey(right.Table, right.Schema))
             && StringComparer.Ordinal.Equals(left.KeyFingerprint, right.KeyFingerprint);
 
         public int GetHashCode(

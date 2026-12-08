@@ -25,15 +25,11 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 SafeMigrationTableMode.ConvergenceContainer),
             SafeMigrationObservedState.Matching);
 
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent("parents", parentId),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new EnsureColumnIntent("parents", parentId), SafeMigrationObservedState.Matching);
 
         ObserveAccepted(
             projection,
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"])),
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"])),
             SafeMigrationObservedState.Matching);
 
         ObserveAccepted(
@@ -43,10 +39,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 SafeMigrationTableMode.ConvergenceContainer),
             SafeMigrationObservedState.Matching);
 
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent("children", childId),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new EnsureColumnIntent("children", childId), SafeMigrationObservedState.Matching);
 
         ObserveAccepted(
             projection,
@@ -55,18 +48,11 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         var operation = new SafeMigrationOperation(
             new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "fk_children_parents",
-                    "children",
-                    ["parent_id"],
-                    "parents",
-                    ["id"])),
+                new ExpectedForeignKeyDefinition("fk_children_parents", "children", ["parent_id"], "parents", ["id"])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var analysis = projection.Project(
-            operation,
-            Live(SafeMigrationObservedState.PrerequisiteMissing));
+        var analysis = projection.Project(operation, Live(SafeMigrationObservedState.PrerequisiteMissing));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, analysis.ObservedState);
@@ -90,10 +76,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 SafeMigrationTableMode.ConvergenceContainer),
             SafeMigrationObservedState.Matching);
 
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent("items", id),
-            SafeMigrationObservedState.Missing);
+        ObserveAccepted(projection, new EnsureColumnIntent("items", id), SafeMigrationObservedState.Missing);
 
         // Act
         var analysis = Project(
@@ -148,19 +131,13 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 SafeMigrationTableMode.ConvergenceContainer),
             SafeMigrationObservedState.Matching);
 
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent("items", id),
-            SafeMigrationObservedState.Missing);
+        ObserveAccepted(projection, new EnsureColumnIntent("items", id), SafeMigrationObservedState.Missing);
 
         // Act
         var analysis = Project(
             projection,
             new EnsureCheckConstraintIntent(
-                ExpectedCheckConstraintDefinition.FromExpression(
-                    "ck_items_id",
-                    "items",
-                    Positive("id"))),
+                ExpectedCheckConstraintDefinition.FromExpression("ck_items_id", "items", Positive("id"))),
             SafeMigrationObservedState.PrerequisiteMissing);
 
         // Assert
@@ -186,10 +163,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         ObserveAccepted(
             projection,
             new EnsureUniqueConstraintIntent(
-                new ExpectedUniqueConstraintDefinition(
-                    "uq_parents_tenant_id_id",
-                    "parents",
-                    ["tenant_id", "id"])),
+                new ExpectedUniqueConstraintDefinition("uq_parents_tenant_id_id", "parents", ["tenant_id", "id"])),
             SafeMigrationObservedState.Matching);
 
         ObserveColumnsOnExistingTable(projection, "children", childId, childTenant, childParent);
@@ -197,10 +171,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Act
         var analysis = Project(
             projection,
-            ForeignKey(
-                "fk_children_parents",
-                ["tenant_id", "parent_id"],
-                ["tenant_id", "id"]),
+            ForeignKey("fk_children_parents", ["tenant_id", "parent_id"], ["tenant_id", "id"]),
             SafeMigrationObservedState.PrerequisiteMissing);
 
         // Assert
@@ -225,10 +196,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         ObserveAccepted(
             projection,
             new EnsureUniqueConstraintIntent(
-                new ExpectedUniqueConstraintDefinition(
-                    "uq_parents_id_tenant_id",
-                    "parents",
-                    ["id", "tenant_id"])),
+                new ExpectedUniqueConstraintDefinition("uq_parents_id_tenant_id", "parents", ["id", "tenant_id"])),
             SafeMigrationObservedState.Matching);
 
         ObserveColumnsOnExistingTable(projection, "children", childId, childTenant, childParent);
@@ -238,10 +206,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Act
         var analysis = projection.Project(
             new SafeMigrationOperation(
-                ForeignKey(
-                    "fk_children_parents",
-                    ["tenant_id", "parent_id"],
-                    ["tenant_id", "id"]),
+                ForeignKey("fk_children_parents", ["tenant_id", "parent_id"], ["tenant_id", "id"]),
                 SafeMigrationPolicy.ThrowIfDifferent),
             live);
 
@@ -270,10 +235,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 SafeMigrationTableMode.ConvergenceContainer),
             SafeMigrationObservedState.Matching);
 
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent("children", childId),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new EnsureColumnIntent("children", childId), SafeMigrationObservedState.Matching);
 
         ObserveAccepted(
             projection,
@@ -281,10 +243,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             SafeMigrationObservedState.Missing);
 
         // Act
-        var analysis = Project(
-            projection,
-            ForeignKey(),
-            SafeMigrationObservedState.PrerequisiteMissing);
+        var analysis = Project(projection, ForeignKey(), SafeMigrationObservedState.PrerequisiteMissing);
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, analysis.ObservedState);
@@ -382,8 +341,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         // Arrange
         var projection = ProjectionWithNullableForeignKeyColumn();
-        var parentKey = new EnsurePrimaryKeyIntent(
-            new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"]));
+        var parentKey = new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"]));
 
         ObserveAccepted(projection, parentKey, SafeMigrationObservedState.Matching);
 
@@ -396,10 +354,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             });
 
         // Act
-        var analysis = Project(
-            projection,
-            ForeignKey(),
-            SafeMigrationObservedState.PrerequisiteMissing);
+        var analysis = Project(projection, ForeignKey(), SafeMigrationObservedState.PrerequisiteMissing);
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing, analysis.ObservedState);
@@ -414,8 +369,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         // Arrange
         var projection = ProjectionWithNullableForeignKeyColumn();
-        var parentKey = new EnsurePrimaryKeyIntent(
-            new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"]));
+        var parentKey = new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"]));
 
         ObserveAccepted(projection, parentKey, SafeMigrationObservedState.Matching);
         ObserveAccepted(projection, ForeignKey(), SafeMigrationObservedState.PrerequisiteMissing);
@@ -439,8 +393,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         // Arrange
         var projection = ProjectionWithNullableForeignKeyColumn();
-        var parentKey = new EnsurePrimaryKeyIntent(
-            new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"]));
+        var parentKey = new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"]));
 
         ObserveAccepted(projection, parentKey, SafeMigrationObservedState.Matching);
         ObserveAccepted(projection, ForeignKey(), SafeMigrationObservedState.PrerequisiteMissing);
@@ -455,10 +408,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 onDelete: ReferentialAction.Cascade));
 
         // Act
-        var analysis = Project(
-            projection,
-            changed,
-            SafeMigrationObservedState.PrerequisiteMissing);
+        var analysis = Project(projection, changed, SafeMigrationObservedState.PrerequisiteMissing);
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Different, analysis.ObservedState);
@@ -471,21 +421,12 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
         var id = Column("id");
-        var constraint = ExpectedCheckConstraintDefinition.FromExpression(
-            "ck_items_id",
-            "items",
-            Positive("id"));
+        var constraint = ExpectedCheckConstraintDefinition.FromExpression("ck_items_id", "items", Positive("id"));
 
         ObserveColumnsOnExistingTable(projection, "items", id);
-        ObserveAccepted(
-            projection,
-            new EnsureCheckConstraintIntent(constraint),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new EnsureCheckConstraintIntent(constraint), SafeMigrationObservedState.Matching);
 
-        var alias = ExpectedCheckConstraintDefinition.FromExpression(
-            "ck_items_id_alias",
-            "items",
-            Positive("id"));
+        var alias = ExpectedCheckConstraintDefinition.FromExpression("ck_items_id_alias", "items", Positive("id"));
 
         // Act
         var analysis = Project(
@@ -513,9 +454,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Act
         var analysis = Project(
             projection,
-            ForeignKey(
-                columns: ["parent_id"],
-                principalColumns: ["code"]),
+            ForeignKey(columns: ["parent_id"], principalColumns: ["code"]),
             SafeMigrationObservedState.PrerequisiteMissing);
 
         // Assert
@@ -545,9 +484,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Act
         var analysis = Project(
             projection,
-            ForeignKey(
-                columns: ["parent_id"],
-                principalColumns: ["code"]),
+            ForeignKey(columns: ["parent_id"], principalColumns: ["code"]),
             SafeMigrationObservedState.PrerequisiteMissing);
 
         // Assert
@@ -580,9 +517,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Act
         var analysis = projection.Project(
             new SafeMigrationOperation(
-                ForeignKey(
-                    columns: ["parent_id"],
-                    principalColumns: ["code"]),
+                ForeignKey(columns: ["parent_id"], principalColumns: ["code"]),
                 SafeMigrationPolicy.ThrowIfDifferent),
             live);
 
@@ -601,11 +536,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var alias = new EnsureUniqueConstraintIntent(
             new ExpectedUniqueConstraintDefinition("uq_parents_code_alias", "parents", ["code"]));
 
-        ObserveAccepted(
-            projection,
-            alias,
-            SafeMigrationObservedState.Matching,
-            "uq_parents_code");
+        ObserveAccepted(projection, alias, SafeMigrationObservedState.Matching, "uq_parents_code");
 
         ObserveAccepted(
             projection,
@@ -613,10 +544,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             SafeMigrationObservedState.Matching);
 
         // Act
-        var analysis = Project(
-            projection,
-            alias,
-            SafeMigrationObservedState.Matching);
+        var analysis = Project(projection, alias, SafeMigrationObservedState.Matching);
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, analysis.ObservedState);
@@ -636,21 +564,16 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
-        var physical = new EnsurePrimaryKeyIntent(
-            new ExpectedPrimaryKeyDefinition("pk_items", "items", ["id"]));
+        var physical = new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_items", "items", ["id"]));
 
         ObserveColumnsOnExistingTable(projection, "items", Column("id"));
         ObserveAccepted(projection, physical, SafeMigrationObservedState.Matching);
-        ObserveAccepted(
-            projection,
-            new DropPrimaryKeyIntent("pk_items", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropPrimaryKeyIntent("pk_items", "items"), SafeMigrationObservedState.Matching);
 
         // Act
         var analysis = Project(
             projection,
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition(replacementName, "items", ["id"])),
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition(replacementName, "items", ["id"])),
             SafeMigrationObservedState.Matching);
 
         // Assert
@@ -695,10 +618,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
         var definition = new EnsureCheckConstraintIntent(
-            ExpectedCheckConstraintDefinition.FromExpression(
-                "ck_items_id",
-                "items",
-                Positive("id")));
+            ExpectedCheckConstraintDefinition.FromExpression("ck_items_id", "items", Positive("id")));
 
         ObserveColumnsOnExistingTable(projection, "items", Column("id"));
         ObserveAccepted(projection, definition, SafeMigrationObservedState.Matching);
@@ -729,8 +649,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         ObserveAccepted(
             projection,
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"])),
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"])),
             SafeMigrationObservedState.Matching);
 
         ObserveAccepted(projection, definition, SafeMigrationObservedState.Matching);
@@ -826,19 +745,12 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
-        var definition = new EnsurePrimaryKeyIntent(
-            new ExpectedPrimaryKeyDefinition("pk_items", "items", ["id"]));
+        var definition = new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_items", "items", ["id"]));
 
-        ObserveAccepted(
-            projection,
-            new DropPrimaryKeyIntent("pk_items", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropPrimaryKeyIntent("pk_items", "items"), SafeMigrationObservedState.Matching);
 
         // Act
-        var analysis = Project(
-            projection,
-            definition,
-            SafeMigrationObservedState.Matching);
+        var analysis = Project(projection, definition, SafeMigrationObservedState.Matching);
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, analysis.ObservedState);
@@ -888,10 +800,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             SafeMigrationObservedState.Matching);
 
         // Act
-        var analysis = Project(
-            projection,
-            definition,
-            SafeMigrationObservedState.Matching);
+        var analysis = Project(projection, definition, SafeMigrationObservedState.Matching);
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing, analysis.ObservedState);
@@ -934,8 +843,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
-        var primaryKey = new EnsurePrimaryKeyIntent(
-            new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"]));
+        var primaryKey = new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"]));
 
         var foreignKey = ForeignKey();
 
@@ -975,18 +883,12 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         ObserveColumnsOnExistingTable(projection, "items", Column("code"));
         ObserveAccepted(projection, physical, SafeMigrationObservedState.Matching);
-        ObserveAccepted(
-            projection,
-            new DropIndexIntent("ix_items_code", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropIndexIntent("ix_items_code", "items"), SafeMigrationObservedState.Matching);
 
         ObserveAccepted(projection, alias, SafeMigrationObservedState.Missing);
 
         // Act
-        var analysis = Project(
-            projection,
-            physical,
-            SafeMigrationObservedState.Matching);
+        var analysis = Project(projection, physical, SafeMigrationObservedState.Matching);
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Matching, analysis.ObservedState);
@@ -1008,10 +910,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             SafeMigrationObservedState.Matching);
 
         // Act
-        var analysis = Project(
-            projection,
-            Index("ix_items_code"),
-            SafeMigrationObservedState.Matching);
+        var analysis = Project(projection, Index("ix_items_code"), SafeMigrationObservedState.Matching);
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing, analysis.ObservedState);
@@ -1040,9 +939,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Act
         var analysis = projection.Project(
             new SafeMigrationOperation(
-                ForeignKey(
-                    columns: ["parent_id"],
-                    principalColumns: ["code"]),
+                ForeignKey(columns: ["parent_id"], principalColumns: ["code"]),
                 SafeMigrationPolicy.ThrowIfDifferent),
             live);
 
@@ -1058,24 +955,15 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
-        var physical = ExpectedCheckConstraintDefinition.FromExpression(
-            "ck_items_id",
-            "items",
-            Positive("id"));
+        var physical = ExpectedCheckConstraintDefinition.FromExpression("ck_items_id", "items", Positive("id"));
 
         ObserveColumnsOnExistingTable(projection, "items", Column("id"));
-        ObserveAccepted(
-            projection,
-            new EnsureCheckConstraintIntent(physical),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new EnsureCheckConstraintIntent(physical), SafeMigrationObservedState.Matching);
 
         ObserveAccepted(
             projection,
             new EnsureCheckConstraintIntent(
-                ExpectedCheckConstraintDefinition.FromExpression(
-                    "ck_items_id_alias",
-                    "items",
-                    Positive("id"))),
+                ExpectedCheckConstraintDefinition.FromExpression("ck_items_id_alias", "items", Positive("id"))),
             SafeMigrationObservedState.Matching,
             "ck_items_id");
 
@@ -1090,10 +978,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var analysis = projection.Project(
             new SafeMigrationOperation(
                 new EnsureCheckConstraintIntent(
-                    ExpectedCheckConstraintDefinition.FromExpression(
-                        "ck_items_id_alias",
-                        "items",
-                        Positive("id"))),
+                    ExpectedCheckConstraintDefinition.FromExpression("ck_items_id_alias", "items", Positive("id"))),
                 SafeMigrationPolicy.ThrowIfDifferent),
             live);
 
@@ -1111,14 +996,10 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         ObserveAccepted(
             projection,
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"])),
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["id"])),
             SafeMigrationObservedState.Matching);
 
-        ObserveAccepted(
-            projection,
-            ForeignKey(),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, ForeignKey(), SafeMigrationObservedState.Matching);
 
         ObserveAccepted(
             projection,
@@ -1196,27 +1077,17 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             [new ExpectedIndexKeyDefinition(column: "external_id")]);
 
         ObserveColumnsOnExistingTable(projection, "items", Column("id"), NullableColumn("external_id"));
-        ObserveAccepted(
-            projection,
-            new EnsureIndexIntent(definition),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new EnsureIndexIntent(definition), SafeMigrationObservedState.Matching);
 
         ObserveAccepted(
             projection,
-            new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "ix_items_external_id_alias",
-                    "items",
-                    definition.Keys)),
+            new EnsureIndexIntent(new ExpectedIndexDefinition("ix_items_external_id_alias", "items", definition.Keys)),
             SafeMigrationObservedState.Matching,
             "ix_items_external_id");
 
         ObserveAccepted(
             projection,
-            new RenameIndexIntent(
-                "ix_items_external_id",
-                "items",
-                "ix_items_external_id_renamed"),
+            new RenameIndexIntent("ix_items_external_id", "items", "ix_items_external_id_renamed"),
             SafeMigrationObservedState.Matching);
 
         ObserveAccepted(
@@ -1227,11 +1098,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Act
         var analysis = Project(
             projection,
-            new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "ix_items_external_id_alias",
-                    "items",
-                    definition.Keys)),
+            new EnsureIndexIntent(new ExpectedIndexDefinition("ix_items_external_id_alias", "items", definition.Keys)),
             SafeMigrationObservedState.Matching);
 
         // Assert
@@ -1255,9 +1122,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Act
         var analysis = projection.Project(
             new SafeMigrationOperation(
-                ForeignKey(
-                    columns: ["parent_id"],
-                    principalColumns: ["code"]),
+                ForeignKey(columns: ["parent_id"], principalColumns: ["code"]),
                 SafeMigrationPolicy.ThrowIfDifferent),
             live);
 
@@ -1291,10 +1156,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 [new ExpectedIndexKeyDefinition(column: "external_id")]));
 
         // Act
-        var analysis = Project(
-            projection,
-            alias,
-            SafeMigrationObservedState.PrerequisiteMissing);
+        var analysis = Project(projection, alias, SafeMigrationObservedState.PrerequisiteMissing);
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Matching, analysis.ObservedState);
@@ -1341,8 +1203,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         ObserveColumnsOnExistingTable(projection, "parents", parentId);
         ObserveAccepted(
             projection,
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition("pk_parents", "parents", [parentId.Name])),
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_parents", "parents", [parentId.Name])),
             SafeMigrationObservedState.Matching);
     }
 
@@ -1374,9 +1235,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         SafeMigrationPreflightProjection projection,
         SafeMigrationIntent intent,
         SafeMigrationObservedState liveState
-    ) => projection.Project(
-        new SafeMigrationOperation(intent, SafeMigrationPolicy.ThrowIfDifferent),
-        Live(liveState));
+    ) => projection.Project(new SafeMigrationOperation(intent, SafeMigrationPolicy.ThrowIfDifferent), Live(liveState));
 
     private static EnsureForeignKeyIntent ForeignKey(
         string name = "fk_children_parents",
@@ -1392,11 +1251,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
     private static EnsureIndexIntent Index(
         string name
-    ) => new(
-        new ExpectedIndexDefinition(
-            name,
-            "items",
-            [new ExpectedIndexKeyDefinition(column: "code")]));
+    ) => new(new ExpectedIndexDefinition(name, "items", [new ExpectedIndexKeyDefinition(column: "code")]));
 
     private static ExpectedColumnDefinition NullableColumn(
         string name

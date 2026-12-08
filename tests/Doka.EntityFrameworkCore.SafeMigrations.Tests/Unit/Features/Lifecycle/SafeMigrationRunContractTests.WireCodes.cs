@@ -336,8 +336,7 @@ public sealed partial class SafeMigrationRunContractTests
     {
         // Arrange
         var report = CreateReport(
-            unexpectedObjects:
-            [new SafeMigrationUnexpectedObject(value, null, null, expectedCode, "unexpected")]);
+            unexpectedObjects: [new SafeMigrationUnexpectedObject(value, null, null, expectedCode, "unexpected")]);
 
         // Act
         using var document = JsonDocument.Parse(SafeMigrationReportJson.SerializeToUtf8Bytes(report));
@@ -372,8 +371,7 @@ public sealed partial class SafeMigrationRunContractTests
         var objectKinds = s_objectKinds;
 
         var assessments = operationKinds
-            .Select((value,
-                index) => new SafeMigrationAssessment(
+            .Select((value, index) => new SafeMigrationAssessment(
                 index,
                 typeof(SafeMigrationOperation).FullName!,
                 isSafeOperation: true,

@@ -5,8 +5,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// </summary>
 public sealed class SqlServerGeneratorSafetyTests
 {
-    private const string ConnectionString =
-        "Server=127.0.0.1,1433;Database=generation;"
+    private const string ConnectionString = "Server=127.0.0.1,1433;Database=generation;"
         + "User ID=sa;Password=unused;TrustServerCertificate=True";
 
     /// <summary>Native baseline DDL receives scalar roots without changing CHECK predicate spelling.</summary>
@@ -69,8 +68,7 @@ public sealed class SqlServerGeneratorSafetyTests
         // Arrange
         var options = new DbContextOptionsBuilder<SafeMigrationDbContext>();
         options.UseSqlServer(ConnectionString);
-        options
-            .UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
+        options.UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
 
         using var context = new SafeMigrationDbContext(options.Options);
         var baseline = context.GetService<RecordingBaselineGenerator>();
@@ -139,8 +137,7 @@ public sealed class SqlServerGeneratorSafetyTests
 
         var sql = string.Join(
             "\n",
-            commands.Select(static command =>
-                SqlServerGuardedSqlTestContract.DecodeScope(command.CommandText)));
+            commands.Select(static command => SqlServerGuardedSqlTestContract.DecodeScope(command.CommandText)));
 
         // Assert
         Assert.Contains("HAS_PERMS_BY_NAME", sql, StringComparison.Ordinal);
@@ -225,8 +222,7 @@ public sealed class SqlServerGeneratorSafetyTests
         // Arrange
         var options = new DbContextOptionsBuilder<SafeMigrationDbContext>();
         options.UseSqlServer(ConnectionString);
-        options
-            .UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
+        options.UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
 
         using var context = new SafeMigrationDbContext(options.Options);
         var baseline = context.GetService<RecordingBaselineGenerator>();
@@ -330,8 +326,7 @@ public sealed class SqlServerGeneratorSafetyTests
         // Arrange
         var options = new DbContextOptionsBuilder<SafeMigrationDbContext>();
         options.UseSqlServer(ConnectionString);
-        options
-            .UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
+        options.UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
 
         using var context = new SafeMigrationDbContext(options.Options);
         var baseline = context.GetService<RecordingBaselineGenerator>();
@@ -383,8 +378,7 @@ public sealed class SqlServerGeneratorSafetyTests
         // Arrange
         var options = new DbContextOptionsBuilder<SafeMigrationDbContext>();
         options.UseSqlServer(ConnectionString);
-        options
-            .UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
+        options.UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
 
         using var context = new SafeMigrationDbContext(options.Options);
         var baseline = context.GetService<RecordingBaselineGenerator>();
@@ -423,8 +417,7 @@ public sealed class SqlServerGeneratorSafetyTests
         // Arrange
         var options = new DbContextOptionsBuilder<SafeMigrationDbContext>();
         options.UseSqlServer(ConnectionString);
-        options
-            .UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
+        options.UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
 
         using var context = new SafeMigrationDbContext(options.Options);
         var baseline = context.GetService<RecordingBaselineGenerator>();
@@ -466,8 +459,7 @@ public sealed class SqlServerGeneratorSafetyTests
         // Arrange
         var options = new DbContextOptionsBuilder<SafeMigrationDbContext>();
         options.UseSqlServer(ConnectionString);
-        options
-            .UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
+        options.UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
 
         using var context = new SafeMigrationDbContext(options.Options);
         var baseline = context.GetService<RecordingBaselineGenerator>();
@@ -520,14 +512,12 @@ public sealed class SqlServerGeneratorSafetyTests
         // Arrange
         var options = new DbContextOptionsBuilder<SafeMigrationDbContext>();
         options.UseSqlServer(ConnectionString);
-        options
-            .UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
+        options.UseSqlServerSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
 
         using var context = new SafeMigrationDbContext(options.Options);
         var baseline = context.GetService<RecordingBaselineGenerator>();
         var generator = context.GetService<IMigrationsSqlGenerator>();
-        var analyzer = (SqlServerSafeMigrationProviderAnalyzer)
-            context.GetService<ISafeMigrationProviderAnalyzer>();
+        var analyzer = (SqlServerSafeMigrationProviderAnalyzer)context.GetService<ISafeMigrationProviderAnalyzer>();
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         if (guarded)
@@ -577,8 +567,7 @@ public sealed class SqlServerGeneratorSafetyTests
             .Generate(builder.Operations);
 
         var connection = context.GetService<IRelationalConnection>();
-        var analyzer = (SqlServerSafeMigrationProviderAnalyzer)
-            context.GetService<ISafeMigrationProviderAnalyzer>();
+        var analyzer = (SqlServerSafeMigrationProviderAnalyzer)context.GetService<ISafeMigrationProviderAnalyzer>();
 
         analyzer.QuarantineConnection();
 
@@ -604,12 +593,11 @@ public sealed class SqlServerGeneratorSafetyTests
         Assert.All(commands, command => Assert.IsType<SqlServerSafeMigrationGuardedCommand>(command));
         Assert.All(
             failures,
-            failure =>
-                Assert.Contains(
-                    "requires a new context",
-                    Assert.IsType<InvalidOperationException>(failure)
-                        .Message,
-                    StringComparison.Ordinal));
+            failure => Assert.Contains(
+                "requires a new context",
+                Assert.IsType<InvalidOperationException>(failure)
+                    .Message,
+                StringComparison.Ordinal));
 
         Assert.Equal(ConnectionState.Closed, connection.DbConnection.State);
     }
@@ -634,8 +622,7 @@ public sealed class SqlServerGeneratorSafetyTests
 
         var command = commands.Single();
         var connection = context.GetService<IRelationalConnection>();
-        var analyzer = (SqlServerSafeMigrationProviderAnalyzer)
-            context.GetService<ISafeMigrationProviderAnalyzer>();
+        var analyzer = (SqlServerSafeMigrationProviderAnalyzer)context.GetService<ISafeMigrationProviderAnalyzer>();
 
         analyzer.QuarantineConnection();
 
@@ -695,8 +682,7 @@ public sealed class SqlServerGeneratorSafetyTests
             if (operations is [SqlOperation sqlOperation])
             {
                 var operationGuard = SqlServerGuardedSqlTestContract.IsOperationGuard(sqlOperation.Sql);
-                if (GuardedSqlCommands is { } guardedCommands
-                    && operationGuard)
+                if (GuardedSqlCommands is { } guardedCommands && operationGuard)
                 {
                     return guardedCommands;
                 }

@@ -40,8 +40,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         var operations = CreateOperations(context);
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            analyzer.AnalyzeAsync(context, operations, CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => analyzer.AnalyzeAsync(context, operations, CancellationToken.None));
 
         // Assert
         Assert.Same(primary, failure);

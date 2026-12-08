@@ -144,8 +144,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
                 return liveAnalysis;
             }
 
-            var currentOwnedStage =
-                liveAnalysis is
+            var currentOwnedStage = liveAnalysis is
                 {
                     ObservedState: SafeMigrationObservedState.Missing, RequiredColumnAddResumesOwnedStaging: true,
                 }
@@ -186,8 +185,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
                 && index.Filter is null
                 && index.StructuredFilter is null
                 && index.IncludedColumns.Count == 0
-                && index.Keys.All(static key =>
-                    key.Column is not null
+                && index.Keys.All(static key
+                    => key.Column is not null
                     && key.Collation is null
                     && key.OperatorClass is null
                     && key.PrefixLength is null

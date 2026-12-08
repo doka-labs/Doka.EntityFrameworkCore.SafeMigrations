@@ -217,49 +217,48 @@ public sealed class SafeMigrationDecisionPlannerTests
     ) => observedState switch
     {
         SafeMigrationObservedState.Missing when IsDrop(operationKind) => (SafeMigrationAction.NoOp, "missing_noop"),
-        SafeMigrationObservedState.Missing when IsRename(operationKind) =>
-            (SafeMigrationAction.NoOp, "source_missing_noop"),
-        SafeMigrationObservedState.Missing when operationKind == SafeMigrationOperationKind.AlterColumn =>
-            (SafeMigrationAction.RejectDifferent, "alter_target_missing"),
-        SafeMigrationObservedState.Missing when operationKind == SafeMigrationOperationKind.UpdateModelManagedData =>
-            (SafeMigrationAction.RejectPrerequisiteMissing, "missing_model_managed_row"),
-        SafeMigrationObservedState.Missing when operationKind == SafeMigrationOperationKind.DeleteModelManagedData =>
-            (SafeMigrationAction.NoOp, "missing_noop"),
+        SafeMigrationObservedState.Missing when IsRename(operationKind) => (SafeMigrationAction.NoOp,
+            "source_missing_noop"),
+        SafeMigrationObservedState.Missing when operationKind == SafeMigrationOperationKind.AlterColumn => (
+            SafeMigrationAction.RejectDifferent, "alter_target_missing"),
+        SafeMigrationObservedState.Missing when operationKind == SafeMigrationOperationKind.UpdateModelManagedData => (
+            SafeMigrationAction.RejectPrerequisiteMissing, "missing_model_managed_row"),
+        SafeMigrationObservedState.Missing when operationKind == SafeMigrationOperationKind.DeleteModelManagedData => (
+            SafeMigrationAction.NoOp, "missing_noop"),
         SafeMigrationObservedState.Missing => (SafeMigrationAction.Apply, "missing_apply"),
         SafeMigrationObservedState.Matching when IsDrop(operationKind) => (SafeMigrationAction.Apply, "existing_drop"),
-        SafeMigrationObservedState.Matching when IsRename(operationKind) =>
-            (SafeMigrationAction.Apply, "source_exists_rename"),
+        SafeMigrationObservedState.Matching when IsRename(operationKind) => (SafeMigrationAction.Apply,
+            "source_exists_rename"),
         SafeMigrationObservedState.Matching => (SafeMigrationAction.NoOp, "matching_noop"),
-        SafeMigrationObservedState.Different when IsDrop(operationKind) =>
-            (SafeMigrationAction.RejectDifferent, "wrong_object_kind"),
-        SafeMigrationObservedState.Different when IsRename(operationKind) =>
-            (SafeMigrationAction.RejectDifferent, "rename_target_conflict"),
-        SafeMigrationObservedState.Different when
-            operationKind == SafeMigrationOperationKind.AlterColumn
+        SafeMigrationObservedState.Different when IsDrop(operationKind) => (SafeMigrationAction.RejectDifferent,
+            "wrong_object_kind"),
+        SafeMigrationObservedState.Different when IsRename(operationKind) => (SafeMigrationAction.RejectDifferent,
+            "rename_target_conflict"),
+        SafeMigrationObservedState.Different when operationKind == SafeMigrationOperationKind.AlterColumn
             && policy == SafeMigrationPolicy.RepairIfSafe
-            && repairCapability == SafeMigrationRepairCapability.Safe =>
-            (SafeMigrationAction.Repair, "different_repair"),
-        SafeMigrationObservedState.Different when operationKind == SafeMigrationOperationKind.AlterColumn =>
-            (SafeMigrationAction.RejectDifferent, "alter_not_approved"),
-        SafeMigrationObservedState.Different when IsModelManagedData(operationKind) =>
-            (SafeMigrationAction.RejectDifferent, "different_reject"),
-        SafeMigrationObservedState.Different when policy == SafeMigrationPolicy.ExistenceOnly =>
-            (SafeMigrationAction.NoOp, "existing_existence_noop"),
-        SafeMigrationObservedState.Different when policy == SafeMigrationPolicy.ThrowIfDifferent =>
-            (SafeMigrationAction.RejectDifferent, "different_reject"),
-        SafeMigrationObservedState.Different when repairCapability == SafeMigrationRepairCapability.Safe =>
-            (SafeMigrationAction.Repair, "different_repair"),
+            && repairCapability == SafeMigrationRepairCapability.Safe => (SafeMigrationAction.Repair,
+                "different_repair"),
+        SafeMigrationObservedState.Different when operationKind == SafeMigrationOperationKind.AlterColumn => (
+            SafeMigrationAction.RejectDifferent, "alter_not_approved"),
+        SafeMigrationObservedState.Different when IsModelManagedData(operationKind) => (
+            SafeMigrationAction.RejectDifferent, "different_reject"),
+        SafeMigrationObservedState.Different when policy == SafeMigrationPolicy.ExistenceOnly => (
+            SafeMigrationAction.NoOp, "existing_existence_noop"),
+        SafeMigrationObservedState.Different when policy == SafeMigrationPolicy.ThrowIfDifferent => (
+            SafeMigrationAction.RejectDifferent, "different_reject"),
+        SafeMigrationObservedState.Different when repairCapability == SafeMigrationRepairCapability.Safe => (
+            SafeMigrationAction.Repair, "different_repair"),
         SafeMigrationObservedState.Different => (SafeMigrationAction.RejectDifferent, "different_no_safe_repair"),
         SafeMigrationObservedState.Unsupported => (SafeMigrationAction.RejectUnsupported, "unsupported"),
         SafeMigrationObservedState.DataBlocked => (SafeMigrationAction.RejectDataBlocked, "data_blocked"),
         SafeMigrationObservedState.PrerequisiteMissing => (SafeMigrationAction.RejectPrerequisiteMissing,
             "prerequisite_missing"),
-        SafeMigrationObservedState.TransitionReady
-            when operationKind is SafeMigrationOperationKind.UpdateModelManagedData
-                or SafeMigrationOperationKind.DeleteModelManagedData =>
-            (SafeMigrationAction.Apply, "transition_ready_apply"),
-        SafeMigrationObservedState.TransitionReady =>
-            (SafeMigrationAction.RejectUnsupported, "transition_state_invalid"),
+        SafeMigrationObservedState.TransitionReady when
+            operationKind is SafeMigrationOperationKind.UpdateModelManagedData
+                or SafeMigrationOperationKind.DeleteModelManagedData => (SafeMigrationAction.Apply,
+                "transition_ready_apply"),
+        SafeMigrationObservedState.TransitionReady => (SafeMigrationAction.RejectUnsupported,
+            "transition_state_invalid"),
         _ => throw new ArgumentOutOfRangeException(nameof(observedState)),
     };
 

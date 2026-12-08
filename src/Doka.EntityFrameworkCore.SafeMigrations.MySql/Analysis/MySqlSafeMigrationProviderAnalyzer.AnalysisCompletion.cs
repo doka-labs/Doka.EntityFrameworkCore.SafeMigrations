@@ -19,8 +19,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
         ClearLivePrerequisites();
         _tableNamesIgnoreCase = false;
         _expiredGeneratedDependencyOwners = null;
-        _requiresGeneratedDependencyQualification = operations.Any(static operation =>
-            operation.Intent is RenameColumnIntent or DropColumnIntent);
+        _requiresGeneratedDependencyQualification = operations.Any(static operation
+            => operation.Intent is RenameColumnIntent or DropColumnIntent);
     }
 
     /// <summary>Publishes final physical, prerequisite and rename proofs only after complete classifications.</summary>
@@ -67,8 +67,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             var analysis = results[ordinal];
             if (analysis.RepairPreservesLiveValueDomain)
             {
-                results[ordinal] = analysis.Differences.All(static difference =>
-                    !StringComparer.Ordinal.Equals(difference.Facet, "column_store_type"))
+                results[ordinal] = analysis.Differences.All(static difference
+                    => !StringComparer.Ordinal.Equals(difference.Facet, "column_store_type"))
                     ? analysis.WithRepairPreservesLiveValueDomain(false)
                     : analysis.WithRepairPreservesPhysicalKeys();
             }

@@ -87,28 +87,23 @@ public sealed class SqliteParallelTestContractTests : SqliteIntegrationTestBase
         Assert.All(featureTests, test => Assert.Equal(test.Feature, test.Method.DeclaringType));
         Assert.All(
             featureTests.GroupBy(test => test.Method.Name, StringComparer.Ordinal),
-            group =>
-                Assert.Single(group));
+            group => Assert.Single(group));
 
         Assert.Contains(
             featureTests,
-            test => test.Method.Name
-                == "ModelManagedData_UniqueCollisionFailsClosedWithoutMutation");
+            test => test.Method.Name == "ModelManagedData_UniqueCollisionFailsClosedWithoutMutation");
 
         Assert.Contains(
             featureTests,
-            test => test.Method.Name
-                == "ModelManagedData_UnmodeledDependencyDeletionFailsClosedWithoutMutation");
+            test => test.Method.Name == "ModelManagedData_UnmodeledDependencyDeletionFailsClosedWithoutMutation");
 
         Assert.Contains(
             featureTests,
-            test => test.Method.Name
-                == "GeneratedArithmeticColumn_IsComparedByPhysicalFacet");
+            test => test.Method.Name == "GeneratedArithmeticColumn_IsComparedByPhysicalFacet");
 
         Assert.Contains(
             featureTests,
-            test => test.Method.Name
-                == "StringDefaultAndCollation_AreComparedByPhysicalFacet");
+            test => test.Method.Name == "StringDefaultAndCollation_AreComparedByPhysicalFacet");
 
         Assert.Contains(featureTests, test => test.Method.Name == "SchemaIntent_MainIsNoOp");
         Assert.Contains(featureTests, test => test.Method.Name == "SchemaIntent_ForeignSchemaIsRejected");
@@ -117,8 +112,7 @@ public sealed class SqliteParallelTestContractTests : SqliteIntegrationTestBase
             typeof(SqliteSafeMigrationPerformanceIntegrationTests),
             Assert.Single(
                     featureTests,
-                    test => test.Method.Name
-                        == "ModelManagedData_FiftyThousandMixedRowsConvergeAndReplayIdempotently")
+                    test => test.Method.Name == "ModelManagedData_FiftyThousandMixedRowsConvergeAndReplayIdempotently")
                 .Feature);
     }
 
@@ -248,9 +242,7 @@ public sealed class SqliteParallelTestContractTests : SqliteIntegrationTestBase
                     : 1,
                 observedTables);
 
-            Assert.Equal(
-                1,
-                observedScalar1);
+            Assert.Equal(1, observedScalar1);
         }
         finally
         {

@@ -38,23 +38,13 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
             {
                 id = table
                     .Column<int>(type: "int", nullable: false)
-                    .Annotation(
-                        "Doka:MySql:ValueGenerationStrategy",
-                        MySqlValueGenerationStrategy.None),
+                    .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 is_active = table
                     .Column<bool>(type: "tinyint(1)", nullable: false, comment: "canonical")
-                    .Annotation(
-                        "Doka:MySql:ValueGenerationStrategy",
-                        MySqlValueGenerationStrategy.None),
+                    .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 display_name = table
-                    .Column<string>(
-                        type: "varchar(80)",
-                        maxLength: 80,
-                        nullable: false,
-                        comment: "canonical")
-                    .Annotation(
-                        "Doka:MySql:ValueGenerationStrategy",
-                        MySqlValueGenerationStrategy.None),
+                    .Column<string>(type: "varchar(80)", maxLength: 80, nullable: false, comment: "canonical")
+                    .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 external_id = table
                     .Column<Guid>(
                         type: "char(36)",
@@ -63,17 +53,10 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
                         nullable: false,
                         comment: "canonical")
                     .Annotation("Doka:MySql:GuidFormat", DokaMySqlGuidFormat.Char36)
-                    .Annotation(
-                        "Doka:MySql:ValueGenerationStrategy",
-                        MySqlValueGenerationStrategy.None),
+                    .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
                 occurred_at = table
-                    .Column<DateTime>(
-                        type: "datetime(6)",
-                        nullable: false,
-                        comment: "canonical")
-                    .Annotation(
-                        "Doka:MySql:ValueGenerationStrategy",
-                        MySqlValueGenerationStrategy.None),
+                    .Column<DateTime>(type: "datetime(6)", nullable: false, comment: "canonical")
+                    .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
             },
             constraints: table => table.PrimaryKey("pk_annotated_column_repair", value => value.id),
             policy: SafeMigrationPolicy.RepairIfSafe);
@@ -146,14 +129,8 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
             columns: table => new
             {
                 value = table
-                    .Column<string>(
-                        type: "varchar(80)",
-                        maxLength: 80,
-                        nullable: false,
-                        comment: "canonical")
-                    .Annotation(
-                        "Doka:MySql:ValueGenerationStrategy",
-                        MySqlValueGenerationStrategy.None),
+                    .Column<string>(type: "varchar(80)", maxLength: 80, nullable: false, comment: "canonical")
+                    .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
             },
             policy: SafeMigrationPolicy.RepairIfSafe);
 
@@ -167,14 +144,11 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
-        var assessment = Assert.Single(
-            report.Assessments,
-            static candidate => candidate.ObjectName == "value");
+        var assessment = Assert.Single(report.Assessments, static candidate => candidate.ObjectName == "value");
 
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationObservedState.DataBlocked, assessment.ObservedState);
@@ -214,9 +188,7 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
             {
                 id = table
                     .Column<int>(type: "int", nullable: false)
-                    .Annotation(
-                        "Doka:MySql:ValueGenerationStrategy",
-                        MySqlValueGenerationStrategy.AutoIncrement),
+                    .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.AutoIncrement),
             },
             constraints: table => table.PrimaryKey("pk_annotated_identity_mismatch", value => value.id),
             policy: SafeMigrationPolicy.RepairIfSafe);
@@ -231,8 +203,7 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -338,8 +309,7 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -384,8 +354,7 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -430,9 +399,7 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
             {
                 id = table
                     .Column<string>(type: "varchar(36)", maxLength: 36, nullable: false)
-                    .Annotation(
-                        "Doka:MySql:ValueGenerationStrategy",
-                        MySqlValueGenerationStrategy.ClientGuid),
+                    .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.ClientGuid),
             },
             constraints: table => table.PrimaryKey("pk_client_guid_roots", value => value.id));
 
@@ -444,14 +411,10 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
             {
                 id = table
                     .Column<int>(type: "int", nullable: false)
-                    .Annotation(
-                        "Doka:MySql:ValueGenerationStrategy",
-                        MySqlValueGenerationStrategy.AutoIncrement),
+                    .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.AutoIncrement),
                 root_id = table
                     .Column<string>(type: "varchar(36)", maxLength: 36, nullable: false)
-                    .Annotation(
-                        "Doka:MySql:ValueGenerationStrategy",
-                        MySqlValueGenerationStrategy.None),
+                    .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None),
             },
             constraints: table =>
             {
@@ -464,10 +427,7 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
                     onDelete: ReferentialAction.Cascade);
             });
 
-        _ = builder.CreateIndexIfNotExistsFromModel(
-            "ix_client_guid_leaves_root_id",
-            "client_guid_leaves",
-            "root_id");
+        _ = builder.CreateIndexIfNotExistsFromModel("ix_client_guid_leaves_root_id", "client_guid_leaves", "root_id");
 
         // Act
         var preflight = await context
@@ -531,18 +491,10 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
     /// <param name="mode">The explicitly selected strict or legacy-convergence scaffolding mode.</param>
     /// <param name="guidFormat">The native GUID storage-format annotation under test.</param>
     [Theory]
-    [InlineData(
-        SafeMigrationScaffoldingMode.Strict,
-        DokaMySqlGuidFormat.Binary16)]
-    [InlineData(
-        SafeMigrationScaffoldingMode.Strict,
-        DokaMySqlGuidFormat.Char36)]
-    [InlineData(
-        SafeMigrationScaffoldingMode.LegacyConvergence,
-        DokaMySqlGuidFormat.Binary16)]
-    [InlineData(
-        SafeMigrationScaffoldingMode.LegacyConvergence,
-        DokaMySqlGuidFormat.Char36)]
+    [InlineData(SafeMigrationScaffoldingMode.Strict, DokaMySqlGuidFormat.Binary16)]
+    [InlineData(SafeMigrationScaffoldingMode.Strict, DokaMySqlGuidFormat.Char36)]
+    [InlineData(SafeMigrationScaffoldingMode.LegacyConvergence, DokaMySqlGuidFormat.Binary16)]
+    [InlineData(SafeMigrationScaffoldingMode.LegacyConvergence, DokaMySqlGuidFormat.Char36)]
     public async Task ScaffoldedNativeGuidRelationship_IsSupportedAndIdempotent(
         SafeMigrationScaffoldingMode mode,
         DokaMySqlGuidFormat guidFormat
@@ -566,23 +518,12 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
             columns: table => new
             {
                 id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
                 alternate_id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
-                owned_display_name = table.Column<string>(
-                    type: "varchar(80)",
-                    maxLength: 80,
-                    nullable: true),
+                owned_display_name = table.Column<string>(type: "varchar(80)", maxLength: 80, nullable: true),
             },
             constraints: table =>
             {
@@ -597,18 +538,10 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
             columns: table => new
             {
                 tenant_id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
                 id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
             },
             constraints: table => table.PrimaryKey(
@@ -626,46 +559,22 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
             columns: table => new
             {
                 id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
                 root_id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
                 nullable_root_id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: true)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: true)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
                 root_alternate_id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
                 composite_tenant_id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
                 composite_id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
             },
             constraints: table =>
@@ -703,10 +612,7 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
                     onDelete: ReferentialAction.Cascade);
             });
 
-        _ = builder.CreateIndexIfNotExistsFromModel(
-            "ix_native_guid_leaves_root_id",
-            "native_guid_leaves",
-            "root_id");
+        _ = builder.CreateIndexIfNotExistsFromModel("ix_native_guid_leaves_root_id", "native_guid_leaves", "root_id");
 
         _ = builder.CreateIndexIfNotExistsFromModel(
             "ix_native_guid_leaves_nullable_root_id",
@@ -818,12 +724,9 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         var guidFormat = testCase switch
         {
-            UnsupportedGuidAnnotationCase.UndefinedValue =>
-                (DokaMySqlGuidFormat)int.MaxValue,
-            UnsupportedGuidAnnotationCase.BinaryWithCharStoreType =>
-                DokaMySqlGuidFormat.Binary16,
-            UnsupportedGuidAnnotationCase.CharWithBinaryStoreType
-                or UnsupportedGuidAnnotationCase.NonGuidClrType =>
+            UnsupportedGuidAnnotationCase.UndefinedValue => (DokaMySqlGuidFormat)int.MaxValue,
+            UnsupportedGuidAnnotationCase.BinaryWithCharStoreType => DokaMySqlGuidFormat.Binary16,
+            UnsupportedGuidAnnotationCase.CharWithBinaryStoreType or UnsupportedGuidAnnotationCase.NonGuidClrType =>
                 DokaMySqlGuidFormat.Char36,
             _ => throw new ArgumentOutOfRangeException(nameof(testCase), testCase, "Unsupported test case."),
         };
@@ -857,8 +760,7 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -905,9 +807,7 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
                         .Annotation("Test:UnknownColumnFacet", true)
                     : table
                         .Column<long>(type: "bigint", nullable: false)
-                        .Annotation(
-                            "Doka:MySql:ValueGenerationStrategy",
-                            MySqlValueGenerationStrategy.HiLo),
+                        .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.HiLo),
             },
             constraints: table => table.PrimaryKey($"pk_{tableName}", value => value.id));
 
@@ -917,8 +817,7 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
             .AnalyzeAsync(context, builder.Operations, new SafeMigrationRunOptions(tableName), CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -952,9 +851,7 @@ public sealed class MySqlColumnsScaffoldingIntegrationTests : MySqlSafeMigration
             {
                 id = table
                     .Column<int>(type: "int", nullable: false)
-                    .Annotation(
-                        "Doka:MySql:ValueGenerationStrategy",
-                        MySqlValueGenerationStrategy.AutoIncrement),
+                    .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.AutoIncrement),
                 display_name = table.Column<string>(type: "varchar(80)", maxLength: 80, nullable: true),
             },
             constraints: table => table.PrimaryKey($"pk_{tableName}", value => value.id));
@@ -982,10 +879,7 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
         Action<CreateTableBuilder<TColumns>> constraints
     ) => mode switch
     {
-        SafeMigrationScaffoldingMode.Strict => builder.CreateTableIfNotExists(
-            name,
-            columns,
-            constraints: constraints),
+        SafeMigrationScaffoldingMode.Strict => builder.CreateTableIfNotExists(name, columns, constraints: constraints),
         SafeMigrationScaffoldingMode.LegacyConvergence => builder.ConvergeTableFromModel(
             name,
             columns,

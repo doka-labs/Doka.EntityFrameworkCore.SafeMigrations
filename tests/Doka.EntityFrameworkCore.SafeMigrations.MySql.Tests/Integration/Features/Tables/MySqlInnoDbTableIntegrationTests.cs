@@ -24,10 +24,7 @@ public sealed class MySqlInnoDbTableIntegrationTests : MySqlSafeMigrationIntegra
         var builder = CreateBuilder(context, convergence, SafeMigrationPolicy.ThrowIfDifferent);
         var commands = context
             .GetService<IMigrationsSqlGenerator>()
-            .Generate(
-                builder.Operations,
-                context.Model,
-                MigrationsSqlGenerationOptions.Script);
+            .Generate(builder.Operations, context.Model, MigrationsSqlGenerationOptions.Script);
 
         var script = "SET SESSION default_storage_engine=MyISAM;\n"
             + string.Join(Environment.NewLine, commands.Select(static command => command.CommandText));
@@ -77,16 +74,15 @@ public sealed class MySqlInnoDbTableIntegrationTests : MySqlSafeMigrationIntegra
 
         var commands = context
             .GetService<IMigrationsSqlGenerator>()
-            .Generate(
-                builder.Operations,
-                context.Model,
-                MigrationsSqlGenerationOptions.Script);
+            .Generate(builder.Operations, context.Model, MigrationsSqlGenerationOptions.Script);
 
         var script = string.Join(Environment.NewLine, commands.Select(static command => command.CommandText));
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteMigrationScriptAsync(connectionString, script, CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteMigrationScriptAsync(
+            connectionString,
+            script,
+            CancellationToken.None));
 
         var engine = await ScalarStringAsync(
             connectionString,
@@ -144,10 +140,7 @@ public sealed class MySqlInnoDbTableIntegrationTests : MySqlSafeMigrationIntegra
 
         var commands = context
             .GetService<IMigrationsSqlGenerator>()
-            .Generate(
-                builder.Operations,
-                context.Model,
-                MigrationsSqlGenerationOptions.Script);
+            .Generate(builder.Operations, context.Model, MigrationsSqlGenerationOptions.Script);
 
         var script = string.Join(Environment.NewLine, commands.Select(static command => command.CommandText));
         var runner = context.GetService<ISafeMigrationRunner>();
@@ -159,8 +152,10 @@ public sealed class MySqlInnoDbTableIntegrationTests : MySqlSafeMigrationIntegra
             new SafeMigrationRunOptions("case-distinct-engine-owner"),
             CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteMigrationScriptAsync(connectionString, script, CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteMigrationScriptAsync(
+            connectionString,
+            script,
+            CancellationToken.None));
 
         var lowerRows = await ScalarIntAsync(
             connectionString,
@@ -268,9 +263,7 @@ public sealed class MySqlInnoDbTableIntegrationTests : MySqlSafeMigrationIntegra
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await using var context = CreateContext(connectionString);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync(
-            "SET SESSION default_storage_engine=MyISAM;",
-            CancellationToken.None);
+        await context.Database.ExecuteSqlRawAsync("SET SESSION default_storage_engine=MyISAM;", CancellationToken.None);
 
         var builder = CreateBuilder(context, convergence, SafeMigrationPolicy.ThrowIfDifferent);
         var runner = context.GetService<ISafeMigrationRunner>();
@@ -374,9 +367,7 @@ public sealed class MySqlInnoDbTableIntegrationTests : MySqlSafeMigrationIntegra
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await using var context = CreateContext(connectionString);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync(
-            "SET SESSION default_storage_engine=MyISAM;",
-            CancellationToken.None);
+        await context.Database.ExecuteSqlRawAsync("SET SESSION default_storage_engine=MyISAM;", CancellationToken.None);
 
         var builder = CreateBuilder(context, convergence: true, SafeMigrationPolicy.ThrowIfDifferent);
         builder.AddColumnIfNotExists<int>("RequiredValue", "items", type: "int", nullable: false);
@@ -414,9 +405,7 @@ public sealed class MySqlInnoDbTableIntegrationTests : MySqlSafeMigrationIntegra
 
         await using var context = CreateContext(connectionString);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync(
-            "SET SESSION default_storage_engine=MyISAM;",
-            CancellationToken.None);
+        await context.Database.ExecuteSqlRawAsync("SET SESSION default_storage_engine=MyISAM;", CancellationToken.None);
 
         var builder = CreateBuilder(context, convergence: false, SafeMigrationPolicy.ThrowIfDifferent);
         builder.AddForeignKeyIfNotExists("fk_items_parents", "items", ["Id"], "parents", ["Id"]);
@@ -579,9 +568,7 @@ public sealed class MySqlInnoDbTableIntegrationTests : MySqlSafeMigrationIntegra
 
         await using var context = CreateContext(connectionString);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        await context.Database.ExecuteSqlRawAsync(
-            "SET SESSION default_storage_engine=MyISAM;",
-            CancellationToken.None);
+        await context.Database.ExecuteSqlRawAsync("SET SESSION default_storage_engine=MyISAM;", CancellationToken.None);
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         if (replaceExisting)

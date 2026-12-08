@@ -78,8 +78,7 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
             _state.CleanupToken = cancellationToken;
 
             return Task.FromException<int>(
-                _state.CleanupQueryFailure
-                ?? new InvalidOperationException("No proof-release command is expected."));
+                _state.CleanupQueryFailure ?? new InvalidOperationException("No proof-release command is expected."));
         }
 
         /// <inheritdoc />

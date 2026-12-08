@@ -44,8 +44,8 @@ public sealed class MySqlEf11MigrationAssemblyTests
         const string expectedNamespace = "Probe";
 
         // Act
-        var failure = Record.Exception(() =>
-            SafeMigrationCSharpMigrationsGenerator.UseFileScopedNamespace(source, expectedNamespace));
+        var failure = Record.Exception(()
+            => SafeMigrationCSharpMigrationsGenerator.UseFileScopedNamespace(source, expectedNamespace));
 
         // Assert
         Assert.IsType<InvalidOperationException>(failure);

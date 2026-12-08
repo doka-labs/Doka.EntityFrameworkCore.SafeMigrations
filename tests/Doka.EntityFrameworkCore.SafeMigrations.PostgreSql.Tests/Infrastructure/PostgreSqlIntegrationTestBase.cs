@@ -205,9 +205,7 @@ public abstract class PostgreSqlIntegrationTestBase : IAsyncLifetime, IDisposabl
         await using var command = connection.CreateCommand();
         command.CommandText = sql;
 
-        return Convert.ToString(
-                await command.ExecuteScalarAsync(cancellationToken),
-                CultureInfo.InvariantCulture)
+        return Convert.ToString(await command.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture)
             ?? "<null>";
     }
 
@@ -233,9 +231,7 @@ public abstract class PostgreSqlIntegrationTestBase : IAsyncLifetime, IDisposabl
 
         command.Parameters.AddWithValue("name", constraintName);
 
-        return Convert.ToString(
-                await command.ExecuteScalarAsync(cancellationToken),
-                CultureInfo.InvariantCulture)
+        return Convert.ToString(await command.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture)
             ?? "<null>";
     }
 }

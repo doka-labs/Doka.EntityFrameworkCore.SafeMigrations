@@ -160,13 +160,12 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests
             CancellationToken.None);
 
         preflight.ThrowIfBlocked();
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteIndependentDropAsync(
-                target,
-                connectionString,
-                generated.Operations,
-                script,
-                cancellationToken: CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteIndependentDropAsync(
+            target,
+            connectionString,
+            generated.Operations,
+            script,
+            cancellationToken: CancellationToken.None));
 
         SafeMigrationRunReport? replay = null;
         if (Fixture.IsMariaDb)
@@ -231,8 +230,7 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests
             target
                 .GetService<IDesignTimeModel>()
                 .Model
-                .FindEntityType("ReplacementRow")!
-                .FindProperty("id")!.ValueGenerated);
+                .FindEntityType("ReplacementRow")!.FindProperty("id")!.ValueGenerated);
 
         Assert.Equal(DokaMySqlGuidFormat.Char36, metadata.GuidFormat);
         var defaultFunction = Assert.IsType<SafeMigrationSqlFunctionExpression>(
@@ -299,12 +297,11 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests
         // it is not claimed as output produced by Doka's model differ or scaffolder.
         var operations = generated
             .Operations
-            .Select(operation => ensure
-                && operation is SafeMigrationOperation { Intent: AlterColumnIntent alter }
-                    ? new SafeMigrationOperation(
-                        new EnsureColumnIntent(alter.Table, alter.Definition, alter.Schema),
-                        SafeMigrationPolicy.RepairIfSafe)
-                    : operation)
+            .Select(operation => ensure && operation is SafeMigrationOperation { Intent: AlterColumnIntent alter }
+                ? new SafeMigrationOperation(
+                    new EnsureColumnIntent(alter.Table, alter.Definition, alter.Schema),
+                    SafeMigrationPolicy.RepairIfSafe)
+                : operation)
 
             // WHY: Retain this explicit materialization/copy path and its collection lowering.
             // ReSharper disable once UseCollectionExpression
@@ -312,8 +309,7 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests
 
         var dropOrdinal = Array.FindIndex(
             operations,
-            static operation =>
-                operation is SafeMigrationOperation { Intent: DropColumnIntent });
+            static operation => operation is SafeMigrationOperation { Intent: DropColumnIntent });
 
         await ExecuteOperationsAsync(
             target,
@@ -461,8 +457,7 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests
         new MySqlSafeMigrationDesignTimeServices().ConfigureDesignTimeServices(services);
         using var provider = services.BuildServiceProvider();
         var generator = provider
-            .GetRequiredService<
-                IMigrationsCodeGeneratorSelector>()
+            .GetRequiredService<IMigrationsCodeGeneratorSelector>()
             .Select("C#");
 
         const string generatedNamespace = "Doka.GeneratedReplacementTests";
@@ -483,9 +478,7 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests
 
         var assembly = MySqlGeneratedMigrationCompiler.Compile(migration, metadata, snapshot);
         var reconstructed = (Migration)Activator.CreateInstance(
-            assembly.GetType(
-                generatedNamespace + "." + migrationName,
-                throwOnError: true)!)!;
+            assembly.GetType(generatedNamespace + "." + migrationName, throwOnError: true)!)!;
 
         reconstructed.ActiveProvider = target.Database.ProviderName
             ?? throw new InvalidOperationException("The generated migration requires a configured provider.");
@@ -573,10 +566,7 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
-        ) => ConfigureReplacementModel(
-            modelBuilder,
-            source: true,
-            uuid: false);
+        ) => ConfigureReplacementModel(modelBuilder, source: true, uuid: false);
     }
 
     /// <summary>Requests the surviving existing-member replacement key through ordinary fluent configuration.</summary>
@@ -591,10 +581,7 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
-        ) => ConfigureReplacementModel(
-            modelBuilder,
-            source: false,
-            uuid: false);
+        ) => ConfigureReplacementModel(modelBuilder, source: false, uuid: false);
     }
 
     /// <summary>Requests a new server-default GUID key through ordinary fluent configuration.</summary>
@@ -609,9 +596,6 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests
         /// <inheritdoc />
         protected override void OnModelCreating(
             ModelBuilder modelBuilder
-        ) => ConfigureReplacementModel(
-            modelBuilder,
-            source: false,
-            uuid: true);
+        ) => ConfigureReplacementModel(modelBuilder, source: false, uuid: true);
     }
 }

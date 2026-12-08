@@ -35,8 +35,7 @@ internal sealed partial class SafeMigrationPreflightProjection
             if (comparer.Equals(owner.Table, intent.NewName)
                 || table.Indexes.ContainsKey(intent.NewName)
                 || (keyBackingNames
-                    && ((table.PrimaryKey is not null
-                            && indexComparer.Equals(table.PrimaryKey.Name, intent.NewName))
+                    && ((table.PrimaryKey is not null && indexComparer.Equals(table.PrimaryKey.Name, intent.NewName))
                         || table.UniqueConstraints.ContainsKey(intent.NewName))))
             {
                 return true;

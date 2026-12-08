@@ -62,8 +62,10 @@ public sealed class PostgreSqlModelManagedDataConcurrencyIntegrationTests : Post
                 cancellationToken: CancellationToken.None);
         }
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, update.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            update.Operations,
+            CancellationToken.None));
 
         // Assert
         Assert.IsType<PostgresException>(failure);
@@ -123,8 +125,10 @@ public sealed class PostgreSqlModelManagedDataConcurrencyIntegrationTests : Post
             "INSERT INTO model_dependency_users (id, role_id) VALUES (11, 1);",
             cancellationToken: CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, deletion.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            deletion.Operations,
+            CancellationToken.None));
 
         // Assert
         Assert.IsType<PostgresException>(failure);
@@ -253,8 +257,10 @@ public sealed class PostgreSqlModelManagedDataConcurrencyIntegrationTests : Post
         await cancellation.CancelAsync();
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, update.Operations, cancellation.Token));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            update.Operations,
+            cancellation.Token));
 
         // Assert
         Assert.IsAssignableFrom<OperationCanceledException>(failure);
@@ -300,10 +306,7 @@ public sealed class PostgreSqlModelManagedDataConcurrencyIntegrationTests : Post
             new object?[,] { { 1, "source" } },
             foreignKeys:
             [
-                new ExpectedModelManagedDataForeignKeyDefinition(
-                    "model_dependency_users",
-                    ["role_id"],
-                    ["id"]),
+                new ExpectedModelManagedDataForeignKeyDefinition("model_dependency_users", ["role_id"], ["id"]),
             ]);
 
         return builder;

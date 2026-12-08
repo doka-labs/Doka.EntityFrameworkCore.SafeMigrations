@@ -78,8 +78,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             proofs = captured;
             qualified = string.Join(
                 " AND ",
-                captured.Select(proof =>
-                    $"""
+                captured.Select(proof => $"""
                     (NOT EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.KEYWORDS k
                     WHERE k.WORD = {Literal(proof.RootIdentifier)})
                     OR ({proof.Marker}))
@@ -107,8 +106,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             StateEvaluationGuardExpression = $"({qualified}) AND ({plan.StateEvaluationGuardExpression})",
             StateEvaluationGuardFailureExpression =
             $"CASE WHEN NOT ({qualified}) THEN 'unsupported' " + $"ELSE ({ordinaryFailure}) END",
-            ClassificationCodeExpression =
-            $"""
+            ClassificationCodeExpression = $"""
             CASE WHEN NOT ({qualified})
             THEN 'captured_expression_identifier_keyword_unverified'
             ELSE ({ordinaryCode}) END

@@ -87,8 +87,8 @@ public sealed partial class
                 new SafeMigrationRunOptions("atomic-add-raced-existing-row"),
                 cancellationToken);
 
-        var retryFailure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], cancellationToken));
+        var retryFailure =
+            await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, [operation], cancellationToken));
 
         // Assert
         Assert.True(checkpoint.CheckpointWasReached);
@@ -220,8 +220,7 @@ public sealed partial class
     }
 }
 
-public sealed partial class
-    MySqlColumnsAtomicRequiredAddConcurrencyIntegrationTests
+public sealed partial class MySqlColumnsAtomicRequiredAddConcurrencyIntegrationTests
 {
     /// <summary>A writer-only MariaDB check bypass cannot make final strict DDL invent a value.</summary>
     [AtomicAddMariaDbFact]
@@ -328,13 +327,11 @@ public sealed partial class
     }
 }
 
-public sealed partial class
-    MySqlColumnsAtomicRequiredAddConcurrencyIntegrationTests
+public sealed partial class MySqlColumnsAtomicRequiredAddConcurrencyIntegrationTests
 {
     // WHY: The marker and the gate are separate tables. The migration commits
     // its reached marker before waiting on the writer's independent row lock.
-    private const string AtomicAddConcurrencyFixtureSql =
-        """
+    private const string AtomicAddConcurrencyFixtureSql = """
         CREATE TABLE `atomic_required_items` (`key` int NOT NULL PRIMARY KEY) ENGINE=InnoDB;
         CREATE TABLE `atomic_add_checkpoint` (`key` int NOT NULL PRIMARY KEY,
         `reached` int NOT NULL) ENGINE=InnoDB; INSERT INTO `atomic_add_checkpoint`
@@ -498,8 +495,7 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
     }
 }
 
-public sealed partial class
-    MySqlColumnsAtomicRequiredAddConcurrencyIntegrationTests
+public sealed partial class MySqlColumnsAtomicRequiredAddConcurrencyIntegrationTests
 {
     /// <summary>Waits for the database-visible checkpoint rather than estimating stage timing.</summary>
     /// <param name="writer">The independent writer session.</param>
@@ -650,10 +646,7 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
             var firstEnd = sql.IndexOf(StageEnd, StringComparison.Ordinal);
             var secondEnd = firstEnd < 0
                 ? -1
-                : sql.IndexOf(
-                    StageEnd,
-                    firstEnd + StageEnd.Length,
-                    StringComparison.Ordinal);
+                : sql.IndexOf(StageEnd, firstEnd + StageEnd.Length, StringComparison.Ordinal);
 
             if (firstEnd < 0
                 || secondEnd < 0

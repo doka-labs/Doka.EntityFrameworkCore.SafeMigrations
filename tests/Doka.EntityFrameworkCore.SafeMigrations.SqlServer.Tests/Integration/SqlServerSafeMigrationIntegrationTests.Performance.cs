@@ -7,8 +7,7 @@ public sealed class SqlServerSafeMigrationPerformanceIntegrationTests : SqlServe
 
     private const int ForeignPerformanceTableCount = 1000;
 
-    private const string MixedStressSchemaSql =
-        """
+    private const string MixedStressSchemaSql = """
         CREATE TABLE dbo.sqlserver_stress_target (id int NOT NULL); INSERT INTO
         dbo.sqlserver_stress_target VALUES (1); CREATE TABLE dbo.sqlserver_stress_alter
         (caption varchar(10) NOT NULL); INSERT INTO dbo.sqlserver_stress_alter VALUES
@@ -154,8 +153,7 @@ public sealed class SqlServerSafeMigrationPerformanceIntegrationTests : SqlServe
         Assert.Empty(clean.UnexpectedObjects);
         Assert.Equal(
             ForeignPerformanceTableCount,
-            noisy.UnexpectedObjects.Count(static value =>
-                value.ObjectKind == SafeMigrationDatabaseObjectKind.Table));
+            noisy.UnexpectedObjects.Count(static value => value.ObjectKind == SafeMigrationDatabaseObjectKind.Table));
 
         Assert.DoesNotContain(
             noisy.UnexpectedObjects,
@@ -214,8 +212,7 @@ public sealed class SqlServerSafeMigrationPerformanceIntegrationTests : SqlServe
 
         rows.Columns.Add("id", typeof(int));
         rows.Columns.Add("managed_value", typeof(string));
-        var ordinals = LargeMigrationStressContract.ModelManagedUpdateOrdinals(
-            LargeMigrationStressDialect.SqlServer);
+        var ordinals = LargeMigrationStressContract.ModelManagedUpdateOrdinals(LargeMigrationStressDialect.SqlServer);
 
         foreach (var ordinal in ordinals)
         {

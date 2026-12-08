@@ -10,8 +10,8 @@ internal sealed class SqlServerCatalogParameterBindings
 
     private readonly IRelationalTypeMappingSource _mappings;
 
-    private readonly Dictionary<(object Value, string StoreType), SqlServerCatalogParameterValue> _names
-        = new(SourceIdentityComparer.Instance);
+    private readonly Dictionary<(object Value, string StoreType), SqlServerCatalogParameterValue> _names = new(
+        SourceIdentityComparer.Instance);
 
     private readonly List<SqlServerCatalogParameterValue> _values = [];
 

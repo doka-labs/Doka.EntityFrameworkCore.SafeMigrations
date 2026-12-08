@@ -85,10 +85,7 @@ internal static class SampleMigrationUsage
                     SafeMigrationSql.Literal(0))),
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        migrationBuilder.CreateIndexIfNotExists(
-            "ix_orders_user_id",
-            "orders",
-            ["user_id"]);
+        migrationBuilder.CreateIndexIfNotExists("ix_orders_user_id", "orders", ["user_id"]);
     }
 
     /// <summary>Builds representative PostgreSQL maintenance operations.</summary>

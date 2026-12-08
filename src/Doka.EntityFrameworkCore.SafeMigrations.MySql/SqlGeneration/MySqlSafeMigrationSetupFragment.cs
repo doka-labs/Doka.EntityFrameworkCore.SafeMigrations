@@ -158,10 +158,7 @@ internal readonly struct MySqlSafeMigrationSetupFragment
             // WHY: The compactor passes large fragments through. Write directly from the caller's
             // span before it expires; a deferred descriptor array could not save a later SQL copy.
             return new MySqlSafeMigrationSetupFragment(
-                string.Create(
-                    length,
-                    parts,
-                    static (destination, source) => WriteParts(source, destination)));
+                string.Create(length, parts, static (destination, source) => WriteParts(source, destination)));
         }
 
         // WHY: Copy only the small descriptor sequence, not SQL text. No caller-owned span or
@@ -206,10 +203,7 @@ internal readonly struct MySqlSafeMigrationSetupFragment
     /// <summary>Materializes ungrouped SQL once, or returns the original string unchanged.</summary>
     /// <returns>The complete SQL fragment.</returns>
     internal string ToSql() => _text
-        ?? string.Create(
-            Length,
-            this,
-            static (destination, fragment) => fragment.WriteTo(destination));
+        ?? string.Create(Length, this, static (destination, fragment) => fragment.WriteTo(destination));
 
     /// <summary>Writes this fragment directly into its final group without an intermediate string.</summary>
     /// <param name="destination">
@@ -311,8 +305,7 @@ internal readonly struct MySqlSafeMigrationSetupFragment
         }
 
         /// <summary>Gets the immutable source text and rejects uninitialized descriptors.</summary>
-        internal string Text => _text
-            ?? throw new ArgumentException("The MySQL setup SQL part is not initialized.");
+        internal string Text => _text ?? throw new ArgumentException("The MySQL setup SQL part is not initialized.");
 
         /// <summary>Gets whether source text is emitted as uppercase hexadecimal UTF-8.</summary>
         internal bool IsHexadecimal { get; }

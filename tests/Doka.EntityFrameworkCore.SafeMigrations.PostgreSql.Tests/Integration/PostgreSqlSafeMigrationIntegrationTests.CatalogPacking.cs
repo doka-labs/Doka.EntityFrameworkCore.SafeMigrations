@@ -54,10 +54,7 @@ public sealed class PostgreSqlCatalogPackingIntegrationTests : PostgreSqlSafeMig
         // Act
         var results = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                CancellationToken.None);
+            .AnalyzeAsync(context, operations, CancellationToken.None);
 
         // Assert
         Assert.False(connection.CanCreateBatch);
@@ -115,13 +112,9 @@ public sealed class PostgreSqlCatalogPackingIntegrationTests : PostgreSqlSafeMig
             .ToArray();
 
         // Act
-        var observed = await Record.ExceptionAsync(() =>
-            context
-                .GetService<ISafeMigrationProviderAnalyzer>()
-                .AnalyzeAsync(
-                    context,
-                    operations,
-                    CancellationToken.None));
+        var observed = await Record.ExceptionAsync(() => context
+            .GetService<ISafeMigrationProviderAnalyzer>()
+            .AnalyzeAsync(context, operations, CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(observed);

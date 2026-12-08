@@ -32,11 +32,8 @@ public sealed class PostgreSqlTransitionProbeWindowTests
 
         await using (await connection.BeginTransactionAsync(CancellationToken.None)) { }
 
-        var before = (
-            Commands: connection.CommandsDisposed,
-            Batches: connection.BatchesDisposed,
-            Readers: connection.ReadersDisposed,
-            Transactions: connection.TransactionsDisposed);
+        var before = (Commands: connection.CommandsDisposed, Batches: connection.BatchesDisposed,
+            Readers: connection.ReadersDisposed, Transactions: connection.TransactionsDisposed);
 
         var hadSubmissions = connection.Submissions.Count > 0;
         var hadBatches = connection.BatchCounts.Count > 0;
@@ -497,9 +494,7 @@ public sealed class PostgreSqlTransitionProbeWindowTests
 
     private static PostgreSqlSafeMigrationProviderAnalyzer Analyzer(
         DbContext context
-    ) => new(
-        context.GetService<IRelationalTypeMappingSource>(),
-        context.GetService<ISqlGenerationHelper>());
+    ) => new(context.GetService<IRelationalTypeMappingSource>(), context.GetService<ISqlGenerationHelper>());
 
     private static SafeMigrationOperation[] Operations(
         int count

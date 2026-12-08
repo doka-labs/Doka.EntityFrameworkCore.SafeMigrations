@@ -18,11 +18,7 @@ public sealed class SqliteSafeMigrationExecutionIntegrationTests : SqliteSafeMig
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddColumnIfNotExists<string>(
-            "Value",
-            "cancellation_probe",
-            type: "TEXT",
-            nullable: true);
+        builder.AddColumnIfNotExists<string>("Value", "cancellation_probe", type: "TEXT", nullable: true);
 
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
@@ -42,9 +38,7 @@ public sealed class SqliteSafeMigrationExecutionIntegrationTests : SqliteSafeMig
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -95,8 +89,7 @@ public sealed class SqliteSafeMigrationExecutionIntegrationTests : SqliteSafeMig
 
             var probeTables = await ScalarIntAsync(
                 verification,
-                "SELECT COUNT(*) FROM main.sqlite_schema "
-                + "WHERE type = 'table' AND name = 'pipeline_probe';",
+                "SELECT COUNT(*) FROM main.sqlite_schema " + "WHERE type = 'table' AND name = 'pipeline_probe';",
                 cancellationToken: CancellationToken.None);
 
             var historyRows = await ScalarIntAsync(

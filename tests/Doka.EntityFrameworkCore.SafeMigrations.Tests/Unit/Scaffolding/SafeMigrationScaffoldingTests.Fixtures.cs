@@ -86,9 +86,7 @@ public sealed partial class SafeMigrationScaffoldingTests
         return new SafeMigrationCSharpMigrationsGenerator(
             providerGenerator,
             csharpHelper,
-            new SafeMigrationScaffoldingConfiguration(
-                isEnabled,
-                SafeMigrationScaffoldingMode.Strict));
+            new SafeMigrationScaffoldingConfiguration(isEnabled, SafeMigrationScaffoldingMode.Strict));
     }
 
     /// <summary>Creates the stable single-column table fixture shared by generation contracts.</summary>
@@ -134,12 +132,12 @@ public sealed partial class SafeMigrationScaffoldingTests
         {
             safeOperation = operation switch
             {
-                CreateIndexOperation index when index["Test:ProviderMetadata"] is not null =>
-                    new SafeMigrationOperation(
+                CreateIndexOperation index when index["Test:ProviderMetadata"] is not null => new
+                    SafeMigrationOperation(
                         new EnsureIndexIntent(SafeMigrationExpectedDefinitionFactory.From(index)),
                         SafeMigrationPolicy.ThrowIfDifferent),
-                DropColumnOperation column when column["Test:ProviderMetadata"] is not null =>
-                    new SafeMigrationOperation(
+                DropColumnOperation column when column["Test:ProviderMetadata"] is not null => new
+                    SafeMigrationOperation(
                         new DropColumnIntent(column.Name, column.Table, column.Schema),
                         SafeMigrationPolicy.ThrowIfDifferent),
                 _ => null,

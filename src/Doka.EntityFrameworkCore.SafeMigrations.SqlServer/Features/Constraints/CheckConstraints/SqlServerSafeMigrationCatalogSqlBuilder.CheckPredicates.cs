@@ -38,10 +38,9 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
     ) => (definition.CapturedSql ?? definition.Sql) is { } authored && !HasSupportedRawCheckQuoting(authored)
         ? null
         : definition.Expression
-        ?? (definition.Sql is { } sql
-            && SafeMigrationSqlExpressionParser.TryParseCapturedSource(sql, out var parsed)
-                ? parsed
-                : null);
+        ?? (definition.Sql is { } sql && SafeMigrationSqlExpressionParser.TryParseCapturedSource(sql, out var parsed)
+            ? parsed
+            : null);
 
     // WHY: The shared parser recognizes multiple identifier dialects.
     // Keep native bracket roles but ignore delimiter characters inside
@@ -80,20 +79,18 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
 
         return expression switch
         {
-            SafeMigrationSqlUnaryExpression { Operator: SafeMigrationSqlUnaryOperator.Not } unary
-                => IsSafeIntegerCheckPredicate(unary.Operand, depth + 1),
+            SafeMigrationSqlUnaryExpression { Operator: SafeMigrationSqlUnaryOperator.Not } unary =>
+                IsSafeIntegerCheckPredicate(unary.Operand, depth + 1),
             SafeMigrationSqlBinaryExpression
                 {
                     Operator: SafeMigrationSqlBinaryOperator.And or SafeMigrationSqlBinaryOperator.Or,
-                } binary
-                => IsSafeIntegerCheckPredicate(binary.Left, depth + 1)
+                } binary => IsSafeIntegerCheckPredicate(binary.Left, depth + 1)
                 && IsSafeIntegerCheckPredicate(binary.Right, depth + 1),
             SafeMigrationSqlBinaryExpression
-                {
-                    Operator: >= SafeMigrationSqlBinaryOperator.Equal
-                    and <= SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
-                } binary
-                => IsSafeIntegerCheckScalar(binary.Left) && IsSafeIntegerCheckScalar(binary.Right),
+            {
+                Operator: >= SafeMigrationSqlBinaryOperator.Equal
+                and <= SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
+            } binary => IsSafeIntegerCheckScalar(binary.Left) && IsSafeIntegerCheckScalar(binary.Right),
             SafeMigrationSqlNullTestExpression nullTest => IsSafeIntegerCheckScalar(nullTest.Operand),
             _ => false,
         };
@@ -101,8 +98,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
 
     private static bool IsSafeIntegerCheckScalar(
         SafeMigrationSqlExpression expression
-    ) => expression is SafeMigrationSqlIdentifierExpression { Parts.Count: 1 }
-        || IsIntegerCheckLiteral(expression);
+    ) => expression is SafeMigrationSqlIdentifierExpression { Parts.Count: 1 } || IsIntegerCheckLiteral(expression);
 
     /// <summary>Accepts only exact signed-integer literals without exposing an unused parsed value.</summary>
     private static bool IsIntegerCheckLiteral(
@@ -112,15 +108,14 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         return expression switch
         {
             SafeMigrationSqlUnaryExpression
-                {
-                    Operator: SafeMigrationSqlUnaryOperator.Negate,
-                    Operand: SafeMigrationSqlLiteralExpression { StoreType: null } operand,
-                }
-                when TryGetUnsignedCheckLiteral(operand, out var positive)
-                => -positive is >= long.MinValue and <= long.MaxValue,
-            SafeMigrationSqlLiteralExpression { StoreType: null } literal
-                when TryGetUnsignedCheckLiteral(literal, out var value)
-                => value is >= long.MinValue and <= long.MaxValue,
+            {
+                Operator: SafeMigrationSqlUnaryOperator.Negate,
+                Operand: SafeMigrationSqlLiteralExpression { StoreType: null } operand,
+            } when TryGetUnsignedCheckLiteral(operand, out var positive) => -positive is >= long.MinValue
+                and <= long.MaxValue,
+            SafeMigrationSqlLiteralExpression { StoreType: null } literal when TryGetUnsignedCheckLiteral(
+                literal,
+                out var value) => value is >= long.MinValue and <= long.MaxValue,
             _ => false,
         };
     }

@@ -52,15 +52,13 @@ public sealed class MySqlPreparedSetupFusionTests
         Assert.Equal(0, reset);
         Assert.True(
             scopedSetup.StartsWith(
-                "SET @doka_sm_provider_setup_entered = 0;"
-                + "DROP TEMPORARY TABLE IF EXISTS `__doka_sm_assert`;",
+                "SET @doka_sm_provider_setup_entered = 0;" + "DROP TEMPORARY TABLE IF EXISTS `__doka_sm_assert`;",
                 StringComparison.Ordinal));
 
         Assert.True(decision > reset);
         Assert.True(capture > decision);
         Assert.Contains(
-            "/*! SET @__doka_previous_sql_mode = @@SESSION.sql_mode, "
-            + "@doka_sm_provider_setup_entered = 1 */;\n",
+            "/*! SET @__doka_previous_sql_mode = @@SESSION.sql_mode, " + "@doka_sm_provider_setup_entered = 1 */;\n",
             setup);
 
         Assert.Contains(NativeModeMutation, setup);
@@ -102,10 +100,7 @@ public sealed class MySqlPreparedSetupFusionTests
         {
             "stale_snapshot" =>
             [
-                NativeModeSnapshot.Replace(
-                    "@@SESSION.sql_mode",
-                    "@stale_mode",
-                    StringComparison.Ordinal),
+                NativeModeSnapshot.Replace("@@SESSION.sql_mode", "@stale_mode", StringComparison.Ordinal),
                 NativeModeMutation,
             ],
             "snapshot_statement" => [NativeModeSnapshot + "DO 0;", NativeModeMutation],
@@ -264,20 +259,12 @@ public sealed class MySqlPreparedSetupFusionTests
         var providerSetup = CreateProviderSetup(providerSetupCount);
         MySqlMigrationCommandSpec[] apply =
         [
-            MySqlMigrationCommandSpec.CreateScoped(
-                providerSetup,
-                "DO 7;\n",
-                [ProviderCleanup],
-                transactionSuppressed),
+            MySqlMigrationCommandSpec.CreateScoped(providerSetup, "DO 7;\n", [ProviderCleanup], transactionSuppressed),
         ];
 
         MySqlMigrationCommandSpec[] repair =
         [
-            MySqlMigrationCommandSpec.CreateScoped(
-                providerSetup,
-                "DO 9;\n",
-                [ProviderCleanup],
-                transactionSuppressed),
+            MySqlMigrationCommandSpec.CreateScoped(providerSetup, "DO 9;\n", [ProviderCleanup], transactionSuppressed),
         ];
 
         var operationContext = CreateOperationContext(
@@ -303,9 +290,7 @@ public sealed class MySqlPreparedSetupFusionTests
         Assert.Equal(transactionSuppressed, command.TransactionSuppressed);
         Assert.Equal(
             providerSetup,
-            setup.Where(text => text.StartsWith(
-                "DO 0; /* provider setup ",
-                StringComparison.Ordinal)));
+            setup.Where(text => text.StartsWith("DO 0; /* provider setup ", StringComparison.Ordinal)));
 
         Assert.Equal(3, cleanup.Length);
         Assert.Equal(ProviderCleanup, cleanup[1]);
@@ -315,10 +300,7 @@ public sealed class MySqlPreparedSetupFusionTests
         Assert.DoesNotContain(PrepareSql, body, StringComparison.Ordinal);
         Assert.Contains("@doka_sm_post_ok", body, StringComparison.Ordinal);
         AssertPreparedSetup(setup, evaluations, baselinePreparedInSetup: true, hasDataProbe: scenario == "data");
-        Assert.Contains(
-            "CONVERT(0x" + Hex("DO 7") + " USING utf8mb4)",
-            string.Concat(setup),
-            StringComparison.Ordinal);
+        Assert.Contains("CONVERT(0x" + Hex("DO 7") + " USING utf8mb4)", string.Concat(setup), StringComparison.Ordinal);
 
         if (operation.Policy == SafeMigrationPolicy.RepairIfSafe)
         {
@@ -431,8 +413,7 @@ public sealed class MySqlPreparedSetupFusionTests
         Assert.Contains("CONVERT(0x" + Hex("DO 7") + " USING utf8mb4)", body, StringComparison.Ordinal);
         Assert.Contains("CONVERT(0x" + Hex("DO 8") + " USING utf8mb4)", body, StringComparison.Ordinal);
         Assert.True(
-            body.IndexOf(Hex("DO 7"), StringComparison.Ordinal)
-            < body.IndexOf(Hex("DO 8"), StringComparison.Ordinal));
+            body.IndexOf(Hex("DO 7"), StringComparison.Ordinal) < body.IndexOf(Hex("DO 8"), StringComparison.Ordinal));
 
         Assert.True(
             body.LastIndexOf(DeallocateSql, StringComparison.Ordinal)
@@ -482,9 +463,7 @@ public sealed class MySqlPreparedSetupFusionTests
             < setupSql.IndexOf(matchingPrefix, StringComparison.Ordinal));
 
         Assert.True(
-            setupSql.IndexOf(
-                "WHEN NOT @doka_sm_prerequisite_ok THEN 'prerequisite_missing'",
-                StringComparison.Ordinal)
+            setupSql.IndexOf("WHEN NOT @doka_sm_prerequisite_ok THEN 'prerequisite_missing'", StringComparison.Ordinal)
             < setupSql.IndexOf(matchingPrefix, StringComparison.Ordinal));
 
         AssertPreparedSetup(setup, evaluations: 1, baselinePreparedInSetup: true, hasDataProbe: false);
@@ -498,8 +477,11 @@ public sealed class MySqlPreparedSetupFusionTests
         string[] setup = [PrepareSql, ExecuteSql, DeallocateSql];
 
         // Act
-        var exception = Record.Exception(() =>
-            AssertPreparedSetup(setup, evaluations: 1, baselinePreparedInSetup: false, hasDataProbe: false));
+        var exception = Record.Exception(() => AssertPreparedSetup(
+            setup,
+            evaluations: 1,
+            baselinePreparedInSetup: false,
+            hasDataProbe: false));
 
         // Assert
         Assert.IsType<XunitException>(exception, exactMatch: false);
@@ -639,22 +621,19 @@ public sealed class MySqlPreparedSetupFusionTests
         // WHY: Doka 10.4.2 has no public context or feature-set constructor. Reflection invokes its real
         // constructors and canonical version profile; an uninitialized feature stub would bypass capability guards.
         var serverVersion = MySqlServerVersion.MySql(new Version(8, 4, 11));
-        var profileProperty = typeof(MySqlServerVersion).GetProperty(
-                "Profile",
-                BindingFlags.Instance | BindingFlags.NonPublic)
+        var profileProperty =
+            typeof(MySqlServerVersion).GetProperty("Profile", BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("The pinned provider no longer exposes its canonical profile.");
 
         var profile = profileProperty.GetValue(serverVersion)
             ?? throw new InvalidOperationException("The configured provider profile is missing.");
 
         var featureConstructor = Assert.Single(
-            typeof(MySqlMigrationFeatureSet)
-                .GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic));
+            typeof(MySqlMigrationFeatureSet).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic));
 
         var features = Assert.IsType<MySqlMigrationFeatureSet>(featureConstructor.Invoke([profile]));
         var contextConstructor = Assert.Single(
-            typeof(MySqlMigrationOperationContext)
-                .GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic));
+            typeof(MySqlMigrationOperationContext).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic));
 
         return Assert.IsType<MySqlMigrationOperationContext>(
             contextConstructor.Invoke(

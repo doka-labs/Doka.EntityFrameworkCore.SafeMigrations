@@ -76,10 +76,7 @@ public sealed class SafeMigrationSemanticCandidateFactoryTests
 
         // Act
         var candidates = SafeMigrationSemanticCandidateFactory
-            .Create(
-                operations,
-                unexpected,
-                projectUniqueIndexesAsUniqueConstraints: true)
+            .Create(operations, unexpected, projectUniqueIndexesAsUniqueConstraints: true)
             .ToArray();
 
         // Assert

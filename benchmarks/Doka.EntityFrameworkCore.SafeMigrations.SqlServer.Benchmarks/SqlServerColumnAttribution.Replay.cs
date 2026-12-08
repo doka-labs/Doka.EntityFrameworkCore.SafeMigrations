@@ -45,9 +45,7 @@ public partial class SqlServerColumnAttribution
             throw new InvalidOperationException("The initial safe repair changed fixture row data.");
         }
 
-        ValidateAnalyses(
-            await analyzer.AnalyzeAsync(context, operations, cancellationToken),
-            scenario);
+        ValidateAnalyses(await analyzer.AnalyzeAsync(context, operations, cancellationToken), scenario);
 
         var fingerprints = new
         {

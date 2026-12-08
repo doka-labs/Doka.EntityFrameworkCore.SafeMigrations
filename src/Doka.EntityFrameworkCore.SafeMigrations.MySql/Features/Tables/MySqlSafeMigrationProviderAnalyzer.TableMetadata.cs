@@ -26,8 +26,9 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             return null;
         }
 
-        var hasExplicitEngine = acceptedAnnotations.Any(static annotation =>
-            StringComparer.Ordinal.Equals(annotation.Name, MySqlSafeMigrationTableMetadata.StorageEngineAnnotation));
+        var hasExplicitEngine = acceptedAnnotations.Any(static annotation => StringComparer.Ordinal.Equals(
+            annotation.Name,
+            MySqlSafeMigrationTableMetadata.StorageEngineAnnotation));
 
         return new SafeMigrationProviderAnalysis(
             hasExplicitEngine

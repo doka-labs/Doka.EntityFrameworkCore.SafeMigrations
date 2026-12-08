@@ -23,16 +23,16 @@ internal sealed class SafeMigrationDesignTimeServices : IDesignTimeServices
     {
         ArgumentNullException.ThrowIfNull(serviceCollection);
 
-        serviceCollection.AddSingleton(static provider =>
-            SafeMigrationScaffoldingConfiguration.From(provider.GetService<IDbContextOptions>()));
+        serviceCollection.AddSingleton(static provider
+            => SafeMigrationScaffoldingConfiguration.From(provider.GetService<IDbContextOptions>()));
 
         serviceCollection.Replace(
-            ServiceDescriptor.Singleton<ICSharpMigrationOperationGenerator,
-                SafeMigrationCSharpMigrationOperationGenerator>());
+            ServiceDescriptor
+                .Singleton<ICSharpMigrationOperationGenerator, SafeMigrationCSharpMigrationOperationGenerator>());
 
         serviceCollection.Replace(
-            ServiceDescriptor.Singleton<IMigrationsCodeGeneratorSelector,
-                SafeMigrationMigrationsCodeGeneratorSelector>());
+            ServiceDescriptor
+                .Singleton<IMigrationsCodeGeneratorSelector, SafeMigrationMigrationsCodeGeneratorSelector>());
 
         SafeMigrationServiceCollectionDecorator.DecorateMigrationsModelDiffer(serviceCollection);
     }

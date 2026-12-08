@@ -22,8 +22,8 @@ internal static partial class SafeMigrationExpectedCatalog
             return;
         }
 
-        var dependentIndex = table.IndexDefinitions.Values.FirstOrDefault(value =>
-            SafeMigrationExpectedIndexTransitions.MayDependOnColumn(value, intent.Name));
+        var dependentIndex = table.IndexDefinitions.Values.FirstOrDefault(value
+            => SafeMigrationExpectedIndexTransitions.MayDependOnColumn(value, intent.Name));
 
         if (dependentIndex is not null)
         {

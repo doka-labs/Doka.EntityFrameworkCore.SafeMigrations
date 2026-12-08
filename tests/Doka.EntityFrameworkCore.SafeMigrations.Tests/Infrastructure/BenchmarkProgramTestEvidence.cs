@@ -21,8 +21,9 @@ internal sealed class BenchmarkProgramTestEvidence : IDisposable
 
     /// <summary>Discovers two native parameterized cases without executing their workload.</summary>
     /// <returns>The distinct cases used to verify complete report aggregation.</returns>
-    internal static BenchmarkCase[] CreateCases() => BenchmarkConverter
-        .TypeToBenchmarks(typeof(BenchmarkProgramOutcomeProbe), DefaultConfig.Instance)
+    internal static BenchmarkCase[] CreateCases() => BenchmarkConverter.TypeToBenchmarks(
+            typeof(BenchmarkProgramOutcomeProbe),
+            DefaultConfig.Instance)
         .BenchmarksCases;
 
     /// <summary>Creates a child result by parsing the same measurement lines as native execution.</summary>

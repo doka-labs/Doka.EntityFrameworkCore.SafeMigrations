@@ -127,8 +127,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
 
         var assignments = string.Join(
             ", ",
-            intent.Columns.Select((column, ordinal) =>
-                $"doka_actual.{Delimited(column)} = doka_expected.{Delimited($"n{ordinal}")}"));
+            intent.Columns.Select((column, ordinal)
+                => $"doka_actual.{Delimited(column)} = doka_expected.{Delimited($"n{ordinal}")}"));
 
         var mutation = $"""
             UPDATE {table} AS doka_actual
@@ -251,8 +251,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         if (intent is DeleteModelManagedDataIntent deletion)
         {
             predicates.AddRange(
-                deletion.ForeignKeys.Select(foreignKey =>
-                    TableAndColumnsExist(foreignKey.Table, foreignKey.Columns)));
+                deletion.ForeignKeys.Select(foreignKey => TableAndColumnsExist(foreignKey.Table, foreignKey.Columns)));
         }
 
         return string.Join(" AND ", predicates.Select(static predicate => $"({predicate})"));
@@ -260,8 +259,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
 
     private string ExpectedRelation(
         ModelManagedDataIntent intent,
-        params (string Prefix, IReadOnlyList<string> Columns, IReadOnlyList<string> Types,
-            ModelManagedDataMatrix Values)[] matrices
+        params (string Prefix, IReadOnlyList<string> Columns, IReadOnlyList<string> Types, ModelManagedDataMatrix Values
+            )[] matrices
     )
     {
         var rows = new string[intent.RowCount];
@@ -271,11 +270,11 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var row = 0; row < intent.RowCount; row++)
         {
-            var values = new List<string>(
-                1 + intent.KeyColumns.Count + matrices.Sum(static matrix => matrix.Columns.Count))
-            {
-                $"{row.ToString(CultureInfo.InvariantCulture)} AS {Delimited("r")}",
-            };
+            var values =
+                new List<string>(1 + intent.KeyColumns.Count + matrices.Sum(static matrix => matrix.Columns.Count))
+                {
+                    $"{row.ToString(CultureInfo.InvariantCulture)} AS {Delimited("r")}",
+                };
 
             // WHY: Keep row selectors, declared column types and matrix values aligned by their original ordinals.
             // ReSharper disable once ForCanBeConvertedToForeach
@@ -312,8 +311,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         string expectedAlias
     ) => string.Join(
         " AND ",
-        intent.KeyColumns.Select((column, ordinal) =>
-            $"{actualAlias}.{Delimited(column)} <=> {expectedAlias}.{Delimited($"k{ordinal}")}"));
+        intent.KeyColumns.Select((column, ordinal)
+            => $"{actualAlias}.{Delimited(column)} <=> {expectedAlias}.{Delimited($"k{ordinal}")}"));
 
     private string ColumnMatch(
         IReadOnlyList<string> columns,
@@ -485,8 +484,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                 ? "DATABASE()"
                 : Literal(foreignKey.Schema);
 
-            var columns = foreignKey.Columns.Select((column, ordinal) =>
-                "SUM(kcu.ORDINAL_POSITION = "
+            var columns = foreignKey.Columns.Select((column, ordinal) => "SUM(kcu.ORDINAL_POSITION = "
                 + (ordinal + 1).ToString(CultureInfo.InvariantCulture)
                 + $" AND kcu.COLUMN_NAME = {Literal(column)}"
                 + $" AND kcu.REFERENCED_COLUMN_NAME = {Literal(foreignKey.PrincipalColumns[ordinal])}) = 1");

@@ -25,8 +25,7 @@ public sealed class SqlServerProjectedCheckPredicateTests
             context.GetService<ISqlGenerationHelper>());
 
         var check = new SafeMigrationOperation(
-            new EnsureCheckConstraintIntent(
-                new ExpectedCheckConstraintDefinition("CK_items", "items", "[Value]>=0")),
+            new EnsureCheckConstraintIntent(new ExpectedCheckConstraintDefinition("CK_items", "items", "[Value]>=0")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var missing = new SafeMigrationProviderAnalysis(
@@ -129,8 +128,7 @@ public sealed class SqlServerProjectedCheckPredicateTests
             context.GetService<ISqlGenerationHelper>());
 
         var check = new SafeMigrationOperation(
-            new EnsureCheckConstraintIntent(
-                new ExpectedCheckConstraintDefinition("CK_items", "items", "[Value]>=1")),
+            new EnsureCheckConstraintIntent(new ExpectedCheckConstraintDefinition("CK_items", "items", "[Value]>=1")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var missing = new SafeMigrationProviderAnalysis(
@@ -219,10 +217,7 @@ public sealed class SqlServerProjectedCheckPredicateTests
             .Range(0, 513)
             .Select(index => new SafeMigrationOperation(
                 new EnsureCheckConstraintIntent(
-                    new ExpectedCheckConstraintDefinition(
-                        "CK_items",
-                        "items_" + index,
-                        "[Value]>=1")),
+                    new ExpectedCheckConstraintDefinition("CK_items", "items_" + index, "[Value]>=1")),
                 SafeMigrationPolicy.ThrowIfDifferent))
             .ToArray();
 
@@ -316,8 +311,7 @@ public sealed class SqlServerProjectedCheckPredicateTests
             context.GetService<ISqlGenerationHelper>());
 
         var check = new SafeMigrationOperation(
-            new EnsureCheckConstraintIntent(
-                new ExpectedCheckConstraintDefinition("CK_items", "items", "[Value]>=1")),
+            new EnsureCheckConstraintIntent(new ExpectedCheckConstraintDefinition("CK_items", "items", "[Value]>=1")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var captured = new SafeMigrationProviderAnalysis(
@@ -381,8 +375,7 @@ public sealed class SqlServerProjectedCheckPredicateTests
             context.GetService<ISqlGenerationHelper>());
 
         var check = new SafeMigrationOperation(
-            new EnsureCheckConstraintIntent(
-                new ExpectedCheckConstraintDefinition("CK_items", "items", "[Value]>=1")),
+            new EnsureCheckConstraintIntent(new ExpectedCheckConstraintDefinition("CK_items", "items", "[Value]>=1")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var missing = new SafeMigrationProviderAnalysis(
@@ -492,8 +485,7 @@ public sealed class SqlServerProjectedCheckPredicateTests
         };
 
         var check = new SafeMigrationOperation(
-            new EnsureCheckConstraintIntent(
-                new ExpectedCheckConstraintDefinition("CK_items", "items", "[Value]/0>0")),
+            new EnsureCheckConstraintIntent(new ExpectedCheckConstraintDefinition("CK_items", "items", "[Value]/0>0")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var drop = new SafeMigrationOperation(

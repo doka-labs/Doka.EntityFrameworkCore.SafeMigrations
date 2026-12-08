@@ -39,10 +39,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Assert.Equal(SafeMigrationAction.NoOp, sourceConfirmation.Action);
         Assert.False(dependency);
         Assert.True(
-            ((ISafeMigrationProjectedTableSource)projection).TryGetProjectedTableState(
-                "items",
-                null,
-                out var state));
+            ((ISafeMigrationProjectedTableSource)projection).TryGetProjectedTableState("items", null, out var state));
 
         Assert.True(state.HasUnknownStructure);
         Assert.False(state.IsNewlyCreated);
@@ -106,10 +103,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         {
             Apply(
                 projection,
-                new EnsureColumnIntent(
-                    "items",
-                    GeneratedDependencyColumn(
-                        SafeMigrationSql.Identifier("other"))));
+                new EnsureColumnIntent("items", GeneratedDependencyColumn(SafeMigrationSql.Identifier("other"))));
         }
 
         var removal = ObserveSnapshotOperation(
@@ -202,10 +196,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Assert.Equal(SafeMigrationObservedState.Matching, analysis.ObservedState);
         Assert.False(dependency);
         Assert.True(
-            ((ISafeMigrationProjectedTableSource)projection).TryGetProjectedTableState(
-                "items",
-                null,
-                out var state));
+            ((ISafeMigrationProjectedTableSource)projection).TryGetProjectedTableState("items", null, out var state));
 
         Assert.True(state.HasUnknownStructure);
         Assert.False(state.IsNewlyCreated);
@@ -238,10 +229,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             case "generated_add":
                 Apply(
                     projection,
-                    new EnsureColumnIntent(
-                        "items",
-                        GeneratedDependencyColumn(
-                            SafeMigrationSql.Identifier("other"))));
+                    new EnsureColumnIntent("items", GeneratedDependencyColumn(SafeMigrationSql.Identifier("other"))));
 
                 break;
             case "column_add":

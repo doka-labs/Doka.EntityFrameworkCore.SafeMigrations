@@ -192,8 +192,7 @@ public sealed class MySqlProjectedKeyReplacementTests
     {
         // Arrange
         var target = new SafeMigrationOperation(
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition("pk_items", "ITEMS", ["id"])),
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_items", "ITEMS", ["id"])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         SafeMigrationOperation[] operations =
@@ -347,11 +346,7 @@ public sealed class MySqlProjectedKeyReplacementTests
 
         // Act
         var result = KeyAnalyzer(context)
-            .ValidateProjectedPrimaryKey(
-                Primary(),
-                source,
-                Live(oldState, oldCode),
-                Unknown());
+            .ValidateProjectedPrimaryKey(Primary(), source, Live(oldState, oldCode), Unknown());
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing, result.ObservedState);
@@ -488,17 +483,13 @@ public sealed class MySqlProjectedKeyReplacementTests
         // Act
         var result = constraint
             ? analyzer.ValidateProjectedUniqueConstraint(
-                new EnsureUniqueConstraintIntent(
-                    new ExpectedUniqueConstraintDefinition("uq_items", "items", ["id"])),
+                new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("uq_items", "items", ["id"])),
                 source,
                 live,
                 Unknown())
             : analyzer.ValidateProjectedIndex(
                 new EnsureIndexIntent(
-                    new ExpectedIndexDefinition(
-                        "ix_items",
-                        "items",
-                        [new ExpectedIndexKeyDefinition(column: "id")])),
+                    new ExpectedIndexDefinition("ix_items", "items", [new ExpectedIndexKeyDefinition(column: "id")])),
                 source,
                 live,
                 Unknown());
@@ -538,8 +529,7 @@ public sealed class MySqlProjectedKeyReplacementTests
         // Act
         var result = constraint
             ? analyzer.ValidateProjectedUniqueConstraint(
-                new EnsureUniqueConstraintIntent(
-                    new ExpectedUniqueConstraintDefinition("uq_items", "items", ["id"])),
+                new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("uq_items", "items", ["id"])),
                 source,
                 live,
                 Unknown())

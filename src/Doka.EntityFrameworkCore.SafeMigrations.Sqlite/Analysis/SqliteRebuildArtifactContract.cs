@@ -573,10 +573,11 @@ internal sealed class SqliteRebuildArtifactContract
         {
             result = _operations[index] switch
             {
-                SafeMigrationOperation { Intent: RenameTableIntent value }
-                    when s_identifierComparer.Equals(value.NewName ?? value.Name, result) => value.Name,
-                RenameTableOperation value
-                    when s_identifierComparer.Equals(value.NewName ?? value.Name, result) => value.Name,
+                SafeMigrationOperation { Intent: RenameTableIntent value } when s_identifierComparer.Equals(
+                    value.NewName ?? value.Name,
+                    result) => value.Name,
+                RenameTableOperation value when s_identifierComparer.Equals(value.NewName ?? value.Name, result) =>
+                    value.Name,
                 _ => result,
             };
         }
@@ -685,8 +686,8 @@ internal sealed class SqliteRebuildArtifactContract
             }
         }
 
-        if (expected.Indexes.Keys.Any(index =>
-            tableSnapshot.Indexes.All(actual => !s_identifierComparer.Equals(actual.Name, index))
+        if (expected.Indexes.Keys.Any(index
+            => tableSnapshot.Indexes.All(actual => !s_identifierComparer.Equals(actual.Name, index))
             && added?.Indexes.Contains(index) != true))
         {
             return "table_rebuild_unmodeled_target_index";
@@ -719,8 +720,8 @@ internal sealed class SqliteRebuildArtifactContract
         for (var uniqueIndex = 0; uniqueIndex < tableSnapshot.UniqueConstraints.Count; uniqueIndex++)
         {
             var unique = tableSnapshot.UniqueConstraints[uniqueIndex];
-            var expectedUnique = expected.UniqueConstraints.FirstOrDefault(shape =>
-                SqliteCatalogEquivalence.IdentifiersEqual(unique.Columns, shape.Columns));
+            var expectedUnique = expected.UniqueConstraints.FirstOrDefault(shape
+                => SqliteCatalogEquivalence.IdentifiersEqual(unique.Columns, shape.Columns));
 
             if (expectedUnique is null)
             {
@@ -750,8 +751,8 @@ internal sealed class SqliteRebuildArtifactContract
         for (var foreignKeyIndex = 0; foreignKeyIndex < tableSnapshot.ForeignKeys.Count; foreignKeyIndex++)
         {
             var foreignKey = tableSnapshot.ForeignKeys[foreignKeyIndex];
-            var expectedForeignKey = expected.ForeignKeys.FirstOrDefault(shape =>
-                ForeignKeySemanticsMatch(snapshot, foreignKey, shape));
+            var expectedForeignKey =
+                expected.ForeignKeys.FirstOrDefault(shape => ForeignKeySemanticsMatch(snapshot, foreignKey, shape));
 
             if (expectedForeignKey is null)
             {
@@ -807,16 +808,16 @@ internal sealed class SqliteRebuildArtifactContract
             return "table_rebuild_unmodeled_target_primary_key";
         }
 
-        if (expected.UniqueConstraints.Any(unique =>
-            tableSnapshot.UniqueConstraints.All(actual =>
-                !SqliteCatalogEquivalence.IdentifiersEqual(actual.Columns, unique.Columns))
+        if (expected.UniqueConstraints.Any(unique
+            => tableSnapshot.UniqueConstraints.All(actual
+                => !SqliteCatalogEquivalence.IdentifiersEqual(actual.Columns, unique.Columns))
             && added?.UniqueConstraints.Contains(unique.Name) != true))
         {
             return "table_rebuild_unmodeled_target_unique_constraint";
         }
 
-        if (expected.ForeignKeys.Any(foreignKey => tableSnapshot.ForeignKeys.All(actual =>
-                !SqliteCatalogEquivalence.ForeignKeyMatches(
+        if (expected.ForeignKeys.Any(foreignKey => tableSnapshot.ForeignKeys.All(actual
+                => !SqliteCatalogEquivalence.ForeignKeyMatches(
                     snapshot,
                     actual,
                     foreignKey.PrincipalTable,
@@ -829,8 +830,8 @@ internal sealed class SqliteRebuildArtifactContract
             return "table_rebuild_unmodeled_target_foreign_key";
         }
 
-        return expected.Checks.Any(check =>
-            tableSnapshot.Checks.All(actual => !checkMatches(actual.Expression, check.Sql))
+        return expected.Checks.Any(check
+            => tableSnapshot.Checks.All(actual => !checkMatches(actual.Expression, check.Sql))
             && (check.Name is null || added?.Checks.Contains(check.Name) != true))
             ? "table_rebuild_unmodeled_target_check_constraint"
             : null;
@@ -1015,8 +1016,8 @@ internal sealed class SqliteRebuildArtifactContract
             return "table_retirement_generated_column";
         }
 
-        return table.Indexes.Any(static index =>
-            index.Partial || index.Keys.Any(static key => key.Expression is not null))
+        return table.Indexes.Any(static index
+            => index.Partial || index.Keys.Any(static key => key.Expression is not null))
             ? "table_retirement_index_expression"
             : null;
     }

@@ -32,10 +32,7 @@ public sealed class SqlServerHistoryMigration : Migration
             nullable: false,
             defaultValue: "ready");
 
-        migrationBuilder.AddCheckConstraintIfNotExists(
-            "CK_safe_history_probe_Id",
-            "safe_history_probe",
-            "[Id] >= 0");
+        migrationBuilder.AddCheckConstraintIfNotExists("CK_safe_history_probe_Id", "safe_history_probe", "[Id] >= 0");
     }
 
     /// <inheritdoc />

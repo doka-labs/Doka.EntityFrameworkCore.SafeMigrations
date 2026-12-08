@@ -19,8 +19,8 @@ internal static partial class SafeMigrationSqlExpressionInspector
         SafeMigrationSqlBetweenExpression value when ordinal == 0 => value.Operand,
         SafeMigrationSqlBetweenExpression value when ordinal == 1 => value.Lower,
         SafeMigrationSqlBetweenExpression value when ordinal == 2 => value.Upper,
-        SafeMigrationSqlInExpression value when inValuesFirst && ordinal < value.Values.Count
-            => value.Values[(int)ordinal],
+        SafeMigrationSqlInExpression value when inValuesFirst && ordinal < value.Values.Count => value.Values[
+            (int)ordinal],
         SafeMigrationSqlInExpression value when inValuesFirst && ordinal == value.Values.Count => value.Operand,
         SafeMigrationSqlInExpression when inValuesFirst => null,
         SafeMigrationSqlInExpression value when ordinal == 0 => value.Operand,

@@ -130,9 +130,7 @@ public sealed class MySqlProvider106IntegrationTests : MySqlSafeMigrationIntegra
             new EnsureColumnIntent(
                 "budget_explicit",
                 SafeMigrationExpectedDefinitionFactory.From(
-                    Assert.Single(
-                        original.Columns,
-                        candidate => candidate.Name == "value"))),
+                    Assert.Single(original.Columns, candidate => candidate.Name == "value"))),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -330,11 +328,7 @@ public sealed class MySqlProvider106IntegrationTests : MySqlSafeMigrationIntegra
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                new SafeMigrationRunOptions("decimal-overflow"),
-                CancellationToken.None);
+            .AnalyzeAsync(context, operations, new SafeMigrationRunOptions("decimal-overflow"), CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -375,8 +369,7 @@ public sealed class MySqlProvider106IntegrationTests : MySqlSafeMigrationIntegra
         DbContext context
     ) => MySqlProvider106ContractTests
         .CreateOperations(context)
-        .Where(static operation => operation
-            is CreateTableOperation or CreateIndexOperation or AddForeignKeyOperation)
+        .Where(static operation => operation is CreateTableOperation or CreateIndexOperation or AddForeignKeyOperation)
         .Select(static operation => operation is CreateTableOperation table
             ? new SafeMigrationOperation(
                 new EnsureTableIntent(

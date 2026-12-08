@@ -177,10 +177,7 @@ public sealed class MySqlActionAssignmentCacheTests
             .ToArray();
 
         var expected = contracts
-            .Select(contract => ExpectedAssignment(
-                contract.Data.Item1,
-                contract.Data.Item2,
-                contract.Data.Item3))
+            .Select(contract => ExpectedAssignment(contract.Data.Item1, contract.Data.Item2, contract.Data.Item3))
 
             // WHY: Retain this explicit materialization/copy path and its collection lowering.
             // ReSharper disable once UseCollectionExpression

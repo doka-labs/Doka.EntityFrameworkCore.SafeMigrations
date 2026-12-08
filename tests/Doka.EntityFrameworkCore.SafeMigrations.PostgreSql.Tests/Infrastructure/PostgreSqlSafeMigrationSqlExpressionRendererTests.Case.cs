@@ -222,12 +222,11 @@ public sealed partial class PostgreSqlSafeMigrationSqlExpressionRendererTests
         Parallel.For(
             0,
             results.Length,
-            index => results[index] =
-                renderer.RenderCatalogNativeDeparsedCandidateSql(
-                    index % 2 == 0
-                        ? flat
-                        : nested,
-                    Literal));
+            index => results[index] = renderer.RenderCatalogNativeDeparsedCandidateSql(
+                index % 2 == 0
+                    ? flat
+                    : nested,
+                Literal));
 
         // Assert
         Assert.NotNull(expectedFlat);

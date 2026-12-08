@@ -140,11 +140,7 @@ public sealed partial class MySqlProofMarkerRenderingTests
 
         // Assert
         Assert.Equal(
-            "CASE WHEN 'staged' = 'staged' THEN '"
-            + BinaryMarker
-            + "' ELSE `name``"
-            + BinaryMarker
-            + "` END",
+            "CASE WHEN 'staged' = 'staged' THEN '" + BinaryMarker + "' ELSE `name``" + BinaryMarker + "` END",
             rendered);
     }
 
@@ -172,10 +168,8 @@ public sealed partial class MySqlProofMarkerRenderingTests
                 "`payload`",
                 "fresh_transition",
                 "needs_rows"),
-            NullabilityDataProbe = new MySqlSafeMigrationNullabilityDataProbe(
-                "nullable_column",
-                "safe_column",
-                "null_rows"),
+            NullabilityDataProbe =
+            new MySqlSafeMigrationNullabilityDataProbe("nullable_column", "safe_column", "null_rows"),
             RequiredColumnAddPlan = new MySqlSafeMigrationRequiredColumnAddPlan("owned", "'fresh'", false)
             {
                 StatusBinding = "'fresh'",
@@ -438,7 +432,8 @@ public sealed partial class MySqlProofMarkerRenderingTests
         {
             ParameterValues = [new MySqlCatalogParameterValue("payload", null)],
             BinaryDefaultProofs = [proof],
-            CatalogRelations = static _ => throw new InvalidOperationException("Fresh eligibility used a snapshot."),
+            CatalogRelations =
+            static _ => throw new InvalidOperationException("Fresh eligibility used a snapshot."),
         };
 
         // Act
@@ -548,11 +543,7 @@ public sealed partial class MySqlProofMarkerRenderingTests
         DropLeavesNoGeneratedColumnsExpression = expression,
         BinaryDefaultProofs =
         [
-            new MySqlSafeMigrationBinaryDefaultProof(
-                BinaryMarker,
-                "fresh_catalog",
-                "SELECT TRUE",
-                binding),
+            new MySqlSafeMigrationBinaryDefaultProof(BinaryMarker, "fresh_catalog", "SELECT TRUE", binding),
         ],
         RequiredColumnAddPlan = new MySqlSafeMigrationRequiredColumnAddPlan("owned", expression, false),
         DataProbe = new MySqlSafeMigrationDataProbe(

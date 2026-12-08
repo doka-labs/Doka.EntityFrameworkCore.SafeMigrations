@@ -48,8 +48,8 @@ public sealed class MySqlRequiredColumnAddFactTests
         var catalogValue = status;
 
         // Act
-        var exception = Record.Exception(() =>
-            MySqlSafeMigrationProviderAnalyzer.RequiredColumnAddStatusBinding(catalogValue));
+        var exception = Record.Exception(()
+            => MySqlSafeMigrationProviderAnalyzer.RequiredColumnAddStatusBinding(catalogValue));
 
         // Assert
         var invalid = Assert.IsType<InvalidOperationException>(exception);

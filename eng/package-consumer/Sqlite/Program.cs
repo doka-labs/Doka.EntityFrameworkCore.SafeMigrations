@@ -52,8 +52,7 @@ if (hasExpectedDesignTimeReference != expectsDesignTimeReference)
     Console.Error.WriteLine(
         expectsDesignTimeReference
             ? "The SQLite package consumer is missing the expected design-time service reference."
-            : "The runtime-only SQLite package consumer contains an unexpected design-time service reference."
-    );
+            : "The runtime-only SQLite package consumer contains an unexpected design-time service reference.");
 
     return 2;
 }

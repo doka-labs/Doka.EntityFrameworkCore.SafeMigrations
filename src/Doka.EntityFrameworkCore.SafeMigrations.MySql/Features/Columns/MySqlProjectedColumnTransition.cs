@@ -148,11 +148,11 @@ internal static class MySqlProjectedColumnTransition
             return false;
         }
 
-        return table.UniqueConstraints.All(key =>
-                MySqlProjectedIndexPhysicalShape.Validate(key, projected, environment, mappings)
+        return table.UniqueConstraints.All(key
+                => MySqlProjectedIndexPhysicalShape.Validate(key, projected, environment, mappings)
                 == MySqlProjectedIndexPhysicalShapeResult.Feasible)
-            && table.Indexes.All(key =>
-                MySqlProjectedIndexPhysicalShape.Validate(key, projected, environment, mappings)
+            && table.Indexes.All(key
+                => MySqlProjectedIndexPhysicalShape.Validate(key, projected, environment, mappings)
                 == MySqlProjectedIndexPhysicalShapeResult.Feasible);
     }
 

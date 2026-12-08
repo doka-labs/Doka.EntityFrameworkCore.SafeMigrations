@@ -60,9 +60,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             {
                 var parameterizer = new MySqlCatalogQueryParameterizer(command, _typeMappingSource);
                 var selections = new List<string>(
-                    Math.Min(
-                        SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement,
-                        ordinals.Count - offset));
+                    Math.Min(SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement, ordinals.Count - offset));
 
                 var sqlBytes = trailerBytes;
                 while (offset + selections.Count < ordinals.Count

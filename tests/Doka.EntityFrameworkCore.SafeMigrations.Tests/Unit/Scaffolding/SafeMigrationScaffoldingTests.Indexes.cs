@@ -231,8 +231,8 @@ public sealed partial class SafeMigrationScaffoldingTests
         var migrationBuilder = new MigrationBuilder("test");
 
         // Act
-        Assert.Throws<ArgumentException>(() =>
-            migrationBuilder.CreateIndexWithPrefixesIfNotExistsFromModel(
+        Assert.Throws<ArgumentException>(()
+            => migrationBuilder.CreateIndexWithPrefixesIfNotExistsFromModel(
                 "ix_users_email",
                 "users",
                 "email",
@@ -256,14 +256,14 @@ public sealed partial class SafeMigrationScaffoldingTests
 
         // Act
         var exception = composite
-            ? Assert.Throws<ArgumentNullException>(() =>
-                migrationBuilder.CreateCompositeIndexWithPrefixesIfNotExistsFromModel(
+            ? Assert.Throws<ArgumentNullException>(()
+                => migrationBuilder.CreateCompositeIndexWithPrefixesIfNotExistsFromModel(
                     "ix_users_tenant_email",
                     "users",
                     ["tenant_id", "email"],
                     prefixLengths: null!))
-            : Assert.Throws<ArgumentNullException>(() =>
-                migrationBuilder.CreateIndexWithPrefixesIfNotExistsFromModel(
+            : Assert.Throws<ArgumentNullException>(()
+                => migrationBuilder.CreateIndexWithPrefixesIfNotExistsFromModel(
                     "ix_users_email",
                     "users",
                     "email",

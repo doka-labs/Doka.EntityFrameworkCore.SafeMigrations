@@ -211,9 +211,7 @@ public partial class SqlServerColumnAttribution : IDisposable, IAsyncDisposable
     /// <returns>The asynchronous functional verification outside measured work.</returns>
     public async Task VerifyFixture()
     {
-        ValidateAnalyses(
-            await Analyzer.AnalyzeAsync(Context, _operations, CancellationToken.None),
-            ScenarioDefinition);
+        ValidateAnalyses(await Analyzer.AnalyzeAsync(Context, _operations, CancellationToken.None), ScenarioDefinition);
 
         if (_original != await SnapshotAsync(Connection, ScenarioDefinition, CancellationToken.None))
         {

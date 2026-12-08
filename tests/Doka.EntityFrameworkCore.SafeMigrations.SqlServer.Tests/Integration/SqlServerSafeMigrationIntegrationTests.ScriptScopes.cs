@@ -105,10 +105,9 @@ public sealed class SqlServerSafeMigrationScriptScopesIntegrationTests : SqlServ
         """;
 
         command.Parameters.Add("@table", SqlDbType.NVarChar, 512)
-                .Value =
-            context
-                .GetService<ISqlGenerationHelper>()
-                .DelimitIdentifier(newTable, schema);
+            .Value = context
+            .GetService<ISqlGenerationHelper>()
+            .DelimitIdentifier(newTable, schema);
 
         command.Parameters.Add("@column", SqlDbType.NVarChar, 128)
             .Value = newColumn;
@@ -221,10 +220,9 @@ public sealed class SqlServerSafeMigrationScriptScopesIntegrationTests : SqlServ
         """;
 
         command.Parameters.Add("@table", SqlDbType.NVarChar, 512)
-                .Value =
-            context
-                .GetService<ISqlGenerationHelper>()
-                .DelimitIdentifier(table, schema);
+            .Value = context
+            .GetService<ISqlGenerationHelper>()
+            .DelimitIdentifier(table, schema);
 
         command.Parameters.Add("@first", SqlDbType.NVarChar, 128)
             .Value = first;
@@ -264,10 +262,7 @@ public sealed class SqlServerSafeMigrationScriptScopesIntegrationTests : SqlServ
 
         var script = context
             .GetService<IMigrator>()
-            .GenerateScript(
-                Migration.InitialDatabase,
-                SqlServerMultilineUpgradeMigration.MigrationIdentifier,
-                options);
+            .GenerateScript(Migration.InitialDatabase, SqlServerMultilineUpgradeMigration.MigrationIdentifier, options);
 
         // Act
         await ExecuteGeneratedScriptAsync(connectionString, script, cancellationToken: CancellationToken.None);
@@ -382,8 +377,7 @@ public sealed class SqlServerSafeMigrationScriptScopesIntegrationTests : SqlServ
 
         await using var reader = await command.ExecuteReaderAsync(cancellationToken: cancellationToken);
 
-        return await reader.ReadAsync(
-            cancellationToken: cancellationToken)
+        return await reader.ReadAsync(cancellationToken: cancellationToken)
             ? (reader.GetString(0), reader.GetString(1), reader.GetInt32(2))
             : default;
     }

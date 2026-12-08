@@ -32,10 +32,7 @@ public sealed class MySqlMemberIdentityIntegrationTests : MySqlSafeMigrationInte
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [rename],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [rename], CancellationToken.None);
 
         var preflight = await runner.AnalyzeAsync(
             context,
@@ -139,10 +136,7 @@ public sealed class MySqlMemberIdentityIntegrationTests : MySqlSafeMigrationInte
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [finalEnsure],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [finalEnsure], CancellationToken.None);
 
         var preflight = await runner.AnalyzeAsync(
             context,
@@ -224,10 +218,7 @@ public sealed class MySqlMemberIdentityIntegrationTests : MySqlSafeMigrationInte
                 break;
             case "unique":
                 builder.EnsureUniqueConstraint(
-                    new ExpectedUniqueConstraintDefinition(
-                        "uq_member_parent",
-                        "member_parent",
-                        ["id"]),
+                    new ExpectedUniqueConstraintDefinition("uq_member_parent", "member_parent", ["id"]),
                     SafeMigrationPolicy.ThrowIfDifferent);
 
                 break;

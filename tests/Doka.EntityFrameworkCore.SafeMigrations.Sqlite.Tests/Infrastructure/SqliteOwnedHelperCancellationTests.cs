@@ -14,8 +14,7 @@ public sealed class SqliteOwnedHelperCancellationTests : SqliteIntegrationTestBa
         await using var connection = await OpenConnectionAsync(cancellation.Token);
         await ExecuteSqlAsync(
             connection,
-            "CREATE TABLE helper_probe (Id INTEGER NOT NULL); "
-            + "INSERT INTO helper_probe VALUES (17);",
+            "CREATE TABLE helper_probe (Id INTEGER NOT NULL); " + "INSERT INTO helper_probe VALUES (17);",
             cancellation.Token);
 
         var count = await ScalarIntAsync(connection, "SELECT COUNT(*) FROM helper_probe;", cancellation.Token);

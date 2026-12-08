@@ -127,12 +127,7 @@ public sealed class
             type: "uuid",
             nullable: true));
 
-        builder.AddForeignKeyIfNotExists(
-            "fk_live_child_parent",
-            "live_child",
-            ["parent_id"],
-            "live_parent",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_live_child_parent", "live_child", ["parent_id"], "live_parent", ["id"]);
 
         // Act
         var report = await context
@@ -182,12 +177,7 @@ public sealed class
             nullable: true,
             defaultValue: Guid.Empty));
 
-        builder.AddForeignKeyIfNotExists(
-            "fk_live_child_parent",
-            "live_child",
-            ["parent_id"],
-            "live_parent",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_live_child_parent", "live_child", ["parent_id"], "live_parent", ["id"]);
 
         // Act
         var report = await context
@@ -280,12 +270,7 @@ public sealed class
             type: "uuid",
             nullable: true));
 
-        builder.AddForeignKeyIfNotExists(
-            "fk_live_child_parent",
-            "live_child",
-            ["parent_id"],
-            "live_parent",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_live_child_parent", "live_child", ["parent_id"], "live_parent", ["id"]);
 
         // Act
         var preflight = await context
@@ -303,8 +288,8 @@ public sealed class
             "UPDATE live_child SET parent_id = '00000000-0000-0000-0000-000000000000' WHERE id = 1;",
             cancellationToken: CancellationToken.None);
 
-        var exception = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[1]], CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<PostgresException>(()
+            => ExecuteOperationsAsync(context, [builder.Operations[1]], CancellationToken.None));
 
         var foreignKeys = await ScalarIntAsync(
             connectionString,
@@ -357,11 +342,7 @@ public sealed class
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureColumn(
             "live_child",
-            new ExpectedColumnDefinition(
-                "parent_id",
-                typeof(Guid),
-                isNullable: true,
-                storeType: "uuid"),
+            new ExpectedColumnDefinition("parent_id", typeof(Guid), isNullable: true, storeType: "uuid"),
             SafeMigrationPolicy.ThrowIfDifferent,
             schema: childSchema);
 
@@ -535,12 +516,7 @@ public sealed class
             type: "uuid",
             nullable: true));
 
-        builder.AddForeignKeyIfNotExists(
-            "fk_live_child_parent",
-            "live_child",
-            ["parent_id"],
-            "live_parent",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_live_child_parent", "live_child", ["parent_id"], "live_parent", ["id"]);
 
         // Act
         var report = await context
@@ -602,12 +578,7 @@ public sealed class
             nullable: true,
             collation: new SafeMigrationCollationIdentifier(childCollation, "pg_catalog"));
 
-        builder.AddForeignKeyIfNotExists(
-            "fk_live_child_parent",
-            "live_child",
-            ["parent_id"],
-            "live_parent",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_live_child_parent", "live_child", ["parent_id"], "live_parent", ["id"]);
 
         // Act
         var report = await context
@@ -665,12 +636,7 @@ public sealed class
             nullable: true));
 
         builder.CreateIndexIfNotExistsFromModel("ix_live_child_parent", "live_child", "parent_id");
-        builder.AddForeignKeyIfNotExists(
-            "fk_live_child_parent",
-            "live_child",
-            ["parent_id"],
-            "live_parent",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_live_child_parent", "live_child", ["parent_id"], "live_parent", ["id"]);
 
         // Act
         var runner = context.GetService<ISafeMigrationRunner>();
@@ -741,12 +707,7 @@ public sealed class
             nullable: true,
             collation: new SafeMigrationCollationIdentifier("nd_child", "public"));
 
-        builder.AddForeignKeyIfNotExists(
-            "fk_live_child_parent",
-            "live_child",
-            ["parent_id"],
-            "live_parent",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_live_child_parent", "live_child", ["parent_id"], "live_parent", ["id"]);
 
         // Act
         var report = await context
@@ -862,8 +823,7 @@ public sealed class
             Assert.Equal("projected_event_trigger_state_unknown", report.Assessments[1].AnalysisCode);
             Assert.Equal(
                 0,
-                Assert.IsType<SafeMigrationDeferredOrigin>(
-                        report.Assessments[1].DeferredOrigin)
+                Assert.IsType<SafeMigrationDeferredOrigin>(report.Assessments[1].DeferredOrigin)
                     .OperationOrdinal);
 
             // WHY: The FK depends on the deferred ADD, not directly on the
@@ -871,8 +831,7 @@ public sealed class
             Assert.Equal("projected_provider_postcondition_unknown", report.Assessments[2].AnalysisCode);
             Assert.Equal(
                 1,
-                Assert.IsType<SafeMigrationDeferredOrigin>(
-                        report.Assessments[2].DeferredOrigin)
+                Assert.IsType<SafeMigrationDeferredOrigin>(report.Assessments[2].DeferredOrigin)
                     .OperationOrdinal);
         }
         else
@@ -919,12 +878,7 @@ public sealed class
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.AddColumnIfNotExists<int>("parent_id", "live_child", type: "integer", nullable: true);
-        builder.AddForeignKeyIfNotExists(
-            "fk_live_child_parent",
-            "live_child",
-            ["parent_id"],
-            "live_parent",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_live_child_parent", "live_child", ["parent_id"], "live_parent", ["id"]);
 
         // Act
         var report = await context
@@ -966,12 +920,7 @@ public sealed class
             constraints: table => table.PrimaryKey("pk_new_child", row => row.id));
 
         builder.CreateIndexIfNotExistsFromModel("ix_new_child_parent", "new_child", "parent_id");
-        builder.AddForeignKeyIfNotExists(
-            "fk_new_child_parent",
-            "new_child",
-            ["parent_id"],
-            "live_parent",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_new_child_parent", "new_child", ["parent_id"], "live_parent", ["id"]);
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -1038,8 +987,8 @@ public sealed class
                 CancellationToken.None);
 
         await ExecuteOperationsAsync(context, [builder.Operations[0]], CancellationToken.None);
-        var exception = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[1]], CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<PostgresException>(()
+            => ExecuteOperationsAsync(context, [builder.Operations[1]], CancellationToken.None));
 
         // Assert
         Assert.Equal("42883", exception.SqlState);

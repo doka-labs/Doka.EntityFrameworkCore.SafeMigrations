@@ -171,11 +171,7 @@ public sealed partial class SafeMigrationDefinitionTests
             "precision" => RepairColumn(precision: 11, isNullable: true, comment: "legacy"),
             "scale" => RepairColumn(scale: 3, isNullable: true, comment: "legacy"),
             "collation" => RepairColumn(collation: "other", isNullable: true, comment: "legacy"),
-            "computed" => RepairColumn(
-                computedColumnSql: "1 + 1",
-                isNullable: true,
-                comment: "legacy",
-                isStored: true),
+            "computed" => RepairColumn(computedColumnSql: "1 + 1", isNullable: true, comment: "legacy", isStored: true),
             "computed_storage" => RepairColumn(computedColumnSql: "1 + 1", isStored: false),
             _ => throw new ArgumentOutOfRangeException(nameof(facet)),
         };

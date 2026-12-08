@@ -13,8 +13,7 @@ public sealed class SafeMigrationTelemetryMeasurementTests
         // Arrange
         var measurements = new List<KeyValuePair<string, object?>[]>();
         using var listener = new MeterListener();
-        listener.InstrumentPublished = (instrument,
-            meterListener) =>
+        listener.InstrumentPublished = (instrument, meterListener) =>
         {
             if (instrument.Meter.Name == SafeMigrationDiagnostics.MeterName
                 && instrument.Name == SafeMigrationDiagnostics.RunFailureCountMetricName)
@@ -23,10 +22,7 @@ public sealed class SafeMigrationTelemetryMeasurementTests
             }
         };
 
-        listener.SetMeasurementEventCallback<long>((_,
-            _,
-            tags,
-            _) => measurements.Add(tags.ToArray()));
+        listener.SetMeasurementEventCallback<long>((_, _, tags, _) => measurements.Add(tags.ToArray()));
 
         listener.Start();
 
@@ -58,8 +54,7 @@ public sealed class SafeMigrationTelemetryMeasurementTests
         // Arrange
         var measurements = new List<(string Instrument, KeyValuePair<string, object?>[] Tags)>();
         using var listener = new MeterListener();
-        listener.InstrumentPublished = (instrument,
-            meterListener) =>
+        listener.InstrumentPublished = (instrument, meterListener) =>
         {
             if (instrument.Meter.Name == SafeMigrationDiagnostics.MeterName
                 && instrument.Name is SafeMigrationDiagnostics.RunCountMetricName
@@ -70,15 +65,11 @@ public sealed class SafeMigrationTelemetryMeasurementTests
             }
         };
 
-        listener.SetMeasurementEventCallback<long>((instrument,
-            _,
-            tags,
-            _) => measurements.Add((instrument.Name, tags.ToArray())));
+        listener.SetMeasurementEventCallback<long>((instrument, _, tags, _)
+            => measurements.Add((instrument.Name, tags.ToArray())));
 
-        listener.SetMeasurementEventCallback<double>((instrument,
-            _,
-            tags,
-            _) => measurements.Add((instrument.Name, tags.ToArray())));
+        listener.SetMeasurementEventCallback<double>((instrument, _, tags, _)
+            => measurements.Add((instrument.Name, tags.ToArray())));
 
         listener.Start();
 
@@ -106,9 +97,7 @@ public sealed class SafeMigrationTelemetryMeasurementTests
             measurement =>
             {
                 Assert.Equal(4, measurement.Tags.Length);
-                Assert.Contains(
-                    new KeyValuePair<string, object?>("db.system.name", "postgresql"),
-                    measurement.Tags);
+                Assert.Contains(new KeyValuePair<string, object?>("db.system.name", "postgresql"), measurement.Tags);
 
                 Assert.DoesNotContain("db.system", measurement.Tags.Select(static tag => tag.Key));
                 Assert.Contains(
@@ -119,9 +108,7 @@ public sealed class SafeMigrationTelemetryMeasurementTests
                     new KeyValuePair<string, object?>("safe_migrations.mode", "preflight"),
                     measurement.Tags);
 
-                Assert.Contains(
-                    new KeyValuePair<string, object?>("safe_migrations.status", "ready"),
-                    measurement.Tags);
+                Assert.Contains(new KeyValuePair<string, object?>("safe_migrations.status", "ready"), measurement.Tags);
             });
     }
 }

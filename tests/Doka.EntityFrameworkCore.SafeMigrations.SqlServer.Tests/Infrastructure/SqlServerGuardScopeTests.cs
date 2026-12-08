@@ -57,8 +57,7 @@ public sealed class SqlServerGuardScopeTests
                 .ToArray();
 
         var scopes = commands
-            .Select(static command =>
-                SqlServerGuardedSqlTestContract.DecodeScope(command.CommandText))
+            .Select(static command => SqlServerGuardedSqlTestContract.DecodeScope(command.CommandText))
             .ToArray();
 
         var guards = scopes

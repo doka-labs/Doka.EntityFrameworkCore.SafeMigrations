@@ -466,9 +466,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         var ownerResult = projection.Project(
             new SafeMigrationOperation(
-                new EnsureTableIntent(
-                    otherOwner,
-                    SafeMigrationTableMode.StrictDefinition),
+                new EnsureTableIntent(otherOwner, SafeMigrationTableMode.StrictDefinition),
                 SafeMigrationPolicy.ThrowIfDifferent),
             live);
 
@@ -522,18 +520,11 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Apply(
             projection,
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "items",
-                    [Column("owner_id"), computed],
-                    schema: schema),
+                new ExpectedTableDefinition("items", [Column("owner_id"), computed], schema: schema),
                 SafeMigrationTableMode.StrictDefinition));
 
         var rename = new SafeMigrationOperation(
-            new RenameColumnIntent(
-                "OWNER_ID",
-                table: "items",
-                newName: "actor_id",
-                schema: schema),
+            new RenameColumnIntent("OWNER_ID", table: "items", newName: "actor_id", schema: schema),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var live = Live(SafeMigrationObservedState.Missing);
@@ -562,10 +553,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         var expectedTable = new SafeMigrationOperation(
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "items",
-                    [Column("actor_id"), targetColumn],
-                    schema: schema),
+                new ExpectedTableDefinition("items", [Column("actor_id"), targetColumn], schema: schema),
                 SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
@@ -612,9 +600,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Apply(
             projection,
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "items",
-                    [Column("owner_id"), computed]),
+                new ExpectedTableDefinition("items", [Column("owner_id"), computed]),
                 SafeMigrationTableMode.StrictDefinition));
 
         var rename = new SafeMigrationOperation(

@@ -132,7 +132,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
         results[ordinal] = current.WithDifferences(
             differences,
             mayRequireNullabilityDataProof
-            && differences.Any(static difference =>
-                StringComparer.Ordinal.Equals(difference.Facet, "column_nullability")));
+            && differences.Any(static difference
+                => StringComparer.Ordinal.Equals(difference.Facet, "column_nullability")));
     }
 }

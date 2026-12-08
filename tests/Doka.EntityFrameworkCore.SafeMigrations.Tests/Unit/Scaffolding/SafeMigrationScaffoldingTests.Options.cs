@@ -25,8 +25,7 @@ public sealed partial class SafeMigrationScaffoldingTests
         var builder = new SafeMigrationOptionsBuilder();
 
         // Act
-        var exception = Record.Exception(() =>
-            builder.UseScaffoldingMode((SafeMigrationScaffoldingMode)int.MaxValue));
+        var exception = Record.Exception(() => builder.UseScaffoldingMode((SafeMigrationScaffoldingMode)int.MaxValue));
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(exception);
@@ -80,8 +79,7 @@ public sealed partial class SafeMigrationScaffoldingTests
         // Arrange
         var builder = order switch
         {
-            "default" => new SafeMigrationOptionsBuilder()
-                .UseLegacyConvergencePolicy(SafeMigrationPolicy.RepairIfSafe),
+            "default" => new SafeMigrationOptionsBuilder().UseLegacyConvergencePolicy(SafeMigrationPolicy.RepairIfSafe),
             "strict_first" => new SafeMigrationOptionsBuilder()
                 .UseScaffoldingMode(SafeMigrationScaffoldingMode.Strict)
                 .UseLegacyConvergencePolicy(SafeMigrationPolicy.RepairIfSafe),

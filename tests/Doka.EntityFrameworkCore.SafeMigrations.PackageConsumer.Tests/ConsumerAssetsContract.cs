@@ -33,9 +33,7 @@ internal static class ConsumerAssetsContract
     /// <summary>Gets the packages whose resolved version must equal the centrally reviewed one.</summary>
     internal static IReadOnlyList<string> PinnedPackages { get; } =
     [
-        .. s_pinnedPackages
-            .Values
-            .SelectMany(static packages => packages),
+        .. s_pinnedPackages.Values.SelectMany(static packages => packages),
     ];
 
     /// <summary>Reads the resolved libraries of a <c>project.assets.json</c> file.</summary>

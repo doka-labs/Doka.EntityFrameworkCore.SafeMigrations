@@ -61,10 +61,7 @@ internal sealed partial class SafeMigrationPreflightProjection
                         return StructureStateUnknown();
                     }
 
-                    return InvalidateDataDependentMissing(
-                        intent.Definition.Table,
-                        intent.Definition.Schema,
-                        accepted);
+                    return InvalidateDataDependentMissing(intent.Definition.Table, intent.Definition.Schema, accepted);
                 }
             }
 
@@ -72,10 +69,7 @@ internal sealed partial class SafeMigrationPreflightProjection
                 ? Analysis(SafeMigrationObservedState.Missing)
                 : liveAnalysis;
 
-            return InvalidateDataDependentMissing(
-                intent.Definition.Table,
-                intent.Definition.Schema,
-                projectedAnalysis);
+            return InvalidateDataDependentMissing(intent.Definition.Table, intent.Definition.Schema, projectedAnalysis);
         }
 
         var analysis = AnalyzeDefinition(

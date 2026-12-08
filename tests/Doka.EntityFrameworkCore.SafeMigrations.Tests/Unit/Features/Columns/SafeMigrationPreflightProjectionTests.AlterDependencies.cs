@@ -102,11 +102,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Act
         ObserveAccepted(projection, new RenameTableIntent("items", "renamed"), SafeMigrationObservedState.Matching);
         var renamed = new SafeMigrationOperation(
-            new AlterColumnIntent(
-                "RENAMED",
-                VarcharColumn(500),
-                VarcharColumn(200),
-                "dbo"),
+            new AlterColumnIntent("RENAMED", VarcharColumn(500), VarcharColumn(200), "dbo"),
             SafeMigrationPolicy.RepairIfSafe);
 
         projection.Project(renamed, AlterProof());

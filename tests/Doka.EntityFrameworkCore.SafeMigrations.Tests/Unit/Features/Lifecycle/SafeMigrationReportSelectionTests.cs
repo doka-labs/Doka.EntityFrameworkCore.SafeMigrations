@@ -40,14 +40,10 @@ public sealed class SafeMigrationReportSelectionTests
 
         // Act
         using var nonMatching = JsonDocument.Parse(
-            SafeMigrationReportJson.SerializeToUtf8Bytes(
-                report,
-                SafeMigrationReportSelection.NonMatching));
+            SafeMigrationReportJson.SerializeToUtf8Bytes(report, SafeMigrationReportSelection.NonMatching));
 
         using var blockingOnly = JsonDocument.Parse(
-            SafeMigrationReportJson.SerializeToUtf8Bytes(
-                report,
-                SafeMigrationReportSelection.BlockingOnly));
+            SafeMigrationReportJson.SerializeToUtf8Bytes(report, SafeMigrationReportSelection.BlockingOnly));
 
         var blockedFailure = Record.Exception(report.ThrowIfBlocked);
 
@@ -105,9 +101,7 @@ public sealed class SafeMigrationReportSelectionTests
         using var stream = new MemoryStream();
 
         // Act
-        var bytes = SafeMigrationReportJson.SerializeToUtf8Bytes(
-            report,
-            SafeMigrationReportSelection.Complete);
+        var bytes = SafeMigrationReportJson.SerializeToUtf8Bytes(report, SafeMigrationReportSelection.Complete);
 
         using (var writer = new Utf8JsonWriter(stream))
         {
@@ -247,9 +241,7 @@ public sealed class SafeMigrationReportSelectionTests
 
         // Act
         using var document = JsonDocument.Parse(
-            SafeMigrationReportJson.SerializeToUtf8Bytes(
-                report,
-                SafeMigrationReportSelection.NonMatching));
+            SafeMigrationReportJson.SerializeToUtf8Bytes(report, SafeMigrationReportSelection.NonMatching));
 
         // Assert
         var root = document.RootElement;
@@ -309,9 +301,7 @@ public sealed class SafeMigrationReportSelectionTests
 
         // Act
         using var document = JsonDocument.Parse(
-            SafeMigrationReportJson.SerializeToUtf8Bytes(
-                report,
-                SafeMigrationReportSelection.BlockingOnly));
+            SafeMigrationReportJson.SerializeToUtf8Bytes(report, SafeMigrationReportSelection.BlockingOnly));
 
         // Assert
         var root = document.RootElement;
@@ -369,9 +359,7 @@ public sealed class SafeMigrationReportSelectionTests
 
         // Act
         using var document = JsonDocument.Parse(
-            SafeMigrationReportJson.SerializeToUtf8Bytes(
-                report,
-                SafeMigrationReportSelection.BlockingOnly));
+            SafeMigrationReportJson.SerializeToUtf8Bytes(report, SafeMigrationReportSelection.BlockingOnly));
 
         // Assert
         var root = document.RootElement;
@@ -474,16 +462,11 @@ public sealed class SafeMigrationReportSelectionTests
             SafeMigrationAction.RejectPrerequisiteMissing,
             postconditionSatisfied: false);
 
-        var report = CreateReport(
-            SafeMigrationReportMode.Preflight,
-            SafeMigrationReportStatus.Blocked,
-            assessments);
+        var report = CreateReport(SafeMigrationReportMode.Preflight, SafeMigrationReportStatus.Blocked, assessments);
 
         // Act
         using var document = JsonDocument.Parse(
-            SafeMigrationReportJson.SerializeToUtf8Bytes(
-                report,
-                SafeMigrationReportSelection.BlockingOnly));
+            SafeMigrationReportJson.SerializeToUtf8Bytes(report, SafeMigrationReportSelection.BlockingOnly));
 
         // Assert
         var root = document.RootElement;
@@ -527,8 +510,8 @@ public sealed class SafeMigrationReportSelectionTests
         using var writer = new Utf8JsonWriter(stream);
 
         // Act
-        var serializeFailure = Record.Exception(() =>
-            SafeMigrationReportJson.SerializeToUtf8Bytes(report, SafeMigrationReportSelection.BlockingOnly));
+        var serializeFailure = Record.Exception(()
+            => SafeMigrationReportJson.SerializeToUtf8Bytes(report, SafeMigrationReportSelection.BlockingOnly));
 
         var writeFailure = Record.Exception(() =>
 
@@ -571,8 +554,7 @@ public sealed class SafeMigrationReportSelectionTests
         var selection = (SafeMigrationReportSelection)value;
 
         // Act
-        var serializeFailure = Record.Exception(() =>
-            SafeMigrationReportJson.SerializeToUtf8Bytes(report, selection));
+        var serializeFailure = Record.Exception(() => SafeMigrationReportJson.SerializeToUtf8Bytes(report, selection));
 
         var writeFailure = Record.Exception(() =>
 

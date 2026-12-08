@@ -40,8 +40,7 @@ public sealed class SqlServerGeneratedGuardSelectionTests
             .ToArray();
 
         var inventory = commands
-            .Where(candidate => !SqlServerGuardedSqlTestContract.IsOperationGuard(
-                candidate.CommandText))
+            .Where(candidate => !SqlServerGuardedSqlTestContract.IsOperationGuard(candidate.CommandText))
             .ToArray();
 
         // Act
@@ -59,18 +58,13 @@ public sealed class SqlServerGeneratedGuardSelectionTests
             StringComparison.Ordinal);
 
         Assert.Equal(1, SqlServerGuardedSqlTestContract.CountStateDeclarations(body));
-        Assert.Single(
-            commands,
-            candidate => SqlServerGuardedSqlTestContract.IsOperationGuard(
-                candidate.CommandText));
+        Assert.Single(commands, candidate => SqlServerGuardedSqlTestContract.IsOperationGuard(candidate.CommandText));
 
         Assert.DoesNotContain("CREATE TABLE #doka_sm_identifiers_", body, StringComparison.Ordinal);
         Assert.NotEmpty(preambles);
         Assert.All(
             preambles,
-            preamble => Assert.False(
-                SqlServerGuardedSqlTestContract.IsOperationGuard(
-                    preamble.CommandText)));
+            preamble => Assert.False(SqlServerGuardedSqlTestContract.IsOperationGuard(preamble.CommandText)));
 
         Assert.All(
             inventory,
@@ -83,9 +77,7 @@ public sealed class SqlServerGeneratedGuardSelectionTests
         {
             Assert.Contains(
                 inventory,
-                preamble => preamble.CommandText.Contains(
-                    "DECLARE @doka_state",
-                    StringComparison.Ordinal));
+                preamble => preamble.CommandText.Contains("DECLARE @doka_state", StringComparison.Ordinal));
         }
 
         Assert.Equal(

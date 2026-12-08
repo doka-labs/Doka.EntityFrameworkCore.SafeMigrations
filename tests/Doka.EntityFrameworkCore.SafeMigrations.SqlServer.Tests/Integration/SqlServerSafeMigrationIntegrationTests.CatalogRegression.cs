@@ -237,10 +237,7 @@ public sealed class SqlServerSafeMigrationCatalogRegressionIntegrationTests : Sq
             SafeMigrationPolicy.ThrowIfDifferent);
 
         builder.EnsureIndex(
-            new ExpectedIndexDefinition(
-                "ix_physical_id",
-                "physical_items",
-                [new ExpectedIndexKeyDefinition("id")]),
+            new ExpectedIndexDefinition("ix_physical_id", "physical_items", [new ExpectedIndexKeyDefinition("id")]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -545,8 +542,7 @@ public sealed class SqlServerSafeMigrationCatalogRegressionIntegrationTests : Sq
         command.Transaction = context.Database.CurrentTransaction?.GetDbTransaction();
 
         return Convert.ToInt32(
-            await command.ExecuteScalarAsync(
-                cancellationToken: cancellationToken),
+            await command.ExecuteScalarAsync(cancellationToken: cancellationToken),
             CultureInfo.InvariantCulture);
     }
 }

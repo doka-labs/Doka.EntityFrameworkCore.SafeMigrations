@@ -56,8 +56,10 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
 
         // Act
         var report = await AnalyzeAsync(context, builder, CancellationToken.None);
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var rows = await ScalarIntAsync(
             connectionString,
@@ -135,8 +137,10 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
 
         // Act
         var report = await AnalyzeAsync(context, builder, CancellationToken.None);
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
@@ -323,10 +327,7 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         {
             var commands = context
                 .GetService<IMigrationsSqlGenerator>()
-                .Generate(
-                    builder.Operations,
-                    context.Model,
-                    MigrationsSqlGenerationOptions.Script);
+                .Generate(builder.Operations, context.Model, MigrationsSqlGenerationOptions.Script);
 
             var sql = string.Join("\n", commands.Select(static command => command.CommandText));
             await ExecuteSqlAsync(connectionString, sql, CancellationToken.None);
@@ -461,8 +462,10 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
 
         // Act
         var report = await AnalyzeAsync(context, builder, CancellationToken.None);
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var rows = await ScalarIntAsync(
             connectionString,
@@ -624,8 +627,7 @@ public sealed class PostgreSqlTemporalDefaultIdentityIntegrationTests : PostgreS
         "negative_interval" => new TemporalScenario(
             typeof(TimeSpan),
             "interval",
-            new TimeSpan(-2, -1, -2, -3)
-                .Subtract(TimeSpan.FromTicks(1_234_560)),
+            new TimeSpan(-2, -1, -2, -3).Subtract(TimeSpan.FromTicks(1_234_560)),
             "'-2 days -01:02:03.123456'",
             "'-01:02:03.123456'"),
         "duration_time" => new TemporalScenario(

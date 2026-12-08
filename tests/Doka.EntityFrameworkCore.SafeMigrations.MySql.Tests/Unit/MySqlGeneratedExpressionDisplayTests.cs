@@ -30,10 +30,7 @@ public sealed class MySqlGeneratedExpressionDisplayTests
             SafeMigrationSql.Case(
                 [
                     new SafeMigrationSqlCaseWhenClause(
-                        Binary(
-                            left,
-                            SafeMigrationSqlBinaryOperator.Equal,
-                            SafeMigrationSql.Literal(long.MaxValue)),
+                        Binary(left, SafeMigrationSqlBinaryOperator.Equal, SafeMigrationSql.Literal(long.MaxValue)),
                         left),
                 ],
                 Binary(left, SafeMigrationSqlBinaryOperator.Add, SafeMigrationSql.Literal(1))));
@@ -188,8 +185,7 @@ public sealed class MySqlGeneratedExpressionDisplayTests
     [InlineData("tail\\", "636F6E636174286076616C7565602C5F757466386D62345C277461696C5C5C5C5C5C2729")]
     [InlineData(
         "before\\'after",
-        "636F6E636174286076616C7565602C5F757466386D62345C27"
-        + "6265666F72655C5C5C5C5C5C5C2761667465725C2729")]
+        "636F6E636174286076616C7565602C5F757466386D62345C27" + "6265666F72655C5C5C5C5C5C5C2761667465725C2729")]
     [InlineData("line\nbreak", "636F6E636174286076616C7565602C5F757466386D62345C276C696E655C5C6E627265616B5C2729")]
     [InlineData("nul\0byte", "636F6E636174286076616C7565602C5F757466386D62345C276E756C5C5C30627974655C2729")]
     [InlineData("tab\tvalue", "636F6E636174286076616C7565602C5F757466386D62345C277461620976616C75655C2729")]
@@ -232,9 +228,7 @@ public sealed class MySqlGeneratedExpressionDisplayTests
     /// <summary>Uses the actual provider's identifier and literal escaping without opening a connection.</summary>
     private static MySqlSafeMigrationSqlExpressionRenderer Renderer(
         DbContext context
-    ) => new(
-        context.GetService<IRelationalTypeMappingSource>(),
-        context.GetService<ISqlGenerationHelper>());
+    ) => new(context.GetService<IRelationalTypeMappingSource>(), context.GetService<ISqlGenerationHelper>());
 
     /// <summary>Creates an offline provider scope for deterministic native SQL generation.</summary>
     private static DbContext CreateContext() => new(

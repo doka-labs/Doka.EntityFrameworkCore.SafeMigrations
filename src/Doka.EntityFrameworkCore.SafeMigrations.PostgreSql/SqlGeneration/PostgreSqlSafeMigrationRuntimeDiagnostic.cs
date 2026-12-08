@@ -46,13 +46,7 @@ internal sealed class PostgreSqlSafeMigrationRuntimeDiagnostic
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(maximumLength, 3);
         _scratch.Clear();
-        SafeMigrationDiagnosticMessages.AppendRuntime(
-            _scratch,
-            _operation,
-            _identity,
-            guardCode,
-            _ordinal,
-            reasonCode);
+        SafeMigrationDiagnosticMessages.AppendRuntime(_scratch, _operation, _identity, guardCode, _ordinal, reasonCode);
 
         // WHY: Escape-string syntax is independent of standard_conforming_strings.
         // Both diagnostic escape sequences and authored apostrophes remain data.

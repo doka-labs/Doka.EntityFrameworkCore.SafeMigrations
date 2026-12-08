@@ -62,10 +62,7 @@ public sealed partial class SqliteSafeMigrationSqlExpressionRendererTests
         using var connection = new SqliteConnection("Data Source=:memory:");
         using var context = new SqliteSafeMigrationTestContext(connection, registerSafeMigrations: false);
         var renderer = CreateRenderer(context);
-        var expression = SafeMigrationSql.Binary(
-            SafeMigrationSql.Literal(1),
-            operation,
-            SafeMigrationSql.Literal(2));
+        var expression = SafeMigrationSql.Binary(SafeMigrationSql.Literal(1), operation, SafeMigrationSql.Literal(2));
 
         // Act
         var sql = renderer.Render(expression);
@@ -233,7 +230,5 @@ public sealed partial class SqliteSafeMigrationSqlExpressionRendererTests
     /// <summary>Creates the renderer from the same EF services used by the provider.</summary>
     private static SqliteSafeMigrationSqlExpressionRenderer CreateRenderer(
         DbContext context
-    ) => new(
-        context.GetService<IRelationalTypeMappingSource>(),
-        context.GetService<ISqlGenerationHelper>());
+    ) => new(context.GetService<IRelationalTypeMappingSource>(), context.GetService<ISqlGenerationHelper>());
 }

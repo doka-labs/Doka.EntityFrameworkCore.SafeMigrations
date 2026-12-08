@@ -12,13 +12,8 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         CheckMatches(intent.Definition, requireExpectedName: true, requireLocalIdentity: true),
         CheckConstraintDataBlocked(intent.Definition),
         semanticAlias: CheckMatches(intent.Definition, requireExpectedName: false),
-        nonCanonicalAlias: CheckMatches(
-            intent.Definition,
-            requireExpectedName: false,
-            requireLocalIdentity: false),
-        semanticCandidates: CheckMatchQuery(
-            intent.Definition,
-            $"co.conname <> {Literal(intent.Definition.Name)}"));
+        nonCanonicalAlias: CheckMatches(intent.Definition, requireExpectedName: false, requireLocalIdentity: false),
+        semanticCandidates: CheckMatchQuery(intent.Definition, $"co.conname <> {Literal(intent.Definition.Name)}"));
 
     private PostgreSqlSafeMigrationRuntimePlan BuildDropCheck(
         DropCheckConstraintIntent intent

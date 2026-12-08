@@ -81,8 +81,8 @@ public sealed class MySqlProviderCleanupBindingTests
         var source = snapshot;
 
         // Act
-        var exception = Record.Exception(() =>
-            MySqlSafeMigrationOperationHandler.BuildAcquiredNativeSqlModeSnapshot(source));
+        var exception = Record.Exception(()
+            => MySqlSafeMigrationOperationHandler.BuildAcquiredNativeSqlModeSnapshot(source));
 
         // Assert
         Assert.Contains(
@@ -111,8 +111,8 @@ public sealed class MySqlProviderCleanupBindingTests
         var source = restore;
 
         // Act
-        var exception = Record.Exception(() =>
-            MySqlSafeMigrationOperationHandler.BuildConditionalNativeSqlModeRestore(source));
+        var exception = Record.Exception(()
+            => MySqlSafeMigrationOperationHandler.BuildConditionalNativeSqlModeRestore(source));
 
         // Assert
         Assert.Contains(

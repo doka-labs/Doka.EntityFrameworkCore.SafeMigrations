@@ -329,9 +329,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests : MySqlSafeMigrat
                 CancellationToken.None);
 
         var computedRows = exception is null
-            ? await CountExpectedCaseRowsAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None)
+            ? await CountExpectedCaseRowsAsync(connectionString, cancellationToken: CancellationToken.None)
             : -1;
 
         // Assert
@@ -395,9 +393,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests : MySqlSafeMigrat
                 CancellationToken.None);
 
         var computedRows = exception is null
-            ? await CountExpectedCaseRowsAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None)
+            ? await CountExpectedCaseRowsAsync(connectionString, cancellationToken: CancellationToken.None)
             : -1;
 
         // Assert
@@ -598,8 +594,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests : MySqlSafeMigrat
         report.Assessments.Select(assessment => $"{assessment.ObservedState}:{assessment.AnalysisCode}:"
             + string.Join(
                 ", ",
-                assessment.Differences.Select(difference =>
-                    $"{difference.Facet}={difference.Expected}/{difference.Actual}"))));
+                assessment.Differences.Select(difference
+                    => $"{difference.Facet}={difference.Expected}/{difference.Actual}"))));
 
     /// <summary>Captures only deterministic test-fixture metadata when an expression postcondition fails.</summary>
     /// <param name="connectionString">The test database whose generated-column catalog entry is read.</param>

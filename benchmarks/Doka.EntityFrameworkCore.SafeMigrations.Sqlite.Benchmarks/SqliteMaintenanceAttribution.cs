@@ -160,17 +160,13 @@ internal sealed class SqliteMaintenanceAttributionFixture : IDisposable, IAsyncD
         // WHY: Compare exact ordered classification output on replay, not workload identity. Different
         // models can intentionally yield the same states; ModelTables/Windows/ChangingModel identify the case.
         var stateHash = MaintenanceAttribution.Hash(
-            string.Join(
-                "\n",
-                observed.Select(static result => $"{result.ObservedState}:{result.Code}")));
+            string.Join("\n", observed.Select(static result => $"{result.ObservedState}:{result.Code}")));
 
         _captureCount = 0;
         var replay = await _analyzer.AnalyzeAsync(_first, _operations, _models, cancellationToken);
 
         var replayHash = MaintenanceAttribution.Hash(
-            string.Join(
-                "\n",
-                replay.Select(static result => $"{result.ObservedState}:{result.Code}")));
+            string.Join("\n", replay.Select(static result => $"{result.ObservedState}:{result.Code}")));
 
         MaintenanceAttribution.Require(
             stateHash == replayHash && _captureCount == 1,

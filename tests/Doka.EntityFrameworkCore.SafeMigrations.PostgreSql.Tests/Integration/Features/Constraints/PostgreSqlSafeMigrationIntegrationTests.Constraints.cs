@@ -147,8 +147,10 @@ public sealed class PostgreSqlConstraintsIntegrationTests : PostgreSqlSafeMigrat
                 new SafeMigrationRunOptions("test-instance"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[operationIndex]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [builder.Operations[operationIndex]],
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
@@ -220,8 +222,10 @@ public sealed class PostgreSqlConstraintsIntegrationTests : PostgreSqlSafeMigrat
                 new SafeMigrationRunOptions("test-instance"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[operationIndex]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [builder.Operations[operationIndex]],
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);

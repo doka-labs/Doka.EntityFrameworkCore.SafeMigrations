@@ -26,16 +26,10 @@ public sealed class PostgreSqlMemberRenameEvidenceTests
         await analyzer.PopulateRenameTargetEvidenceAsync(connection, operations, analyses, 71, CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            expectedTargets,
-            analyses.Select(static result =>
-                result.RenameTargetExists));
+        Assert.Equal(expectedTargets, analyses.Select(static result => result.RenameTargetExists));
 
         Assert.All(analyses, result => Assert.Equal(SafeMigrationObservedState.Missing, result.ObservedState));
-        Assert.Equal(
-            expectedSources,
-            analyses.Select(static result =>
-                result.RenameSourceSupported));
+        Assert.Equal(expectedSources, analyses.Select(static result => result.RenameSourceSupported));
 
         Assert.All(analyses, result => Assert.Null(result.RenameIntermediateTargetExists));
         var submission = Assert.Single(connection.Submissions);
@@ -138,8 +132,13 @@ public sealed class PostgreSqlMemberRenameEvidenceTests
             });
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            analyzer.PopulateRenameTargetEvidenceAsync(connection, operations, analyses, 71, CancellationToken.None));
+        var exception = await Record.ExceptionAsync(()
+            => analyzer.PopulateRenameTargetEvidenceAsync(
+                connection,
+                operations,
+                analyses,
+                71,
+                CancellationToken.None));
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
@@ -220,9 +219,7 @@ public sealed class PostgreSqlMemberRenameEvidenceTests
         table.Columns.Add("exists", typeof(object));
         table.Columns.Add("intermediate", typeof(object));
         table.Columns.Add("source", typeof(object));
-        foreach (Match match in Regex.Matches(
-            sql,
-            @"SELECT (\d+),"))
+        foreach (Match match in Regex.Matches(sql, @"SELECT (\d+),"))
         {
             var ordinal = int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
             table.Rows.Add(

@@ -250,8 +250,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
 
         // WHY: Every table header is captured before column facets. Chunk slots
         // transport whole 512-value statements, not individual column operations.
-        var bindings = tables.SelectMany((table,
-            ordinal) => requested[table]
+        var bindings = tables.SelectMany((table, ordinal) => requested[table]
             .Select(name => (ordinal, name)));
 
         using var chunks = bindings

@@ -140,9 +140,7 @@ public sealed class SqlServerIncludedIndexScaffoldingTests
 
         return new SafeMigrationCSharpMigrationOperationGenerator(
             dependencies,
-            new SafeMigrationScaffoldingConfiguration(
-                true,
-                SafeMigrationScaffoldingMode.Strict),
+            new SafeMigrationScaffoldingConfiguration(true, SafeMigrationScaffoldingMode.Strict),
             [new SqlServerSafeMigrationCreateIndexScaffoldingProjector()],
             []);
     }

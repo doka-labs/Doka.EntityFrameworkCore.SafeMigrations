@@ -44,10 +44,7 @@ public sealed class SqlServerSafeMigrationColumnLayoutIntegrationTests : SqlServ
 
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         await EnableColumnLayoutAuditAsync(connectionString, cancellationToken: CancellationToken.None);
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
@@ -139,10 +136,7 @@ public sealed class SqlServerSafeMigrationColumnLayoutIntegrationTests : SqlServ
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         await EnableColumnLayoutAuditAsync(connectionString, cancellationToken: CancellationToken.None);
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
@@ -265,9 +259,7 @@ public sealed class SqlServerSafeMigrationColumnLayoutIntegrationTests : SqlServ
         await CreateColumnLayoutAuditAsync(connectionString, cancellationToken: CancellationToken.None);
         await using var context = CreateContext(connectionString);
         var existing = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "layout_probe",
-                new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
+            new EnsureColumnIntent("layout_probe", new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var addition = LayoutColumn("Added", "char(4000)");
@@ -275,10 +267,7 @@ public sealed class SqlServerSafeMigrationColumnLayoutIntegrationTests : SqlServ
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [existing, addition],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [existing, addition], cancellationToken: CancellationToken.None);
 
         await EnableColumnLayoutAuditAsync(connectionString, cancellationToken: CancellationToken.None);
         await ExecuteOperationsAsync(context, [existing], cancellationToken: CancellationToken.None);
@@ -567,9 +556,7 @@ public sealed class SqlServerSafeMigrationColumnLayoutIntegrationTests : SqlServ
         builder.DropColumnIfExists("Removed", "layout_probe");
         builder.Operations.Add(
             new SafeMigrationOperation(
-                new EnsureColumnIntent(
-                    "layout_probe",
-                    new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
+                new EnsureColumnIntent("layout_probe", new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
                 SafeMigrationPolicy.ThrowIfDifferent));
 
         builder.Operations.Add(LayoutColumn("Added", "int", typeof(int)));
@@ -581,10 +568,7 @@ public sealed class SqlServerSafeMigrationColumnLayoutIntegrationTests : SqlServ
         // Act
         var live = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, operations, cancellationToken: CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()

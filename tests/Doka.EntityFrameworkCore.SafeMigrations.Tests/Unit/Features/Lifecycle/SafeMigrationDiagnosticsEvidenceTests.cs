@@ -17,10 +17,7 @@ public sealed class SafeMigrationDiagnosticsEvidenceTests
         var actual = new string('a', 256);
 
         // Act
-        var difference = new SafeMigrationFacetDifference(
-            "column_max_length",
-            expected,
-            actual);
+        var difference = new SafeMigrationFacetDifference("column_max_length", expected, actual);
 
         // Assert
         Assert.Equal("column_max_length", difference.Facet);
@@ -46,10 +43,7 @@ public sealed class SafeMigrationDiagnosticsEvidenceTests
         // Arrange: The theory supplies the invalid facet code.
 
         // Act
-        var exception = Record.Exception(() => new SafeMigrationFacetDifference(
-            facet,
-            "expected",
-            "actual"));
+        var exception = Record.Exception(() => new SafeMigrationFacetDifference(facet, "expected", "actual"));
 
         // Assert
         Assert.IsType<ArgumentException>(exception);
@@ -80,10 +74,7 @@ public sealed class SafeMigrationDiagnosticsEvidenceTests
             : "actual";
 
         // Act
-        var exception = Record.Exception(() => new SafeMigrationFacetDifference(
-            "column_store_type",
-            expected,
-            actual));
+        var exception = Record.Exception(() => new SafeMigrationFacetDifference("column_store_type", expected, actual));
 
         // Assert
         Assert.IsType<ArgumentException>(exception);
@@ -245,10 +236,7 @@ public sealed class SafeMigrationDiagnosticsEvidenceTests
                     : null))
             .ToArray();
 
-        var report = CreateReport(
-            SafeMigrationReportMode.Preflight,
-            SafeMigrationReportStatus.Blocked,
-            assessments);
+        var report = CreateReport(SafeMigrationReportMode.Preflight, SafeMigrationReportStatus.Blocked, assessments);
 
         // Act
         var failure = Record.Exception(report.ThrowIfBlocked);
@@ -291,10 +279,7 @@ public sealed class SafeMigrationDiagnosticsEvidenceTests
             SafeMigrationOperationalImpact.NotApplicable,
             [new SafeMigrationFacetDifference("column_store_type", expected, actual)]);
 
-        var report = CreateReport(
-            SafeMigrationReportMode.Preflight,
-            SafeMigrationReportStatus.Blocked,
-            [assessment]);
+        var report = CreateReport(SafeMigrationReportMode.Preflight, SafeMigrationReportStatus.Blocked, [assessment]);
 
         // Act
         var failure = Record.Exception(report.ThrowIfBlocked);
@@ -349,10 +334,7 @@ public sealed class SafeMigrationDiagnosticsEvidenceTests
             SafeMigrationOperationalImpact.NotApplicable,
             differences: null);
 
-        var report = CreateReport(
-            SafeMigrationReportMode.Preflight,
-            SafeMigrationReportStatus.Blocked,
-            [assessment]);
+        var report = CreateReport(SafeMigrationReportMode.Preflight, SafeMigrationReportStatus.Blocked, [assessment]);
 
         // Act
         var failure = Record.Exception(report.ThrowIfBlocked);

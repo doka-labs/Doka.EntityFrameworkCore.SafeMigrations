@@ -73,9 +73,7 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
             Assert.Single(report.Assessments)
                 .AnalysisCode);
 
-        Assert.Equal(
-            2,
-            observedScalar1);
+        Assert.Equal(2, observedScalar1);
     }
 
     /// <summary>
@@ -100,10 +98,7 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateIndexIfNotExists(
-            "ix_constraint_children_parent_id",
-            "constraint_children",
-            ["ParentId"]);
+        builder.CreateIndexIfNotExists("ix_constraint_children_parent_id", "constraint_children", ["ParentId"]);
 
         builder.AddForeignKeyIfNotExists(
             "fk_constraint_children_parent",
@@ -216,9 +211,7 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.DataBlocked, assessment.ObservedState);
         Assert.Equal("foreign_key_orphans", assessment.AnalysisCode);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -249,8 +242,10 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
         builder.DropColumnIfExists("Legacy", "constraint_children");
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            cancellationToken: CancellationToken.None));
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
@@ -259,8 +254,7 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
 
         var observedScalar2 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM constraint_children "
-            + "WHERE Id = 11 AND ParentId = 1 AND Legacy = 'preserve';",
+            "SELECT COUNT(*) FROM constraint_children " + "WHERE Id = 11 AND ParentId = 1 AND Legacy = 'preserve';",
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -270,13 +264,9 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>
@@ -430,9 +420,7 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
         var table = Assert.IsType<SqliteTableSnapshot>(snapshot.Tables["drop_entities"]);
 
         Assert.Empty(table.Checks);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -483,13 +471,9 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
         // Assert
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationAction.NoOp, assessment.Action);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>
@@ -526,10 +510,7 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists(
-            "ck_constraint_parents_positive",
-            "constraint_parents",
-            "Id > 0");
+        builder.AddCheckConstraintIfNotExists("ck_constraint_parents_positive", "constraint_parents", "Id > 0");
 
         // Act
         await ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None);
@@ -561,21 +542,13 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
 
-        Assert.Equal(
-            4,
-            observedScalar3);
+        Assert.Equal(4, observedScalar3);
 
-        Assert.Equal(
-            0,
-            observedScalar4);
+        Assert.Equal(0, observedScalar4);
     }
 
     /// <summary>
@@ -625,17 +598,11 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            3,
-            observedScalar1);
+        Assert.Equal(3, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
 
-        Assert.Equal(
-            0,
-            observedScalar3);
+        Assert.Equal(0, observedScalar3);
     }
 
     /// <summary>
@@ -660,10 +627,7 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists(
-            "ck_constraint_parents_positive",
-            "constraint_parents",
-            "Id > 0");
+        builder.AddCheckConstraintIfNotExists("ck_constraint_parents_positive", "constraint_parents", "Id > 0");
 
         // Act
         await ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None);
@@ -684,17 +648,11 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
 
-        Assert.Equal(
-            0,
-            observedScalar3);
+        Assert.Equal(0, observedScalar3);
     }
 
     /// <summary>
@@ -721,10 +679,7 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists(
-            "ck_constraint_parents_positive",
-            "constraint_parents",
-            "Id > 0");
+        builder.AddCheckConstraintIfNotExists("ck_constraint_parents_positive", "constraint_parents", "Id > 0");
 
         // Act
         await ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None);
@@ -745,17 +700,11 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
 
-        Assert.Equal(
-            1,
-            observedScalar3);
+        Assert.Equal(1, observedScalar3);
     }
 
     /// <summary>
@@ -782,10 +731,7 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists(
-            "ck_constraint_parents_positive",
-            "constraint_parents",
-            "Id > 0");
+        builder.AddCheckConstraintIfNotExists("ck_constraint_parents_positive", "constraint_parents", "Id > 0");
 
         // Act
         await ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None);
@@ -810,17 +756,11 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
 
-        Assert.Equal(
-            1,
-            observedScalar3);
+        Assert.Equal(1, observedScalar3);
     }
 
     /// <summary>
@@ -846,14 +786,13 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists(
-            "ck_constraint_parents_positive",
-            "constraint_parents",
-            "Id > 0");
+        builder.AddCheckConstraintIfNotExists("ck_constraint_parents_positive", "constraint_parents", "Id > 0");
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            cancellationToken: CancellationToken.None));
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
@@ -881,17 +820,11 @@ public sealed class SqliteSafeMigrationConstraintMatrixIntegrationTests : Sqlite
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
 
-        Assert.Equal(
-            0,
-            observedScalar3);
+        Assert.Equal(0, observedScalar3);
     }
 
     private static Task CreateColumnCheckDropTableAsync(

@@ -76,10 +76,7 @@ public sealed class PostgreSqlTablesRenameTargetsIntegrationTests : PostgreSqlSa
         // Act
         var evidence = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [rename],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [rename], CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
@@ -375,10 +372,7 @@ public sealed class PostgreSqlTablesRenameTargetsIntegrationTests : PostgreSqlSa
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                CancellationToken.None);
+            .AnalyzeAsync(context, operations, CancellationToken.None);
 
         // Assert
         Assert.Equal(130, analyses.Count);

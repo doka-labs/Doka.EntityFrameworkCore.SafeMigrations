@@ -41,8 +41,7 @@ public sealed class MySqlColumnsNullProofIntegrationTests : MySqlSafeMigrationIn
             : "(1, 7), (2, 0)";
 
         var preservedPredicate = textColumn
-            ? "(`id` = 1 AND BINARY `value` = BINARY 'preserved') "
-            + "OR (`id` = 2 AND OCTET_LENGTH(`value`) = 0)"
+            ? "(`id` = 1 AND BINARY `value` = BINARY 'preserved') " + "OR (`id` = 2 AND OCTET_LENGTH(`value`) = 0)"
             : "(`id` = 1 AND `value` = 7) OR (`id` = 2 AND `value` = 0)";
 
         await ExecuteSqlAsync(
@@ -1116,8 +1115,8 @@ public sealed class MySqlColumnsNullProofIntegrationTests : MySqlSafeMigrationIn
             "SELECT CONNECTION_ID();",
             cancellationToken: cancellationToken);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, operations, cancellationToken));
+        var exception =
+            await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, operations, cancellationToken));
 
         // WHY: The attempted operation may have canceled its token. Recovery observations and retry
         // remain independent so cancellation cannot hide failed cleanup or poison the same-session retry.

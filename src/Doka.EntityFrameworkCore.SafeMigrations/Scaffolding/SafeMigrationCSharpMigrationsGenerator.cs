@@ -89,9 +89,7 @@ internal sealed class SafeMigrationCSharpMigrationsGenerator : IMigrationsCodeGe
         }
 
         return _configuration.IsEnabled && migrationNamespace is not null
-            ? UseFileScopedNamespace(
-                source,
-                _csharpHelper.Namespace(migrationNamespace))
+            ? UseFileScopedNamespace(source, _csharpHelper.Namespace(migrationNamespace))
             : source;
     }
 

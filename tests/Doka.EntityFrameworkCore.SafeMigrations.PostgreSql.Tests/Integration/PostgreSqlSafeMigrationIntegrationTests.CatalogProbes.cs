@@ -52,10 +52,7 @@ public sealed class PostgreSqlCatalogProbesIntegrationTests : PostgreSqlSafeMigr
         // Act
         var results = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                CancellationToken.None);
+            .AnalyzeAsync(context, operations, CancellationToken.None);
 
         // Assert
         Assert.Equal((nonconstantCount + 31) / 32, connection.PrerequisiteStatementCount);
@@ -108,13 +105,9 @@ public sealed class PostgreSqlCatalogProbesIntegrationTests : PostgreSqlSafeMigr
             .ToArray();
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            context
-                .GetService<ISafeMigrationProviderAnalyzer>()
-                .AnalyzeAsync(
-                    context,
-                    operations,
-                    CancellationToken.None));
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => context
+            .GetService<ISafeMigrationProviderAnalyzer>()
+            .AnalyzeAsync(context, operations, CancellationToken.None));
 
         // Assert
         Assert.True(connection.FaultWasInjected);

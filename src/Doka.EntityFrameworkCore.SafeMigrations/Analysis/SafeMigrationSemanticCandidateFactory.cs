@@ -79,8 +79,8 @@ internal static class SafeMigrationSemanticCandidateFactory
             bool projectUniqueIndexesAsUniqueConstraints
         )
     {
-        Dictionary<(SafeMigrationDatabaseObjectKind Kind, string? Schema, string Table),
-            List<SafeMigrationOperation>> result = [];
+        Dictionary<(SafeMigrationDatabaseObjectKind Kind, string? Schema, string Table), List<SafeMigrationOperation>>
+            result = [];
 
         HashSet<(SafeMigrationDatabaseObjectKind Kind, string? Schema, string Table, string Fingerprint)> seen = [];
 
@@ -252,15 +252,13 @@ internal static class SafeMigrationSemanticCandidateFactory
         bool projectUniqueIndexesAsUniqueConstraints
     ) => operation.Intent switch
     {
-        EnsureIndexIntent value when
-            Matches(
-                unexpected,
-                SafeMigrationDatabaseObjectKind.Index,
-                value.Definition.Table,
-                value.Definition.Schema,
-                defaultSchema) => CreateOperation(new EnsureIndexIntent(Copy(value.Definition, unexpected.Name))),
-        EnsureIndexIntent value when
-            projectUniqueIndexesAsUniqueConstraints
+        EnsureIndexIntent value when Matches(
+            unexpected,
+            SafeMigrationDatabaseObjectKind.Index,
+            value.Definition.Table,
+            value.Definition.Schema,
+            defaultSchema) => CreateOperation(new EnsureIndexIntent(Copy(value.Definition, unexpected.Name))),
+        EnsureIndexIntent value when projectUniqueIndexesAsUniqueConstraints
             && value.Definition.Unique
             && Matches(
                 unexpected,
@@ -268,42 +266,36 @@ internal static class SafeMigrationSemanticCandidateFactory
                 value.Definition.Table,
                 value.Definition.Schema,
                 defaultSchema) => CreateOperation(new EnsureIndexIntent(Copy(value.Definition, unexpected.Name))),
-        EnsurePrimaryKeyIntent value when
-            Matches(
-                unexpected,
-                SafeMigrationDatabaseObjectKind.PrimaryKey,
-                value.Definition.Table,
-                value.Definition.Schema,
-                defaultSchema) =>
-            CreateOperation(
-                new EnsurePrimaryKeyIntent(
-                    new ExpectedPrimaryKeyDefinition(
-                        unexpected.Name,
-                        value.Definition.Table,
-                        value.Definition.Columns,
-                        value.Definition.Schema))),
-        EnsureUniqueConstraintIntent value when
-            Matches(
-                unexpected,
-                SafeMigrationDatabaseObjectKind.UniqueConstraint,
-                value.Definition.Table,
-                value.Definition.Schema,
-                defaultSchema) =>
-            CreateOperation(
-                new EnsureUniqueConstraintIntent(
-                    new ExpectedUniqueConstraintDefinition(
-                        unexpected.Name,
-                        value.Definition.Table,
-                        value.Definition.Columns,
-                        value.Definition.Schema))),
-        EnsureCheckConstraintIntent value when
-            Matches(
-                unexpected,
-                SafeMigrationDatabaseObjectKind.CheckConstraint,
-                value.Definition.Table,
-                value.Definition.Schema,
-                defaultSchema) =>
-            CreateOperation(new EnsureCheckConstraintIntent(Copy(value.Definition, unexpected.Name))),
+        EnsurePrimaryKeyIntent value when Matches(
+            unexpected,
+            SafeMigrationDatabaseObjectKind.PrimaryKey,
+            value.Definition.Table,
+            value.Definition.Schema,
+            defaultSchema) => CreateOperation(
+            new EnsurePrimaryKeyIntent(
+                new ExpectedPrimaryKeyDefinition(
+                    unexpected.Name,
+                    value.Definition.Table,
+                    value.Definition.Columns,
+                    value.Definition.Schema))),
+        EnsureUniqueConstraintIntent value when Matches(
+            unexpected,
+            SafeMigrationDatabaseObjectKind.UniqueConstraint,
+            value.Definition.Table,
+            value.Definition.Schema,
+            defaultSchema) => CreateOperation(
+            new EnsureUniqueConstraintIntent(
+                new ExpectedUniqueConstraintDefinition(
+                    unexpected.Name,
+                    value.Definition.Table,
+                    value.Definition.Columns,
+                    value.Definition.Schema))),
+        EnsureCheckConstraintIntent value when Matches(
+            unexpected,
+            SafeMigrationDatabaseObjectKind.CheckConstraint,
+            value.Definition.Table,
+            value.Definition.Schema,
+            defaultSchema) => CreateOperation(new EnsureCheckConstraintIntent(Copy(value.Definition, unexpected.Name))),
         EnsureForeignKeyIntent value when Matches(
             unexpected,
             SafeMigrationDatabaseObjectKind.ForeignKey,

@@ -182,10 +182,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         ObserveAccepted(
             projection,
             new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "source",
-                    "items",
-                    [new ExpectedIndexKeyDefinition(column: "id")])),
+                new ExpectedIndexDefinition("source", "items", [new ExpectedIndexKeyDefinition(column: "id")])),
             SafeMigrationObservedState.Matching,
             "source");
 
@@ -319,8 +316,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     )
     {
         var projection = new SafeMigrationPreflightProjection(
-            objectIdentityNormalizer:
-            new ReviewIndexNamespaceNormalizer(schemaScoped, backingNames));
+            objectIdentityNormalizer: new ReviewIndexNamespaceNormalizer(schemaScoped, backingNames));
 
         if (completeTable)
         {
@@ -334,10 +330,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         ObserveAccepted(
             projection,
             new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "source",
-                    "items",
-                    [new ExpectedIndexKeyDefinition(column: "id")])),
+                new ExpectedIndexDefinition("source", "items", [new ExpectedIndexKeyDefinition(column: "id")])),
             SafeMigrationObservedState.Missing);
 
         return projection;
@@ -412,8 +405,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     };
 
     /// <summary>Models verified PostgreSQL or SQLite schema scope without broadening object identity.</summary>
-    private sealed class ReviewIndexNamespaceNormalizer
-        : ISafeMigrationProviderObjectIdentityNormalizer
+    private sealed class ReviewIndexNamespaceNormalizer : ISafeMigrationProviderObjectIdentityNormalizer
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="schemaScoped">The supplied schema scoped for this fixture.</param>

@@ -178,8 +178,7 @@ public sealed partial class SafeMigrationScaffoldingTests
     {
         // Arrange
         var providerGenerator = new TestMigrationsCodeGenerator(
-            migrationSource:
-            TestMigrationsCodeGenerator.CSharpMigrationSource);
+            migrationSource: TestMigrationsCodeGenerator.CSharpMigrationSource);
 
         var generator = CreateMigrationsGenerator(providerGenerator, isEnabled);
         IReadOnlyList<MigrationOperation> operations = isEnabled
@@ -214,8 +213,7 @@ public sealed partial class SafeMigrationScaffoldingTests
         new SafeMigrationDesignTimeServices().ConfigureDesignTimeServices(services);
         services.AddSingleton<ITypeMappingSource, NullTypeMappingSource>();
         services.AddEntityFrameworkDesignTimeServices();
-        services.Replace(
-            ServiceDescriptor.Singleton<IMigrationsCodeGenerator, TestMigrationsCodeGenerator>());
+        services.Replace(ServiceDescriptor.Singleton<IMigrationsCodeGenerator, TestMigrationsCodeGenerator>());
 
         services.AddSingleton<IDbContextOptions>(new DbContextOptionsBuilder().Options);
 
@@ -308,10 +306,7 @@ public sealed partial class SafeMigrationScaffoldingTests
             [new SafeMigrationDesignTimeServicesRequiredOperation(), downOperation]);
 
         // Assert
-        Assert.Contains(
-            "using Doka.EntityFrameworkCore.SafeMigrations;",
-            source,
-            StringComparison.Ordinal);
+        Assert.Contains("using Doka.EntityFrameworkCore.SafeMigrations;", source, StringComparison.Ordinal);
 
         Assert.Collection(providerGenerator.LastUpOperations!, operation => Assert.Same(upOperation, operation));
         Assert.Collection(providerGenerator.LastDownOperations!, operation => Assert.Same(downOperation, operation));
@@ -389,11 +384,10 @@ public sealed partial class SafeMigrationScaffoldingTests
         var builder = new IndentedStringBuilder();
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            generator.Generate(
-                "migrationBuilder",
-                [new SafeMigrationDesignTimeServicesRequiredOperation()],
-                builder));
+        var exception = Assert.Throws<InvalidOperationException>(() => generator.Generate(
+            "migrationBuilder",
+            [new SafeMigrationDesignTimeServicesRequiredOperation()],
+            builder));
 
         // Assert
         Assert.Contains(
@@ -418,9 +412,7 @@ public sealed partial class SafeMigrationScaffoldingTests
                 new TestMigrationsCodeGenerator(language: "F#"),
             ],
             provider.GetRequiredService<ICSharpHelper>(),
-            new SafeMigrationScaffoldingConfiguration(
-                IsEnabled: true,
-                Mode: SafeMigrationScaffoldingMode.Strict));
+            new SafeMigrationScaffoldingConfiguration(IsEnabled: true, Mode: SafeMigrationScaffoldingMode.Strict));
 
         // Act
         var exception = Assert.Throws<OperationException>(() => selector.Select("F#"));
@@ -439,8 +431,7 @@ public sealed partial class SafeMigrationScaffoldingTests
         new SafeMigrationDesignTimeServices().ConfigureDesignTimeServices(services);
         services.AddSingleton<ITypeMappingSource, NullTypeMappingSource>();
         services.AddEntityFrameworkDesignTimeServices();
-        services.Replace(
-            ServiceDescriptor.Singleton<IMigrationsCodeGenerator, TestMigrationsCodeGenerator>());
+        services.Replace(ServiceDescriptor.Singleton<IMigrationsCodeGenerator, TestMigrationsCodeGenerator>());
 
         services.AddSingleton<IDbContextOptions>(new DbContextOptionsBuilder().Options);
 
@@ -546,7 +537,6 @@ public sealed partial class SafeMigrationScaffoldingTests
         // Assert
         Assert.Single(
             services,
-            static descriptor =>
-                descriptor.ServiceType == typeof(IMigrationsCodeGeneratorSelector));
+            static descriptor => descriptor.ServiceType == typeof(IMigrationsCodeGeneratorSelector));
     }
 }

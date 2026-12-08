@@ -188,8 +188,9 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                         when SqlServerSafeMigrationSqlExpressionRenderer.IsCurrentTemporalFunction(temporal.Name):
                         return true;
 
-                    case SafeMigrationSqlFunctionExpression function
-                        when function.Name.Equals("COALESCE", StringComparison.OrdinalIgnoreCase):
+                    case SafeMigrationSqlFunctionExpression function when function.Name.Equals(
+                        "COALESCE",
+                        StringComparison.OrdinalIgnoreCase):
                         if (current.Index < function.Arguments.Count)
                         {
                             pending.Push(current with { Index = current.Index + 1 });
@@ -263,18 +264,18 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                 or "smalldatetime",
             TimeOnly or TimeSpan => target.Name == "time",
             float or double => target.Name is "float" or "real",
-            bool or byte or sbyte or short or ushort or int or uint or long or ulong or decimal or Enum
-                => target.Name is "bigint"
-                    or "bit"
-                    or "decimal"
-                    or "float"
-                    or "int"
-                    or "money"
-                    or "numeric"
-                    or "real"
-                    or "smallint"
-                    or "smallmoney"
-                    or "tinyint",
+            bool or byte or sbyte or short or ushort or int or uint or long or ulong or decimal or Enum => target.Name
+                is "bigint"
+                or "bit"
+                or "decimal"
+                or "float"
+                or "int"
+                or "money"
+                or "numeric"
+                or "real"
+                or "smallint"
+                or "smallmoney"
+                or "tinyint",
             _ => false,
         };
     }
@@ -459,11 +460,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                 else
                 {
                     builder.Append(
-                        BuildDefaultLeafSupportPredicate(
-                            current.Expression,
-                            storeType,
-                            current.Nullable,
-                            collation));
+                        BuildDefaultLeafSupportPredicate(current.Expression, storeType, current.Nullable, collation));
                 }
 
                 if (!pending.TryPop(out current))
@@ -503,8 +500,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         var safeOperand = expression switch
         {
             SafeMigrationSqlLiteralExpression literal => NonThrowingDefaultLiteral(literal, storeType),
-            SafeMigrationSqlCastExpression { Operand: SafeMigrationSqlLiteralExpression literal } cast
-                => NonThrowingScalarConversion(
+            SafeMigrationSqlCastExpression { Operand: SafeMigrationSqlLiteralExpression literal } cast =>
+                NonThrowingScalarConversion(
                     NonThrowingDefaultLiteral(literal, cast.StoreType),
                     literal.BorrowedValue,
                     cast.StoreType),
@@ -512,10 +509,10 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                 + current.Value switch
                 {
                     SafeMigrationSqlCurrentValue.Date => "date",
-                    SafeMigrationSqlCurrentValue.Time
-                        => $"time({(current.Precision ?? 6).ToString(CultureInfo.InvariantCulture)})",
-                    SafeMigrationSqlCurrentValue.Timestamp
-                        => $"datetime2({(current.Precision ?? 6).ToString(CultureInfo.InvariantCulture)})",
+                    SafeMigrationSqlCurrentValue.Time =>
+                        $"time({(current.Precision ?? 6).ToString(CultureInfo.InvariantCulture)})",
+                    SafeMigrationSqlCurrentValue.Timestamp =>
+                        $"datetime2({(current.Precision ?? 6).ToString(CultureInfo.InvariantCulture)})",
                     _ => throw new ArgumentOutOfRangeException(nameof(expression)),
                 }
                 + ")",
@@ -526,18 +523,20 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         var literalValue = expression switch
         {
             SafeMigrationSqlLiteralExpression literal => literal.BorrowedValue,
-            SafeMigrationSqlCastExpression { Operand: SafeMigrationSqlLiteralExpression literal }
-                => literal.BorrowedValue,
+            SafeMigrationSqlCastExpression { Operand: SafeMigrationSqlLiteralExpression literal } => literal
+                .BorrowedValue,
             _ => null,
         };
 
         var conversion = NonThrowingScalarConversion(safeOperand, literalValue, storeType) + " IS NOT NULL";
         var intermediate = expression switch
         {
-            SafeMigrationSqlLiteralExpression { StoreType: not null } literal
-                => BuildDefaultLiteralSupportPredicate(literal.BorrowedValue, literal.StoreType, collation: null),
-            SafeMigrationSqlCastExpression { Operand: SafeMigrationSqlLiteralExpression literal } cast
-                => BuildDefaultLiteralSupportPredicate(literal.BorrowedValue, cast.StoreType, collation: null),
+            SafeMigrationSqlLiteralExpression { StoreType: not null } literal => BuildDefaultLiteralSupportPredicate(
+                literal.BorrowedValue,
+                literal.StoreType,
+                collation: null),
+            SafeMigrationSqlCastExpression { Operand: SafeMigrationSqlLiteralExpression literal } cast =>
+                BuildDefaultLiteralSupportPredicate(literal.BorrowedValue, cast.StoreType, collation: null),
             _ => "1 = 1",
         };
 

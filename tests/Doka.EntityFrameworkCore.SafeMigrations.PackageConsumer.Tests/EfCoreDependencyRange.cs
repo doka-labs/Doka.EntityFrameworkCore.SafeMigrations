@@ -37,8 +37,6 @@ internal static partial class EfCoreDependencyRange
         return match.Success;
     }
 
-    [GeneratedRegex(
-        @"^\[(?<lower>[0-9]+\.[0-9]+\.[0-9]+),\s*[0-9]+\.[0-9]+\.[0-9]+\)$",
-        RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^\[(?<lower>[0-9]+\.[0-9]+\.[0-9]+),\s*[0-9]+\.[0-9]+\.[0-9]+\)$", RegexOptions.CultureInvariant)]
     private static partial Regex BoundedRange();
 }

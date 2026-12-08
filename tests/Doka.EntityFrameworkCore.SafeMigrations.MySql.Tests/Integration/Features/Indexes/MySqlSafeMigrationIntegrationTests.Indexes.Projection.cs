@@ -105,8 +105,7 @@ public sealed class MySqlIndexesProjectionIntegrationTests : MySqlSafeMigrationI
             1,
             await ScalarIntAsync(
                 connectionString,
-                "SELECT COUNT(*) FROM `projected_index_width` "
-                + "WHERE `id` = 1 AND `property` = 'preserved';",
+                "SELECT COUNT(*) FROM `projected_index_width` " + "WHERE `id` = 1 AND `property` = 'preserved';",
                 cancellationToken: CancellationToken.None));
     }
 
@@ -643,10 +642,7 @@ public sealed class MySqlIndexesProjectionIntegrationTests : MySqlSafeMigrationI
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        var definition = Index(
-            indexName,
-            table,
-            new ExpectedIndexKeyDefinition(column: "property"));
+        var definition = Index(indexName, table, new ExpectedIndexKeyDefinition(column: "property"));
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureIndex(definition, SafeMigrationPolicy.ThrowIfDifferent);
@@ -709,10 +705,7 @@ public sealed class MySqlIndexesProjectionIntegrationTests : MySqlSafeMigrationI
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        var definition = Index(
-            indexName,
-            table,
-            new ExpectedIndexKeyDefinition(column: "property"));
+        var definition = Index(indexName, table, new ExpectedIndexKeyDefinition(column: "property"));
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureIndex(definition, SafeMigrationPolicy.ThrowIfDifferent);

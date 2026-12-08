@@ -81,9 +81,7 @@ internal abstract class ModelManagedDataIntent : SafeMigrationIntent
 
         if (values.GetLength(1) != expectedColumns)
         {
-            throw new ArgumentException(
-                "The value matrix must contain one column per declared column.",
-                parameterName);
+            throw new ArgumentException("The value matrix must contain one column per declared column.", parameterName);
         }
 
         return new ModelManagedDataMatrix(values);
@@ -119,9 +117,7 @@ internal abstract class ModelManagedDataIntent : SafeMigrationIntent
         IReadOnlyList<string> columns
     )
     {
-        var snapshot = SafeMigrationDefinitionValidator.Definitions(
-            definitions ?? [],
-            nameof(definitions));
+        var snapshot = SafeMigrationDefinitionValidator.Definitions(definitions ?? [], nameof(definitions));
 
         // WHY: Validate the owned immutable snapshot by ordinal without adapting its collection enumerator.
         // ReSharper disable once ForCanBeConvertedToForeach
@@ -258,9 +254,7 @@ internal abstract class ModelManagedDataIntent : SafeMigrationIntent
             }
 
             if (columnOrdinal >= 0
-                && !StringComparer.OrdinalIgnoreCase.Equals(
-                    KeyColumnTypes[keyOrdinal],
-                    ColumnTypes[columnOrdinal]))
+                && !StringComparer.OrdinalIgnoreCase.Equals(KeyColumnTypes[keyOrdinal], ColumnTypes[columnOrdinal]))
             {
                 throw new ArgumentException(
                     $"Key column '{KeyColumns[keyOrdinal]}' has conflicting store types.",
@@ -283,9 +277,7 @@ internal abstract class ModelManagedDataIntent : SafeMigrationIntent
             {
                 if (KeyValues.GetUnsafeValue(row, column) is null)
                 {
-                    throw new ArgumentException(
-                        "A model-managed primary-key value cannot be null.",
-                        nameof(KeyValues));
+                    throw new ArgumentException("A model-managed primary-key value cannot be null.", nameof(KeyValues));
                 }
             }
         }
@@ -395,9 +387,7 @@ internal sealed class EnsureModelManagedDataIntent : ModelManagedDataIntent
 
         if (ordinals.Any(static ordinal => ordinal < 0))
         {
-            throw new ArgumentException(
-                "Every key column must be present in the managed columns.",
-                nameof(keyColumns));
+            throw new ArgumentException("Every key column must be present in the managed columns.", nameof(keyColumns));
         }
 
         var result = new object?[values.GetLength(0), keyColumns.Length];

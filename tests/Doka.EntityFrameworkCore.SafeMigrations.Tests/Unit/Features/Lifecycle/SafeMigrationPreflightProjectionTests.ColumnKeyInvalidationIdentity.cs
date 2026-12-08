@@ -180,12 +180,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     ) => constraint
         ? new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition(name, table, ["Code"], schema))
         : new EnsureIndexIntent(
-            new ExpectedIndexDefinition(
-                name,
-                table,
-                [new ExpectedIndexKeyDefinition("Code")],
-                schema,
-                unique: true));
+            new ExpectedIndexDefinition(name, table, [new ExpectedIndexKeyDefinition("Code")], schema, unique: true));
 
     /// <summary>Reads the caller-owned definition to guard against mutation while retiring physical aliases.</summary>
     private static string ColumnInvalidationKeyMember(

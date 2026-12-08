@@ -40,9 +40,7 @@ public sealed class PostgreSqlIndexesCollationSetsIntegrationTests : PostgreSqlS
         Assert.Equal(SafeMigrationAction.NoOp, assessment.Action);
         Assert.Equal(
             1,
-            await MixedCollationIndexCountAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None));
+            await MixedCollationIndexCountAsync(connectionString, cancellationToken: CancellationToken.None));
     }
 
     /// <summary>A different or unspecified key collation must not become a physical or semantic match.</summary>
@@ -103,9 +101,7 @@ public sealed class PostgreSqlIndexesCollationSetsIntegrationTests : PostgreSqlS
 
         Assert.Equal(
             1,
-            await MixedCollationIndexCountAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None));
+            await MixedCollationIndexCountAsync(connectionString, cancellationToken: CancellationToken.None));
     }
 
     /// <summary>The physical column-default collation matches in collapsed and per-key catalog paths.</summary>
@@ -143,9 +139,7 @@ public sealed class PostgreSqlIndexesCollationSetsIntegrationTests : PostgreSqlS
         Assert.Equal(SafeMigrationAction.NoOp, assessment.Action);
         Assert.Equal(
             1,
-            await MixedCollationIndexCountAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None));
+            await MixedCollationIndexCountAsync(connectionString, cancellationToken: CancellationToken.None));
     }
 
     /// <summary>Collations with the same name in different schemas retain distinct physical identities.</summary>
@@ -193,9 +187,7 @@ public sealed class PostgreSqlIndexesCollationSetsIntegrationTests : PostgreSqlS
 
         Assert.Equal(
             1,
-            await MixedCollationIndexCountAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None));
+            await MixedCollationIndexCountAsync(connectionString, cancellationToken: CancellationToken.None));
     }
 
     /// <summary>The generated guard rejects key-collation drift without replacing the existing index.</summary>
@@ -232,9 +224,7 @@ public sealed class PostgreSqlIndexesCollationSetsIntegrationTests : PostgreSqlS
         Assert.StartsWith("doka_sm_different:", postgres.MessageText, StringComparison.Ordinal);
         Assert.Equal(
             1,
-            await MixedCollationIndexCountAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None));
+            await MixedCollationIndexCountAsync(connectionString, cancellationToken: CancellationToken.None));
 
         Assert.Equal(
             "C",
@@ -330,9 +320,7 @@ public sealed class PostgreSqlIndexesCollationSetsIntegrationTests : PostgreSqlS
 
         Assert.Equal(
             1,
-            await MixedCollationIndexCountAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None));
+            await MixedCollationIndexCountAsync(connectionString, cancellationToken: CancellationToken.None));
     }
 
     /// <summary>Derived expression collation matches without needing even one physical data row.</summary>
@@ -391,9 +379,7 @@ public sealed class PostgreSqlIndexesCollationSetsIntegrationTests : PostgreSqlS
         Assert.Equal(SafeMigrationAction.NoOp, assessment.Action);
         Assert.Equal(
             1,
-            await MixedCollationIndexCountAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None));
+            await MixedCollationIndexCountAsync(connectionString, cancellationToken: CancellationToken.None));
     }
 
     /// <summary>Integer expression keys keep their identity without a collation-function type error.</summary>
@@ -493,9 +479,7 @@ public sealed class PostgreSqlIndexesCollationSetsIntegrationTests : PostgreSqlS
         Assert.Equal(SafeMigrationAction.NoOp, assessment.Action);
         Assert.Equal(
             1,
-            await MixedCollationIndexCountAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None));
+            await MixedCollationIndexCountAsync(connectionString, cancellationToken: CancellationToken.None));
     }
 
     /// <summary>Expression-key runtime checks distinguish explicit and derived collation before any mutation.</summary>
@@ -541,9 +525,7 @@ public sealed class PostgreSqlIndexesCollationSetsIntegrationTests : PostgreSqlS
 
         Assert.Equal(
             1,
-            await MixedCollationIndexCountAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None));
+            await MixedCollationIndexCountAsync(connectionString, cancellationToken: CancellationToken.None));
 
         Assert.Equal(
             "C",
@@ -595,9 +577,7 @@ public sealed class PostgreSqlIndexesCollationSetsIntegrationTests : PostgreSqlS
 
         Assert.Equal(
             1,
-            await MixedCollationIndexCountAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None));
+            await MixedCollationIndexCountAsync(connectionString, cancellationToken: CancellationToken.None));
     }
 
     /// <summary>Top-level and nested collations cannot match a same-named collation from another namespace.</summary>
@@ -652,9 +632,7 @@ public sealed class PostgreSqlIndexesCollationSetsIntegrationTests : PostgreSqlS
         Assert.Equal(SafeMigrationAction.RejectDifferent, assessment.Action);
         Assert.Equal(
             1,
-            await MixedCollationIndexCountAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None));
+            await MixedCollationIndexCountAsync(connectionString, cancellationToken: CancellationToken.None));
     }
 
     /// <summary>Builds the expression-key contract without changing its authored collation or operator class.</summary>

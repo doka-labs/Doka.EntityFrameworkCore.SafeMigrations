@@ -177,9 +177,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             AND local_column.TABLE_NAME = {Literal(definition.Table)})
             """;
 
-        var matchingAliases = ForeignKeyMatchQuery(
-            definition,
-            $"rc.CONSTRAINT_NAME <> {Literal(definition.Name)}");
+        var matchingAliases = ForeignKeyMatchQuery(definition, $"rc.CONSTRAINT_NAME <> {Literal(definition.Name)}");
 
         // WHY: CASE does not prevent binding missing application columns.
         // Qualify catalog identities first; only eligible results enter the

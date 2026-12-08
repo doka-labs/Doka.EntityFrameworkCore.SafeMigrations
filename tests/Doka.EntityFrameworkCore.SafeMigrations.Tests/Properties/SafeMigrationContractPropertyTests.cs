@@ -165,10 +165,7 @@ public sealed class SafeMigrationContractPropertyTests
         var sql = input ?? string.Empty;
 
         // Act
-        var parsed = SafeMigrationSqlExpressionParser.TryParse(
-            sql,
-            out var expression,
-            out var failureCode);
+        var parsed = SafeMigrationSqlExpressionParser.TryParse(sql, out var expression, out var failureCode);
 
         var satisfiesContract = parsed
             ? expression is not null
@@ -187,8 +184,7 @@ public sealed class SafeMigrationContractPropertyTests
 
     private static bool IsCanonicalFingerprint(
         string value
-    ) => value.Length == 64
-        && value.All(static character => character is >= '0' and <= '9' or >= 'a' and <= 'f');
+    ) => value.Length == 64 && value.All(static character => character is >= '0' and <= '9' or >= 'a' and <= 'f');
 
     private static SafeMigrationOperation Operation(
         SafeMigrationIntent intent
@@ -202,10 +198,7 @@ public sealed class SafeMigrationContractPropertyTests
     )
     {
         var qualifiedIdentifier = SafeMigrationSql.Identifier("app", identifier);
-        var function = SafeMigrationSql.Function(
-            "coalesce",
-            qualifiedIdentifier,
-            SafeMigrationSql.Literal(literal));
+        var function = SafeMigrationSql.Function("coalesce", qualifiedIdentifier, SafeMigrationSql.Literal(literal));
 
         return SafeMigrationSql.In(
             function,

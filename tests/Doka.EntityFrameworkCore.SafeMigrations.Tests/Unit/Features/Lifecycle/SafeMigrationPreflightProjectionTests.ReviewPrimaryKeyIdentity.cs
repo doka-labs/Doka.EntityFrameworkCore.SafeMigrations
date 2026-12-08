@@ -33,8 +33,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         var retained = Project(
             projection,
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition("pk_physical", "items", ["id"])),
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_physical", "items", ["id"])),
             SafeMigrationObservedState.Matching);
 
         // Assert
@@ -99,10 +98,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             ObserveAccepted(
                 projection,
                 new EnsureTableIntent(
-                    new ExpectedTableDefinition(
-                        "items",
-                        [Column("id")],
-                        primaryKey: definition),
+                    new ExpectedTableDefinition("items", [Column("id")], primaryKey: definition),
                     SafeMigrationTableMode.StrictDefinition),
                 SafeMigrationObservedState.Matching);
         }
@@ -225,8 +221,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     )
     {
         var projection = new SafeMigrationPreflightProjection(
-            projectedKeyAnalyzer:
-            nameIndependent
+            projectedKeyAnalyzer: nameIndependent
                 ? new ReviewNameIndependentPrimaryKeyAnalyzer()
                 : null);
 

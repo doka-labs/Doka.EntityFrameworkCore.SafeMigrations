@@ -15,10 +15,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var projection = new SafeMigrationPreflightProjection();
 
         ObserveColumnsOnExistingTable(projection, "items", Column("id"));
-        ObserveAccepted(
-            projection,
-            new DropPrimaryKeyIntent("pk_items", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropPrimaryKeyIntent("pk_items", "items"), SafeMigrationObservedState.Matching);
 
         var addition = new SafeMigrationOperation(
             new EnsureColumnIntent("items", Column("replacement_id")),

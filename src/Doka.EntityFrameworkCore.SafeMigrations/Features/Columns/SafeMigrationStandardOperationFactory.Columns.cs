@@ -95,13 +95,7 @@ internal static partial class SafeMigrationStandardOperationFactory
             oldColumn.MaxLength = null;
         }
 
-        return CreateAlterColumn(
-            intent.Table,
-            intent.Schema,
-            target,
-            oldColumn,
-            renderExpression,
-            renderCollation);
+        return CreateAlterColumn(intent.Table, intent.Schema, target, oldColumn, renderExpression, renderCollation);
     }
 
     private static AlterColumnOperation CreateAlterColumn(
@@ -129,8 +123,7 @@ internal static partial class SafeMigrationStandardOperationFactory
             Scale = target.Scale,
             Collation = Render(target.Collation, renderCollation),
             Comment = target.Comment,
-            ComputedColumnSql =
-                target.CapturedComputedSql
+            ComputedColumnSql = target.CapturedComputedSql
                 ?? target.ComputedColumnSql
                 ?? (target.ComputedExpression is null
                     ? null

@@ -55,8 +55,8 @@ public sealed class SafeMigrationModelManagedDataEvidenceTests
         const string states = "0";
 
         // Act
-        var failure = Assert.Throws<InvalidOperationException>(() =>
-            SafeMigrationModelManagedDataEvidence.Parse(states, 1, counts, 0, "test"));
+        var failure = Assert.Throws<InvalidOperationException>(()
+            => SafeMigrationModelManagedDataEvidence.Parse(states, 1, counts, 0, "test"));
 
         // Assert
         Assert.Equal("The test model-managed dependency evidence is invalid.", failure.Message);
@@ -79,8 +79,8 @@ public sealed class SafeMigrationModelManagedDataEvidenceTests
         const string states = "0";
 
         // Act
-        var failure = Assert.Throws<InvalidOperationException>(() =>
-            SafeMigrationModelManagedDataEvidence.Parse(states, 1, counts, expectedCount, "test"));
+        var failure = Assert.Throws<InvalidOperationException>(()
+            => SafeMigrationModelManagedDataEvidence.Parse(states, 1, counts, expectedCount, "test"));
 
         // Assert
         Assert.Equal("The test model-managed dependency evidence has an inconsistent entry count.", failure.Message);
@@ -122,8 +122,8 @@ public sealed class SafeMigrationModelManagedDataEvidenceTests
         long[] counts = [count];
 
         // Act
-        var failure = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            new SafeMigrationModelManagedDataEvidence(states, counts));
+        var failure =
+            Assert.Throws<ArgumentOutOfRangeException>(() => new SafeMigrationModelManagedDataEvidence(states, counts));
 
         // Assert
         Assert.Equal(parameter, failure.ParamName);

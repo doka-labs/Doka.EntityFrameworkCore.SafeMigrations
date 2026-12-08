@@ -16,8 +16,8 @@ internal sealed partial class MySqlSafeMigrationOperationHandler
         // WHY: Per-command cleanup is needed before a later provider command,
         // while scope cleanup is needed after failure. Until the provider
         // supplies a once-only cleanup contract, executing both is unsafe.
-        if (commands.Any(static command => command.Fragments.Any(static fragment =>
-            fragment.Kind == MySqlMigrationCommandFragmentKind.Cleanup)))
+        if (commands.Any(static command
+            => command.Fragments.Any(static fragment => fragment.Kind == MySqlMigrationCommandFragmentKind.Cleanup)))
         {
             throw new InvalidOperationException(
                 "A multi-command MySQL baseline with provider cleanup cannot be guarded safely.");
@@ -396,8 +396,11 @@ internal sealed partial class MySqlSafeMigrationOperationHandler
                                 .ToArray()),
                         transactionSuppressed: false),
                 ];
-            case EnsureIndexIntent index when index.Definition.Keys.Any(static key =>
-                    key.Expression is not null || key.StructuredExpression is not null || key.PrefixLength is not null)
+            case EnsureIndexIntent index
+                when index.Definition.Keys.Any(static key
+                    => key.Expression is not null
+                    || key.StructuredExpression is not null
+                    || key.PrefixLength is not null)
                 || index.Definition.Method is not null:
                 return [Command(BuildCustomCreateIndexSql(index.Definition), transactionSuppressed: true)];
         }

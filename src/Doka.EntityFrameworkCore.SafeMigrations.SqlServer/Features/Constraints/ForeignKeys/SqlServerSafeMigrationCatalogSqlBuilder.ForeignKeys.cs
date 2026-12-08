@@ -11,14 +11,13 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         var matching = ForeignKeyMatches(definition);
         var joins = string.Join(
             " AND ",
-            definition.Columns.Select((column, ordinal) =>
-                $"doka_dependent.{Delimited(column)} = doka_principal.{Delimited(
+            definition.Columns.Select((column, ordinal)
+                => $"doka_dependent.{Delimited(column)} = doka_principal.{Delimited(
                     definition.PrincipalColumns[ordinal])}"));
 
         var required = string.Join(
             " AND ",
-            definition.Columns.Select(column =>
-                $"doka_dependent.{Delimited(column)} IS NOT NULL"));
+            definition.Columns.Select(column => $"doka_dependent.{Delimited(column)} IS NOT NULL"));
 
         var orphan = $"""
             EXISTS (SELECT TOP (1) 1 FROM {QualifiedTable(definition.Table, definition.Schema)} doka_dependent
@@ -74,8 +73,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         var principal = TableId(definition.PrincipalTable, definition.PrincipalSchema);
         var values = string.Join(
             ", ",
-            definition.Columns.Select((column, ordinal) =>
-                $"({ordinal + 1}, {Literal(column)}, {Literal(definition.PrincipalColumns[ordinal])})"));
+            definition.Columns.Select((column, ordinal)
+                => $"({ordinal + 1}, {Literal(column)}, {Literal(definition.PrincipalColumns[ordinal])})"));
 
         var targetKey = $"""
             EXISTS (SELECT 1 FROM sys.indexes i
@@ -186,10 +185,9 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
 
             var compatible = foreignKey
                 .Columns
-                .Select((name, ordinal) =>
-                    ColumnStorageEquals(
-                        table.Columns.First(column => column.Name == name),
-                        table.Columns.First(column => column.Name == foreignKey.PrincipalColumns[ordinal])))
+                .Select((name, ordinal) => ColumnStorageEquals(
+                    table.Columns.First(column => column.Name == name),
+                    table.Columns.First(column => column.Name == foreignKey.PrincipalColumns[ordinal])))
                 .All(static value => value);
 
             return hasKey && compatible
@@ -201,8 +199,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         var values = requireCandidateKey
             ? string.Join(
                 ", ",
-                foreignKey.PrincipalColumns.Select((column, ordinal) =>
-                    $"({ordinal + 1}, {Literal(column)})"))
+                foreignKey.PrincipalColumns.Select((column, ordinal) => $"({ordinal + 1}, {Literal(column)})"))
             : null;
 
         var targetKey = requireCandidateKey
@@ -226,7 +223,10 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
 
         var predicates = new List<string>(foreignKey.Columns.Count + 3)
         {
-            TableAndColumnsExist(foreignKey.PrincipalTable, foreignKey.PrincipalSchema, foreignKey.PrincipalColumns),
+            TableAndColumnsExist(
+                foreignKey.PrincipalTable,
+                foreignKey.PrincipalSchema,
+                foreignKey.PrincipalColumns),
             IndexKeysWithinLimit(
                 foreignKey.PrincipalTable,
                 foreignKey.PrincipalSchema,
@@ -473,8 +473,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         var principal = TableId(definition.PrincipalTable, definition.PrincipalSchema);
         var values = string.Join(
             ", ",
-            definition.Columns.Select((column, index) =>
-                $"({index + 1}, {Literal(column)}, {Literal(definition.PrincipalColumns[index])})"));
+            definition.Columns.Select((column, index)
+                => $"({index + 1}, {Literal(column)}, {Literal(definition.PrincipalColumns[index])})"));
 
         return $"""
             EXISTS (SELECT 1 FROM sys.foreign_keys fk

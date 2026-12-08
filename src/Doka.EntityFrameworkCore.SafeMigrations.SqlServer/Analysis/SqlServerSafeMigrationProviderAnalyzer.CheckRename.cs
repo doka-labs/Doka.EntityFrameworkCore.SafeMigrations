@@ -26,8 +26,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
                 or CreateTableOperation { CheckConstraints.Count: > 0 }
                 or SafeMigrationOperation
                 {
-                    Intent: EnsureCheckConstraintIntent
-                    or EnsureTableIntent { Definition.CheckConstraints.Count: > 0 },
+                    Intent: EnsureCheckConstraintIntent or EnsureTableIntent { Definition.CheckConstraints.Count: > 0 },
                 })))
         {
             return;
@@ -155,12 +154,13 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
                             var check = history[historyIndex0];
 
                             candidates.Add(
-                                (safe, new CheckRenameDependency(
-                                    check.Declaration,
-                                    name,
-                                    rename.Table,
-                                    rename.Schema,
-                                    check.Names is null), check.Names));
+                                (safe,
+                                    new CheckRenameDependency(
+                                        check.Declaration,
+                                        name,
+                                        rename.Table,
+                                        rename.Schema,
+                                        check.Names is null), check.Names));
                         }
                     }
 
@@ -178,12 +178,13 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
                             var check = history[historyIndex1];
 
                             drops.Add(
-                                (safe, new CheckRenameDependency(
-                                    check.Declaration,
-                                    name,
-                                    drop.Table,
-                                    drop.Schema,
-                                    check.Names is null), check.Names));
+                                (safe,
+                                    new CheckRenameDependency(
+                                        check.Declaration,
+                                        name,
+                                        drop.Table,
+                                        drop.Schema,
+                                        check.Names is null), check.Names));
                         }
                     }
 
@@ -469,8 +470,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             case RenameTableIntent table:
                 if (_acceptedDeclaredChecks.Remove((table.Schema ?? "dbo", table.Name), out var moved))
                 {
-                    _acceptedDeclaredChecks[(table.NewSchema ?? table.Schema ?? "dbo", table.NewName ?? table.Name)]
-                        = moved;
+                    _acceptedDeclaredChecks[(table.NewSchema ?? table.Schema ?? "dbo", table.NewName ?? table.Name)] =
+                        moved;
                 }
 
                 break;
@@ -526,8 +527,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             case RenameTableOperation table:
                 if (_acceptedDeclaredChecks.Remove((table.Schema ?? "dbo", table.Name), out var moved))
                 {
-                    _acceptedDeclaredChecks[(table.NewSchema ?? table.Schema ?? "dbo", table.NewName ?? table.Name)]
-                        = moved;
+                    _acceptedDeclaredChecks[(table.NewSchema ?? table.Schema ?? "dbo", table.NewName ?? table.Name)] =
+                        moved;
                 }
 
                 break;

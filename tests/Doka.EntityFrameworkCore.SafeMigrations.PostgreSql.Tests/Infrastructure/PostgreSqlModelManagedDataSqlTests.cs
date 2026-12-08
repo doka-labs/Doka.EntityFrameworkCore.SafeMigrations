@@ -25,11 +25,7 @@ public sealed class PostgreSqlModelManagedDataSqlTests
                 schema: "app",
                 foreignKeys:
                 [
-                    new ExpectedModelManagedDataForeignKeyDefinition(
-                        "user_roles",
-                        ["role_id"],
-                        ["id"],
-                        "app"),
+                    new ExpectedModelManagedDataForeignKeyDefinition("user_roles", ["role_id"], ["id"], "app"),
                 ]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
@@ -46,20 +42,14 @@ public sealed class PostgreSqlModelManagedDataSqlTests
             command.CommandText,
             StringComparison.Ordinal);
 
-        Assert.Contains(
-            "DELETE FROM app.roles AS doka_actual",
-            command.CommandText,
-            StringComparison.Ordinal);
+        Assert.Contains("DELETE FROM app.roles AS doka_actual", command.CommandText, StringComparison.Ordinal);
 
         Assert.Contains(
             "doka_actual.name IS NOT DISTINCT FROM doka_expected.o1",
             command.CommandText,
             StringComparison.Ordinal);
 
-        Assert.Contains(
-            "JOIN app.user_roles AS doka_dependent",
-            command.CommandText,
-            StringComparison.Ordinal);
+        Assert.Contains("JOIN app.user_roles AS doka_dependent", command.CommandText, StringComparison.Ordinal);
 
         Assert.Contains("MESSAGE = E'doka_sm_data_blocked:", command.CommandText, StringComparison.Ordinal);
     }

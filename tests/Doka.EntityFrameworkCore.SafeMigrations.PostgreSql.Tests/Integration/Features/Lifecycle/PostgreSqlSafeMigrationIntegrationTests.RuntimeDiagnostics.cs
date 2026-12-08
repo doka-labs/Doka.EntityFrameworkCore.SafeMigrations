@@ -130,9 +130,7 @@ public sealed class PostgreSqlRuntimeDiagnosticsIntegrationTests : PostgreSqlSaf
         // Assert
         var native = Assert.IsType<PostgresException>(failure);
         Assert.Equal("P1001", native.SqlState);
-        Assert.Equal(
-            SafeMigrationDiagnosticMessages.FormatRuntime(operation, "doka_sm_different"),
-            native.MessageText);
+        Assert.Equal(SafeMigrationDiagnosticMessages.FormatRuntime(operation, "doka_sm_different"), native.MessageText);
 
         Assert.Contains("owner'", native.MessageText, StringComparison.Ordinal);
         Assert.All(native.MessageText, static character => Assert.InRange(character, 32, 126));
@@ -185,8 +183,7 @@ public sealed class PostgreSqlRuntimeDiagnosticsIntegrationTests : PostgreSqlSaf
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE native_error (id integer PRIMARY KEY); "
-            + "INSERT INTO native_error VALUES (1);",
+            "CREATE TABLE native_error (id integer PRIMARY KEY); " + "INSERT INTO native_error VALUES (1);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -213,8 +210,7 @@ public sealed class PostgreSqlRuntimeDiagnosticsIntegrationTests : PostgreSqlSaf
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE diagnostic_tags (id integer PRIMARY KEY); "
-            + "INSERT INTO diagnostic_tags VALUES (1);",
+            "CREATE TABLE diagnostic_tags (id integer PRIMARY KEY); " + "INSERT INTO diagnostic_tags VALUES (1);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);

@@ -72,8 +72,7 @@ public sealed partial class MySqlRuntimePerformanceIntegrationTests : MySqlSafeM
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         var observer = new MySqlRuntimeCommandInterceptor();
-        observer.InjectFirstSetup(
-            "SELECT * FROM `runtime_missing_setup_probe`; SET @runtime_setup_after_error = 1;");
+        observer.InjectFirstSetup("SELECT * FROM `runtime_missing_setup_probe`; SET @runtime_setup_after_error = 1;");
 
         await using var context = CreateRuntimeScopeProbeContext(connectionString, observer);
         await context.Database.OpenConnectionAsync(CancellationToken.None);

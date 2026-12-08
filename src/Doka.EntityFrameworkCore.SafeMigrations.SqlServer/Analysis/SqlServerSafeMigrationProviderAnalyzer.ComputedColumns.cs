@@ -80,8 +80,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
 
         Dictionary<(string Schema, string Table), Dictionary<string, ExpectedColumnDefinition>> authored = [];
         HashSet<ExpectedColumnDefinition>? renamedDefinitions = null;
-        List<(string Table, string? Schema, ExpectedColumnDefinition Definition,
-            ExpectedTableDefinition? AuthoredTable, int ReferenceCount)> candidates = [];
+        List<(string Table, string? Schema, ExpectedColumnDefinition Definition, ExpectedTableDefinition? AuthoredTable,
+            int ReferenceCount)> candidates = [];
 
         // WHY: The stable indexed snapshot preserves operation and declaration order.
         // ReSharper disable once ForCanBeConvertedToForeach
@@ -93,8 +93,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             switch (operation.Intent)
             {
                 case EnsureTableIntent table:
-                    authored[(table.Definition.Schema ?? "dbo", table.Definition.Table)]
-                        = table.Definition.Columns.ToDictionary(static column => column.Name, StringComparer.Ordinal);
+                    authored[(table.Definition.Schema ?? "dbo", table.Definition.Table)] =
+                        table.Definition.Columns.ToDictionary(static column => column.Name, StringComparer.Ordinal);
 
                     // WHY: The stable indexed snapshot preserves operation and declaration order.
                     // ReSharper disable once ForCanBeConvertedToForeach
@@ -360,9 +360,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
                 return analysis;
             }
 
-            var ownerProven = (_projectedColumnLayouts.TryGetValue(
-                        (column.Schema ?? "dbo", column.Table),
-                        out var layout)
+            var ownerProven =
+                (_projectedColumnLayouts.TryGetValue((column.Schema ?? "dbo", column.Table), out var layout)
                     && layout is not null)
                 || (columns is ISafeMigrationProjectedTableSource tables
                     && tables.TryGetProjectedTableState(column.Table, column.Schema, out var state)

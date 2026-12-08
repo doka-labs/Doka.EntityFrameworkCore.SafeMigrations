@@ -83,8 +83,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         await using var context = CreateContext(connectionString);
         await ExecuteSqlAsync(
             connectionString,
-            $"CREATE TABLE `{Table}` (`id` int NOT NULL); "
-            + "CREATE TABLE native_function_probe (`id` int NOT NULL);",
+            $"CREATE TABLE `{Table}` (`id` int NOT NULL); " + "CREATE TABLE native_function_probe (`id` int NOT NULL);",
             cancellationToken: CancellationToken.None);
 
         if (routineExists)
@@ -246,8 +245,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         await using var context = CreateContext(connectionString);
         await ExecuteSqlAsync(
             connectionString,
-            $"CREATE TABLE `{Table}` (`id` int NOT NULL); "
-            + "CREATE TABLE native_clock_probe (`id` int NOT NULL);",
+            $"CREATE TABLE `{Table}` (`id` int NOT NULL); " + "CREATE TABLE native_clock_probe (`id` int NOT NULL);",
             cancellationToken: CancellationToken.None);
 
         var definition = SafeMigrationExpectedDefinitionFactory.From(
@@ -285,9 +283,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
                 CancellationToken.None);
 
         // Assert
-        Assert.True(
-            nativeFailure is null or MySqlException,
-            nativeFailure?.ToString());
+        Assert.True(nativeFailure is null or MySqlException, nativeFailure?.ToString());
 
         Assert.Equal(IsMySqlEngine() || stored, nativeFailure is not null);
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);

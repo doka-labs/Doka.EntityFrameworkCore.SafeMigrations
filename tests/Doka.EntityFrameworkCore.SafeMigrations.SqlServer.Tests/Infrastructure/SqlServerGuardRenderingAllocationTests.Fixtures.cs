@@ -29,11 +29,7 @@ public sealed partial class SqlServerGuardRenderingAllocationTests
         var builder = new MigrationBuilder("Microsoft.EntityFrameworkCore.SqlServer");
         builder.EnsureColumn(
             "O'Brien",
-            new ExpectedColumnDefinition(
-                "Caption",
-                typeof(string),
-                true,
-                "nvarchar(80)"),
+            new ExpectedColumnDefinition("Caption", typeof(string), true, "nvarchar(80)"),
             policy);
 
         return Assert.IsType<SafeMigrationOperation>(Assert.Single(builder.Operations));

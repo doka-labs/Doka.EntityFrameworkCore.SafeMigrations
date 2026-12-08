@@ -123,8 +123,7 @@ internal sealed partial class MySqlSafeMigrationOperationHandler
 
         var keys = index
             .Columns
-            .Select((column,
-                ordinal) => new ExpectedIndexKeyDefinition(
+            .Select((column, ordinal) => new ExpectedIndexKeyDefinition(
                 column: column.Name,
                 sortOrder: ModelSortOrder(index.IsDescending, ordinal),
                 prefixLength: prefixLengths?[ordinal] is > 0

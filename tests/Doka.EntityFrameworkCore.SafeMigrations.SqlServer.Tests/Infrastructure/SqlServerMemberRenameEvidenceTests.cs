@@ -80,8 +80,8 @@ public sealed class SqlServerMemberRenameEvidenceTests
                     .Replace(" END AS bit)", " END", StringComparison.Ordinal)));
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            analyzer.PopulateMemberRenameTargetEvidenceAsync(
+        var exception = await Record.ExceptionAsync(()
+            => analyzer.PopulateMemberRenameTargetEvidenceAsync(
                 connection,
                 null,
                 operations,
@@ -125,16 +125,10 @@ public sealed class SqlServerMemberRenameEvidenceTests
             CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            expectedTargets,
-            analyses.Select(static result =>
-                result.RenameTargetExists));
+        Assert.Equal(expectedTargets, analyses.Select(static result => result.RenameTargetExists));
 
         Assert.All(analyses, result => Assert.Equal(SafeMigrationObservedState.Missing, result.ObservedState));
-        Assert.Equal(
-            expectedSources,
-            analyses.Select(static result =>
-                result.RenameSourceSupported));
+        Assert.Equal(expectedSources, analyses.Select(static result => result.RenameSourceSupported));
 
         var submission = Assert.Single(connection.Submissions);
         Assert.Contains("sys.columns", submission.Sql, StringComparison.Ordinal);
@@ -244,8 +238,8 @@ public sealed class SqlServerMemberRenameEvidenceTests
             });
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            analyzer.PopulateMemberRenameTargetEvidenceAsync(
+        var exception = await Record.ExceptionAsync(()
+            => analyzer.PopulateMemberRenameTargetEvidenceAsync(
                 connection,
                 null,
                 operations,

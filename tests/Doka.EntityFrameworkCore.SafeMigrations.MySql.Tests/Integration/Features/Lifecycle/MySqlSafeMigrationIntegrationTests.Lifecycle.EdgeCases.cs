@@ -101,8 +101,7 @@ public sealed class MySqlLifecycleEdgeCasesIntegrationTests : MySqlSafeMigration
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, [builder.Operations[0]], operationToken),
+            operationToken => ExecuteOperationsAsync(context, [builder.Operations[0]], operationToken),
             cancellationToken: CancellationToken.None);
 
         var unexpectedParentTables = await ScalarIntAsync(
@@ -140,12 +139,7 @@ public sealed class MySqlLifecycleEdgeCasesIntegrationTests : MySqlSafeMigration
             "missing_legacy_table",
             [
                 new ExpectedColumnDefinition("id", typeof(int), false, "int"),
-                new ExpectedColumnDefinition(
-                    "required_value",
-                    typeof(string),
-                    false,
-                    "varchar(40)",
-                    maxLength: 40),
+                new ExpectedColumnDefinition("required_value", typeof(string), false, "varchar(40)", maxLength: 40),
             ]);
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
@@ -796,13 +790,9 @@ public sealed class MySqlLifecycleEdgeCasesIntegrationTests : MySqlSafeMigration
         List<MySqlException> failures = [];
         foreach (var operation in builder.Operations)
         {
-            var exception =
-                await AssertOwnedGuardFailureAsync(
-                    operationToken => ExecuteOperationsAsync(
-                        context,
-                        [operation],
-                        operationToken),
-                    cancellationToken: CancellationToken.None);
+            var exception = await AssertOwnedGuardFailureAsync(
+                operationToken => ExecuteOperationsAsync(context, [operation], operationToken),
+                cancellationToken: CancellationToken.None);
 
             failures.Add(exception);
         }
@@ -847,23 +837,16 @@ public sealed class MySqlLifecycleEdgeCasesIntegrationTests : MySqlSafeMigration
                 Assert.Equal(SafeMigrationAction.RejectDifferent, assessment.Action);
             });
 
-        Assert.Equal(
-            2,
-            preservedTables);
+        Assert.Equal(2, preservedTables);
 
-        Assert.Equal(
-            2,
-            preservedColumns);
+        Assert.Equal(2, preservedColumns);
 
-        Assert.Equal(
-            2,
-            preservedIndexes);
+        Assert.Equal(2, preservedIndexes);
 
         Assert.Equal(builder.Operations.Count, failures.Count);
         Assert.All(
             failures,
-            exception =>
-                Assert.Contains("doka_sm_different", exception.Message, StringComparison.OrdinalIgnoreCase));
+            exception => Assert.Contains("doka_sm_different", exception.Message, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Reports unexpected legacy objects across all constraint families without deleting them.</summary>

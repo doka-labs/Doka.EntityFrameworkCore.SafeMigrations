@@ -33,9 +33,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             // surviving this exact DROP can retain a dependency on its source.
             // Fold case only: catalog collation must not also discard an
             // accent-distinct surviving identifier as though it were removed.
-            generated += " AND CAST(LOWER(c.COLUMN_NAME) AS BINARY) <> CAST(LOWER("
-                + Literal(source)
-                + ") AS BINARY)";
+            generated += " AND CAST(LOWER(c.COLUMN_NAME) AS BINARY) <> CAST(LOWER(" + Literal(source) + ") AS BINARY)";
         }
 
         var count = $"(SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS c WHERE {owner} AND ({generated}))";

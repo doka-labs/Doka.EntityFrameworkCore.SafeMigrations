@@ -22,7 +22,8 @@ internal sealed class SqlServerSafeMigrationDesignTimeServices : IDesignTimeServ
 
         new SafeMigrationDesignTimeServices().ConfigureDesignTimeServices(serviceCollection);
         serviceCollection.TryAddEnumerable(
-            ServiceDescriptor.Singleton<ISafeMigrationCreateIndexScaffoldingProjector,
-                SqlServerSafeMigrationCreateIndexScaffoldingProjector>());
+            ServiceDescriptor
+                .Singleton<ISafeMigrationCreateIndexScaffoldingProjector,
+                    SqlServerSafeMigrationCreateIndexScaffoldingProjector>());
     }
 }

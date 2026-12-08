@@ -161,9 +161,7 @@ public sealed class PostgreSqlExpressionTypeTraversalTests
         using var context = CreateContext();
         var analyzer = CreateAnalyzer(context);
         SeedNativeFacts(analyzer);
-        var source = new RecordingColumns(
-            ("subject", typeof(int), "integer"),
-            ("unvisited", typeof(int), "integer"));
+        var source = new RecordingColumns(("subject", typeof(int), "integer"), ("unvisited", typeof(int), "integer"));
 
         var expression = SafeMigrationSql.In(
             SafeMigrationSql.Identifier("subject"),
@@ -334,10 +332,7 @@ public sealed class PostgreSqlExpressionTypeTraversalTests
         }
 
         var intent = new EnsureCheckConstraintIntent(
-            ExpectedCheckConstraintDefinition.FromExpression(
-                "ck_ordinary",
-                "nodes",
-                expression));
+            ExpectedCheckConstraintDefinition.FromExpression("ck_ordinary", "nodes", expression));
 
         // Act
         var result = PostgreSqlSafeMigrationCatalogSqlBuilder.RequiresGeneratedCaseInputCapture(intent);
@@ -452,16 +447,12 @@ public sealed class PostgreSqlExpressionTypeTraversalTests
     /// <summary>Uses the production catalog inference boundary without exposing it as public API.</summary>
     private static PostgreSqlSafeMigrationCatalogSqlBuilder CreateCatalog(
         DbContext context
-    ) => new(
-        context.GetService<IRelationalTypeMappingSource>(),
-        context.GetService<ISqlGenerationHelper>());
+    ) => new(context.GetService<IRelationalTypeMappingSource>(), context.GetService<ISqlGenerationHelper>());
 
     /// <summary>Creates the real native binding implementation without a live environment.</summary>
     private static PostgreSqlSafeMigrationProviderAnalyzer CreateAnalyzer(
         DbContext context
-    ) => new(
-        context.GetService<IRelationalTypeMappingSource>(),
-        context.GetService<ISqlGenerationHelper>());
+    ) => new(context.GetService<IRelationalTypeMappingSource>(), context.GetService<ISqlGenerationHelper>());
 
     /// <summary>Reads the private result contract while retaining the production entry point.</summary>
     private static (long? TypeOid, bool Incompatible) Resolve(
@@ -488,8 +479,7 @@ public sealed class PostgreSqlExpressionTypeTraversalTests
         SafeMigrationSqlExpression expression
     ) => catalog
         .GetType()
-        .GetMethod("InferGeneratedCaseCategory", PrivateInstance)!
-        .Invoke(catalog, [expression, null])!.ToString()!;
+        .GetMethod("InferGeneratedCaseCategory", PrivateInstance)!.Invoke(catalog, [expression, null])!.ToString()!;
 
     /// <summary>Publishes only builtin OIDs and the native integer-widening edge used by these tests.</summary>
     private static void SeedNativeFacts(
@@ -524,16 +514,13 @@ public sealed class PostgreSqlExpressionTypeTraversalTests
 
         parameters[2]
             .ParameterType
-            .GetMethod("Add")!.Invoke(
-                casts,
-                [Activator.CreateInstance(edgeType, 23L, 20L)]);
+            .GetMethod("Add")!.Invoke(casts, [Activator.CreateInstance(edgeType, 23L, 20L)]);
 
         factsField.SetValue(analyzer, constructor.Invoke([checks, signatures, casts]));
     }
 
     /// <summary>Records actual member lookup order and never invents a missing source definition.</summary>
-    private sealed class RecordingColumns
-        : ISafeMigrationProjectedColumnSource
+    private sealed class RecordingColumns : ISafeMigrationProjectedColumnSource
     {
         private readonly (string Name, Type ClrType, string StoreType)[] _columns;
 
@@ -559,11 +546,7 @@ public sealed class PostgreSqlExpressionTypeTraversalTests
             var found = Array.FindIndex(_columns, item => item.Name == column);
             definition = found < 0
                 ? null
-                : new ExpectedColumnDefinition(
-                    column,
-                    _columns[found].ClrType,
-                    true,
-                    _columns[found].StoreType);
+                : new ExpectedColumnDefinition(column, _columns[found].ClrType, true, _columns[found].StoreType);
 
             return definition is not null;
         }

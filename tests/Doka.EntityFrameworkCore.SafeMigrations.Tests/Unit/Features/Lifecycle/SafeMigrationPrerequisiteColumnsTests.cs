@@ -97,8 +97,8 @@ public sealed class SafeMigrationPrerequisiteColumnsTests
                 "ix",
                 "rows",
                 [
-                    new ExpectedIndexKeyDefinition("z"), new ExpectedIndexKeyDefinition(
-                        structuredExpression: SafeMigrationSql.Identifier("a")),
+                    new ExpectedIndexKeyDefinition("z"),
+                    new ExpectedIndexKeyDefinition(structuredExpression: SafeMigrationSql.Identifier("a")),
                 ],
                 includedColumns: ["A"],
                 structuredFilter: SafeMigrationSql.Identifier("z")));
@@ -151,11 +151,7 @@ public sealed class SafeMigrationPrerequisiteColumnsTests
                     defaultValue: SafeMigrationDefaultValue.Sql("legacy_function()"))),
             "ensure_opaque_computed" => new EnsureColumnIntent(
                 "rows",
-                new ExpectedColumnDefinition(
-                    "value",
-                    typeof(int),
-                    true,
-                    computedColumnSql: "legacy_source + 1")),
+                new ExpectedColumnDefinition("value", typeof(int), true, computedColumnSql: "legacy_source + 1")),
             "alter_plain" => new AlterColumnIntent("rows", plain, plain),
             "alter_missing_old" => new AlterColumnIntent("rows", plain),
             "alter_literal" => new AlterColumnIntent("rows", literal, literal),

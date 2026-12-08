@@ -261,10 +261,7 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         await ExecuteOperationsAsync(context, [operation], cancellationToken: CancellationToken.None);
         await ExecuteOperationsAsync(context, [operation], cancellationToken: CancellationToken.None);
@@ -597,8 +594,8 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
             report.Status == SafeMigrationReportStatus.Ready,
             string.Join(
                 Environment.NewLine,
-                report.Assessments.Select(static assessment =>
-                    $"{assessment.Ordinal}: {assessment.ObservedState}/{assessment.Action}/"
+                report.Assessments.Select(static assessment
+                    => $"{assessment.Ordinal}: {assessment.ObservedState}/{assessment.Action}/"
                     + $"{assessment.AnalysisCode}")));
 
         Assert.Equal(SafeMigrationAction.Repair, report.Assessments[^1].Action);
@@ -774,8 +771,8 @@ public sealed class SqlServerSafeMigrationIntegerWideningIntegrationTests : SqlS
                 : SafeMigrationReportStatus.Blocked),
             string.Join(
                 Environment.NewLine,
-                report.Assessments.Select(static assessment =>
-                    $"{assessment.Ordinal}: {assessment.ObservedState}/{assessment.Action}/"
+                report.Assessments.Select(static assessment
+                    => $"{assessment.Ordinal}: {assessment.ObservedState}/{assessment.Action}/"
                     + $"{assessment.AnalysisCode}")));
 
         if (approved)

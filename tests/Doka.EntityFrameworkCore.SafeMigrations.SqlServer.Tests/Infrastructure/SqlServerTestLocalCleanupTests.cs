@@ -255,7 +255,6 @@ public sealed class SqlServerTestLocalCleanupTests
         /// <returns>The unpooled connection string owned by this test instance.</returns>
         public Task<string> CreateAsync(
             CancellationToken cancellationToken
-        ) => CreateDatabaseAsync(
-            cancellationToken: cancellationToken);
+        ) => CreateDatabaseAsync(cancellationToken: cancellationToken);
     }
 }

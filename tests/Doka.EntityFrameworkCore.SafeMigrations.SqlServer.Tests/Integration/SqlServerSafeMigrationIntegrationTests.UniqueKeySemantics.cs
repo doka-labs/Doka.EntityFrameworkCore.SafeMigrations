@@ -106,10 +106,7 @@ public sealed class SqlServerSafeMigrationUniqueKeySemanticsIntegrationTests : S
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,

@@ -366,8 +366,7 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
             Assert.True(
                 Assert.Single(report.Assessments)
-                        .Action is SafeMigrationAction.RejectDifferent
-                    or SafeMigrationAction.RejectUnsupported);
+                    .Action is SafeMigrationAction.RejectDifferent or SafeMigrationAction.RejectUnsupported);
         }
         else
         {
@@ -708,8 +707,10 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             report.ThrowIfBlocked();
         }
 
-        var rejection = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var rejection = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(
@@ -890,8 +891,10 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             report.ThrowIfBlocked();
         }
 
-        var rejection = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var rejection = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(
@@ -1346,8 +1349,10 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
                 new SafeMigrationRunOptions("generated-numeric-source-drift"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var storedResult = await ScalarStringAsync(
             connectionString,
@@ -1384,8 +1389,7 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            $"CREATE TABLE numeric_case (value {sourceType}); "
-            + "INSERT INTO numeric_case VALUES (1001);",
+            $"CREATE TABLE numeric_case (value {sourceType}); " + "INSERT INTO numeric_case VALUES (1001);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -1472,10 +1476,7 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
             builder.AddColumnIfNotExists<Guid>("value", "case_check", type: "uuid", nullable: true);
         }
 
-        builder.AddCheckConstraintIfNotExists(
-            "ck_case",
-            "case_check",
-            "CASE WHEN value > 0 THEN TRUE ELSE FALSE END");
+        builder.AddCheckConstraintIfNotExists("ck_case", "case_check", "CASE WHEN value > 0 THEN TRUE ELSE FALSE END");
 
         // Act
         var report = await context
@@ -1537,8 +1538,7 @@ public sealed class PostgreSqlGeneratedSourceIntegrationTests : PostgreSqlIntegr
         {
             await ExecuteSqlAsync(
                 connectionString,
-                "CREATE TABLE case_check (value integer NOT NULL); "
-                + "INSERT INTO case_check VALUES (1);",
+                "CREATE TABLE case_check (value integer NOT NULL); " + "INSERT INTO case_check VALUES (1);",
                 cancellationToken: CancellationToken.None);
         }
 

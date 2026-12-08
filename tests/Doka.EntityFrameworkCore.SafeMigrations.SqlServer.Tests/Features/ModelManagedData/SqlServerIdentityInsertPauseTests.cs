@@ -29,9 +29,8 @@ public sealed class SqlServerIdentityInsertPauseTests
             : CancellationToken.None;
 
         // Act
-        var exception = await Record.ExceptionAsync(() => (Task<bool>)method.Invoke(
-            null,
-            [observer, observationToken])!);
+        var exception =
+            await Record.ExceptionAsync(() => (Task<bool>)method.Invoke(null, [observer, observationToken])!);
 
         // Assert
         if (reuseReadinessToken)
@@ -149,8 +148,7 @@ public sealed class SqlServerIdentityInsertPauseTests
         var scalar = DBNull.Value;
 
         // Act
-        var exception = Record.Exception(() =>
-            SqlServerIdentityInsertPauseInterceptor.ParseMarkerAvailability(scalar));
+        var exception = Record.Exception(() => SqlServerIdentityInsertPauseInterceptor.ParseMarkerAvailability(scalar));
 
         // Assert
         var failure = Assert.IsType<InvalidOperationException>(exception);

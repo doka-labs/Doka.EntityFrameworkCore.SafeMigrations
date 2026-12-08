@@ -55,9 +55,7 @@ public sealed class SqlServerGeneratedUpgradeContext : DbContext
                 entity.Property<long>("Position");
                 entity
                     .Property<bool>("HasChildren")
-                    .HasComputedColumnSql(
-                        SqlServerGeneratedUpgradeMigration.ComputedSql,
-                        stored: false);
+                    .HasComputedColumnSql(SqlServerGeneratedUpgradeMigration.ComputedSql, stored: false);
 
                 entity
                     .HasIndex("L", "HasChildren", "R")

@@ -84,9 +84,7 @@ public sealed class SqliteServiceCompositionTests
         var generator = context.GetService<IMigrationsSqlGenerator>();
 
         // Act
-        var commands = generator.Generate(
-            [new SqlOperation { Sql = "SELECT 1;" }],
-            model: null);
+        var commands = generator.Generate([new SqlOperation { Sql = "SELECT 1;" }], model: null);
 
         // Assert
         var command = Assert.Single(commands);
@@ -151,8 +149,8 @@ public sealed class SqliteServiceCompositionTests
         var options = new DbContextOptionsBuilder();
 
         // Act
-        var result = options.UseSqliteSafeMigrations(configuration =>
-            configuration.ExcludeModelManagedDataForExcludedTables());
+        var result =
+            options.UseSqliteSafeMigrations(configuration => configuration.ExcludeModelManagedDataForExcludedTables());
 
         var extension = options.Options.FindExtension<SqliteSafeMigrationsOptionsExtension>();
 
@@ -173,8 +171,8 @@ public sealed class SqliteServiceCompositionTests
         var options = new DbContextOptionsBuilder();
 
         // Act
-        var result = options.UseSqliteSafeMigrations<SqliteSafeMigrationTestContext>(configuration =>
-            configuration.UseScaffoldingMode(SafeMigrationScaffoldingMode.LegacyConvergence));
+        var result = options.UseSqliteSafeMigrations<SqliteSafeMigrationTestContext>(configuration
+            => configuration.UseScaffoldingMode(SafeMigrationScaffoldingMode.LegacyConvergence));
 
         var extension = options.Options.FindExtension<SqliteSafeMigrationsOptionsExtension>();
 
@@ -195,8 +193,7 @@ public sealed class SqliteServiceCompositionTests
         var options = new DbContextOptionsBuilder();
 
         // Act
-        var result = options.UseSqliteSafeMigrations<SqliteMigrationsSqlGenerator,
-            SqliteSafeMigrationTestContext>();
+        var result = options.UseSqliteSafeMigrations<SqliteMigrationsSqlGenerator, SqliteSafeMigrationTestContext>();
 
         var extension = options.Options.FindExtension<SqliteSafeMigrationsOptionsExtension>();
 
@@ -237,8 +234,8 @@ public sealed class SqliteServiceCompositionTests
         var options = new DbContextOptionsBuilder<SqliteSafeMigrationTestContext>();
 
         // Act
-        var result = options.UseSqliteSafeMigrations(configuration =>
-            configuration.ExcludeModelManagedDataForExcludedTables());
+        var result =
+            options.UseSqliteSafeMigrations(configuration => configuration.ExcludeModelManagedDataForExcludedTables());
 
         var extension = options.Options.FindExtension<SqliteSafeMigrationsOptionsExtension>();
 
@@ -258,8 +255,7 @@ public sealed class SqliteServiceCompositionTests
         var services = new ServiceCollection();
 
         // Act
-        var result = services.AddSqliteSafeMigrations<SqliteMigrationsSqlGenerator,
-            SqliteSafeMigrationTestContext>();
+        var result = services.AddSqliteSafeMigrations<SqliteMigrationsSqlGenerator, SqliteSafeMigrationTestContext>();
 
         // Assert
         var canonicalConfiguration = Assert.Single(

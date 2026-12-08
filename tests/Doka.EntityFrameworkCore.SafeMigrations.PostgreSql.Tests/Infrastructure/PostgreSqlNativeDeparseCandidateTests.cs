@@ -170,9 +170,7 @@ public sealed class PostgreSqlNativeDeparseCandidateTests
         using var context = Context();
         var renderer = Renderer(context);
         var expression = SafeMigrationSql.Binary(
-            SafeMigrationSql.Function(
-                "LOWER",
-                SafeMigrationSql.Identifier("id")),
+            SafeMigrationSql.Function("LOWER", SafeMigrationSql.Identifier("id")),
             SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
             SafeMigrationSql.Literal(string.Empty));
 
@@ -252,10 +250,7 @@ public sealed class PostgreSqlNativeDeparseCandidateTests
         var third = SafeMigrationSql.Identifier("third");
         var fourth = SafeMigrationSql.Identifier("fourth");
         var expression = SafeMigrationSql.Binary(
-            SafeMigrationSql.Binary(
-                first,
-                SafeMigrationSqlBinaryOperator.And,
-                second),
+            SafeMigrationSql.Binary(first, SafeMigrationSqlBinaryOperator.And, second),
             SafeMigrationSqlBinaryOperator.And,
             SafeMigrationSql.Binary(third, SafeMigrationSqlBinaryOperator.Or, fourth));
 

@@ -165,9 +165,7 @@ internal ref struct SqlServerTestSqlReader
 
         while (expected.Read())
         {
-            if (!candidate.TryRead(
-                expected.Token,
-                ignoreCase: expected.Token[0] is not ('@' or '[' or '"' or '\'')))
+            if (!candidate.TryRead(expected.Token, ignoreCase: expected.Token[0] is not ('@' or '[' or '"' or '\'')))
             {
                 return false;
             }

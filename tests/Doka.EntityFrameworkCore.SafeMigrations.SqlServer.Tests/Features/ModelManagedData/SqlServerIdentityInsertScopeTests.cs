@@ -108,13 +108,7 @@ public sealed class SqlServerIdentityInsertScopeTests
             "Server=localhost;Database=ownership;TrustServerCertificate=True");
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureModelManagedDataFromModel(
-            "roles",
-            ["Id"],
-            ["int"],
-            ["Id"],
-            ["int"],
-            new object?[,] { { 7 } });
+        builder.EnsureModelManagedDataFromModel("roles", ["Id"], ["int"], ["Id"], ["int"], new object?[,] { { 7 } });
 
         var generator = context.GetService<IMigrationsSqlGenerator>();
 
@@ -143,26 +137,16 @@ public sealed class SqlServerIdentityInsertScopeTests
             "Server=localhost;Database=ownership;TrustServerCertificate=True");
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureModelManagedDataFromModel(
-            "roles",
-            ["Id"],
-            ["int"],
-            ["Id"],
-            ["int"],
-            new object?[,] { { 7 } });
+        builder.EnsureModelManagedDataFromModel("roles", ["Id"], ["int"], ["Id"], ["int"], new object?[,] { { 7 } });
 
         // Act
         var commands = context
             .GetService<IMigrationsSqlGenerator>()
-            .Generate(
-                builder.Operations,
-                context.Model,
-                MigrationsSqlGenerationOptions.Script);
+            .Generate(builder.Operations, context.Model, MigrationsSqlGenerationOptions.Script);
 
         var seed = Assert.Single(
             commands,
-            static command =>
-                command.CommandText.Contains("DECLARE @doka_identity_insert", StringComparison.Ordinal));
+            static command => command.CommandText.Contains("DECLARE @doka_identity_insert", StringComparison.Ordinal));
 
         var scope = SqlServerGuardedSqlTestContract.DecodeScope(seed.CommandText);
 

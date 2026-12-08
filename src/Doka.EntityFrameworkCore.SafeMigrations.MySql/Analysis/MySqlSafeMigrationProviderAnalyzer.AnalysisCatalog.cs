@@ -21,8 +21,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
     {
         var commandTimeout = context.Database.GetCommandTimeout();
         _currentDatabase = null;
-        if (operations.Any(static operation =>
-            MySqlSafeMigrationCatalogSqlBuilder.HasDatabaseQualifier(operation.Intent)))
+        if (operations.Any(static operation
+            => MySqlSafeMigrationCatalogSqlBuilder.HasDatabaseQualifier(operation.Intent)))
         {
             _currentDatabase = await ReadCurrentDatabaseAsync(connection, commandTimeout, cancellationToken);
         }
@@ -106,9 +106,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
         // per operation window and classified against instead. MySQL keeps the equivalent work
         // in memory and rejects a second reference to a temporary table in one statement, so it
         // stays on the live views. See D-014.
-        var isMariaDb = MySqlServerVersion.AutoDetect(
-                connection,
-                MySqlServerVersionCompatibilityMode.AllowUnsupported)
+        var isMariaDb = MySqlServerVersion.AutoDetect(connection, MySqlServerVersionCompatibilityMode.AllowUnsupported)
             .IsMariaDb;
 
         if (captureRenameSources)

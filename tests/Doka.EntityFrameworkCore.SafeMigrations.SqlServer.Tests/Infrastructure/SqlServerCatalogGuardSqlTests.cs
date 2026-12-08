@@ -5,8 +5,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// </summary>
 public sealed class SqlServerCatalogGuardSqlTests
 {
-    private const string ConnectionString =
-        "Server=127.0.0.1,1433;Database=catalog_guards;"
+    private const string ConnectionString = "Server=127.0.0.1,1433;Database=catalog_guards;"
         + "User ID=sa;Password=unused;TrustServerCertificate=True";
 
     /// <summary>
@@ -38,8 +37,7 @@ public sealed class SqlServerCatalogGuardSqlTests
         Assert.True(fallbackStart > dynamicStart);
         var dynamicSql = sql[(dynamicStart + dynamicPrefix.Length)..fallbackStart];
         Assert.StartsWith(
-            "DECLARE @proof bit = 1; DECLARE @label nvarchar(20) = N''O''''Brien'';\n"
-            + "SELECT @doka_ordinal,",
+            "DECLARE @proof bit = 1; DECLARE @label nvarchar(20) = N''O''''Brien'';\n" + "SELECT @doka_ordinal,",
             dynamicSql,
             StringComparison.Ordinal);
 
@@ -70,8 +68,8 @@ public sealed class SqlServerCatalogGuardSqlTests
         };
 
         // Act
-        var observed = Record.Exception(() =>
-            SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogSelection(379, plan));
+        var observed = Record.Exception(()
+            => SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogSelection(379, plan));
 
         // Assert
         Assert.True(Encoding.UTF8.GetByteCount(preamble) < SafeMigrationCatalogQueryLimits.MaximumUtf8PayloadBytes);

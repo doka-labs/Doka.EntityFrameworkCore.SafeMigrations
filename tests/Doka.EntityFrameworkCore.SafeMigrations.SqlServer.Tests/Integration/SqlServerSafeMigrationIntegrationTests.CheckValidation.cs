@@ -287,10 +287,7 @@ public sealed class SqlServerSafeMigrationCheckValidationIntegrationTests : SqlS
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         await ExecuteOperationsAsync(context, [operation], cancellationToken: CancellationToken.None);
 
@@ -331,10 +328,7 @@ public sealed class SqlServerSafeMigrationCheckValidationIntegrationTests : SqlS
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,

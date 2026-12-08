@@ -76,10 +76,7 @@ public sealed partial class MySqlRuntimeMatchingIntegrationTests : MySqlSafeMigr
 
         var report = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         // Assert
         AssertRuntimeMatchingInstrumentation(observer, textColumn, operationCount: 1);
@@ -181,10 +178,7 @@ public sealed partial class MySqlRuntimeMatchingIntegrationTests : MySqlSafeMigr
 
         var report = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         // Assert
         AssertRuntimeMatchingInstrumentation(observer, textColumn, operationCount: 1);
@@ -308,10 +302,7 @@ public sealed partial class MySqlRuntimeMatchingIntegrationTests : MySqlSafeMigr
 
         var report = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         // Assert
         AssertRuntimeMatchingInstrumentation(observer, textColumn: true, operationCount: 1);

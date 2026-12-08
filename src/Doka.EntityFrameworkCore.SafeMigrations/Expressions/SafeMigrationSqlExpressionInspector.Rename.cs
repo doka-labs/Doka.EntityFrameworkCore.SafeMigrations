@@ -197,11 +197,16 @@ internal static partial class SafeMigrationSqlExpressionInspector
         public readonly SafeMigrationSqlExpression Complete() => Expression switch
         {
             SafeMigrationSqlUnaryExpression value => new SafeMigrationSqlUnaryExpression(value.Operator, _first!),
-            SafeMigrationSqlBinaryExpression value =>
-                new SafeMigrationSqlBinaryExpression(_first!, value.Operator, _second!),
+            SafeMigrationSqlBinaryExpression value => new SafeMigrationSqlBinaryExpression(
+                _first!,
+                value.Operator,
+                _second!),
             SafeMigrationSqlNullTestExpression value => new SafeMigrationSqlNullTestExpression(_first!, value.Negated),
-            SafeMigrationSqlBetweenExpression value =>
-                new SafeMigrationSqlBetweenExpression(_first!, _second!, _third!, value.Negated),
+            SafeMigrationSqlBetweenExpression value => new SafeMigrationSqlBetweenExpression(
+                _first!,
+                _second!,
+                _third!,
+                value.Negated),
             SafeMigrationSqlInExpression value => new SafeMigrationSqlInExpression(_first!, _values!, value.Negated),
             SafeMigrationSqlFunctionExpression value => new SafeMigrationSqlFunctionExpression(value.Name, _values!),
             SafeMigrationSqlCaseExpression => new SafeMigrationSqlCaseExpression(_clauses!, _first),

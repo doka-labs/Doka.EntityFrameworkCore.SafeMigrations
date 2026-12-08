@@ -296,9 +296,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
                 // owner's already accepted physical collation.
                 (_acceptedLivePrerequisiteTableCreations ??=
                         new Dictionary<(string? Schema, string Table), LivePrerequisiteCreation>(PhysicalOwnerComparer))
-                    [
-                        owner] =
-                    new LivePrerequisiteCreation(
+                    [owner] = new LivePrerequisiteCreation(
                         MySqlSafeMigrationTableMetadata.IsExplicitInnoDb(definition)
                         || (_livePrerequisiteCreationDefaultsCurrent && captured.CreationEngineEligible),
                         captured.CreationCollation);
@@ -317,9 +315,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
             {
                 (_acceptedLivePrerequisiteTableCreations ??=
                         new Dictionary<(string? Schema, string Table), LivePrerequisiteCreation>(PhysicalOwnerComparer))
-                    [
-                        owner] =
-                    new LivePrerequisiteCreation(
+                    [owner] = new LivePrerequisiteCreation(
                         MySqlSafeMigrationTableMetadata.IsExplicitInnoDb(definition)
                         || (_livePrerequisiteCreationDefaultsCurrent && pair.Value.CreationEngineEligible),
                         pair.Value.CreationCollation);
@@ -541,16 +537,14 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
                 if (requiresFullQualification)
                 {
                     (fullQualificationTargets ??=
-                        new HashSet<ExpectedForeignKeyDefinition>(ReferenceEqualityComparer.Instance)).Add(
-                        foreignKey.Definition);
+                            new HashSet<ExpectedForeignKeyDefinition>(ReferenceEqualityComparer.Instance))
+                        .Add(foreignKey.Definition);
                 }
                 else if (analyses[ordinal].ObservedState == SafeMigrationObservedState.Missing)
                 {
                     (namespaceMissing ??=
                         new Dictionary<ExpectedForeignKeyDefinition, SafeMigrationProviderAnalysis>(
-                            ReferenceEqualityComparer.Instance)).TryAdd(
-                        foreignKey.Definition,
-                        analyses[ordinal]);
+                            ReferenceEqualityComparer.Instance)).TryAdd(foreignKey.Definition, analyses[ordinal]);
                 }
 
                 AddRequestedColumns(
@@ -778,9 +772,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
         SafeMigrationProviderAnalysis analysis
     ) => intent switch
     {
-        EnsureIndexIntent or EnsurePrimaryKeyIntent or EnsureUniqueConstraintIntent =>
-            analysis.ObservedState is not (SafeMigrationObservedState.Matching or SafeMigrationObservedState.Unsupported
-                ),
+        EnsureIndexIntent or EnsurePrimaryKeyIntent or EnsureUniqueConstraintIntent => analysis.ObservedState is not (
+            SafeMigrationObservedState.Matching or SafeMigrationObservedState.Unsupported),
         DropForeignKeyIntent
             or DropIndexIntent
             or RenameIndexIntent
@@ -949,8 +942,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
             requests.Length,
             maximumPayloadBytes,
             commandTimeout,
-            (command,
-                ordinal) => new SafeMigrationCatalogProbeStatement(
+            (command, ordinal) => new SafeMigrationCatalogProbeStatement(
                 1,
                 MySqlSafeMigrationCatalogSqlBuilder.BuildLiveForeignKeyCandidateProbe(
                     command,

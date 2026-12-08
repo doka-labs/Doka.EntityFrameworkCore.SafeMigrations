@@ -49,9 +49,7 @@ public sealed class PostgreSqlColumnMatchingOptimizationTests
         // Arrange
         using var context = CreateContext();
         var operation = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "proof_rows",
-                new ExpectedColumnDefinition("value", typeof(string), true, "text")),
+            new EnsureColumnIntent("proof_rows", new ExpectedColumnDefinition("value", typeof(string), true, "text")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -219,9 +217,7 @@ public sealed class PostgreSqlColumnMatchingOptimizationTests
         // Arrange
         using var context = CreateContext();
         var operation = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "proof_rows",
-                new ExpectedColumnDefinition("value", typeof(string), true, "text")),
+            new EnsureColumnIntent("proof_rows", new ExpectedColumnDefinition("value", typeof(string), true, "text")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act

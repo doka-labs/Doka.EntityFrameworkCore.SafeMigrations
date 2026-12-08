@@ -39,32 +39,30 @@ public sealed class MySqlColumnsRowVersionIntegrationTests : MySqlSafeMigrationI
                         defaultValue: new Guid("27caab1e-a588-4dcc-bace-fef7cf47e1fd"))
                     .Annotation("Doka:MySql:GuidFormat", DokaMySqlGuidFormat.Char36)
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.ClientGuid),
-                State = table.Column<string>(
-                    type: "varchar(24)",
-                    maxLength: 24,
-                    nullable: false,
-                    defaultValue: "Active"),
+                State =
+                    table.Column<string>(type: "varchar(24)", maxLength: 24, nullable: false, defaultValue: "Active"),
                 IsEnabled = table.Column<bool>(type: "tinyint(1)", nullable: false, defaultValue: true),
-                Threshold = table.Column<decimal>(
-                    type: "decimal(10,4)",
-                    precision: 10,
-                    scale: 4,
-                    nullable: false,
-                    defaultValue: 12.3750m),
-                LiteralText = table.Column<string>(
-                    type: "varchar(120)",
-                    maxLength: 120,
-                    nullable: false,
-                    defaultValue: "Doka's default\\path"),
-                BusinessDate = table.Column<DateOnly>(
-                    type: "date",
-                    nullable: false,
-                    defaultValue: new DateOnly(2026, 8, 31)),
-                CutoffTime = table.Column<TimeOnly>(
-                    type: "time(6)",
-                    precision: 6,
-                    nullable: false,
-                    defaultValue: new TimeOnly(18, 45, 30, 123).Add(TimeSpan.FromTicks(4560))),
+                Threshold =
+                    table.Column<decimal>(
+                        type: "decimal(10,4)",
+                        precision: 10,
+                        scale: 4,
+                        nullable: false,
+                        defaultValue: 12.3750m),
+                LiteralText =
+                    table.Column<string>(
+                        type: "varchar(120)",
+                        maxLength: 120,
+                        nullable: false,
+                        defaultValue: "Doka's default\\path"),
+                BusinessDate =
+                    table.Column<DateOnly>(type: "date", nullable: false, defaultValue: new DateOnly(2026, 8, 31)),
+                CutoffTime =
+                    table.Column<TimeOnly>(
+                        type: "time(6)",
+                        precision: 6,
+                        nullable: false,
+                        defaultValue: new TimeOnly(18, 45, 30, 123).Add(TimeSpan.FromTicks(4560))),
                 CreatedAt = table.Column<DateTime>(
                     type: "datetime(6)",
                     precision: 6,
@@ -79,11 +77,7 @@ public sealed class MySqlColumnsRowVersionIntegrationTests : MySqlSafeMigrationI
         var options = new SafeMigrationRunOptions("provider-row-version-json");
 
         // Act
-        var preflight = await runner.AnalyzeAsync(
-            context,
-            builder.Operations,
-            options,
-            CancellationToken.None);
+        var preflight = await runner.AnalyzeAsync(context, builder.Operations, options, CancellationToken.None);
 
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
@@ -95,11 +89,7 @@ public sealed class MySqlColumnsRowVersionIntegrationTests : MySqlSafeMigrationI
             """,
             cancellationToken: CancellationToken.None);
 
-        var postflight = await runner.VerifyAsync(
-            context,
-            builder.Operations,
-            options,
-            CancellationToken.None);
+        var postflight = await runner.VerifyAsync(context, builder.Operations, options, CancellationToken.None);
 
         var invalidJsonFailure = await Record.ExceptionAsync(() => ExecuteSqlAsync(
             connectionString,
@@ -175,8 +165,7 @@ public sealed class MySqlColumnsRowVersionIntegrationTests : MySqlSafeMigrationI
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert

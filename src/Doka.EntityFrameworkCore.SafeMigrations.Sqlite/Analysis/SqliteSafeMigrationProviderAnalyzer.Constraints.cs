@@ -84,8 +84,8 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
             return PrerequisiteMissing();
         }
 
-        var named = table.UniqueConstraints.FirstOrDefault(value =>
-            value.Name is not null && s_identifierComparer.Equals(value.Name, intent.Definition.Name));
+        var named = table.UniqueConstraints.FirstOrDefault(value
+            => value.Name is not null && s_identifierComparer.Equals(value.Name, intent.Definition.Name));
 
         if (named is not null)
         {
@@ -103,8 +103,8 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
                 : Different("unique_key_semantics", "declared_column_collations_ascending", "different");
         }
 
-        var semantic = table.UniqueConstraints.FirstOrDefault(value =>
-            SqliteCatalogEquivalence.KeyMatchesDeclaredColumns(
+        var semantic = table.UniqueConstraints.FirstOrDefault(value
+            => SqliteCatalogEquivalence.KeyMatchesDeclaredColumns(
                 table,
                 value.Keys,
                 intent.Definition.Columns,
@@ -146,8 +146,8 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
             return Missing(postconditionSatisfied: true);
         }
 
-        var constraint = table.UniqueConstraints.FirstOrDefault(value =>
-            value.Name is not null && s_identifierComparer.Equals(value.Name, intent.Name));
+        var constraint = table.UniqueConstraints.FirstOrDefault(value
+            => value.Name is not null && s_identifierComparer.Equals(value.Name, intent.Name));
 
         return constraint is null
             ? Missing(postconditionSatisfied: true)
@@ -176,8 +176,8 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
             return PrerequisiteMissing();
         }
 
-        var named = table.Checks.FirstOrDefault(value =>
-            value.Name is not null && s_identifierComparer.Equals(value.Name, intent.Definition.Name));
+        var named = table.Checks.FirstOrDefault(value
+            => value.Name is not null && s_identifierComparer.Equals(value.Name, intent.Definition.Name));
 
         if (named is not null)
         {
@@ -225,8 +225,8 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
             return Missing(postconditionSatisfied: true);
         }
 
-        var constraint = table.Checks.FirstOrDefault(value =>
-            value.Name is not null && s_identifierComparer.Equals(value.Name, intent.Name));
+        var constraint = table.Checks.FirstOrDefault(value
+            => value.Name is not null && s_identifierComparer.Equals(value.Name, intent.Name));
 
         return constraint is null
             ? Missing(postconditionSatisfied: true)
@@ -256,8 +256,8 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
             return PrerequisiteMissing();
         }
 
-        var named = table.ForeignKeys.FirstOrDefault(value =>
-            value.Name is not null && s_identifierComparer.Equals(value.Name, intent.Definition.Name));
+        var named = table.ForeignKeys.FirstOrDefault(value
+            => value.Name is not null && s_identifierComparer.Equals(value.Name, intent.Definition.Name));
 
         if (named is not null)
         {
@@ -303,8 +303,8 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
             return Missing(postconditionSatisfied: true);
         }
 
-        var constraint = table.ForeignKeys.FirstOrDefault(value =>
-            value.Name is not null && s_identifierComparer.Equals(value.Name, intent.Name));
+        var constraint = table.ForeignKeys.FirstOrDefault(value
+            => value.Name is not null && s_identifierComparer.Equals(value.Name, intent.Name));
 
         return constraint is null
             ? Missing(postconditionSatisfied: true)

@@ -99,8 +99,8 @@ public sealed class MySqlRequiredColumnAddStagingContractTests
         ExpectedColumnDefinition? definition = null;
 
         // Act
-        var exception = Record.Exception(() =>
-            MySqlSafeMigrationCatalogSqlBuilder.CreateRequiredColumnAddNullableTarget(definition!));
+        var exception = Record.Exception(()
+            => MySqlSafeMigrationCatalogSqlBuilder.CreateRequiredColumnAddNullableTarget(definition!));
 
         // Assert
         Assert.Equal(

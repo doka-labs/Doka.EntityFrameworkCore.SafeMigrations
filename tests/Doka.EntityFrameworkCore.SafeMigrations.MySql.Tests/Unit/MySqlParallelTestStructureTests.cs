@@ -34,8 +34,8 @@ public sealed class MySqlParallelTestStructureTests
             .ToArray();
 
         var declaredTests = featureClasses
-            .SelectMany(type =>
-                type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+            .SelectMany(type
+                => type.GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
             .Where(method => method
                 .GetCustomAttributes<FactAttribute>()
                 .Any())

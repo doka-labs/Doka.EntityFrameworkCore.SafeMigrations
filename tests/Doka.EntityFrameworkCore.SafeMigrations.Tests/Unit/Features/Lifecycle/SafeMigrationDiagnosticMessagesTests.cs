@@ -171,8 +171,8 @@ public sealed class SafeMigrationDiagnosticMessagesTests
             operation.Policy);
 
         // Act
-        var exception = Assert.Throws<ArgumentException>(() =>
-            SafeMigrationDiagnosticMessages.FormatRuntimeFromAnalysis(operation, analysis, decision));
+        var exception = Assert.Throws<ArgumentException>(()
+            => SafeMigrationDiagnosticMessages.FormatRuntimeFromAnalysis(operation, analysis, decision));
 
         // Assert
         Assert.Equal("decision", exception.ParamName);
@@ -228,8 +228,8 @@ public sealed class SafeMigrationDiagnosticMessagesTests
 
         // Act
         var message = SafeMigrationDiagnosticMessages.FormatRuntime(operation, guardCode);
-        var ownershipRejection = Assert.Throws<ArgumentException>(() =>
-            new SafeMigrationExecutionException(operation, guardCode, null, native));
+        var ownershipRejection = Assert.Throws<ArgumentException>(()
+            => new SafeMigrationExecutionException(operation, guardCode, null, native));
 
         // Assert
         Assert.StartsWith("doka_sm_unknown:", message, StringComparison.Ordinal);
@@ -570,8 +570,8 @@ public sealed class SafeMigrationDiagnosticMessagesTests
         const int invalidBound = 3;
 
         // Act
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            SafeMigrationDiagnosticMessages.BoundForDisplay("Items", invalidBound));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(()
+            => SafeMigrationDiagnosticMessages.BoundForDisplay("Items", invalidBound));
 
         // Assert
         Assert.Equal("maximumLength", exception.ParamName);
@@ -585,8 +585,8 @@ public sealed class SafeMigrationDiagnosticMessagesTests
         var operation = RequiredColumnOperation();
 
         // Act
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            SafeMigrationDiagnosticMessages.FormatRuntime(operation, "doka_sm_different", -1));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(()
+            => SafeMigrationDiagnosticMessages.FormatRuntime(operation, "doka_sm_different", -1));
 
         // Assert
         Assert.Equal("operationOrdinal", exception.ParamName);

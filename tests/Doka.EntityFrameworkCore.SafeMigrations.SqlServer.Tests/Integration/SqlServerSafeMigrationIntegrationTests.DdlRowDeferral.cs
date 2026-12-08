@@ -1036,8 +1036,8 @@ public sealed class SqlServerSafeMigrationDdlRowDeferralIntegrationTests : SqlSe
         // prerequisite, an independent guard, or DDL row uncertainty owned the refusal.
         var details = string.Join(
             "; ",
-            report.Assessments.Select(static assessment =>
-                $"ordinal={assessment.Ordinal}, kind={assessment.OperationKind}, state={assessment.ObservedState}, "
+            report.Assessments.Select(static assessment
+                => $"ordinal={assessment.Ordinal}, kind={assessment.OperationKind}, state={assessment.ObservedState}, "
                 + $"action={assessment.Action}, analysis={assessment.AnalysisCode}, "
                 + $"decision={assessment.DecisionCode}"));
 

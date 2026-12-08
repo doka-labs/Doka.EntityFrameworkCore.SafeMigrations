@@ -59,12 +59,7 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
                 maxLength: targetLength,
                 comment: "canonical",
                 defaultValue: SafeMigrationDefaultValue.Literal("next")),
-            new ExpectedColumnDefinition(
-                "value",
-                typeof(string),
-                true,
-                oldType,
-                maxLength: sourceLength),
+            new ExpectedColumnDefinition("value", typeof(string), true, oldType, maxLength: sourceLength),
             SafeMigrationPolicy.RepairIfSafe,
             schema: "alter_scope");
 
@@ -245,10 +240,7 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                CancellationToken.None);
+            .AnalyzeAsync(context, operations, CancellationToken.None);
 
         var invalidException = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -359,10 +351,7 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
 
         var provider = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -426,10 +415,7 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
         // Act
         var provider = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -607,10 +593,7 @@ public sealed class PostgreSqlColumnsAlterTransitionsIntegrationTests : PostgreS
         // Act
         var analysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         await ExecuteOperationsAsync(context, [operation], CancellationToken.None);
         var rows = await ScalarIntAsync(

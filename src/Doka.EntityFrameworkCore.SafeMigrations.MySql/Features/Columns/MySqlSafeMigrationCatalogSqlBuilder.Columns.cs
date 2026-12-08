@@ -77,11 +77,13 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             repairInvariant = $"({repairInvariant}) AND ({dependencyInvariant})";
         }
 
-        var nullableColumn = (repairCapability == SafeMigrationRepairCapability.Safe && !intent.Definition.IsNullable)
-            switch
+        var nullableColumn =
+            (repairCapability == SafeMigrationRepairCapability.Safe && !intent.Definition.IsNullable) switch
             {
-                true when nativeOwnerQualified =>
-                    BuildRequiredColumnAddColumnExists(intent.Table, intent.Definition.Name, "c.IS_NULLABLE = 'YES'"),
+                true when nativeOwnerQualified => BuildRequiredColumnAddColumnExists(
+                    intent.Table,
+                    intent.Definition.Name,
+                    "c.IS_NULLABLE = 'YES'"),
                 true => ColumnWithInvariantExists(intent.Table, intent.Definition.Name, "c.IS_NULLABLE = 'YES'"),
                 false => null,
             };
@@ -127,39 +129,38 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
 
         // WHY: An ordinary-string tail prevents interpolation fusion and
         // materializes another complete state string for every operation.
-        var plan =
-            Plan(
-                    $"""
-                    CASE WHEN NOT {tableExists}
-                    THEN 'prerequisite_missing'
-                    WHEN NOT {columnExists}
-                    AND {dataBlocked}
-                    THEN 'data_blocked'
-                    WHEN NOT {columnExists}
-                    THEN 'missing'
-                    WHEN {matching}
-                    THEN 'matching'
-                    WHEN ({classificationRepairInvariant})
-                    AND ({repairDataBlocked})
-                    THEN 'data_blocked' ELSE 'different' END
-                    """,
-                    matching,
-                    repairCapability,
-                    repairPrecondition) with
-                {
-                    PrerequisiteExpression = tableExists,
-                    ClassificationCodeExpression = transition.HasDataProbe
-                        ? $"CASE WHEN {dataTransitionBlocked} THEN 'varchar_narrowing_value_too_long' ELSE NULL END"
-                        : null,
-                    RepairOperationalImpact = transition.OperationalImpact,
-                    DataProbe = transition.DataProbe,
-                    NullabilityDataProbe = nullabilityProbe,
-                    MayRequireNullabilityDataProof = repairCapability == SafeMigrationRepairCapability.Safe
-                    && !intent.Definition.IsNullable,
-                    DiagnosticEvidenceExpression = includeAnalysisEvidence
-                        ? BuildColumnDiagnosticEvidence(intent.Table, intent.Definition, isMariaDb)
-                        : null,
-                };
+        var plan = Plan(
+                $"""
+                CASE WHEN NOT {tableExists}
+                THEN 'prerequisite_missing'
+                WHEN NOT {columnExists}
+                AND {dataBlocked}
+                THEN 'data_blocked'
+                WHEN NOT {columnExists}
+                THEN 'missing'
+                WHEN {matching}
+                THEN 'matching'
+                WHEN ({classificationRepairInvariant})
+                AND ({repairDataBlocked})
+                THEN 'data_blocked' ELSE 'different' END
+                """,
+                matching,
+                repairCapability,
+                repairPrecondition) with
+            {
+                PrerequisiteExpression = tableExists,
+                ClassificationCodeExpression = transition.HasDataProbe
+                    ? $"CASE WHEN {dataTransitionBlocked} THEN 'varchar_narrowing_value_too_long' ELSE NULL END"
+                    : null,
+                RepairOperationalImpact = transition.OperationalImpact,
+                DataProbe = transition.DataProbe,
+                NullabilityDataProbe = nullabilityProbe,
+                MayRequireNullabilityDataProof = repairCapability == SafeMigrationRepairCapability.Safe
+                && !intent.Definition.IsNullable,
+                DiagnosticEvidenceExpression = includeAnalysisEvidence
+                    ? BuildColumnDiagnosticEvidence(intent.Table, intent.Definition, isMariaDb)
+                    : null,
+            };
 
         // The data probe for nullability tightening can mention the target
         // column only after the catalog proves that the column exists. Missing
@@ -233,8 +234,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         // The lazy missing branch must enforce the same qualification as state.
         return plan with
         {
-            StateExpression =
-            $"""
+            StateExpression = $"""
             CASE WHEN NOT {tableExists}
             THEN 'prerequisite_missing'
             WHEN NOT {columnExists}

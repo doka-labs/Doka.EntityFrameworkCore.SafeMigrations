@@ -51,8 +51,8 @@ public sealed partial class MySqlEf11DefaultTextIntegrationTests
 
         if (safe)
         {
-            options.UseMySqlSafeMigrations(configuration =>
-                configuration.UseScaffoldingMode(SafeMigrationScaffoldingMode.Strict));
+            options.UseMySqlSafeMigrations(configuration
+                => configuration.UseScaffoldingMode(SafeMigrationScaffoldingMode.Strict));
         }
 
         return new TextContext(options.Options, shape, Fixture.IsMariaDb);
@@ -155,11 +155,7 @@ public sealed partial class MySqlEf11DefaultTextIntegrationTests
         CancellationToken cancellationToken
     ) => context
         .GetService<ISafeMigrationRunner>()
-        .AnalyzeAsync(
-            context,
-            operations,
-            new SafeMigrationRunOptions("ef11-default-text"),
-            cancellationToken);
+        .AnalyzeAsync(context, operations, new SafeMigrationRunOptions("ef11-default-text"), cancellationToken);
 
     /// <summary>Seeds all specialized physical types without adding automatic data-repair assumptions.</summary>
     private async Task SeedAsync(

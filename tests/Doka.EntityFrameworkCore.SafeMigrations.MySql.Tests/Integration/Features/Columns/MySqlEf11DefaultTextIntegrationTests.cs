@@ -288,8 +288,7 @@ public sealed partial class MySqlEf11DefaultTextIntegrationTests : MySqlIntegrat
             // WHY: Native JSON retains its own storage contract; catalog text-facet presentation is engine-owned.
             Assert.Contains(
                 finalFacts.Split(Environment.NewLine),
-                static fact =>
-                    fact.StartsWith("Payload:", StringComparison.Ordinal)
+                static fact => fact.StartsWith("Payload:", StringComparison.Ordinal)
                     && fact.EndsWith(":json:NO", StringComparison.Ordinal));
         }
     }
@@ -324,8 +323,10 @@ public sealed partial class MySqlEf11DefaultTextIntegrationTests : MySqlIntegrat
             ? await AnalyzeAsync(target, generated.Up, CancellationToken.None)
             : null;
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(target, generated.Up, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            target,
+            generated.Up,
+            CancellationToken.None));
 
         var collation = await ReadValueCollationAsync(connectionString, CancellationToken.None);
         var retained = await ScalarIntAsync(
@@ -374,8 +375,10 @@ public sealed partial class MySqlEf11DefaultTextIntegrationTests : MySqlIntegrat
 
         // Act
         var report = await AnalyzeAsync(context, builder.Operations, CancellationToken.None);
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var retained = await FactsAsync(connectionString, CancellationToken.None);
 
@@ -417,8 +420,10 @@ public sealed partial class MySqlEf11DefaultTextIntegrationTests : MySqlIntegrat
 
         // Act
         var report = await AnalyzeAsync(target, generated.Up, CancellationToken.None);
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(target, generated.Up, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            target,
+            generated.Up,
+            CancellationToken.None));
 
         var retainedNulls = await ScalarIntAsync(
             connectionString,
@@ -465,8 +470,10 @@ public sealed partial class MySqlEf11DefaultTextIntegrationTests : MySqlIntegrat
 
         // Act
         var report = await AnalyzeAsync(target, builder.Operations, CancellationToken.None);
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(target, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            target,
+            builder.Operations,
+            CancellationToken.None));
 
         var retainedNulls = await ScalarIntAsync(
             connectionString,

@@ -28,12 +28,7 @@ public sealed class SqlServerSafeMigrationConstraintsIntegrationTests : SqlServe
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddForeignKeyIfNotExists(
-            "FK_children_parents",
-            "children",
-            ["ParentId"],
-            "parents",
-            ["Id"]);
+        builder.AddForeignKeyIfNotExists("FK_children_parents", "children", ["ParentId"], "parents", ["Id"]);
 
         builder.DropTableIfExists("parents");
 
@@ -124,12 +119,7 @@ public sealed class SqlServerSafeMigrationConstraintsIntegrationTests : SqlServe
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddForeignKeyIfNotExists(
-            "FK_fk_children_parents",
-            "fk_children",
-            ["ParentId"],
-            "fk_parents",
-            ["Id"]);
+        builder.AddForeignKeyIfNotExists("FK_fk_children_parents", "fk_children", ["ParentId"], "fk_parents", ["Id"]);
 
         // Act
         var report = await context

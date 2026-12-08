@@ -12,8 +12,8 @@ internal static class MySqlSafeMigrationServiceCollectionDecorator
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        var descriptor = services.LastOrDefault(static candidate =>
-            candidate.ServiceType == typeof(IMigrationsSqlGenerator));
+        var descriptor =
+            services.LastOrDefault(static candidate => candidate.ServiceType == typeof(IMigrationsSqlGenerator));
 
         if (descriptor is null
             || descriptor.ImplementationType == typeof(MySqlSafeMigrationsSqlGenerator)
@@ -25,11 +25,7 @@ internal static class MySqlSafeMigrationServiceCollectionDecorator
         var factory = new Factory(descriptor);
 
         services.Remove(descriptor);
-        services.Add(
-            ServiceDescriptor.Describe(
-                typeof(IMigrationsSqlGenerator),
-                factory.Create,
-                descriptor.Lifetime));
+        services.Add(ServiceDescriptor.Describe(typeof(IMigrationsSqlGenerator), factory.Create, descriptor.Lifetime));
     }
 
     private static IMigrationsSqlGenerator CreateProviderGenerator(

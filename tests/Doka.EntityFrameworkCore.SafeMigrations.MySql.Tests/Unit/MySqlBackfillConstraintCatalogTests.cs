@@ -9,8 +9,7 @@ public sealed class MySqlBackfillConstraintCatalogTests
     {
         // Arrange
         var unrelated = new SafeMigrationOperation(
-            new EnsureUniqueConstraintIntent(
-                new ExpectedUniqueConstraintDefinition("uq_value", "rows", ["value"])),
+            new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("uq_value", "rows", ["value"])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -34,11 +33,7 @@ public sealed class MySqlBackfillConstraintCatalogTests
         [
             new(
                 new EnsureUniqueConstraintIntent(
-                    new ExpectedUniqueConstraintDefinition(
-                        "uq_value",
-                        "rows",
-                        ["value"],
-                        schema: "selected")),
+                    new ExpectedUniqueConstraintDefinition("uq_value", "rows", ["value"], schema: "selected")),
                 SafeMigrationPolicy.ThrowIfDifferent),
             new(new RenameColumnIntent("value", "rows", "renamed_value"), SafeMigrationPolicy.ThrowIfDifferent),
             new(new RenameTableIntent("rows", "renamed_rows"), SafeMigrationPolicy.ThrowIfDifferent),
@@ -67,11 +62,7 @@ public sealed class MySqlBackfillConstraintCatalogTests
         SafeMigrationOperation[] operations =
         [
             new(
-                new EnsureUniqueConstraintIntent(
-                    new ExpectedUniqueConstraintDefinition(
-                        "uq_value",
-                        "rows",
-                        ["VALUE"])),
+                new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("uq_value", "rows", ["VALUE"])),
                 SafeMigrationPolicy.ThrowIfDifferent),
             altered,
             otherTable,
@@ -96,11 +87,7 @@ public sealed class MySqlBackfillConstraintCatalogTests
         var catalog = MySqlBackfillConstraintCatalog.Create(
         [
             new SafeMigrationOperation(
-                new EnsureUniqueConstraintIntent(
-                    new ExpectedUniqueConstraintDefinition(
-                        "uq_value",
-                        "rows",
-                        ["value"])),
+                new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("uq_value", "rows", ["value"])),
                 SafeMigrationPolicy.ThrowIfDifferent),
             original,
         ]);
@@ -131,8 +118,7 @@ public sealed class MySqlBackfillConstraintCatalogTests
             .ToArray();
 
         operations[0] = new SafeMigrationOperation(
-            new EnsureUniqueConstraintIntent(
-                new ExpectedUniqueConstraintDefinition("uq_value", "rows", ["value"])),
+            new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("uq_value", "rows", ["value"])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act

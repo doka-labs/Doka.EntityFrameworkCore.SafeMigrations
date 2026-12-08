@@ -3,8 +3,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests;
 /// <summary>Checks the readback of the convergence migration against a complete and damaged database.</summary>
 public sealed class PostgreSqlConvergenceMigrationDatabaseVerifierTests : PostgreSqlIntegrationTestBase
 {
-    private const string CompleteDatabase =
-        $"""
+    private const string CompleteDatabase = $"""
         CREATE TABLE "__ApplicationDbContextMigrationsHistory" (
             "MigrationId" varchar(150) NOT NULL PRIMARY KEY, "ProductVersion" varchar(32) NOT NULL);
         INSERT INTO "__ApplicationDbContextMigrationsHistory"

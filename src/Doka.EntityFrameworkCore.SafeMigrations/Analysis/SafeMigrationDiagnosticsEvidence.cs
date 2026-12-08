@@ -110,9 +110,7 @@ public sealed class SafeMigrationPreflightException : InvalidOperationException
         if (report.Mode != SafeMigrationReportMode.Preflight
             || report.Status != SafeMigrationReportStatus.Blocked)
         {
-            throw new ArgumentException(
-                "A preflight exception requires a blocked preflight report.",
-                nameof(report));
+            throw new ArgumentException("A preflight exception requires a blocked preflight report.", nameof(report));
         }
 
         SafeMigrationAssessment? first = null;

@@ -368,15 +368,9 @@ public sealed class MySqlInnoDbTableContractTests : IDisposable
         Assert.Contains("unsupported", sql, StringComparison.Ordinal);
         Assert.DoesNotContain("CREATE TABLE ", sql, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("ENGINE = InnoDB", sql, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain(
-            Convert.ToHexString("CREATE TABLE "u8),
-            sql,
-            StringComparison.Ordinal);
+        Assert.DoesNotContain(Convert.ToHexString("CREATE TABLE "u8), sql, StringComparison.Ordinal);
 
-        Assert.DoesNotContain(
-            Convert.ToHexString("ENGINE = InnoDB"u8),
-            sql,
-            StringComparison.Ordinal);
+        Assert.DoesNotContain(Convert.ToHexString("ENGINE = InnoDB"u8), sql, StringComparison.Ordinal);
     }
 
     /// <summary>Unknown provider metadata remains unsupported through the existing typed table callback.</summary>

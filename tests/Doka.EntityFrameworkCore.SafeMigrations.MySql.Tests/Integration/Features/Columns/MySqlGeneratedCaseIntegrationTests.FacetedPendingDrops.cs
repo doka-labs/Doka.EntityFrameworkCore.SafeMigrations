@@ -113,10 +113,9 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
                 new SafeMigrationRunOptions("faceted-generated-pending-drift"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            context
-                .GetService<IMigrator>()
-                .MigrateAsync(cancellationToken: CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => context
+            .GetService<IMigrator>()
+            .MigrateAsync(cancellationToken: CancellationToken.None));
 
         var historyRows = await FacetedPendingHistoryRowsAsync(
             connectionString,
@@ -314,8 +313,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
     )
     {
         var assembly = context.GetService<IMigrationsAssembly>();
-        var migration = assembly.Migrations.Single(static pair =>
-            pair.Key == GeneratedFacetPendingDropDbContext.MigrationId);
+        var migration =
+            assembly.Migrations.Single(static pair => pair.Key == GeneratedFacetPendingDropDbContext.MigrationId);
 
         return assembly.CreateMigration(migration.Value, context.Database.ProviderName!)
             .UpOperations;

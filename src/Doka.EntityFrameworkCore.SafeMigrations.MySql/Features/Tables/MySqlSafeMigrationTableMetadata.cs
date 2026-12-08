@@ -19,10 +19,11 @@ internal static class MySqlSafeMigrationTableMetadata
         {
             var recognized = annotation switch
             {
-                { Name: StorageEngineAnnotation, Value: string engine } =>
-                    StringComparer.OrdinalIgnoreCase.Equals(engine, "InnoDB"),
-                { Name: "Doka:MySql:CharSet" or "Relational:Collation", Value: string value } =>
-                    !string.IsNullOrWhiteSpace(value),
+                { Name: StorageEngineAnnotation, Value: string engine } => StringComparer.OrdinalIgnoreCase.Equals(
+                    engine,
+                    "InnoDB"),
+                { Name: "Doka:MySql:CharSet" or "Relational:Collation", Value: string value } => !string
+                    .IsNullOrWhiteSpace(value),
                 _ => false,
             };
 

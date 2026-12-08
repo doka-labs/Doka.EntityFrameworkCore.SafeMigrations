@@ -43,15 +43,9 @@ public sealed class MySqlNativeUuidSqlTests : IDisposable
         var sql = Generate(context, builder.Operations);
 
         // Assert
-        Assert.Contains(
-            "WHEN LOWER(inline_column.DATA_TYPE) = 'uuid' THEN 16\n",
-            sql,
-            StringComparison.Ordinal);
+        Assert.Contains("WHEN LOWER(inline_column.DATA_TYPE) = 'uuid' THEN 16\n", sql, StringComparison.Ordinal);
 
-        Assert.Contains(
-            "WHEN LOWER(row_column.DATA_TYPE) = 'uuid' THEN 16\n",
-            sql,
-            StringComparison.Ordinal);
+        Assert.Contains("WHEN LOWER(row_column.DATA_TYPE) = 'uuid' THEN 16\n", sql, StringComparison.Ordinal);
 
         Assert.Contains("WHEN LOWER(ic.DATA_TYPE) = 'uuid' THEN 16\n", sql, StringComparison.Ordinal);
     }

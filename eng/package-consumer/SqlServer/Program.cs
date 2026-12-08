@@ -49,8 +49,7 @@ if (expectsDesignTimeReference
     Console.Error.WriteLine(
         expectsDesignTimeReference
             ? "The SQL Server package consumer is missing the expected design-time service reference."
-            : "The runtime-only SQL Server package consumer contains an unexpected design-time service reference."
-    );
+            : "The runtime-only SQL Server package consumer contains an unexpected design-time service reference.");
 
     return 2;
 }

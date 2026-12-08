@@ -2,9 +2,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.Testing;
 
 /// <summary>Holds what a tooling run produced for one scaffolding mode.</summary>
 /// <param name="mode">The mode, <c>Strict</c> or <c>Legacy</c>.</param>
-internal sealed class EfToolingGeneratedMode(
-    string mode
-)
+internal sealed class EfToolingGeneratedMode(string mode)
 {
     /// <summary>Gets the context whose initial migration the tools scaffolded.</summary>
     public string Context { get; } = mode + "SafeMigrationScaffoldingDbContext";

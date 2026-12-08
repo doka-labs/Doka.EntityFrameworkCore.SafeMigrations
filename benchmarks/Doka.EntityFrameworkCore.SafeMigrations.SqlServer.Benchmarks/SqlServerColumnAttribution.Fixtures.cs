@@ -91,8 +91,7 @@ public partial class SqlServerColumnAttribution
             ", ",
             Enumerable
                 .Range(0, scenario.Columns)
-                .Select(index =>
-                    $"[value_{index}] nvarchar({scenario.ActualLength})"
+                .Select(index => $"[value_{index}] nvarchar({scenario.ActualLength})"
                     + (scenario.Name == "unexpected_collation"
                         ? scenario.Extra
                         : "")
@@ -105,10 +104,9 @@ public partial class SqlServerColumnAttribution
             ", ",
             Enumerable
                 .Range(0, scenario.Columns)
-                .Select(_ =>
-                    scenario.Name == "nullability_data_blocked"
-                        ? "NULL"
-                        : "N'short'"));
+                .Select(_ => scenario.Name == "nullability_data_blocked"
+                    ? "NULL"
+                    : "N'short'"));
 
         var fixture = $"""
             CREATE TABLE dbo.attribution_items ([Id] int NOT NULL, {definitions});

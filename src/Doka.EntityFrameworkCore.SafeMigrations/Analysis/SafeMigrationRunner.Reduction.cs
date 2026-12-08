@@ -245,8 +245,8 @@ public sealed partial class SafeMigrationRunner
                 true => "postcondition_identity_unproven",
                 false when postconditionSuperseded => "postcondition_superseded",
                 false when operationBlocked && _mode == SafeMigrationReportMode.Postflight => "postcondition_failed",
-                false when operationBlocked && analysis.ObservedState == SafeMigrationObservedState.Unsupported
-                    => analysis.Code,
+                false when operationBlocked && analysis.ObservedState == SafeMigrationObservedState.Unsupported =>
+                    analysis.Code,
                 false when operationBlocked => decision.Code,
                 false => analysis.Code,
             };

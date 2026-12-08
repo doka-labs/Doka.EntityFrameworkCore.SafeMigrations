@@ -58,19 +58,18 @@ internal sealed class SafeMigrationMigrationsAssembly : IMigrationsAssembly
     }
 
     /// <inheritdoc />
-    public IReadOnlyDictionary<string, TypeInfo> Migrations => _migrations ??=
-        GetMigrationTypes()
-            .Where(type => !type.IsAbstract && typeof(Migration).IsAssignableFrom(type))
-            .Select(type => new
-            {
-                Type = type,
-                Context = type.GetCustomAttribute<DbContextAttribute>()
-                    ?.ContextType,
-                Migration = type.GetCustomAttribute<MigrationAttribute>(),
-            })
-            .Where(candidate => candidate.Context == _migrationContextType && candidate.Migration is not null)
-            .OrderBy(candidate => candidate.Migration!.Id, StringComparer.Ordinal)
-            .ToDictionary(candidate => candidate.Migration!.Id, candidate => candidate.Type, StringComparer.Ordinal);
+    public IReadOnlyDictionary<string, TypeInfo> Migrations => _migrations ??= GetMigrationTypes()
+        .Where(type => !type.IsAbstract && typeof(Migration).IsAssignableFrom(type))
+        .Select(type => new
+        {
+            Type = type,
+            Context = type.GetCustomAttribute<DbContextAttribute>()
+                ?.ContextType,
+            Migration = type.GetCustomAttribute<MigrationAttribute>(),
+        })
+        .Where(candidate => candidate.Context == _migrationContextType && candidate.Migration is not null)
+        .OrderBy(candidate => candidate.Migration!.Id, StringComparer.Ordinal)
+        .ToDictionary(candidate => candidate.Migration!.Id, candidate => candidate.Type, StringComparer.Ordinal);
 
     /// <inheritdoc />
     public ModelSnapshot? ModelSnapshot
@@ -160,10 +159,9 @@ internal sealed class SafeMigrationMigrationsAssembly : IMigrationsAssembly
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(nameOrId);
 
-        return Migrations.Keys.FirstOrDefault(id =>
-            _idGenerator.IsValidId(nameOrId)
-                ? StringComparer.OrdinalIgnoreCase.Equals(id, nameOrId)
-                : StringComparer.OrdinalIgnoreCase.Equals(_idGenerator.GetName(id), nameOrId));
+        return Migrations.Keys.FirstOrDefault(id => _idGenerator.IsValidId(nameOrId)
+            ? StringComparer.OrdinalIgnoreCase.Equals(id, nameOrId)
+            : StringComparer.OrdinalIgnoreCase.Equals(_idGenerator.GetName(id), nameOrId));
     }
 
     /// <inheritdoc />

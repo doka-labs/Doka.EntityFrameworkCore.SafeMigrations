@@ -208,9 +208,7 @@ public class SqlServerComputedDropCaptureBenchmarks : IDisposable
         if (Workload == "constraint-prefix")
         {
             operations.Add(
-                new SafeMigrationOperation(
-                    new DropColumnIntent("R", "owner_0"),
-                    SafeMigrationPolicy.ThrowIfDifferent));
+                new SafeMigrationOperation(new DropColumnIntent("R", "owner_0"), SafeMigrationPolicy.ThrowIfDifferent));
         }
 
         if (Workload == "foreign-key-route")
@@ -312,9 +310,7 @@ public class SqlServerComputedDropCaptureBenchmarks : IDisposable
     /// <summary>Resolves the exact existing private capture field outside measured work.</summary>
     private static FieldInfo Field(
         string name
-    ) => typeof(SqlServerSafeMigrationProviderAnalyzer).GetField(
-            name,
-            BindingFlags.Instance | BindingFlags.NonPublic)
+    ) => typeof(SqlServerSafeMigrationProviderAnalyzer).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)
         ?? throw new InvalidOperationException("The capture field is unavailable.");
 
     /// <summary>Installs the exact native FK identity and endpoints used by the original 512-owner fixture.</summary>
@@ -360,8 +356,7 @@ public class SqlServerComputedDropCaptureBenchmarks : IDisposable
             ?? throw new InvalidOperationException("The native FK identity is unavailable."),
             owner + 1);
 
-        var edges = (Dictionary<int, SqlServerProjectedDependencyGraph.ForeignKeyEdge>)(
-            type
+        var edges = (Dictionary<int, SqlServerProjectedDependencyGraph.ForeignKeyEdge>)(type
                 .GetField("_foreignKeys", flags)
                 ?.GetValue(graph)
             ?? throw new InvalidOperationException("The native FK endpoints are unavailable."));

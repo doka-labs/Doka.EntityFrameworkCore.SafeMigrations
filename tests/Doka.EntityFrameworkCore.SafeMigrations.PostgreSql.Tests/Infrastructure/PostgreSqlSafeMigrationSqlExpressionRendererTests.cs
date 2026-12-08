@@ -81,10 +81,7 @@ public sealed partial class PostgreSqlSafeMigrationSqlExpressionRendererTests
             context.GetService<ISqlGenerationHelper>());
 
         // Act
-        var result = renderer.Render(
-            SafeMigrationSql.Cast(
-                SafeMigrationSql.Identifier("value"),
-                storeType));
+        var result = renderer.Render(SafeMigrationSql.Cast(SafeMigrationSql.Identifier("value"), storeType));
 
         // Assert
         Assert.Equal($"CAST(value AS {expectedStoreType})", result);
@@ -207,8 +204,8 @@ public sealed partial class PostgreSqlSafeMigrationSqlExpressionRendererTests
     public void Render_BinaryOperatorCasesCoverEveryDefinedOperator()
     {
         // Arrange
-        var method = typeof(PostgreSqlSafeMigrationSqlExpressionRendererTests)
-            .GetMethod(nameof(Render_ProducesBinaryOperator))!;
+        var method =
+            typeof(PostgreSqlSafeMigrationSqlExpressionRendererTests).GetMethod(nameof(Render_ProducesBinaryOperator))!;
 
         // Act
         var covered = method

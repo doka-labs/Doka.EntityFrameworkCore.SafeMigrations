@@ -198,9 +198,7 @@ public sealed class MySqlSafeMigrationProviderOperationAdapterTests
         var adapter = MySqlSafeMigrationProviderOperationAdapter.Instance;
 
         // Act
-        var result = SafeMigrationOperationCompatibility.Normalize(
-            operation,
-            adapter);
+        var result = SafeMigrationOperationCompatibility.Normalize(operation, adapter);
 
         // Assert
         Assert.Equal(

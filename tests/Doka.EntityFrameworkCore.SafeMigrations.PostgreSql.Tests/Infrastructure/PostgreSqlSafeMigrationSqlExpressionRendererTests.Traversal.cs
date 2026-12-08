@@ -360,11 +360,11 @@ public sealed partial class PostgreSqlSafeMigrationSqlExpressionRendererTests
                 SafeMigrationSql.Literal(1));
         }
 
-        var definition = new ExpectedColumnDefinition(
-            "computed",
-            typeof(int),
-            false,
-            computedExpression: expression) { CapturedComputedSql = "captured_source" };
+        var definition =
+            new ExpectedColumnDefinition("computed", typeof(int), false, computedExpression: expression)
+            {
+                CapturedComputedSql = "captured_source",
+            };
 
         // Act
         var required = PostgreSqlSafeMigrationCatalogSqlBuilder.RequiresCapturedOperandBinding(definition);
@@ -456,10 +456,7 @@ public sealed partial class PostgreSqlSafeMigrationSqlExpressionRendererTests
         }
 
         var intent = new EnsureCheckConstraintIntent(
-            ExpectedCheckConstraintDefinition.FromExpression(
-                "ck_owner",
-                "expected_owner",
-                expression));
+            ExpectedCheckConstraintDefinition.FromExpression("ck_owner", "expected_owner", expression));
 
         var method = typeof(PostgreSqlSafeMigrationCatalogSqlBuilder).GetMethod(
                 "CollectCapturedFunctionProofs",

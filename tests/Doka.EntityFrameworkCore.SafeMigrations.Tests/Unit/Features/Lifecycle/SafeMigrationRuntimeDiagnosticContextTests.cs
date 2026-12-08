@@ -28,8 +28,7 @@ public sealed class SafeMigrationRuntimeDiagnosticContextTests
 
         // Act
         var actual = s_guardCodes
-            .Select(code =>
-                SafeMigrationDiagnosticMessages.FormatCapturedRuntime(context, code, 5))
+            .Select(code => SafeMigrationDiagnosticMessages.FormatCapturedRuntime(context, code, 5))
             .ToArray();
 
         var expected = s_guardCodes
@@ -90,8 +89,8 @@ public sealed class SafeMigrationRuntimeDiagnosticContextTests
         var context = default(SafeMigrationRuntimeDiagnosticContext);
 
         // Act
-        var exception = Assert.Throws<ArgumentException>(() =>
-            SafeMigrationDiagnosticMessages.FormatCapturedRuntime(context, "doka_sm_data_blocked"));
+        var exception = Assert.Throws<ArgumentException>(()
+            => SafeMigrationDiagnosticMessages.FormatCapturedRuntime(context, "doka_sm_data_blocked"));
 
         // Assert
         Assert.Equal("context", exception.ParamName);

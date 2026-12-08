@@ -3,8 +3,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// <summary>
 /// Publishes attention readiness out of band without changing SqlClient's async TDS parsing path.
 /// </summary>
-internal sealed class SqlServerIdentityInsertPauseInterceptor
-    : DbCommandInterceptor
+internal sealed class SqlServerIdentityInsertPauseInterceptor : DbCommandInterceptor
 {
     private readonly bool _beforeConfirmation;
     private readonly string _resource;
@@ -22,13 +21,12 @@ internal sealed class SqlServerIdentityInsertPauseInterceptor
     }
 
     /// <inheritdoc />
-    public override ValueTask<InterceptionResult<int>>
-        NonQueryExecutingAsync(
-            DbCommand command,
-            CommandEventData eventData,
-            InterceptionResult<int> result,
-            CancellationToken cancellationToken = default
-        )
+    public override ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(
+        DbCommand command,
+        CommandEventData eventData,
+        InterceptionResult<int> result,
+        CancellationToken cancellationToken = default
+    )
     {
         command.CommandText = BuildPausedCommand(command.CommandText, _resource, _beforeConfirmation);
 
@@ -135,8 +133,7 @@ internal sealed class SqlServerIdentityInsertPauseInterceptor
             if (reader.IsComment)
             {
                 if (pendingAcquisition >= 0
-                    && reader.Token.SequenceEqual(
-                        SqlServerSafeMigrationIdentityInsertScope.AcquiredMarkerComment))
+                    && reader.Token.SequenceEqual(SqlServerSafeMigrationIdentityInsertScope.AcquiredMarkerComment))
                 {
                     scope.Edits.Add((reader.Position, 0, pause));
                     pendingAcquisition = -1;

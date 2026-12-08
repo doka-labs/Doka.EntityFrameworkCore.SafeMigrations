@@ -37,8 +37,7 @@ public sealed class DatabaseImageCatalogTests
         Assert.Equal(prefix.Length + 64, image.Length);
         Assert.All(
             image[prefix.Length..],
-            static character =>
-                Assert.True(character is >= '0' and <= '9' or >= 'a' and <= 'f'));
+            static character => Assert.True(character is >= '0' and <= '9' or >= 'a' and <= 'f'));
     }
 
     /// <summary>An undeclared stage cannot silently select a mutable or unrelated image.</summary>
@@ -135,8 +134,7 @@ public sealed class DatabaseImageCatalogTests
     [InlineData("  mysql97:\n    command: [--verbose]\n")]
     [InlineData("  mysql97:\n    image: mysql:9.7.4\n")]
     [InlineData(
-        "  mysql97:\n    image: mysql@sha256:"
-        + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")]
+        "  mysql97:\n    image: mysql@sha256:" + "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n")]
     [InlineData(
         "  mysql97:\n    image: mysql:9.7.4@sha256:"
         + "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n")]

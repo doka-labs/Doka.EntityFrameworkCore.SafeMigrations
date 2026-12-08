@@ -44,8 +44,8 @@ public sealed class BenchmarkProgramExportTests
         Directory.CreateDirectory(path);
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            BenchmarkProgram.ExportFullAsync(summary, NullLogger.Instance, CancellationToken.None));
+        var exception = await Record.ExceptionAsync(()
+            => BenchmarkProgram.ExportFullAsync(summary, NullLogger.Instance, CancellationToken.None));
 
         // Assert
         Assert.True(exception is IOException or UnauthorizedAccessException);

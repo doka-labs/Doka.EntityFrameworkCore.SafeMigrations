@@ -221,10 +221,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                         var text = value as string ?? ((char)value).ToString();
 
                         if (!AddGuard(
-                            ManagedAnsiValueRepresentationGuard(
-                                value,
-                                mapping.StoreType,
-                                definition.Collation?.Name)))
+                            ManagedAnsiValueRepresentationGuard(value, mapping.StoreType, definition.Collation?.Name)))
                         {
                             return null;
                         }
@@ -249,8 +246,9 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                     collations.Add(definition.Collation.Name);
                     if (seed.RowCount > 1
                         && (seed.KeyColumns.Contains(definition.Name, StringComparer.Ordinal)
-                            || seed.UniqueKeys.Any(key =>
-                                key.Columns.Contains(definition.Name, StringComparer.Ordinal))))
+                            || seed.UniqueKeys.Any(key => key.Columns.Contains(
+                                definition.Name,
+                                StringComparer.Ordinal))))
                     {
                         // WHY: Existing multi-row seed runtime validation only
                         // proves self-collisions under the database default.
@@ -384,8 +382,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             ? "1 = 1"
             : string.Join(
                 " AND ",
-                collations.Select(collation =>
-                    $"EXISTS (SELECT 1 FROM sys.fn_helpcollations() WHERE name = {Literal(collation)})"));
+                collations.Select(collation
+                    => $"EXISTS (SELECT 1 FROM sys.fn_helpcollations() WHERE name = {Literal(collation)})"));
 
         var guard = $"COALESCE({SqlServerCompatibilityLevel()}, 0) >= 110 AND ({collationGuard})";
 

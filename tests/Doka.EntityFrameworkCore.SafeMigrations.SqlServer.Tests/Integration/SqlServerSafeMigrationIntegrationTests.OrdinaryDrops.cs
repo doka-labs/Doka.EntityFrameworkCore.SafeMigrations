@@ -100,8 +100,7 @@ public sealed class SqlServerSafeMigrationOrdinaryDropIntegrationTests : SqlServ
 
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE VIEW dbo.ordinary_R_view WITH SCHEMABINDING "
-            + "AS SELECT R FROM dbo.ordinary_drop_nodes;",
+            "CREATE VIEW dbo.ordinary_R_view WITH SCHEMABINDING " + "AS SELECT R FROM dbo.ordinary_drop_nodes;",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -677,10 +676,7 @@ public sealed class SqlServerSafeMigrationOrdinaryDropIntegrationTests : SqlServ
         Assert.Equal(1, rows);
         Assert.Equal(
             1,
-            await ScalarIntAsync(
-                connectionString,
-                BlockerCountSql(0),
-                cancellationToken: CancellationToken.None));
+            await ScalarIntAsync(connectionString, BlockerCountSql(0), cancellationToken: CancellationToken.None));
     }
 
     /// <summary>A recreated CHECK establishes a new dependency instead of inheriting its old tombstone.</summary>
@@ -1147,8 +1143,7 @@ public sealed class SqlServerSafeMigrationOrdinaryDropIntegrationTests : SqlServ
                 // WHY: CREATE VIEW must be its own batch; the schema-bound reference is the intended native blocker.
                 await ExecuteSqlAsync(
                     connectionString,
-                    "CREATE VIEW dbo.ordinary_L_view WITH SCHEMABINDING "
-                    + "AS SELECT L FROM dbo.ordinary_drop_nodes;",
+                    "CREATE VIEW dbo.ordinary_L_view WITH SCHEMABINDING " + "AS SELECT L FROM dbo.ordinary_drop_nodes;",
                     cancellationToken: cancellationToken);
             }
             else

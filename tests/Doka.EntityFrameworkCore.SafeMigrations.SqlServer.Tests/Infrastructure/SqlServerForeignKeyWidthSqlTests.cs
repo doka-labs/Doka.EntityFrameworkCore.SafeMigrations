@@ -3,8 +3,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// <summary>Verifies SQL Server FK arity and declared-byte bounds before any row or DDL probe.</summary>
 public sealed class SqlServerForeignKeyWidthSqlTests
 {
-    private const string ConnectionString =
-        "Server=127.0.0.1,1433;Database=fk_width;"
+    private const string ConnectionString = "Server=127.0.0.1,1433;Database=fk_width;"
         + "User ID=sa;Password=unused;TrustServerCertificate=True";
 
     /// <summary>Authored storage cannot bypass the runtime FK contract's rejection of computed operands.</summary>
@@ -220,12 +219,7 @@ public sealed class SqlServerForeignKeyWidthSqlTests
         var catalog = CreateCatalog(context);
         var operation = new SafeMigrationOperation(
             new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "FK_width",
-                    "width_child",
-                    ["Value"],
-                    "width_parent",
-                    ["Value"])),
+                new ExpectedForeignKeyDefinition("FK_width", "width_child", ["Value"], "width_parent", ["Value"])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -266,12 +260,7 @@ public sealed class SqlServerForeignKeyWidthSqlTests
         var names = Names(count);
         var operation = new SafeMigrationOperation(
             new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "FK_arity",
-                    "width_child",
-                    names,
-                    "width_parent",
-                    names)),
+                new ExpectedForeignKeyDefinition("FK_arity", "width_child", names, "width_parent", names)),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -394,10 +383,7 @@ public sealed class SqlServerForeignKeyWidthSqlTests
             ],
             uniqueConstraints:
             [
-                new ExpectedUniqueConstraintDefinition(
-                    "UQ_parent_width",
-                    "width_child",
-                    ["ParentValue"]),
+                new ExpectedUniqueConstraintDefinition("UQ_parent_width", "width_child", ["ParentValue"]),
             ],
             foreignKeys: [foreignKey]);
 

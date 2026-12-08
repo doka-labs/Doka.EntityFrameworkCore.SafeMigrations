@@ -396,10 +396,7 @@ public sealed class MySqlRuntimeDiagnosticsIntegrationTests : MySqlSafeMigration
         var sql = Assert.Single(
                 context
                     .GetService<IMigrationsSqlGenerator>()
-                    .Generate(
-                        builder.Operations,
-                        context.Model,
-                        MigrationsSqlGenerationOptions.Script))
+                    .Generate(builder.Operations, context.Model, MigrationsSqlGenerationOptions.Script))
             .CommandText;
 
         // Act
@@ -777,8 +774,7 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
         {
             if (!Injected
                 && command.CommandText.StartsWith(
-                    "SET @doka_sm_sql = CASE WHEN @doka_sm_action = 'apply' "
-                    + "AND NOT @doka_sm_required_add_resume",
+                    "SET @doka_sm_sql = CASE WHEN @doka_sm_action = 'apply' " + "AND NOT @doka_sm_required_add_resume",
                     StringComparison.Ordinal)
                 && command.CommandText.Contains("SET @doka_sm_post_ok", StringComparison.Ordinal))
             {

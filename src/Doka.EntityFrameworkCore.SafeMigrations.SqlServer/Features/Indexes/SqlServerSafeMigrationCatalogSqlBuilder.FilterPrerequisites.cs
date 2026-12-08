@@ -198,8 +198,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
 
             var size = literal.BorrowedValue switch
             {
-                string text when type is "nchar" or "nvarchar"
-                    => (text.Length * 2).ToString(CultureInfo.InvariantCulture),
+                string text when type is "nchar" or "nvarchar" => (text.Length * 2).ToString(
+                    CultureInfo.InvariantCulture),
                 char when type is "nchar" or "nvarchar" => "2",
                 byte[] bytes => bytes.Length.ToString(CultureInfo.InvariantCulture),
                 _ => $"DATALENGTH(CONVERT(varchar(max), {ManagedValueLiteral(literal.BorrowedValue, canonical)}))",
@@ -293,8 +293,11 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         "char" or "varchar" or "nchar" or "nvarchar" => target is not ("binary" or "varbinary"),
         "binary" or "varbinary" => target is "binary" or "varbinary",
         "uniqueidentifier" => target == "uniqueidentifier",
-        "date" or "datetime" or "datetime2" or "datetimeoffset" or "smalldatetime"
-            => target is "date" or "datetime" or "datetime2" or "datetimeoffset" or "smalldatetime",
+        "date" or "datetime" or "datetime2" or "datetimeoffset" or "smalldatetime" => target is "date"
+            or "datetime"
+            or "datetime2"
+            or "datetimeoffset"
+            or "smalldatetime",
         "time" => target == "time",
         "bigint"
             or "bit"
@@ -306,8 +309,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             or "real"
             or "smallint"
             or "smallmoney"
-            or "tinyint"
-            => target is "bigint"
+            or "tinyint" => target is "bigint"
                 or "bit"
                 or "decimal"
                 or "float"
@@ -336,18 +338,18 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             or "smalldatetime",
         TimeOnly or TimeSpan => target == "time",
         float or double => target is "float" or "real",
-        bool or byte or sbyte or short or ushort or int or uint or long or ulong or decimal or Enum
-            => target is "bigint"
-                or "bit"
-                or "decimal"
-                or "float"
-                or "int"
-                or "money"
-                or "numeric"
-                or "real"
-                or "smallint"
-                or "smallmoney"
-                or "tinyint",
+        bool or byte or sbyte or short or ushort or int or uint or long or ulong or decimal or Enum => target is
+            "bigint"
+            or "bit"
+            or "decimal"
+            or "float"
+            or "int"
+            or "money"
+            or "numeric"
+            or "real"
+            or "smallint"
+            or "smallmoney"
+            or "tinyint",
         _ => false,
     };
 

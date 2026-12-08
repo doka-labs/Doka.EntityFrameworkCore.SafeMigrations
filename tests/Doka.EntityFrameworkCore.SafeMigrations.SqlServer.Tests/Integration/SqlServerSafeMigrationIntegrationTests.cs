@@ -69,11 +69,7 @@ public abstract class SqlServerSafeMigrationIntegrationTests : SqlServerIntegrat
     ) => new(
         new EnsureColumnIntent(
             "layout_probe",
-            new ExpectedColumnDefinition(
-                name,
-                clrType ?? typeof(string),
-                true,
-                storeType)),
+            new ExpectedColumnDefinition(name, clrType ?? typeof(string), true, storeType)),
         SafeMigrationPolicy.ThrowIfDifferent);
 
     /// <summary>Checks the complete deferred-origin contract rather than only its aggregate report status.</summary>

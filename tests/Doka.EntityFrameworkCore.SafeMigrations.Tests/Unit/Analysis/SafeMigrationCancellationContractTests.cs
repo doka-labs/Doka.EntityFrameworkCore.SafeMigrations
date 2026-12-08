@@ -183,9 +183,7 @@ public sealed class SafeMigrationCancellationContractTests
         var analyzer = new RecordingAnalyzer();
         var runner = new SafeMigrationRunner(analyzer);
         var operation = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "items",
-                new ExpectedColumnDefinition("Id", typeof(int), true, "int")),
+            new EnsureColumnIntent("items", new ExpectedColumnDefinition("Id", typeof(int), true, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var mode = postflight
@@ -355,8 +353,7 @@ public sealed class SafeMigrationCancellationContractTests
         1)]
     [InlineData("public class Fixture { public System.Threading.Tasks.ValueTask Helper() => default; }", 1)]
     [InlineData(
-        "public class Fixture { public async void Helper() "
-        + "{ await System.Threading.Tasks.Task.Yield(); } }",
+        "public class Fixture { public async void Helper() " + "{ await System.Threading.Tasks.Task.Yield(); } }",
         1)]
     [InlineData(
         "public class Fixture { public System.Threading.Tasks.Task DisposeAsync() => "
@@ -623,8 +620,7 @@ public sealed class SafeMigrationCancellationContractTests
             Assert.Equal(expectedViolations, violations.Count);
             Assert.All(
                 violations,
-                static violation =>
-                    Assert.EndsWith("callback cancellation", violation, StringComparison.Ordinal));
+                static violation => Assert.EndsWith("callback cancellation", violation, StringComparison.Ordinal));
         }
         finally
         {
@@ -650,8 +646,7 @@ public sealed class SafeMigrationCancellationContractTests
     [InlineData("void Run(System.Reflection.MethodBase member) {}", 0)]
     [InlineData("void Run(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task> execute) {}", 0)]
     [InlineData(
-        "void Run(System.Func<System.Threading.CancellationToken, int, "
-        + "System.Threading.Tasks.Task> execute) {}",
+        "void Run(System.Func<System.Threading.CancellationToken, int, " + "System.Threading.Tasks.Task> execute) {}",
         1)]
     public void SignatureGuardChecksOwnedTokensAndAsynchronousCallbackContracts(
         string declaration,
@@ -706,8 +701,7 @@ public sealed class SafeMigrationCancellationContractTests
 
         using var image = new MemoryStream();
         var emitted = Compile(source)
-            .WithOptions(
-                new CSharpCompilationOptions(OutputKind.ConsoleApplication))
+            .WithOptions(new CSharpCompilationOptions(OutputKind.ConsoleApplication))
             .Emit(image, cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.True(emitted.Success, string.Join(Environment.NewLine, emitted.Diagnostics));
@@ -835,12 +829,11 @@ public sealed class SafeMigrationCancellationContractTests
 
             return Task.FromResult<IReadOnlyList<SafeMigrationProviderAnalysis>>(
                 operations
-                    .Select(static _ =>
-                        new SafeMigrationProviderAnalysis(
-                            SafeMigrationObservedState.Matching,
-                            SafeMigrationRepairCapability.None,
-                            true,
-                            "classified_matching"))
+                    .Select(static _ => new SafeMigrationProviderAnalysis(
+                        SafeMigrationObservedState.Matching,
+                        SafeMigrationRepairCapability.None,
+                        true,
+                        "classified_matching"))
                     .ToArray());
         }
 

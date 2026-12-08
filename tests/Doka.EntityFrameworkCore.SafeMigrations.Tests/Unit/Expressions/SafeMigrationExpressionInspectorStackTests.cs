@@ -176,8 +176,8 @@ public sealed class SafeMigrationExpressionInspectorStackTests
             "function" => new SafeMigrationSqlFunctionExpression("COALESCE", children),
             "in" => new SafeMigrationSqlInExpression(SafeMigrationSql.Identifier("operand"), children),
             "case" => new SafeMigrationSqlCaseExpression(
-                children.Select(static value =>
-                    new SafeMigrationSqlCaseWhenClause(SafeMigrationSql.Literal(true), value)),
+                children.Select(static value
+                    => new SafeMigrationSqlCaseWhenClause(SafeMigrationSql.Literal(true), value)),
                 SafeMigrationSql.Identifier("fallback")),
             _ => throw new ArgumentOutOfRangeException(nameof(shape)),
         };

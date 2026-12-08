@@ -70,8 +70,8 @@ public sealed class PostgreSqlModelFingerprintFacetTests
     /// Discovers each independent relational facet instead of hiding thirty-three variants inside one test.
     /// </summary>
     /// <returns>The unchanged marker/facet pairs used by the original fixture matrix.</returns>
-    public static IEnumerable<object[]> RelationalFacetCases() => s_variants
-        .Select(static variant => new object[] { variant.Marker, variant.Facet });
+    public static IEnumerable<object[]> RelationalFacetCases()
+        => s_variants.Select(static variant => new object[] { variant.Marker, variant.Facet });
 
     /// <summary>Create Complex Relational Model Has Patch Invariant Golden Fingerprint.</summary>
     [Fact]

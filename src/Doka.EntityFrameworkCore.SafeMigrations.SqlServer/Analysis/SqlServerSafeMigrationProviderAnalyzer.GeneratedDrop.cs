@@ -328,8 +328,10 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
 
                         var unrelated = candidate.Intent switch
                         {
-                            DropForeignKeyIntent foreignKey =>
-                                _dependencyGraph?.IsNativeForeignKeyDropRelevant(foreignKey, source) == false,
+                            DropForeignKeyIntent foreignKey => _dependencyGraph?.IsNativeForeignKeyDropRelevant(
+                                    foreignKey,
+                                    source)
+                                == false,
                             DropTableIntent table => _dependencyGraph?.IsNativeTableDropRelevant(table, source) != true,
                             _ => !SameComputedDropOwner(identity.Table, identity.Schema, source),
                         };
@@ -627,8 +629,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             && acceptedRemovals
             && !knownCurrentIndex
             && (proof.Code == "column_drop_candidate_dependency" || dependency == false)
-            && (proof.HasUnprovenIndexMutation
-                || proof is { Invalidated: true, InvalidatedOriginOrdinal: not null }))
+            && (proof.HasUnprovenIndexMutation || proof is { Invalidated: true, InvalidatedOriginOrdinal: not null }))
         {
             // A removed old dependency is not evidence that later DDL
             // uses this source. Preserve the actual mutation's runtime
@@ -1022,8 +1023,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
         EnsureUniqueConstraintIntent key => (key.Definition.Table, key.Definition.Schema),
         EnsureForeignKeyIntent key => (key.Definition.Table, key.Definition.Schema),
         EnsureCheckConstraintIntent check => (check.Definition.Table, check.Definition.Schema),
-        EnsureColumnIntent column when !SqlServerComputedColumnContract.IsComputed(column.Definition)
-            => (column.Table, column.Schema),
+        EnsureColumnIntent column when !SqlServerComputedColumnContract.IsComputed(column.Definition) => (column.Table,
+            column.Schema),
         AlterColumnIntent column => (column.Table, column.Schema),
         RenameColumnIntent column => (column.Table, column.Schema),
         DropTableIntent table => (table.Table, table.Schema),

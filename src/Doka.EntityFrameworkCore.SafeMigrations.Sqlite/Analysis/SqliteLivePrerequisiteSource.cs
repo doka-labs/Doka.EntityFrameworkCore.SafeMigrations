@@ -22,9 +22,7 @@ internal sealed class SqliteLivePrerequisiteSource : ISafeMigrationLivePrerequis
         string table,
         string? schema,
         string column
-    ) => IsMain(schema)
-        && _snapshot.Tables.TryGetValue(table, out var owner)
-        && owner.Columns.ContainsKey(column);
+    ) => IsMain(schema) && _snapshot.Tables.TryGetValue(table, out var owner) && owner.Columns.ContainsKey(column);
 
     /// <inheritdoc />
     public bool RequiresLiveForeignKeyQualification(
@@ -96,9 +94,7 @@ internal sealed class SqliteLivePrerequisiteSource : ISafeMigrationLivePrerequis
                     definition.PrincipalColumns))
             {
                 (candidates ??= []).Add(
-                    new SafeMigrationLiveCandidateKey(
-                        SafeMigrationDatabaseObjectKind.Index,
-                        index.Name));
+                    new SafeMigrationLiveCandidateKey(SafeMigrationDatabaseObjectKind.Index, index.Name));
             }
         }
 

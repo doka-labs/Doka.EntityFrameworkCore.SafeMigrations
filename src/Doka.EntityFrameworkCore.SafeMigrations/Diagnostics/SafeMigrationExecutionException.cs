@@ -67,10 +67,7 @@ public sealed class SafeMigrationExecutionException : InvalidOperationException
         GuardCode = guardCode;
         OperationOrdinal = operationOrdinal;
         Policy = context.Policy;
-        ReasonCode = SafeMigrationDiagnosticMessages.GetRuntimeExplanation(
-                context,
-                guardCode,
-                diagnosticReasonCode)
+        ReasonCode = SafeMigrationDiagnosticMessages.GetRuntimeExplanation(context, guardCode, diagnosticReasonCode)
             .ReasonCode;
     }
 

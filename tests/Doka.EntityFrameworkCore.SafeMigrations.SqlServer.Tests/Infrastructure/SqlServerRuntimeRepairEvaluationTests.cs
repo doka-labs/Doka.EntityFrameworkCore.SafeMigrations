@@ -117,12 +117,6 @@ public sealed class SqlServerRuntimeRepairEvaluationTests
     private static SafeMigrationOperation CreateOperation(
         SafeMigrationPolicy policy
     ) => new(
-        new EnsureColumnIntent(
-            "items",
-            new ExpectedColumnDefinition(
-                "Caption",
-                typeof(string),
-                true,
-                "nvarchar(80)")),
+        new EnsureColumnIntent("items", new ExpectedColumnDefinition("Caption", typeof(string), true, "nvarchar(80)")),
         policy);
 }

@@ -133,9 +133,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         projection.Observe(physicalDrop, dropLive, dropAnalysis, dropDecision);
         projection.CurrentOperationOrdinal = 4;
-        var replacement = projection.Project(
-            ensure,
-            Live(SafeMigrationObservedState.Matching, "physical_constraint"));
+        var replacement = projection.Project(ensure, Live(SafeMigrationObservedState.Matching, "physical_constraint"));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Matching, repeatedTableAnalysis.ObservedState);

@@ -58,10 +58,7 @@ public sealed class MySqlForeignKeyDropColumnProofTests
         var projection = CreateProjection(context);
         var index = new SafeMigrationOperation(
             new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "ix_left",
-                    "items",
-                    [new ExpectedIndexKeyDefinition("left_id")])),
+                new ExpectedIndexDefinition("ix_left", "items", [new ExpectedIndexKeyDefinition("left_id")])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var matchingIndex = ColumnProof(matching: true);
@@ -170,24 +167,14 @@ public sealed class MySqlForeignKeyDropColumnProofTests
                 Accept(
                     projection,
                     new EnsureForeignKeyIntent(
-                        new ExpectedForeignKeyDefinition(
-                            "fk_added",
-                            "items",
-                            ["right_id"],
-                            "parent",
-                            ["id"])));
+                        new ExpectedForeignKeyDefinition("fk_added", "items", ["right_id"], "parent", ["id"])));
 
                 break;
             case "incoming-dependency":
                 Accept(
                     projection,
                     new EnsureForeignKeyIntent(
-                        new ExpectedForeignKeyDefinition(
-                            "fk_added",
-                            "child",
-                            ["id"],
-                            "items",
-                            ["right_id"])));
+                        new ExpectedForeignKeyDefinition("fk_added", "child", ["id"], "items", ["right_id"])));
 
                 break;
             case "retarget":
@@ -670,10 +657,7 @@ public sealed class MySqlForeignKeyDropColumnProofTests
         if (mutation == "target")
         {
             var changed = new SafeMigrationOperation(
-                new AlterColumnIntent(
-                    "items",
-                    GuidColumn(false),
-                    source),
+                new AlterColumnIntent("items", GuidColumn(false), source),
                 SafeMigrationPolicy.RepairIfSafe);
 
             var changedLive = ColumnProof(requiresRows: true);
@@ -973,9 +957,7 @@ public sealed class MySqlForeignKeyDropColumnProofTests
         using var context = CreateContext();
         var projection = CreateProjection(context);
         var ensure = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "items",
-                GuidColumn(false, storeType: "binary(16)")),
+            new EnsureColumnIntent("items", GuidColumn(false, storeType: "binary(16)")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var matching = ColumnProof(matching: true);
@@ -1171,24 +1153,14 @@ public sealed class MySqlForeignKeyDropColumnProofTests
                 Accept(
                     projection,
                     new EnsureForeignKeyIntent(
-                        new ExpectedForeignKeyDefinition(
-                            "fk_added",
-                            "items",
-                            ["reference_id"],
-                            "parent",
-                            ["id"])));
+                        new ExpectedForeignKeyDefinition("fk_added", "items", ["reference_id"], "parent", ["id"])));
 
                 break;
             case "incoming-foreign-key":
                 Accept(
                     projection,
                     new EnsureForeignKeyIntent(
-                        new ExpectedForeignKeyDefinition(
-                            "fk_added",
-                            "child",
-                            ["id"],
-                            "items",
-                            ["reference_id"])));
+                        new ExpectedForeignKeyDefinition("fk_added", "child", ["id"], "items", ["reference_id"])));
 
                 break;
             default:

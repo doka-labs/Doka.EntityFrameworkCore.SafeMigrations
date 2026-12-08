@@ -7,10 +7,9 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         MySqlMigrationFeatureSet features
     ) => intent is EnsureTableIntent table
         ? MySqlSafeMigrationTableMetadata.GetUnsupportedFeature(table.Definition)
-        ?? (table.Definition.CheckConstraints.Count > 0
-            && !Supported(features, MySqlMigrationFeature.CheckConstraints)
-                ? "check_constraint"
-                : null)
+        ?? (table.Definition.CheckConstraints.Count > 0 && !Supported(features, MySqlMigrationFeature.CheckConstraints)
+            ? "check_constraint"
+            : null)
         : null;
 
     private MySqlSafeMigrationRuntimePlan BuildEnsureTable(
@@ -34,19 +33,11 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
 
         var matching = intent.Mode == SafeMigrationTableMode.ConvergenceContainer
             ? containerMatches
-            : BuildTableMatches(
-                definition,
-                isMariaDb,
-                expectedUniqueIndexes,
-                expectedTableConstraints);
+            : BuildTableMatches(definition, isMariaDb, expectedUniqueIndexes, expectedTableConstraints);
 
         var executionPostcondition = intent.Mode == SafeMigrationTableMode.ConvergenceContainer
             ? containerMatches
-            : BuildTableMatches(
-                definition,
-                isMariaDb,
-                expectedUniqueIndexes,
-                expectedTableConstraints: null);
+            : BuildTableMatches(definition, isMariaDb, expectedUniqueIndexes, expectedTableConstraints: null);
 
         if (nativeAlternative is not null
             && intent.Mode == SafeMigrationTableMode.StrictDefinition)
@@ -170,17 +161,14 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         var requiredUniqueConstraints = expectedTableConstraints?.RequiredUniqueConstraints
             ?? definition.UniqueConstraints;
 
-        var allowedCheckConstraints = expectedTableConstraints?.AllowedCheckConstraints
-            ?? definition.CheckConstraints;
+        var allowedCheckConstraints = expectedTableConstraints?.AllowedCheckConstraints ?? definition.CheckConstraints;
 
         var requiredCheckConstraints = expectedTableConstraints?.RequiredCheckConstraints
             ?? definition.CheckConstraints;
 
-        var allowedForeignKeys = expectedTableConstraints?.AllowedForeignKeys
-            ?? definition.ForeignKeys;
+        var allowedForeignKeys = expectedTableConstraints?.AllowedForeignKeys ?? definition.ForeignKeys;
 
-        var requiredForeignKeys = expectedTableConstraints?.RequiredForeignKeys
-            ?? definition.ForeignKeys;
+        var requiredForeignKeys = expectedTableConstraints?.RequiredForeignKeys ?? definition.ForeignKeys;
 
         var conditions = new List<string>
         {
@@ -191,16 +179,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             AND c.TABLE_NAME = {Literal(definition.Table)}) = {definition.Columns.Count.ToString(
                 CultureInfo.InvariantCulture)}
             """,
-            BuildAllUniqueKeysModeled(
-                definition.Table,
-                allowedUniqueConstraints,
-                isMariaDb,
-                expectedUniqueIndexes),
-            BuildAllCheckConstraintsModeled(
-                definition.Table,
-                definition.Columns,
-                allowedCheckConstraints,
-                isMariaDb),
+            BuildAllUniqueKeysModeled(definition.Table, allowedUniqueConstraints, isMariaDb, expectedUniqueIndexes),
+            BuildAllCheckConstraintsModeled(definition.Table, definition.Columns, allowedCheckConstraints, isMariaDb),
             BuildAllForeignKeysModeled(definition.Table, allowedForeignKeys),
             $"""
             COALESCE((SELECT t.TABLE_COMMENT FROM INFORMATION_SCHEMA.TABLES t
@@ -223,8 +203,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
 
         conditions.AddRange(requiredUniqueConstraints.Select(UniqueConstraintSatisfied));
         conditions.AddRange(
-            requiredCheckConstraints.Select(checkConstraint =>
-                CheckConstraintSatisfied(checkConstraint, isMariaDb)));
+            requiredCheckConstraints.Select(checkConstraint => CheckConstraintSatisfied(checkConstraint, isMariaDb)));
 
         conditions.AddRange(requiredForeignKeys.Select(ForeignKeySatisfied));
 
@@ -264,11 +243,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         {
             return definition.PrimaryKey is null
                 ? $"NOT {PrimaryKeyExists(definition.Table)}"
-                : ConstraintColumnsMatch(
-                    definition.Table,
-                    "PRIMARY",
-                    definition.PrimaryKey.Columns,
-                    "PRIMARY KEY");
+                : ConstraintColumnsMatch(definition.Table, "PRIMARY", definition.PrimaryKey.Columns, "PRIMARY KEY");
         }
 
         var allowed = expectedTableConstraints
@@ -301,8 +276,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         IReadOnlyList<ExpectedIndexDefinition>? expectedUniqueIndexes
     )
     {
-        var expectedConstraintShapes = uniqueConstraints.Select(constraint =>
-            BuildUniqueConstraintIndexCandidateMatches(constraint, "candidate_unique"));
+        var expectedConstraintShapes = uniqueConstraints.Select(constraint
+            => BuildUniqueConstraintIndexCandidateMatches(constraint, "candidate_unique"));
 
         var expectedIndexShapes =
             (expectedUniqueIndexes ?? []).Select(index => BuildIndexCandidateMatches(
@@ -432,9 +407,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
     )
     {
         var expectedMatches = foreignKeys
-            .Select(foreignKey => ForeignKeyMatches(
-                foreignKey,
-                "rc.CONSTRAINT_NAME = candidate_rc.CONSTRAINT_NAME"))
+            .Select(foreignKey => ForeignKeyMatches(foreignKey, "rc.CONSTRAINT_NAME = candidate_rc.CONSTRAINT_NAME"))
 
             // WHY: Retain fluent materialization and its existing snapshot
             // ownership rather than replacing this boundary with a spread.

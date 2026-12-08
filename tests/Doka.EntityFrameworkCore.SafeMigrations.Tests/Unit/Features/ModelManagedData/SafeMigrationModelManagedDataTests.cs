@@ -210,13 +210,9 @@ public sealed partial class SafeMigrationModelManagedDataTests
         };
 
         // Act
-        var forward = SafeMigrationModelManagedDataPairer.Pair(
-            [addColumn, update],
-            [dropColumn, inverseUpdate]);
+        var forward = SafeMigrationModelManagedDataPairer.Pair([addColumn, update], [dropColumn, inverseUpdate]);
 
-        var inverse = SafeMigrationModelManagedDataPairer.Pair(
-            [dropColumn, inverseUpdate],
-            [addColumn, update]);
+        var inverse = SafeMigrationModelManagedDataPairer.Pair([dropColumn, inverseUpdate], [addColumn, update]);
 
         // Assert
         var forwardUpdate = Assert.IsType<UpdateModelManagedDataScaffoldingOperation>(forward[1]);
@@ -277,9 +273,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
         };
 
         // Act
-        var result = SafeMigrationModelManagedDataPairer.Pair(
-            [addColumn, update],
-            [inverseUpdate]);
+        var result = SafeMigrationModelManagedDataPairer.Pair([addColumn, update], [inverseUpdate]);
 
         // Assert
         var pairedUpdate = Assert.IsType<UpdateModelManagedDataScaffoldingOperation>(result[1]);
@@ -368,8 +362,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
         }
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationModelManagedDataPairer.Pair(operations, [inverseUpdate]));
+        var exception = Record.Exception(() => SafeMigrationModelManagedDataPairer.Pair(operations, [inverseUpdate]));
 
         // Assert
         var failure = Assert.IsType<InvalidOperationException>(exception);
@@ -407,8 +400,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
         };
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationModelManagedDataPairer.Pair([update], [inverseUpdate]));
+        var exception = Record.Exception(() => SafeMigrationModelManagedDataPairer.Pair([update], [inverseUpdate]));
 
         // Assert
         var failure = Assert.IsType<InvalidOperationException>(exception);
@@ -480,11 +472,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
 
         SafeMigrationModelManagedDataMetadataStore.Set(
             insert,
-            new SafeMigrationModelManagedDataMetadata(
-                ["tenant_id", "id"],
-                ["int", "int"],
-                [],
-                []));
+            new SafeMigrationModelManagedDataMetadata(["tenant_id", "id"], ["int", "int"], [], []));
 
         IReadOnlyList<MigrationOperation>? result = null;
 
@@ -748,11 +736,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
                 schema: "identity",
                 foreignKeys:
                 [
-                    new ExpectedModelManagedDataForeignKeyDefinition(
-                        "user_roles",
-                        ["role_id"],
-                        ["id"],
-                        "identity"),
+                    new ExpectedModelManagedDataForeignKeyDefinition("user_roles", ["role_id"], ["id"], "identity"),
                 ]));
 
         // Act
@@ -853,8 +837,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
                 foreignKeys: null));
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationModelManagedDataContractValidator.Validate([first, duplicate]));
+        var exception =
+            Record.Exception(() => SafeMigrationModelManagedDataContractValidator.Validate([first, duplicate]));
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);

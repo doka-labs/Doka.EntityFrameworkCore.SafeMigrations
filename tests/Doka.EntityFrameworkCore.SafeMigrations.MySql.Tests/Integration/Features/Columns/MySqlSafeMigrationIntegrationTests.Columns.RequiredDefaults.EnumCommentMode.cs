@@ -69,8 +69,10 @@ public sealed partial class
             new SafeMigrationRunOptions("required-enum-comment-missing"),
             CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         SafeMigrationRunReport? replay = null;
         Exception? replayFailure = null;
@@ -89,8 +91,10 @@ public sealed partial class
                 new SafeMigrationRunOptions("required-enum-comment-replay"),
                 CancellationToken.None);
 
-            replayFailure = await Record.ExceptionAsync(() =>
-                ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+            replayFailure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+                context,
+                [operation],
+                CancellationToken.None));
         }
 
         var finalMode = await RequiredDefaultsEnumCommentSessionModeAsync(
@@ -205,8 +209,10 @@ public sealed partial class
                 new SafeMigrationRunOptions("required-enum-comment-matching"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var finalMode = await RequiredDefaultsEnumCommentSessionModeAsync(
             context,
@@ -285,8 +291,10 @@ public sealed partial class
                 new SafeMigrationRunOptions("required-enum-comment-repair-rejected"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var finalMode = await RequiredDefaultsEnumCommentSessionModeAsync(
             context,
@@ -375,8 +383,10 @@ public sealed partial class
             new SafeMigrationRunOptions("required-enum-comment-standard-only-matching"),
             CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var postflight = await runner.VerifyAsync(
             context,
@@ -466,8 +476,10 @@ public sealed partial class
                 new SafeMigrationRunOptions("required-enum-comment-standard-only-missing"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var finalMode = await RequiredDefaultsEnumCommentSessionModeAsync(
             context,
@@ -604,15 +616,12 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
 
         command.CommandText = "SELECT @@SESSION.sql_mode;";
 
-        return Convert.ToString(
-                await command.ExecuteScalarAsync(cancellationToken),
-                CultureInfo.InvariantCulture)
+        return Convert.ToString(await command.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture)
             ?? "<null>";
     }
 }
 
-public sealed partial class
-    MySqlColumnsRequiredDefaultsEnumCommentModeIntegrationTests
+public sealed partial class MySqlColumnsRequiredDefaultsEnumCommentModeIntegrationTests
 {
     /// <summary>Reads the complete physical domain display without case folding or mode reinterpretation.</summary>
     /// <param name="connectionString">The isolated test owner.</param>

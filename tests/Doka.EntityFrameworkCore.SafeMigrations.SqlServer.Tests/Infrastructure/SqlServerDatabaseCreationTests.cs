@@ -176,12 +176,10 @@ public sealed class SqlServerDatabaseCreationTests
 
         // Act
         var first = new SqlConnectionStringBuilder(
-            await fixture.CreateDatabaseAsync(
-                cancellationToken: CancellationToken.None));
+            await fixture.CreateDatabaseAsync(cancellationToken: CancellationToken.None));
 
         var second = new SqlConnectionStringBuilder(
-            await fixture.CreateDatabaseAsync(
-                cancellationToken: CancellationToken.None));
+            await fixture.CreateDatabaseAsync(cancellationToken: CancellationToken.None));
 
         // WHY: Act owns the awaited fixture teardown; the using above only covers an early exit.
         // ReSharper disable once DisposeOnUsingVariable

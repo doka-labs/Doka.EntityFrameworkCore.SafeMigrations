@@ -89,8 +89,7 @@ public sealed class SqliteSafeMigrationAlterAfterDropsIntegrationTests : SqliteS
 
         var siblingColumns = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM pragma_table_xinfo('rebuild_entities') "
-            + "WHERE name IN ('Legacy', 'Temporary');",
+            "SELECT COUNT(*) FROM pragma_table_xinfo('rebuild_entities') " + "WHERE name IN ('Legacy', 'Temporary');",
             cancellationToken: CancellationToken.None);
 
         var alteration = report.Assessments[^1];

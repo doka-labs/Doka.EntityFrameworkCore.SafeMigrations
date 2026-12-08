@@ -22,12 +22,7 @@ public sealed class MySqlForeignKeyReplacementStorageProofTests
             context.GetService<IRelationalTypeMappingSource>(),
             context.GetService<ISqlGenerationHelper>());
 
-        var definition = new ExpectedForeignKeyDefinition(
-            "fk_owner",
-            "child_items",
-            ["owner"],
-            "parent_items",
-            ["id"]);
+        var definition = new ExpectedForeignKeyDefinition("fk_owner", "child_items", ["owner"], "parent_items", ["id"]);
 
         // Act
         var certificate = builder.BuildForeignKeyReplacementProof(definition, sourceExists);

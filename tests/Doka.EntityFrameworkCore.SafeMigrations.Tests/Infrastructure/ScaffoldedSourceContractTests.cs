@@ -3,21 +3,19 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.Tests;
 /// <summary>Verifies that the source contract reports each kind of deviation and nothing else.</summary>
 public sealed class ScaffoldedSourceContractTests
 {
-    private const string Source =
-        "using Doka.EntityFrameworkCore.SafeMigrations;\n"
+    private const string Source = "using Doka.EntityFrameworkCore.SafeMigrations;\n"
         + "namespace Probes;\n"
         + "public class Probe\n"
         + "{\n"
         + "    void Up() => migrationBuilder.CreateTableIfNotExists(\n"
         + "}\n";
 
-    private static readonly ScaffoldedSourceExpectation s_expectation = new(
-        ["migrationBuilder.CreateTableIfNotExists("],
-        ["migrationBuilder.CreateTable("])
-    {
-        OnExactlyOneLine = ["using Doka.EntityFrameworkCore.SafeMigrations;"],
-        FileScopedNamespace = true,
-    };
+    private static readonly ScaffoldedSourceExpectation s_expectation =
+        new(["migrationBuilder.CreateTableIfNotExists("], ["migrationBuilder.CreateTable("])
+        {
+            OnExactlyOneLine = ["using Doka.EntityFrameworkCore.SafeMigrations;"],
+            FileScopedNamespace = true,
+        };
 
     /// <summary>A source that meets every part of the expectation has no violation.</summary>
     [Fact]
@@ -38,10 +36,7 @@ public sealed class ScaffoldedSourceContractTests
     /// <param name="newText">The replacement that breaks one part of the expectation.</param>
     /// <param name="violation">The one violation to report.</param>
     [Theory]
-    [InlineData(
-        "CreateTableIfNotExists(",
-        "CreateTableSafely(",
-        "missing: migrationBuilder.CreateTableIfNotExists(")]
+    [InlineData("CreateTableIfNotExists(", "CreateTableSafely(", "missing: migrationBuilder.CreateTableIfNotExists(")]
     [InlineData(
         "void Up()",
         "void Down() => migrationBuilder.CreateTable(x); void Up()",

@@ -204,8 +204,7 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests : PostgreSql
                 .All(static assessment => assessment.Action == SafeMigrationAction.Apply),
             string.Join(
                 "; ",
-                report.Assessments.Select(static assessment =>
-                    assessment.Action + ":" + assessment.AnalysisCode)));
+                report.Assessments.Select(static assessment => assessment.Action + ":" + assessment.AnalysisCode)));
 
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationAction.RejectDifferent, report.Assessments[^1].Action);

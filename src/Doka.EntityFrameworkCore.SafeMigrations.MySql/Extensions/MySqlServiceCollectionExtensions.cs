@@ -52,8 +52,8 @@ public static class MySqlServiceCollectionExtensions
             ServiceDescriptor.Scoped<IMySqlMigrationOperationHandler, MySqlSafeMigrationOperationHandler>());
 
         services.TryAddEnumerable(
-            ServiceDescriptor.Scoped<IMySqlMigrationOperationHandler,
-                MySqlSafeMigrationDesignTimeServicesGuardHandler>());
+            ServiceDescriptor
+                .Scoped<IMySqlMigrationOperationHandler, MySqlSafeMigrationDesignTimeServicesGuardHandler>());
 
         services.TryAddScoped<MySqlSafeMigrationPlanCapture>();
         MySqlSafeMigrationServiceCollectionDecorator.DecorateMigrationsSqlGenerator(services);

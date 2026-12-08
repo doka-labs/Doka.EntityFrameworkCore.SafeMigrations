@@ -95,11 +95,7 @@ public sealed class MySqlRuntimeDataProbeRecoveryIntegrationTests : MySqlSafeMig
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
-        var operation = ExecuteRuntimeDataProbeRecoveryAsync(
-            context,
-            observer,
-            builder.Operations,
-            cancellation.Token);
+        var operation = ExecuteRuntimeDataProbeRecoveryAsync(context, observer, builder.Operations, cancellation.Token);
 
         var result = failureMode == "cancellation"
             ? await MySqlNativeCancellationCheckpoint.CancelWhenDispatchedAsync(
@@ -170,8 +166,8 @@ public sealed class MySqlRuntimeDataProbeRecoveryIntegrationTests : MySqlSafeMig
             "SELECT CONNECTION_ID();",
             cancellationToken: cancellationToken);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, operations, cancellationToken));
+        var exception =
+            await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, operations, cancellationToken));
 
         // WHY: The attempted operation may have canceled its token. Recovery observations and retry
         // remain independent so cancellation cannot hide failed cleanup or poison the same-session retry.

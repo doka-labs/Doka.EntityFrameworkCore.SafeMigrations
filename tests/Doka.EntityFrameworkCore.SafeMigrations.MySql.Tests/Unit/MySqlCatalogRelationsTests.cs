@@ -176,8 +176,9 @@ public sealed class MySqlCatalogRelationsTests
         // Arrange
         const string value = "FROM INFORMATION_SCHEMA.COLUMNS";
         var template = prefix + MySqlCatalogSqlTemplate.Marker(0) + suffix;
-        var expected =
-            prefix + value + suffix.Replace("INFORMATION_SCHEMA.TABLES", "`snapshot`", StringComparison.Ordinal);
+        var expected = prefix
+            + value
+            + suffix.Replace("INFORMATION_SCHEMA.TABLES", "`snapshot`", StringComparison.Ordinal);
 
         // Act
         var actual = prepared
@@ -216,9 +217,7 @@ public sealed class MySqlCatalogRelationsTests
                 static _ => "`snapshot`");
 
         // Assert
-        Assert.Equal(
-            "SELECT 1 FROM `snapshot` WHERE `Name` = 'INFORMATION_SCHEMA.COLUMNS' AND x = " + value,
-            actual);
+        Assert.Equal("SELECT 1 FROM `snapshot` WHERE `Name` = 'INFORMATION_SCHEMA.COLUMNS' AND x = " + value, actual);
     }
 
     /// <summary>Checks nested SELECT sources remain bindable without rewriting function arguments.</summary>
@@ -234,8 +233,7 @@ public sealed class MySqlCatalogRelationsTests
 
         // Assert
         Assert.Equal(
-            "SELECT (SELECT 1 FROM `snapshot`), "
-            + "EXTRACT(YEAR FROM INFORMATION_SCHEMA.COLUMNS) FROM `snapshot`",
+            "SELECT (SELECT 1 FROM `snapshot`), " + "EXTRACT(YEAR FROM INFORMATION_SCHEMA.COLUMNS) FROM `snapshot`",
             actual);
     }
 

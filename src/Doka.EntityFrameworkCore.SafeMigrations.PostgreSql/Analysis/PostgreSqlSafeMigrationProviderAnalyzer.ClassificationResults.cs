@@ -95,30 +95,30 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                     // attnotnull alone cannot convey that eligibility.
                     var requiresNullabilityDataProof = reader.GetBoolean(9);
 
-                    var analysis = new SafeMigrationProviderAnalysis(
-                        state,
-                        repairCapability,
-                        reader.GetBoolean(2),
-                        code,
-                        operationalImpact,
-                        differences)
-                    {
-                        IsInvariantUnsupported = state == SafeMigrationObservedState.Unsupported
-                            && plan.IsStaticallyUnsupported,
-                        MatchedObjectName = state == SafeMigrationObservedState.Matching
-                            && !reader.IsDBNull(8)
+                    var analysis =
+                        new SafeMigrationProviderAnalysis(
+                            state,
+                            repairCapability,
+                            reader.GetBoolean(2),
+                            code,
+                            operationalImpact,
+                            differences)
+                        {
+                            IsInvariantUnsupported =
+                                state == SafeMigrationObservedState.Unsupported && plan.IsStaticallyUnsupported,
+                            MatchedObjectName = state == SafeMigrationObservedState.Matching && !reader.IsDBNull(8)
                                 ? reader.GetString(8)
                                 : null,
-                        ModelManagedDataEvidence = evidence,
-                        DropLeavesNoGeneratedColumns = emptyGeneratedDropSet,
+                            ModelManagedDataEvidence = evidence,
+                            DropLeavesNoGeneratedColumns = emptyGeneratedDropSet,
 
-                        // WHY: Every VARCHAR transition carries a probe template,
-                        // but widening is catalog-only. Only a catalog-confirmed
-                        // narrowing or nullable-to-required result becomes stale
-                        // after projected DML.
-                        RequiresLiveDataProof = dataProbeResults[ordinal]?.IsRequired == true
-                            || requiresNullabilityDataProof,
-                    };
+                            // WHY: Every VARCHAR transition carries a probe template,
+                            // but widening is catalog-only. Only a catalog-confirmed
+                            // narrowing or nullable-to-required result becomes stale
+                            // after projected DML.
+                            RequiresLiveDataProof = dataProbeResults[ordinal]?.IsRequired == true
+                                || requiresNullabilityDataProof,
+                        };
 
                     results[ordinal] = analysis;
                 }

@@ -144,11 +144,7 @@ internal static class SqlServerIdentifierContract
                     AddKeyName(names, value.Schema, value.Table, value.Name);
                     break;
                 case EnsureCheckConstraintIntent value:
-                    AddConstraint(
-                        names,
-                        value.Definition.Schema,
-                        value.Definition.Table,
-                        value.Definition.Name);
+                    AddConstraint(names, value.Definition.Schema, value.Definition.Table, value.Definition.Name);
 
                     break;
                 case DropCheckConstraintIntent value:
@@ -189,8 +185,7 @@ internal static class SqlServerIdentifierContract
             or CreateTableOperation { CheckConstraints.Count: > 0 }
             or SafeMigrationOperation
             {
-                Intent: EnsureCheckConstraintIntent
-                or EnsureTableIntent { Definition.CheckConstraints.Count: > 0 },
+                Intent: EnsureCheckConstraintIntent or EnsureTableIntent { Definition.CheckConstraints.Count: > 0 },
             })))
         {
             return references;
@@ -606,12 +601,7 @@ internal static class SqlServerIdentifierContract
     )
     {
         var effective = schema ?? "dbo";
-        names.Add(
-            new SqlServerIdentifierReference(
-                SqlServerIdentifierScope.Schema,
-                string.Empty,
-                null,
-                effective));
+        names.Add(new SqlServerIdentifierReference(SqlServerIdentifierScope.Schema, string.Empty, null, effective));
     }
 
     private static void AddTable(
@@ -622,11 +612,7 @@ internal static class SqlServerIdentifierContract
     {
         AddSchema(names, schema);
         names.Add(
-            new SqlServerIdentifierReference(
-                SqlServerIdentifierScope.SchemaObject,
-                schema ?? "dbo",
-                null,
-                table));
+            new SqlServerIdentifierReference(SqlServerIdentifierScope.SchemaObject, schema ?? "dbo", null, table));
     }
 
     private static void AddColumn(
@@ -637,12 +623,7 @@ internal static class SqlServerIdentifierContract
     )
     {
         AddTable(names, schema, table);
-        names.Add(
-            new SqlServerIdentifierReference(
-                SqlServerIdentifierScope.Column,
-                schema ?? "dbo",
-                table,
-                column));
+        names.Add(new SqlServerIdentifierReference(SqlServerIdentifierScope.Column, schema ?? "dbo", table, column));
     }
 
     private static void AddConstraint(
@@ -653,12 +634,7 @@ internal static class SqlServerIdentifierContract
     )
     {
         AddTable(names, schema, table);
-        names.Add(
-            new SqlServerIdentifierReference(
-                SqlServerIdentifierScope.SchemaObject,
-                schema ?? "dbo",
-                null,
-                name));
+        names.Add(new SqlServerIdentifierReference(SqlServerIdentifierScope.SchemaObject, schema ?? "dbo", null, name));
     }
 
     private static void AddIndex(
@@ -669,11 +645,6 @@ internal static class SqlServerIdentifierContract
     )
     {
         AddTable(names, schema, table);
-        names.Add(
-            new SqlServerIdentifierReference(
-                SqlServerIdentifierScope.Index,
-                schema ?? "dbo",
-                table,
-                name));
+        names.Add(new SqlServerIdentifierReference(SqlServerIdentifierScope.Index, schema ?? "dbo", table, name));
     }
 }

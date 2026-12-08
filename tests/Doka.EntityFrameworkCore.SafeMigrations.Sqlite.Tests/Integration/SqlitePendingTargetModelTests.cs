@@ -161,9 +161,7 @@ internal sealed class SqliteFirstTargetModelMigration : Migration
     /// <inheritdoc />
     protected override void Down(
         MigrationBuilder migrationBuilder
-    ) => migrationBuilder.DropCheckConstraintIfExists(
-        "ck_target_model_entities_code",
-        "target_model_entities");
+    ) => migrationBuilder.DropCheckConstraintIfExists("ck_target_model_entities_code", "target_model_entities");
 
     /// <inheritdoc />
     protected override void BuildTargetModel(
@@ -194,9 +192,7 @@ internal sealed class SqliteSecondTargetModelMigration : Migration
     /// <inheritdoc />
     protected override void Down(
         MigrationBuilder migrationBuilder
-    ) => migrationBuilder.DropCheckConstraintIfExists(
-        "ck_target_model_entities_id",
-        "target_model_entities");
+    ) => migrationBuilder.DropCheckConstraintIfExists("ck_target_model_entities_id", "target_model_entities");
 
     /// <inheritdoc />
     protected override void BuildTargetModel(

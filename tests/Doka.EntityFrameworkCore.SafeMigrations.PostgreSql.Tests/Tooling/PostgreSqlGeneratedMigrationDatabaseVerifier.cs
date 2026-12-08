@@ -11,21 +11,15 @@ internal static class PostgreSqlGeneratedMigrationDatabaseVerifier
 
     private static readonly (string Name, string Sql)[] s_facts =
     [
-        (
-            "migration_history",
-            """
+        ("migration_history", """
             SELECT COUNT(*) = 1 AND MIN("MigrationId") = @migrationId FROM "__EFMigrationsHistory";
             """),
-        (
-            "seed_row",
-            """
+        ("seed_row", """
             SELECT COALESCE(string_agg("Id"::text || ':' || "TenantId"::text || ':' || "Email", ',' ORDER BY "Id"), '')
                 = '1:7:administrator@example.test'
             FROM scaffolding_users;
             """),
-        (
-            "generated_column",
-            """
+        ("generated_column", """
             SELECT COUNT(*) = 1 FROM pg_attribute a
             WHERE a.attrelid = 'scaffolding_generated_nodes'::regclass AND a.attname = 'HasDescendants'
                 AND a.atttypid = 'boolean'::regtype AND a.attgenerated = 's'
@@ -33,9 +27,7 @@ internal static class PostgreSqlGeneratedMigrationDatabaseVerifier
                     (SELECT adbin FROM pg_attrdef WHERE adrelid = a.attrelid AND adnum = a.attnum),
                     a.attrelid) LIKE '%CASE%';
             """),
-        (
-            "composite_index",
-            """
+        ("composite_index", """
             SELECT COUNT(*) = 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
             WHERE i.indrelid = 'scaffolding_generated_nodes'::regclass AND c.relname = @indexName
                 AND i.indisvalid AND i.indisready AND NOT i.indisunique AND i.indnatts = 3
@@ -44,16 +36,12 @@ internal static class PostgreSqlGeneratedMigrationDatabaseVerifier
                     JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = k.attnum)
                     = 'HasDescendants,LeftBound,RightBound';
             """),
-        (
-            "check_constraint",
-            """
+        ("check_constraint", """
             SELECT COUNT(*) = 1 FROM pg_constraint
             WHERE conrelid = 'scaffolding_generated_nodes'::regclass
                 AND conname = 'ck_scaffolding_generated_bounds' AND contype = 'c' AND convalidated;
             """),
-        (
-            "discriminator_columns",
-            """
+        ("discriminator_columns", """
             SELECT
                 (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'public'
                     AND table_name = 'scaffolding_work_items' AND column_name = 'Discriminator'
@@ -62,9 +50,7 @@ internal static class PostgreSqlGeneratedMigrationDatabaseVerifier
                     AND table_name = 'scaffolding_attributed_work_items'
                     AND column_name = 'AttributedDiscriminator' AND data_type = 'character varying') = 1;
             """),
-        (
-            "cyclic_foreign_keys",
-            """
+        ("cyclic_foreign_keys", """
             SELECT COUNT(*) = 2 FROM pg_constraint
             WHERE contype = 'f'
                 AND conrelid IN ('scaffolding_cycle_left'::regclass, 'scaffolding_cycle_right'::regclass);
@@ -151,20 +137,18 @@ internal static class PostgreSqlGeneratedMigrationDatabaseVerifier
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         await using var insert = connection.CreateCommand();
         insert.Transaction = transaction;
-        insert.CommandText =
-            """
-            INSERT INTO scaffolding_generated_nodes ("Id", "LeftBound", "RightBound")
-            VALUES (100, 1, 2), (101, 1, 4), (102, 9223372036854775806, 9223372036854775807);
-            """;
+        insert.CommandText = """
+        INSERT INTO scaffolding_generated_nodes ("Id", "LeftBound", "RightBound")
+        VALUES (100, 1, 2), (101, 1, 4), (102, 9223372036854775806, 9223372036854775807);
+        """;
 
         await using var read = connection.CreateCommand();
         read.Transaction = transaction;
-        read.CommandText =
-            """
-            SELECT string_agg("Id"::text || ':' || "HasDescendants"::integer::text, ',' ORDER BY "Id")
-                = '100:0,101:1,102:0'
-            FROM scaffolding_generated_nodes WHERE "Id" IN (100, 101, 102);
-            """;
+        read.CommandText = """
+        SELECT string_agg("Id"::text || ':' || "HasDescendants"::integer::text, ',' ORDER BY "Id")
+            = '100:0,101:1,102:0'
+        FROM scaffolding_generated_nodes WHERE "Id" IN (100, 101, 102);
+        """;
 
         try
         {

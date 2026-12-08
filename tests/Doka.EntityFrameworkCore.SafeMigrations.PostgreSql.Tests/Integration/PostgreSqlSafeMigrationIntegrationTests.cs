@@ -72,9 +72,11 @@ public abstract class PostgreSqlSafeMigrationIntegrationTests : PostgreSqlIntegr
         DbContext context,
         SafeMigrationOperation operation
     ) => new PostgreSqlSafeMigrationCatalogSqlBuilder(
-            context.GetService<IRelationalTypeMappingSource>(),
-            context.GetService<ISqlGenerationHelper>())
-        .Build(operation, includeAnalysisEvidence: true, includeTransitionEvidence: true);
+        context.GetService<IRelationalTypeMappingSource>(),
+        context.GetService<ISqlGenerationHelper>()).Build(
+        operation,
+        includeAnalysisEvidence: true,
+        includeTransitionEvidence: true);
 
     /// <summary>Builds a source-frozen standalone filtered-index operation through the public authoring path.</summary>
     protected static MigrationBuilder SimpleFilterBuilder(
@@ -469,8 +471,7 @@ public abstract class PostgreSqlSafeMigrationIntegrationTests : PostgreSqlIntegr
     protected sealed class UnmappedValue;
 
     /// <summary>Retains the SchemaChangingDerivedContext CLR identity while feature classes share its model.</summary>
-    protected sealed class SchemaChangingDerivedContext
-        : SafeMigrationDbContext
+    protected sealed class SchemaChangingDerivedContext : SafeMigrationDbContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         public SchemaChangingDerivedContext(

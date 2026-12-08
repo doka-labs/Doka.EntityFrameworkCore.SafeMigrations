@@ -345,9 +345,7 @@ internal sealed class MySqlRuntimeCommandInterceptor : DbCommandInterceptor
                 }
             }
             else if (ReadRuntimeCommandText(command.CommandText)
-                .StartsWith(
-                    "DROP TEMPORARY TABLE IF EXISTS `__doka_sm_assert`",
-                    StringComparison.Ordinal))
+                .StartsWith("DROP TEMPORARY TABLE IF EXISTS `__doka_sm_assert`", StringComparison.Ordinal))
             {
                 // WHY: Inject after real setup rather than suppress execution so acquired resources must be unwound.
                 command.CommandText += "\n" + _setupInjection;
@@ -546,8 +544,7 @@ internal sealed class MySqlRuntimeCommandInterceptor : DbCommandInterceptor
         if (sql.StartsWith("SET @doka_sm_state =", StringComparison.Ordinal)
             || sql.StartsWith("SET @doka_sm_repair_ok =", StringComparison.Ordinal)
             || sql.StartsWith(
-                "SET @doka_sm_sql = CASE WHEN @doka_sm_state IS NULL THEN CONVERT(0x"
-                + "53454C4543542028",
+                "SET @doka_sm_sql = CASE WHEN @doka_sm_state IS NULL THEN CONVERT(0x" + "53454C4543542028",
                 StringComparison.Ordinal))
         {
             return "state_classification_repair";

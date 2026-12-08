@@ -15,10 +15,9 @@ public sealed class SqlServerIdentifierCollisionAllocationTests
         // Arrange
         var cases = Enum
             .GetValues<SqlServerIdentifierScope>()
-            .Select(scope =>
-                Enumerable
-                    .Repeat(new SqlServerIdentifierReference(scope, "dbo", "items", "same_name"), count)
-                    .ToArray())
+            .Select(scope => Enumerable
+                .Repeat(new SqlServerIdentifierReference(scope, "dbo", "items", "same_name"), count)
+                .ToArray())
             .ToArray();
 
         var expected = cases
@@ -31,8 +30,7 @@ public sealed class SqlServerIdentifierCollisionAllocationTests
 
         // Act
         var actual = cases
-            .Select(static references =>
-                SqlServerIdentifierContract.HasRepeatedPhysicalScope(references))
+            .Select(static references => SqlServerIdentifierContract.HasRepeatedPhysicalScope(references))
             .ToArray();
 
         // Assert
@@ -79,8 +77,7 @@ public sealed class SqlServerIdentifierCollisionAllocationTests
 
         // Act
         var actual = cases
-            .Select(static references =>
-                SqlServerIdentifierContract.HasRepeatedPhysicalScope(references))
+            .Select(static references => SqlServerIdentifierContract.HasRepeatedPhysicalScope(references))
             .ToArray();
 
         // Assert
@@ -95,8 +92,7 @@ public sealed class SqlServerIdentifierCollisionAllocationTests
         // Arrange
         var references = Enum
             .GetValues<SqlServerIdentifierScope>()
-            .Select(static scope =>
-                new SqlServerIdentifierReference(scope, "dbo", null, "shared_name"))
+            .Select(static scope => new SqlServerIdentifierReference(scope, "dbo", null, "shared_name"))
             .ToArray();
 
         var expected = OriginalHasRepeatedScope(references);
@@ -225,8 +221,7 @@ public sealed class SqlServerIdentifierCollisionAllocationTests
         // Arrange
         var references = Enum
             .GetValues<SqlServerIdentifierScope>()
-            .Select(static scope =>
-                new SqlServerIdentifierReference(scope, "dbo", null, "O'Brien \uD83D\uDE80"))
+            .Select(static scope => new SqlServerIdentifierReference(scope, "dbo", null, "O'Brien \uD83D\uDE80"))
             .ToArray();
 
         var expected = EndGuardReference(throwOnCollision, true);

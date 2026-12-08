@@ -321,17 +321,13 @@ public sealed partial class SafeMigrationRunContractTests
             SafeMigrationOperationalImpact.NotApplicable,
             [new SafeMigrationFacetDifference("column_collation", "utf8mb4_bin", "utf8mb4_unicode_ci")]);
 
-        var report = CreateReport(
-            status: SafeMigrationReportStatus.Blocked,
-            assessments: [assessment]);
+        var report = CreateReport(status: SafeMigrationReportStatus.Blocked, assessments: [assessment]);
 
         using var schema = LoadReportViewSchema();
 
         // Act
         using var document = JsonDocument.Parse(
-            SafeMigrationReportJson.SerializeToUtf8Bytes(
-                report,
-                SafeMigrationReportSelection.BlockingOnly));
+            SafeMigrationReportJson.SerializeToUtf8Bytes(report, SafeMigrationReportSelection.BlockingOnly));
 
         var root = document.RootElement;
         var schemaRoot = schema.RootElement;
@@ -345,9 +341,7 @@ public sealed partial class SafeMigrationRunContractTests
             ["complete", "non_matching", "blocking_only"]);
 
         AssertClosedObjectSurface(schemaRoot, root);
-        AssertClosedObjectSurface(
-            definitions.GetProperty("sourceReport"),
-            root.GetProperty("sourceReport"));
+        AssertClosedObjectSurface(definitions.GetProperty("sourceReport"), root.GetProperty("sourceReport"));
 
         AssertClosedObjectSurface(
             definitions.GetProperty("environment"),
@@ -421,9 +415,7 @@ public sealed partial class SafeMigrationRunContractTests
         // Act
         using var complete = JsonDocument.Parse(SafeMigrationReportJson.SerializeToUtf8Bytes(report));
         using var view = JsonDocument.Parse(
-            SafeMigrationReportJson.SerializeToUtf8Bytes(
-                report,
-                SafeMigrationReportSelection.BlockingOnly));
+            SafeMigrationReportJson.SerializeToUtf8Bytes(report, SafeMigrationReportSelection.BlockingOnly));
 
         // Assert
         Assert.Equal(
@@ -526,8 +518,7 @@ public sealed partial class SafeMigrationRunContractTests
         const string engineFamily = "oracle";
 
         // Act
-        var exception = Record.Exception(() =>
-            new SafeMigrationProviderEnvironment("provider", engineFamily, "1.0"));
+        var exception = Record.Exception(() => new SafeMigrationProviderEnvironment("provider", engineFamily, "1.0"));
 
         // Assert
         Assert.IsType<ArgumentException>(exception);
@@ -674,24 +665,17 @@ public sealed partial class SafeMigrationRunContractTests
     private static string ModelFingerprint()
         => $"safe-relational-model:v1:npgsql_postgresql:sha256:{new string('a', 64)}";
 
-    private static JsonDocument LoadReportSchema() => LoadReportSchema(
-        SafeMigrationRunReport.CurrentSchemaVersion);
+    private static JsonDocument LoadReportSchema() => LoadReportSchema(SafeMigrationRunReport.CurrentSchemaVersion);
 
     private static JsonDocument LoadReportSchema(
         int version
     ) => JsonDocument.Parse(
         File.ReadAllBytes(
-            Path.Combine(
-                AppContext.BaseDirectory,
-                "schemas",
-                $"safe-migration-run-report-v{version}.schema.json")));
+            Path.Combine(AppContext.BaseDirectory, "schemas", $"safe-migration-run-report-v{version}.schema.json")));
 
     private static JsonDocument LoadReportViewSchema() => JsonDocument.Parse(
         File.ReadAllBytes(
-            Path.Combine(
-                AppContext.BaseDirectory,
-                "schemas",
-                "safe-migration-report-view-v3.schema.json")));
+            Path.Combine(AppContext.BaseDirectory, "schemas", "safe-migration-report-view-v3.schema.json")));
 
     private static void AssertSchemaEnum(
         JsonElement schema,

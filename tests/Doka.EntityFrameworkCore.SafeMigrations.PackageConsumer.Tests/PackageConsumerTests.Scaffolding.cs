@@ -83,10 +83,7 @@ public sealed partial class PackageConsumerTests
         // Assert
         var scaffold = Assert.IsType<TestProcessResult>(cell.Scaffold);
         Assert.NotEqual(0, scaffold.ExitCode);
-        Assert.Contains(
-            "SafeMigrationDesignTimeServicesRequiredOperation",
-            scaffold.Output,
-            StringComparison.Ordinal);
+        Assert.Contains("SafeMigrationDesignTimeServicesRequiredOperation", scaffold.Output, StringComparison.Ordinal);
 
         Assert.Empty(cell.ScaffoldedSources);
     }

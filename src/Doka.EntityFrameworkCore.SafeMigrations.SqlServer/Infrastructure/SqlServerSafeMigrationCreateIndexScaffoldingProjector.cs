@@ -4,8 +4,8 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer;
 /// Projects SQL Server included-index columns into the provider-neutral
 /// SafeMigrations index definition used by generated migration source.
 /// </summary>
-internal sealed class SqlServerSafeMigrationCreateIndexScaffoldingProjector
-    : ISafeMigrationCreateIndexScaffoldingProjector
+internal sealed class
+    SqlServerSafeMigrationCreateIndexScaffoldingProjector : ISafeMigrationCreateIndexScaffoldingProjector
 {
     private const string IncludeAnnotation = "SqlServer:Include";
 

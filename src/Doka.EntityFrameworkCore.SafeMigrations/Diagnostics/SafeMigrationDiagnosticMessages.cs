@@ -690,8 +690,7 @@ public static partial class SafeMigrationDiagnosticMessages
 
     private static bool CanDisplayFacetValues(
         string facet
-    ) => facet is
-        "column_store_type"
+    ) => facet is "column_store_type"
         or "column_max_length"
         or "column_nullability"
         or "column_precision"

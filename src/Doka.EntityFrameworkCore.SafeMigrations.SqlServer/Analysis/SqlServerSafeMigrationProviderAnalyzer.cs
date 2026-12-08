@@ -1,17 +1,11 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer;
 
 /// <summary>Classifies bounded SQL Server catalog operations within the active analysis transaction.</summary>
-internal sealed partial class SqlServerSafeMigrationProviderAnalyzer :
-    ISafeMigrationProviderAnalyzer,
-    ISafeMigrationProviderTargetModelAnalyzer,
-    ISafeMigrationProviderObjectIdentityNormalizer,
-    ISafeMigrationProviderOperationProjection,
-    ISafeMigrationProjectedKeyAnalyzer,
-    ISafeMigrationProjectedColumnAnalyzer,
-    ISafeMigrationProjectedDependencyAnalyzer,
-    ISafeMigrationLivePrerequisiteSource,
-    IDisposable,
-    IAsyncDisposable
+internal sealed partial class SqlServerSafeMigrationProviderAnalyzer : ISafeMigrationProviderAnalyzer,
+    ISafeMigrationProviderTargetModelAnalyzer, ISafeMigrationProviderObjectIdentityNormalizer,
+    ISafeMigrationProviderOperationProjection, ISafeMigrationProjectedKeyAnalyzer,
+    ISafeMigrationProjectedColumnAnalyzer, ISafeMigrationProjectedDependencyAnalyzer,
+    ISafeMigrationLivePrerequisiteSource, IDisposable, IAsyncDisposable
 {
     private const string ScopeSql = """
         EXEC @result = sys.sp_getapplock
@@ -595,8 +589,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer :
         var code = reader.IsDBNull(4) switch
         {
             false => reader.GetString(4),
-            true when state == SafeMigrationObservedState.Unsupported
-                => plan.UnsupportedCode ?? "classified_unsupported",
+            true when state == SafeMigrationObservedState.Unsupported => plan.UnsupportedCode
+                ?? "classified_unsupported",
             true => StateCode(state),
         };
 

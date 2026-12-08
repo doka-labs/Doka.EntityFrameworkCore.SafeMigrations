@@ -149,11 +149,7 @@ public sealed partial class MySqlColumnsIntegrationTests : MySqlSafeMigrationInt
                 storeType: "timestamp(6)",
                 defaultValue: SafeMigrationDefaultValue.Sql(
                     SafeMigrationSql.Current(SafeMigrationSqlCurrentValue.Timestamp, precision: 6))),
-            new ExpectedColumnDefinition(
-                "occurred_at",
-                typeof(DateTime),
-                isNullable: true,
-                storeType: "timestamp(6)"),
+            new ExpectedColumnDefinition("occurred_at", typeof(DateTime), isNullable: true, storeType: "timestamp(6)"),
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
@@ -220,11 +216,7 @@ public sealed partial class MySqlColumnsIntegrationTests : MySqlSafeMigrationInt
                 isNullable: false,
                 storeType: "timestamp(6)",
                 defaultValue: SafeMigrationDefaultValue.Sql(SafeMigrationSql.Literal(null))),
-            new ExpectedColumnDefinition(
-                "occurred_at",
-                typeof(DateTime),
-                isNullable: true,
-                storeType: "timestamp(6)"),
+            new ExpectedColumnDefinition("occurred_at", typeof(DateTime), isNullable: true, storeType: "timestamp(6)"),
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
@@ -326,13 +318,9 @@ public sealed partial class MySqlColumnsIntegrationTests : MySqlSafeMigrationInt
                 new SafeMigrationRunOptions("qualified-collation"),
                 CancellationToken.None);
 
-        var exception =
-            await AssertOwnedGuardFailureAsync(
-                operationToken => ExecuteOperationsAsync(
-                    context,
-                    builder.Operations,
-                    operationToken),
-                cancellationToken: CancellationToken.None);
+        var exception = await AssertOwnedGuardFailureAsync(
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            cancellationToken: CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
@@ -544,11 +532,7 @@ public sealed partial class MySqlColumnsIntegrationTests : MySqlSafeMigrationInt
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureColumn(
             "native_json_collation",
-            new ExpectedColumnDefinition(
-                "Config",
-                typeof(string),
-                true,
-                "json"),
+            new ExpectedColumnDefinition("Config", typeof(string), true, "json"),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -586,13 +570,9 @@ public sealed partial class MySqlColumnsIntegrationTests : MySqlSafeMigrationInt
         builder.AddColumnIfNotExists<int>("sequence", "orders", type: "int", nullable: false);
 
         // Act
-        var exception =
-            await AssertOwnedGuardFailureAsync(
-                operationToken => ExecuteOperationsAsync(
-                    context,
-                    builder.Operations,
-                    operationToken),
-                cancellationToken: CancellationToken.None);
+        var exception = await AssertOwnedGuardFailureAsync(
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            cancellationToken: CancellationToken.None);
 
         // Assert
         Assert.Contains("doka_sm_data_blocked", exception.Message, StringComparison.OrdinalIgnoreCase);
@@ -683,13 +663,9 @@ public sealed partial class MySqlColumnsIntegrationTests : MySqlSafeMigrationInt
                 new SafeMigrationRunOptions("test-instance"),
                 CancellationToken.None);
 
-        var exception =
-            await AssertOwnedGuardFailureAsync(
-                operationToken => ExecuteOperationsAsync(
-                    context,
-                    blockedRepair.Operations,
-                    operationToken),
-                cancellationToken: CancellationToken.None);
+        var exception = await AssertOwnedGuardFailureAsync(
+            operationToken => ExecuteOperationsAsync(context, blockedRepair.Operations, operationToken),
+            cancellationToken: CancellationToken.None);
 
         var preservedDriftedColumns = await ScalarIntAsync(
             connectionString,
@@ -866,8 +842,7 @@ public sealed partial class MySqlColumnsIntegrationTests : MySqlSafeMigrationInt
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -928,8 +903,7 @@ public sealed partial class MySqlColumnsIntegrationTests : MySqlSafeMigrationInt
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -989,8 +963,7 @@ public sealed partial class MySqlColumnsIntegrationTests : MySqlSafeMigrationInt
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -1251,13 +1224,9 @@ public sealed partial class MySqlColumnsIntegrationTests : MySqlSafeMigrationInt
             {
                 unsupportedColumns.Add(definition.Name);
 
-                var unsupported =
-                    await AssertOwnedGuardFailureAsync(
-                        operationToken => ExecuteOperationsAsync(
-                            context,
-                            builder.Operations,
-                            operationToken),
-                        cancellationToken: CancellationToken.None);
+                var unsupported = await AssertOwnedGuardFailureAsync(
+                    operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
+                    cancellationToken: CancellationToken.None);
 
                 var unsupportedColumnCount = await ScalarIntAsync(
                     connectionString,
@@ -1500,13 +1469,9 @@ public sealed partial class MySqlColumnsIntegrationTests
 
         if (!supportsDefaults)
         {
-            unsupportedFailure =
-                await AssertOwnedGuardFailureAsync(
-                    operationToken => ExecuteOperationsAsync(
-                        context,
-                        builder.Operations,
-                        operationToken),
-                    cancellationToken: CancellationToken.None);
+            unsupportedFailure = await AssertOwnedGuardFailureAsync(
+                operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
+                cancellationToken: CancellationToken.None);
         }
         else
         {
@@ -1595,8 +1560,7 @@ public sealed partial class MySqlColumnsIntegrationTests
     {
         var version = Fixture.ServerVersion.Version;
 
-        return Fixture.IsMariaDb
-            && version is { Major: 11, Minor: 8 } or { Major: 12, Minor: 3 };
+        return Fixture.IsMariaDb && version is { Major: 11, Minor: 8 } or { Major: 12, Minor: 3 };
     }
 
     /// <summary>Preserves computed, collation, and comment contracts while detecting independent facet drift.</summary>

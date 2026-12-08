@@ -94,15 +94,16 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             case EnsureTableIntent table when decision.ShouldExecute
                 || (table.Mode == SafeMigrationTableMode.StrictDefinition
                     && analysis.ObservedState == SafeMigrationObservedState.Matching):
-                var identityColumn = table.Definition.Columns.FirstOrDefault(static column =>
-                    SqlServerSafeMigrationCatalogSqlBuilder.TryGetIdentity(column, out var identity, out _, out _)
+                var identityColumn = table.Definition.Columns.FirstOrDefault(static column
+                    => SqlServerSafeMigrationCatalogSqlBuilder.TryGetIdentity(column, out var identity, out _, out _)
                     && identity);
 
-                _projectedIdentitySlots[(table.Definition.Schema ?? "dbo", table.Definition.Table)]
-                    = identityColumn?.Name ?? string.Empty;
+                _projectedIdentitySlots[(table.Definition.Schema ?? "dbo", table.Definition.Table)] =
+                    identityColumn?.Name ?? string.Empty;
 
                 break;
-            case EnsureColumnIntent column when SqlServerSafeMigrationCatalogSqlBuilder.TryGetIdentity(
+            case EnsureColumnIntent column
+                when SqlServerSafeMigrationCatalogSqlBuilder.TryGetIdentity(
                     column.Definition,
                     out var identity,
                     out _,

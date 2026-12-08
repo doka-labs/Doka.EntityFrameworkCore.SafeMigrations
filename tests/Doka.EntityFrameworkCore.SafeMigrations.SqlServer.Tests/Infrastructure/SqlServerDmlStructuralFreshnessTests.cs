@@ -380,10 +380,7 @@ public sealed class SqlServerDmlStructuralFreshnessTests
 
     private static SafeMigrationOperation Index() => new(
         new EnsureIndexIntent(
-            new ExpectedIndexDefinition(
-                "IX_matching",
-                "unrelated",
-                [new ExpectedIndexKeyDefinition("Value")])),
+            new ExpectedIndexDefinition("IX_matching", "unrelated", [new ExpectedIndexKeyDefinition("Value")])),
         SafeMigrationPolicy.ThrowIfDifferent);
 
     private static SafeMigrationProviderAnalysis Matching() => new(

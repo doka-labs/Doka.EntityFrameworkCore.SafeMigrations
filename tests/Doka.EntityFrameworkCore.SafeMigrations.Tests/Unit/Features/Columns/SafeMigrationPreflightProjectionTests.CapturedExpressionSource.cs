@@ -30,8 +30,11 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         // Act
         Apply(projection, new RenameColumnIntent(renamedColumn, "items", "renamed_value"));
-        var exists = ((ISafeMigrationProjectedColumnSource)projection)
-            .TryGetProjectedColumn("items", null, "computed_value", out var copied);
+        var exists = ((ISafeMigrationProjectedColumnSource)projection).TryGetProjectedColumn(
+            "items",
+            null,
+            "computed_value",
+            out var copied);
 
         var expectedCheck = SafeMigrationExpectedDefinitionFactory.CheckConstraint(
             "ck_items",
@@ -76,8 +79,11 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         // Act
         Apply(projection, new RenameColumnIntent("source_value", "items", "not a bare token"));
-        var exists = ((ISafeMigrationProjectedColumnSource)projection)
-            .TryGetProjectedColumn("items", null, "computed_value", out var copied);
+        var exists = ((ISafeMigrationProjectedColumnSource)projection).TryGetProjectedColumn(
+            "items",
+            null,
+            "computed_value",
+            out var copied);
 
         // Assert
         Assert.True(exists);
@@ -102,8 +108,11 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         // Act
         Apply(projection, new RenameTableIntent("items", "renamed_items"));
-        var exists = ((ISafeMigrationProjectedColumnSource)projection)
-            .TryGetProjectedColumn("renamed_items", null, "computed_value", out var copied);
+        var exists = ((ISafeMigrationProjectedColumnSource)projection).TryGetProjectedColumn(
+            "renamed_items",
+            null,
+            "computed_value",
+            out var copied);
 
         var expectedCheck = SafeMigrationExpectedDefinitionFactory.CheckConstraint(
             "ck_items",
@@ -142,8 +151,11 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         // Act
         Apply(projection, new RenameColumnIntent("computed_value", "items", "renamed_computed"));
-        var exists = ((ISafeMigrationProjectedColumnSource)projection)
-            .TryGetProjectedColumn("items", null, "renamed_computed", out var copied);
+        var exists = ((ISafeMigrationProjectedColumnSource)projection).TryGetProjectedColumn(
+            "items",
+            null,
+            "renamed_computed",
+            out var copied);
 
         // Assert
         Assert.True(exists);
@@ -209,9 +221,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Act
         Apply(projection, new RenameColumnIntent("source_value", "items", "renamed_value"));
         var columnAnalysis = projection.Project(
-            new SafeMigrationOperation(
-                new EnsureColumnIntent("items", target),
-                SafeMigrationPolicy.ThrowIfDifferent),
+            new SafeMigrationOperation(new EnsureColumnIntent("items", target), SafeMigrationPolicy.ThrowIfDifferent),
             Live(SafeMigrationObservedState.Different));
 
         var checkAnalysis = projection.Project(
@@ -225,8 +235,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Assert.Equal(SafeMigrationObservedState.Matching, columnAnalysis.ObservedState);
         Assert.Equal(SafeMigrationObservedState.Matching, checkAnalysis.ObservedState);
         Assert.True(
-            ((ISafeMigrationProjectedTableSource)projection)
-            .TryGetProjectedTableState("items", null, out var state));
+            ((ISafeMigrationProjectedTableSource)projection).TryGetProjectedTableState("items", null, out var state));
 
         Assert.False(state.IsNewlyCreated);
     }
@@ -276,8 +285,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Assert
         Assert.True(decision.Action.RejectsExecution());
         Assert.True(
-            ((ISafeMigrationProjectedTableSource)projection)
-            .TryGetProjectedTableState("items", null, out var state));
+            ((ISafeMigrationProjectedTableSource)projection).TryGetProjectedTableState("items", null, out var state));
 
         Assert.False(state.IsNewlyCreated);
         Assert.True(state.HasUnknownStructure);
@@ -318,9 +326,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         // Act
         var analysis = projection.Project(
-            new SafeMigrationOperation(
-                new EnsureCheckConstraintIntent(target),
-                SafeMigrationPolicy.ThrowIfDifferent),
+            new SafeMigrationOperation(new EnsureCheckConstraintIntent(target), SafeMigrationPolicy.ThrowIfDifferent),
             Live(SafeMigrationObservedState.Matching));
 
         // Assert
@@ -362,9 +368,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         // Act
         var analysis = projection.Project(
-            new SafeMigrationOperation(
-                new EnsureCheckConstraintIntent(target),
-                SafeMigrationPolicy.ThrowIfDifferent),
+            new SafeMigrationOperation(new EnsureCheckConstraintIntent(target), SafeMigrationPolicy.ThrowIfDifferent),
             Live(SafeMigrationObservedState.Matching));
 
         // Assert
@@ -392,9 +396,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Apply(
             projection,
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "items",
-                    [Column("source_value"), initial]),
+                new ExpectedTableDefinition("items", [Column("source_value"), initial]),
                 SafeMigrationTableMode.StrictDefinition));
 
         Apply(projection, new RenameColumnIntent("source_value", "items", "renamed_value"));

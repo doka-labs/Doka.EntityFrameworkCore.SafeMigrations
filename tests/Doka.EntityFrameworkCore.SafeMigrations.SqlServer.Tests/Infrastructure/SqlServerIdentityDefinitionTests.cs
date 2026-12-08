@@ -57,9 +57,7 @@ public sealed class SqlServerIdentityDefinitionTests
         var inlinePlan = catalog.Build(
             new SafeMigrationOperation(
                 new EnsureTableIntent(
-                    new ExpectedTableDefinition(
-                        "identity_items",
-                        [definition]),
+                    new ExpectedTableDefinition("identity_items", [definition]),
                     SafeMigrationTableMode.StrictDefinition),
                 operation.Policy));
 
@@ -310,9 +308,7 @@ public sealed class SqlServerIdentityDefinitionTests
         AcceptIdentityOperation(
             analyzer,
             new SafeMigrationOperation(
-                new EnsureColumnIntent(
-                    "identity_items",
-                    IdentityIntColumn("First")),
+                new EnsureColumnIntent("identity_items", IdentityIntColumn("First")),
                 SafeMigrationPolicy.ThrowIfDifferent));
 
         var second = new SafeMigrationOperation(
@@ -345,9 +341,7 @@ public sealed class SqlServerIdentityDefinitionTests
         var first = inline
             ? new SafeMigrationOperation(
                 new EnsureTableIntent(
-                    new ExpectedTableDefinition(
-                        "identity_items",
-                        [IdentityIntColumn("First")]),
+                    new ExpectedTableDefinition("identity_items", [IdentityIntColumn("First")]),
                     SafeMigrationTableMode.StrictDefinition),
                 SafeMigrationPolicy.ThrowIfDifferent)
             : new SafeMigrationOperation(

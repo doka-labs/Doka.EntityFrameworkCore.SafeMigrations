@@ -83,8 +83,7 @@ public sealed class PostgreSqlPerformanceIntegrationTests : PostgreSqlSafeMigrat
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE catalog_timeout (id integer NOT NULL); "
-            + "INSERT INTO catalog_timeout (id) VALUES (1);",
+            "CREATE TABLE catalog_timeout (id integer NOT NULL); " + "INSERT INTO catalog_timeout (id) VALUES (1);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -95,8 +94,7 @@ public sealed class PostgreSqlPerformanceIntegrationTests : PostgreSqlSafeMigrat
             ExpectedCheckConstraintDefinition.FromExpression(
                 "ck_catalog_timeout",
                 "catalog_timeout",
-                SafeMigrationSql.IsNull(
-                    SafeMigrationSql.Function("pg_sleep", SafeMigrationSql.Literal(5)))),
+                SafeMigrationSql.IsNull(SafeMigrationSql.Function("pg_sleep", SafeMigrationSql.Literal(5)))),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -175,8 +173,7 @@ public sealed class PostgreSqlPerformanceIntegrationTests : PostgreSqlSafeMigrat
         Assert.Empty(clean.UnexpectedObjects);
         Assert.Equal(
             ForeignPerformanceTableCount,
-            noisy.UnexpectedObjects.Count(static value =>
-                value.ObjectKind == SafeMigrationDatabaseObjectKind.Table));
+            noisy.UnexpectedObjects.Count(static value => value.ObjectKind == SafeMigrationDatabaseObjectKind.Table));
 
         Assert.DoesNotContain(
             noisy.UnexpectedObjects,

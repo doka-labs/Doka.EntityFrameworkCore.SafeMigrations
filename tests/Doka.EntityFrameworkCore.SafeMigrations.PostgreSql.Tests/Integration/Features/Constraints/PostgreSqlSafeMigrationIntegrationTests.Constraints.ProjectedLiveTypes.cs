@@ -58,8 +58,9 @@ public sealed class PostgreSqlConstraintsProjectedLiveTypesIntegrationTests : Po
         builder.AddColumnIfNotExists<int>("added", "mixed_columns", type: "integer", nullable: false);
         var operand = shape switch
         {
-            "lower" or "lower-varchar" or "lower-irrelevant-variadic"
-                => SafeMigrationSql.Function("LOWER", SafeMigrationSql.Identifier("id")),
+            "lower" or "lower-varchar" or "lower-irrelevant-variadic" => SafeMigrationSql.Function(
+                "LOWER",
+                SafeMigrationSql.Identifier("id")),
             "literal-cast" => SqlBinary(
                 SafeMigrationSql.Identifier("added"),
                 SafeMigrationSqlBinaryOperator.Add,
@@ -82,10 +83,7 @@ public sealed class PostgreSqlConstraintsProjectedLiveTypesIntegrationTests : Po
                 SafeMigrationSql.Identifier("added")),
             "not" => SafeMigrationSql.Unary(
                 SafeMigrationSqlUnaryOperator.Not,
-                SqlColumnAndInt(
-                    "added",
-                    SafeMigrationSqlBinaryOperator.GreaterThan,
-                    0)),
+                SqlColumnAndInt("added", SafeMigrationSqlBinaryOperator.GreaterThan, 0)),
             "case" => SafeMigrationSql.Case(
                 [
                     new SafeMigrationSqlCaseWhenClause(
@@ -96,10 +94,7 @@ public sealed class PostgreSqlConstraintsProjectedLiveTypesIntegrationTests : Po
             "case-null" => SafeMigrationSql.Case(
             [
                 new SafeMigrationSqlCaseWhenClause(
-                    SqlColumnAndInt(
-                        "added",
-                        SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
-                        0),
+                    SqlColumnAndInt("added", SafeMigrationSqlBinaryOperator.GreaterThanOrEqual, 0),
                     SafeMigrationSql.Identifier("added")),
             ]),
             _ => throw new ArgumentOutOfRangeException(nameof(shape)),
@@ -122,10 +117,7 @@ public sealed class PostgreSqlConstraintsProjectedLiveTypesIntegrationTests : Po
                 : SafeMigrationSql.IsNotNull(SafeMigrationSql.Identifier("id")));
 
         builder.EnsureCheckConstraint(
-            ExpectedCheckConstraintDefinition.FromExpression(
-                "ck_mixed_valid",
-                "mixed_columns",
-                expression),
+            ExpectedCheckConstraintDefinition.FromExpression("ck_mixed_valid", "mixed_columns", expression),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var runner = context.GetService<ISafeMigrationRunner>();
@@ -185,19 +177,10 @@ public sealed class PostgreSqlConstraintsProjectedLiveTypesIntegrationTests : Po
         builder.AddColumnIfNotExists<int>("parent_id", "live_child", type: "integer", nullable: true);
         builder.EnsureColumn(
             "live_child",
-            new ExpectedColumnDefinition(
-                "parent_id",
-                typeof(string),
-                isNullable: true,
-                storeType: "text"),
+            new ExpectedColumnDefinition("parent_id", typeof(string), isNullable: true, storeType: "text"),
             policy);
 
-        builder.AddForeignKeyIfNotExists(
-            "fk_live_child_parent",
-            "live_child",
-            ["parent_id"],
-            "live_parent",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_live_child_parent", "live_child", ["parent_id"], "live_parent", ["id"]);
 
         // Act
         var report = await context
@@ -259,10 +242,7 @@ public sealed class PostgreSqlConstraintsProjectedLiveTypesIntegrationTests : Po
             ExpectedCheckConstraintDefinition.FromExpression(
                 "fk_live_child_parent",
                 "live_child",
-                SqlColumnAndInt(
-                    "id",
-                    SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
-                    0)),
+                SqlColumnAndInt("id", SafeMigrationSqlBinaryOperator.GreaterThanOrEqual, 0)),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         if (dropReplacement)
@@ -270,12 +250,7 @@ public sealed class PostgreSqlConstraintsProjectedLiveTypesIntegrationTests : Po
             builder.DropCheckConstraintIfExists("fk_live_child_parent", "live_child");
         }
 
-        builder.AddForeignKeyIfNotExists(
-            "fk_live_child_parent",
-            "live_child",
-            ["parent_id"],
-            "live_parent",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_live_child_parent", "live_child", ["parent_id"], "live_parent", ["id"]);
 
         // Act
         var report = await context
@@ -329,12 +304,7 @@ public sealed class PostgreSqlConstraintsProjectedLiveTypesIntegrationTests : Po
 
         builder.AddColumnIfNotExists<int>("parent_id", "new_child", type: "integer", nullable: true);
         builder.CreateIndexIfNotExistsFromModel("ix_new_child_parent", "new_child", "parent_id");
-        builder.AddForeignKeyIfNotExists(
-            "fk_new_child_parent",
-            "new_child",
-            ["parent_id"],
-            "live_parent",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_new_child_parent", "new_child", ["parent_id"], "live_parent", ["id"]);
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -411,10 +381,7 @@ public sealed class PostgreSqlConstraintsProjectedLiveTypesIntegrationTests : Po
         };
 
         var expression = SqlBinary(
-            SqlBinary(
-                operand,
-                SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
-                SafeMigrationSql.Literal(0)),
+            SqlBinary(operand, SafeMigrationSqlBinaryOperator.GreaterThanOrEqual, SafeMigrationSql.Literal(0)),
             SafeMigrationSqlBinaryOperator.And,
             SqlBinary(
                 SafeMigrationSql.IsNotNull(SafeMigrationSql.Identifier("id")),
@@ -422,10 +389,7 @@ public sealed class PostgreSqlConstraintsProjectedLiveTypesIntegrationTests : Po
                 SqlColumnAndInt("added", SafeMigrationSqlBinaryOperator.GreaterThanOrEqual, 0)));
 
         builder.EnsureCheckConstraint(
-            ExpectedCheckConstraintDefinition.FromExpression(
-                "ck_mixed_invalid",
-                "mixed_columns",
-                expression),
+            ExpectedCheckConstraintDefinition.FromExpression("ck_mixed_invalid", "mixed_columns", expression),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -490,10 +454,7 @@ public sealed class PostgreSqlConstraintsProjectedLiveTypesIntegrationTests : Po
             "case" => SafeMigrationSql.Case(
                 [
                     new SafeMigrationSqlCaseWhenClause(
-                        SqlColumnAndInt(
-                            "added",
-                            SafeMigrationSqlBinaryOperator.GreaterThan,
-                            0),
+                        SqlColumnAndInt("added", SafeMigrationSqlBinaryOperator.GreaterThan, 0),
                         SafeMigrationSql.Identifier("added")),
                 ],
                 SafeMigrationSql.Literal(1)),
@@ -512,10 +473,7 @@ public sealed class PostgreSqlConstraintsProjectedLiveTypesIntegrationTests : Po
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureCheckConstraint(
-            ExpectedCheckConstraintDefinition.FromExpression(
-                "ck_mixed",
-                "mixed_columns",
-                expression),
+            ExpectedCheckConstraintDefinition.FromExpression("ck_mixed", "mixed_columns", expression),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -669,9 +627,7 @@ public sealed class PostgreSqlConstraintsProjectedLiveTypesIntegrationTests : Po
                 "ck_callback",
                 "mixed_columns",
                 SqlBinary(
-                    SafeMigrationSql.Function(
-                        "METADATA_CALLBACK",
-                        SafeMigrationSql.Identifier("id")),
+                    SafeMigrationSql.Function("METADATA_CALLBACK", SafeMigrationSql.Identifier("id")),
                     SafeMigrationSqlBinaryOperator.And,
                     SqlColumnAndInt("added", SafeMigrationSqlBinaryOperator.GreaterThanOrEqual, 0))),
             SafeMigrationPolicy.ThrowIfDifferent);

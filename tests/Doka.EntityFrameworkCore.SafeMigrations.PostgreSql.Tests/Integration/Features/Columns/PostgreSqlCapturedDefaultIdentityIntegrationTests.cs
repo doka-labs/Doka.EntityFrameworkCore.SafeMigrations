@@ -60,10 +60,7 @@ public sealed class PostgreSqlCapturedDefaultIdentityIntegrationTests : PostgreS
             {
                 var commands = context
                     .GetService<IMigrationsSqlGenerator>()
-                    .Generate(
-                        builder.Operations,
-                        context.Model,
-                        MigrationsSqlGenerationOptions.Script);
+                    .Generate(builder.Operations, context.Model, MigrationsSqlGenerationOptions.Script);
 
                 await ExecuteSqlAsync(
                     connectionString,

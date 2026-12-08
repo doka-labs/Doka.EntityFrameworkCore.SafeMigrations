@@ -50,10 +50,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             objectIdentityNormalizer: new CurrentDatabaseIdentityNormalizer("application"));
 
         var id = Column("id");
-        var qualifiedTable = new ExpectedTableDefinition(
-            "items",
-            [id],
-            schema: "application");
+        var qualifiedTable = new ExpectedTableDefinition("items", [id], schema: "application");
 
         ObserveAccepted(
             projection,
@@ -62,9 +59,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         // Act
         var analysis = projection.Project(
-            new SafeMigrationOperation(
-                new EnsureColumnIntent("items", id),
-                SafeMigrationPolicy.ThrowIfDifferent),
+            new SafeMigrationOperation(new EnsureColumnIntent("items", id), SafeMigrationPolicy.ThrowIfDifferent),
             Live(SafeMigrationObservedState.Missing));
 
         // Assert

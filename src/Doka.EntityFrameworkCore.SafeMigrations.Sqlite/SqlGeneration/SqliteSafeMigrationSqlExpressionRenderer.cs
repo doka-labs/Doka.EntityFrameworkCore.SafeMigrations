@@ -343,8 +343,8 @@ internal sealed class SqliteSafeMigrationSqlExpressionRenderer
         SafeMigrationSqlCaseExpression value when position / 2 < value.WhenClauses.Count => position % 2 == 0
             ? value.WhenClauses[position / 2].Condition
             : value.WhenClauses[position / 2].Result,
-        SafeMigrationSqlCaseExpression value when position % 2 == 0
-            && position / 2 == value.WhenClauses.Count => value.ElseResult,
+        SafeMigrationSqlCaseExpression value when position % 2 == 0 && position / 2 == value.WhenClauses.Count => value
+            .ElseResult,
         _ => null,
     };
 
@@ -358,10 +358,9 @@ internal sealed class SqliteSafeMigrationSqlExpressionRenderer
         SafeMigrationSqlCastExpression value when !IsStoreType(value.StoreType) => "structured_cast_type",
         SafeMigrationSqlCollateExpression { Schema: not null } => "schema_qualified_expression_collation",
         SafeMigrationSqlCurrentValueExpression { Precision: not null } => "current_value_precision",
-        SafeMigrationSqlProviderFragmentExpression value =>
-            StringComparer.Ordinal.Equals(value.ProviderId, ProviderId)
-                ? null
-                : "provider_fragment_mismatch",
+        SafeMigrationSqlProviderFragmentExpression value => StringComparer.Ordinal.Equals(value.ProviderId, ProviderId)
+            ? null
+            : "provider_fragment_mismatch",
         SafeMigrationSqlIdentifierExpression
             or SafeMigrationSqlUnaryExpression
             or SafeMigrationSqlBinaryExpression

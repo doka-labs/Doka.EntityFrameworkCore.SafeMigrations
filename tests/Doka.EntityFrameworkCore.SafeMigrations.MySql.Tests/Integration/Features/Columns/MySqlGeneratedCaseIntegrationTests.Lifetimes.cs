@@ -52,9 +52,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
                 CancellationToken.None);
 
         var rows = failure is null
-            ? await CountExpectedCaseRowsAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None)
+            ? await CountExpectedCaseRowsAsync(connectionString, cancellationToken: CancellationToken.None)
             : -1;
 
         // Assert

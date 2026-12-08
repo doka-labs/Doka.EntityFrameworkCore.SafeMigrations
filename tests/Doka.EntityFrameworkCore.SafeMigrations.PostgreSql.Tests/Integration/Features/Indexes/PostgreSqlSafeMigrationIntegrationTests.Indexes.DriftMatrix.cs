@@ -37,10 +37,7 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
             SafeMigrationTableMode.ConvergenceContainer,
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        builder.CreateIndexIfNotExists(
-            "ix_index_identity_expected",
-            "index_identity",
-            ["code", "tenant_id"]);
+        builder.CreateIndexIfNotExists("ix_index_identity_expected", "index_identity", ["code", "tenant_id"]);
 
         // Act
         var report = await context
@@ -94,10 +91,7 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateIndexIfNotExists(
-            "ix_index_nonidentity_expected",
-            "index_nonidentity",
-            ["alternate_code"]);
+        builder.CreateIndexIfNotExists("ix_index_nonidentity_expected", "index_nonidentity", ["alternate_code"]);
 
         // Act
         var preflight = await context
@@ -147,11 +141,10 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
             """,
             cancellationToken: CancellationToken.None);
 
-        var setupFailure = await Record.ExceptionAsync(() =>
-            ExecuteSqlAsync(
-                connectionString,
-                "CREATE UNIQUE INDEX CONCURRENTLY ix_invalid_index_drift ON invalid_index_drift (code);",
-                cancellationToken: CancellationToken.None));
+        var setupFailure = await Record.ExceptionAsync(() => ExecuteSqlAsync(
+            connectionString,
+            "CREATE UNIQUE INDEX CONCURRENTLY ix_invalid_index_drift ON invalid_index_drift (code);",
+            cancellationToken: CancellationToken.None));
 
         var invalidIndexCount = await ScalarIntAsync(
             connectionString,
@@ -165,11 +158,7 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateIndexIfNotExists(
-            "ix_invalid_index_drift",
-            "invalid_index_drift",
-            ["code"],
-            unique: true);
+        builder.CreateIndexIfNotExists("ix_invalid_index_drift", "invalid_index_drift", ["code"], unique: true);
 
         // Act
         var report = await context
@@ -180,8 +169,10 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
                 new SafeMigrationRunOptions("invalid-index-drift"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         _ = Assert.IsType<PostgresException>(setupFailure);
@@ -211,11 +202,10 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
             """,
             cancellationToken: CancellationToken.None);
 
-        var setupFailure = await Record.ExceptionAsync(() =>
-            ExecuteSqlAsync(
-                connectionString,
-                "CREATE UNIQUE INDEX CONCURRENTLY ix_invalid_index_legacy ON invalid_index_identity (code);",
-                cancellationToken: CancellationToken.None));
+        var setupFailure = await Record.ExceptionAsync(() => ExecuteSqlAsync(
+            connectionString,
+            "CREATE UNIQUE INDEX CONCURRENTLY ix_invalid_index_legacy ON invalid_index_identity (code);",
+            cancellationToken: CancellationToken.None));
 
         await ExecuteSqlAsync(
             connectionString,
@@ -224,11 +214,7 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateIndexIfNotExists(
-            "ix_invalid_index_expected",
-            "invalid_index_identity",
-            ["code"],
-            unique: true);
+        builder.CreateIndexIfNotExists("ix_invalid_index_expected", "invalid_index_identity", ["code"], unique: true);
 
         // Act
         var preflight = await context
@@ -296,10 +282,7 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
 
         await using var context = CreateContext(connectionString);
         var parent = new MigrationBuilder(context.Database.ProviderName!);
-        parent.CreateIndexIfNotExists(
-            "ix_partitioned_index_root_code",
-            "partitioned_index_root",
-            ["code"]);
+        parent.CreateIndexIfNotExists("ix_partitioned_index_root_code", "partitioned_index_root", ["code"]);
 
         var child = new MigrationBuilder(context.Database.ProviderName!);
         child.CreateIndexIfNotExists(childIndex, "partitioned_index_leaf", ["code"]);
@@ -323,8 +306,10 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
                 new SafeMigrationRunOptions("partitioned-index-child"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [child.Operations[operationIndex]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [child.Operations[operationIndex]],
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, parentReport.Status);
@@ -369,11 +354,7 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateIndexIfNotExists(
-            "ix_constraint_owned_code",
-            "constraint_owned_index",
-            ["code"],
-            unique: true);
+        builder.CreateIndexIfNotExists("ix_constraint_owned_code", "constraint_owned_index", ["code"], unique: true);
 
         builder.CreateIndexIfNotExists(
             "ix_constraint_owned_expected",
@@ -397,8 +378,10 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
                 new SafeMigrationRunOptions("constraint-owned-index"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[operationIndex]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [builder.Operations[operationIndex]],
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
@@ -491,8 +474,7 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
                 includedColumns: canonical.IncludedColumns,
                 method: canonical.Method,
                 nullsDistinct: true,
-                structuredFilter:
-                SqlBinary(
+                structuredFilter: SqlBinary(
                     SqlColumn("value"),
                     SafeMigrationSqlBinaryOperator.NotEqual,
                     SafeMigrationSql.Literal(string.Empty, "text"))),
@@ -631,15 +613,9 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateIndexIfNotExists(
-            "ix_index_namespace_target",
-            "index_namespace_owner",
-            ["code"]);
+        builder.CreateIndexIfNotExists("ix_index_namespace_target", "index_namespace_owner", ["code"]);
 
-        builder.RenameIndexIfExists(
-            "rename_index_source",
-            "rename_index_owner",
-            "rename_index_relation_target");
+        builder.RenameIndexIfExists("rename_index_source", "rename_index_owner", "rename_index_relation_target");
 
         // Act
         // WHY: Preserve the complete preflight stream; each native rejection owns an isolated test case.
@@ -651,8 +627,10 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
                 new SafeMigrationRunOptions("index-relation-collisions"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[operationIndex]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [builder.Operations[operationIndex]],
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);

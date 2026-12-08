@@ -47,8 +47,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             StateEvaluationGuardFailureExpression =
             $"CASE WHEN ({blocked}) THEN 'unsupported' "
             + $"ELSE ({plan.StateEvaluationGuardFailureExpression ?? "NULL"}) END",
-            ClassificationCodeExpression =
-            $"""
+            ClassificationCodeExpression = $"""
             CASE WHEN ({blocked})
             THEN 'generated_column_identity_dependency'
             ELSE ({plan.ClassificationCodeExpression ?? "NULL"}) END

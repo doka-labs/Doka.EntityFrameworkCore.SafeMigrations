@@ -8,8 +8,7 @@ public sealed class MySqlColumnsApprovedBackfillConcurrencyIntegrationTests : My
 
     // WHY: The existing gate helpers use these separate test-owned tables.
     // Neither participates in the target's data, metadata, or advisory lock.
-    private const string ApprovedBackfillGateSql =
-        """
+    private const string ApprovedBackfillGateSql = """
         CREATE TABLE `atomic_add_checkpoint` (`key` int NOT NULL PRIMARY KEY,
         `reached` int NOT NULL) ENGINE=InnoDB; INSERT INTO `atomic_add_checkpoint`
         VALUES (1,
@@ -58,8 +57,10 @@ public sealed class MySqlColumnsApprovedBackfillConcurrencyIntegrationTests : My
                 new SafeMigrationRunOptions("approved-backfill-permissive-session"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var originalNulls = await ScalarIntAsync(
             connectionString,
@@ -266,9 +267,7 @@ public sealed class MySqlColumnsApprovedBackfillConcurrencyIntegrationTests : My
             "SELECT COUNT(*) FROM `approved_backfill_items` WHERE `key` = 3 AND `required_value` IS NULL;",
             cancellationToken: cancellationToken);
 
-        var nullable = await ApprovedBackfillNullableCountAsync(
-            connectionString,
-            cancellationToken: cancellationToken);
+        var nullable = await ApprovedBackfillNullableCountAsync(connectionString, cancellationToken: cancellationToken);
 
         var sourceWidth = await ApprovedBackfillCharacterWidthAsync(
             connectionString,
@@ -611,11 +610,9 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
             FROM `atomic_add_gate` WHERE `key` = 1 FOR UPDATE;{"\u0020"}
             """;
 
-        private static readonly string s_updateHex = Convert.ToHexString(
-            "UPDATE `approved_backfill_items`"u8);
+        private static readonly string s_updateHex = Convert.ToHexString("UPDATE `approved_backfill_items`"u8);
 
-        private static readonly string s_alterHex = Convert.ToHexString(
-            "ALTER TABLE `approved_backfill_items`"u8);
+        private static readonly string s_alterHex = Convert.ToHexString("ALTER TABLE `approved_backfill_items`"u8);
 
         private readonly bool _injectCheckpoint;
         private int _checkpointReached;
@@ -666,10 +663,7 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
             var firstEnd = sql.IndexOf(StageEnd, StringComparison.Ordinal);
             var secondEnd = firstEnd < 0
                 ? -1
-                : sql.IndexOf(
-                    StageEnd,
-                    firstEnd + StageEnd.Length,
-                    StringComparison.Ordinal);
+                : sql.IndexOf(StageEnd, firstEnd + StageEnd.Length, StringComparison.Ordinal);
 
             if (firstEnd < 0
                 || secondEnd < 0

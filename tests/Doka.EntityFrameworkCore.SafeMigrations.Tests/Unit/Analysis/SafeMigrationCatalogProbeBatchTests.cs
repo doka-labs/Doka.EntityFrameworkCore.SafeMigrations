@@ -27,8 +27,12 @@ public sealed class SafeMigrationCatalogProbeBatchTests
             4 * 1024 * 1024,
             73,
             BuildStatement,
-            (reader, offset, count, callbackCancellationToken) =>
-                ReadStatementAsync(reader, offset, count, values, callbackCancellationToken),
+            (reader, offset, count, callbackCancellationToken) => ReadStatementAsync(
+                reader,
+                offset,
+                count,
+                values,
+                callbackCancellationToken),
             transaction,
             SafeMigrationCatalogQueryLimits.MaximumParameters,
             CancellationToken.None);
@@ -92,8 +96,12 @@ public sealed class SafeMigrationCatalogProbeBatchTests
             100,
             null,
             (command, offset) => BuildStatement(command, offset, count: 1, parameterPayload: 60),
-            (reader, offset, count, callbackCancellationToken) =>
-                ReadStatementAsync(reader, offset, count, values, callbackCancellationToken),
+            (reader, offset, count, callbackCancellationToken) => ReadStatementAsync(
+                reader,
+                offset,
+                count,
+                values,
+                callbackCancellationToken),
             transaction: null,
             maximumParameters: SafeMigrationCatalogQueryLimits.MaximumParameters,
             CancellationToken.None);
@@ -128,8 +136,8 @@ public sealed class SafeMigrationCatalogProbeBatchTests
         await using var connection = new CatalogProbeTestConnection(native: true);
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SafeMigrationCatalogProbeBatch.ReadAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SafeMigrationCatalogProbeBatch.ReadAsync(
                 connection,
                 1,
                 10,
@@ -180,8 +188,12 @@ public sealed class SafeMigrationCatalogProbeBatchTests
 
                 return BuildStatement(command, offset, count: 1, parameterPayload: 0);
             },
-            (reader, offset, count, callbackCancellationToken) =>
-                ReadStatementAsync(reader, offset, count, values, callbackCancellationToken),
+            (reader, offset, count, callbackCancellationToken) => ReadStatementAsync(
+                reader,
+                offset,
+                count,
+                values,
+                callbackCancellationToken),
             transaction: null,
             maximumParameters: SafeMigrationCatalogQueryLimits.MaximumParameters,
             CancellationToken.None);
@@ -234,8 +246,12 @@ public sealed class SafeMigrationCatalogProbeBatchTests
 
                 return BuildStatement(command, offset, count: 1, parameterPayload: 0);
             },
-            (reader, offset, count, callbackCancellationToken) =>
-                ReadStatementAsync(reader, offset, count, values, callbackCancellationToken),
+            (reader, offset, count, callbackCancellationToken) => ReadStatementAsync(
+                reader,
+                offset,
+                count,
+                values,
+                callbackCancellationToken),
             transaction: null,
             maximumParameters: 2000,
             CancellationToken.None));
@@ -350,8 +366,8 @@ public sealed class SafeMigrationCatalogProbeBatchTests
             + "this invariant failure using redacted evidence.";
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SafeMigrationCatalogProbeBatch.ReadAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SafeMigrationCatalogProbeBatch.ReadAsync(
                 connection,
                 64,
                 4 * 1024 * 1024,
@@ -541,8 +557,8 @@ public sealed class SafeMigrationCatalogProbeBatchTests
         await using var connection = new CatalogProbeTestConnection(native: true);
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SafeMigrationCatalogProbeBatch.ReadAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SafeMigrationCatalogProbeBatch.ReadAsync(
                 connection,
                 1,
                 1024,

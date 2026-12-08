@@ -169,8 +169,8 @@ public sealed partial class SafeMigrationStandardOperationFactoryTests
         var definition = SafeMigrationExpectedDefinitionFactory.From(providerOperation);
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationStandardOperationFactory.CreateRepair(new EnsureColumnIntent("items", definition)));
+        var exception = Record.Exception(()
+            => SafeMigrationStandardOperationFactory.CreateRepair(new EnsureColumnIntent("items", definition)));
 
         // Assert
         Assert.IsType<NotSupportedException>(exception);
@@ -221,10 +221,9 @@ public sealed partial class SafeMigrationStandardOperationFactoryTests
             isStored: true);
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationStandardOperationFactory.CreateRepair(
-                new EnsureColumnIntent("items", computed),
-                providerRepairValidator: static _ => true));
+        var exception = Record.Exception(() => SafeMigrationStandardOperationFactory.CreateRepair(
+            new EnsureColumnIntent("items", computed),
+            providerRepairValidator: static _ => true));
 
         // Assert
         Assert.IsType<NotSupportedException>(exception);

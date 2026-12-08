@@ -44,12 +44,7 @@ internal static class MySqlCatalogSqlTemplate
             var markerStart = template.IndexOf(StartMarker, position);
             if (markerStart < 0)
             {
-                reader.AppendResolved(
-                    builder,
-                    template,
-                    position,
-                    template.Length - position,
-                    relations);
+                reader.AppendResolved(builder, template, position, template.Length - position, relations);
 
                 break;
             }
@@ -131,12 +126,7 @@ internal static class MySqlCatalogSqlTemplate
             var markerStart = template.IndexOf(StartMarker, position);
             if (markerStart < 0)
             {
-                reader.AppendResolved(
-                    builder,
-                    template,
-                    position,
-                    template.Length - position,
-                    relations);
+                reader.AppendResolved(builder, template, position, template.Length - position, relations);
 
                 break;
             }

@@ -32,10 +32,7 @@ public sealed class SqlServerDelayedClassifierSqlTests
 
         // Assert
         Assert.StartsWith("EXEC sys.sp_executesql N'", sql, StringComparison.Ordinal);
-        Assert.Contains(
-            "EXEC sys.sp_executesql N''SELECT @doka_ordinal,",
-            sql,
-            StringComparison.Ordinal);
+        Assert.Contains("EXEC sys.sp_executesql N''SELECT @doka_ordinal,", sql, StringComparison.Ordinal);
 
         Assert.Contains(
             "N'@doka_ordinal int', @doka_ordinal = " + ordinal.ToString(CultureInfo.InvariantCulture),
@@ -60,18 +57,14 @@ public sealed class SqlServerDelayedClassifierSqlTests
     {
         // Arrange
         var expression = "N'" + new string('\'', SafeMigrationCatalogQueryLimits.MaximumUtf8PayloadBytes / 2) + "'";
-        var plan = new SqlServerSafeMigrationRuntimePlan(
-            expression,
-            "0",
-            SafeMigrationRepairCapability.None,
-            "0")
+        var plan = new SqlServerSafeMigrationRuntimePlan(expression, "0", SafeMigrationRepairCapability.None, "0")
         {
             RequiresDelayedBinding = true,
         };
 
         // Act
-        var exception = Record.Exception(() =>
-            SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogSelection(257, plan));
+        var exception = Record.Exception(()
+            => SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogSelection(257, plan));
 
         // Assert
         Assert.True(Encoding.UTF8.GetByteCount(expression) < SafeMigrationCatalogQueryLimits.MaximumUtf8PayloadBytes);

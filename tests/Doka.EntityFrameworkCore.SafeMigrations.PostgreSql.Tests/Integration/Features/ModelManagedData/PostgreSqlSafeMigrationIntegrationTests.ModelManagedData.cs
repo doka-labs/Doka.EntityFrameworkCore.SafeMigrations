@@ -93,8 +93,7 @@ public sealed class PostgreSqlModelManagedDataIntegrationTests : PostgreSqlSafeM
             1,
             await ScalarIntAsync(
                 connectionString,
-                "SELECT COUNT(*) FROM model_initial_roles "
-                + "WHERE id = 1 AND name = 'administrator';",
+                "SELECT COUNT(*) FROM model_initial_roles " + "WHERE id = 1 AND name = 'administrator';",
                 cancellationToken: CancellationToken.None));
     }
 
@@ -519,10 +518,7 @@ public sealed class PostgreSqlModelManagedDataIntegrationTests : PostgreSqlSafeM
             },
             foreignKeys:
             [
-                new ExpectedModelManagedDataForeignKeyDefinition(
-                    "model_user_roles",
-                    ["role_id"],
-                    ["id"]),
+                new ExpectedModelManagedDataForeignKeyDefinition("model_user_roles", ["role_id"], ["id"]),
             ]);
 
         return builder;

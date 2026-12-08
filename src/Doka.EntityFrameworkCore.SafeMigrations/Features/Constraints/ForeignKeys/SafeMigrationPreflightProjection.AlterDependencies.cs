@@ -87,9 +87,7 @@ internal sealed partial class SafeMigrationPreflightProjection
     /// <returns>Whether an accepted incoming or outgoing FK references the column.</returns>
     private bool HasProjectedAlterForeignKeyDependency(
         AlterColumnIntent intent
-    ) => HasProjectedColumnForeignKeyDependency(
-        new TableKey(intent.Table, intent.Schema),
-        intent.Definition.Name);
+    ) => HasProjectedColumnForeignKeyDependency(new TableKey(intent.Table, intent.Schema), intent.Definition.Name);
 
     /// <summary>Reads the shared cached accepted FK dependencies for one current column identity.</summary>
     /// <param name="key">The column owner's current table identity.</param>
@@ -132,9 +130,7 @@ internal sealed partial class SafeMigrationPreflightProjection
             _projectedForeignKeyColumns = columns;
         }
 
-        return _projectedForeignKeyColumns.TryGetValue(
-                ResolveAlterTable(key),
-                out var referencedColumns)
+        return _projectedForeignKeyColumns.TryGetValue(ResolveAlterTable(key), out var referencedColumns)
             && referencedColumns.Contains(column);
     }
 
@@ -189,8 +185,7 @@ internal sealed partial class SafeMigrationPreflightProjection
     )
     {
         var owner = new TableKey(table, schema);
-        if ((_tables.TryGetValue(owner, out var projected)
-                && projected.ForeignKeys.Count > 0)
+        if ((_tables.TryGetValue(owner, out var projected) && projected.ForeignKeys.Count > 0)
             || (_prerequisites.TryGetValue(owner, out var prerequisites)
                 && prerequisites.ForeignKeys.Any(static _ => true)))
         {

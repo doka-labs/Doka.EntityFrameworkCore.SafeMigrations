@@ -176,18 +176,14 @@ internal static class BenchmarkProgram
 
         // WHY: BDN job variables override inherited values and are displayed in reports. Keep owned
         // output paths parent-bound and the native connection out of command lines and report parameters.
-        && !options.EnvironmentVariables.Any(static variable =>
-            variable.StartsWith("SAFE_MIGRATIONS_ATTRIBUTION_OUTPUT:", StringComparison.OrdinalIgnoreCase)
+        && !options.EnvironmentVariables.Any(static variable
+            => variable.StartsWith("SAFE_MIGRATIONS_ATTRIBUTION_OUTPUT:", StringComparison.OrdinalIgnoreCase)
             || variable.StartsWith("SAFE_MIGRATIONS_SQLSERVER_ATTRIBUTION_OUTPUT:", StringComparison.OrdinalIgnoreCase)
             || variable.StartsWith(
                 "SAFE_MIGRATIONS_SQLSERVER_ATTRIBUTION_CONNECTION:",
                 StringComparison.OrdinalIgnoreCase)
-            || variable.StartsWith(
-                "SAFE_MIGRATIONS_MYSQL_BENCHMARK_CONNECTION:",
-                StringComparison.OrdinalIgnoreCase)
-            || variable.StartsWith(
-                "SAFE_MIGRATIONS_POSTGRES_BENCHMARK_CONNECTION:",
-                StringComparison.OrdinalIgnoreCase)
+            || variable.StartsWith("SAFE_MIGRATIONS_MYSQL_BENCHMARK_CONNECTION:", StringComparison.OrdinalIgnoreCase)
+            || variable.StartsWith("SAFE_MIGRATIONS_POSTGRES_BENCHMARK_CONNECTION:", StringComparison.OrdinalIgnoreCase)
             || variable.StartsWith(
                 "SAFE_MIGRATIONS_SQLSERVER_BENCHMARK_CONNECTION:",
                 StringComparison.OrdinalIgnoreCase));
@@ -220,8 +216,8 @@ internal static class BenchmarkProgram
     ) => summaries.Count > 0
         && (!expectedCases.HasValue || summaries.Sum(static summary => summary.Reports.Length) == expectedCases)
         && summaries.All(static summary => summary is { HasCriticalValidationErrors: false, Reports.Length: > 0 }
-            && summary.Reports.All(static report =>
-                report is { Success: true, ResultStatistics: not null, ExecuteResults.Count: > 0 }
+            && summary.Reports.All(static report
+                => report is { Success: true, ResultStatistics: not null, ExecuteResults.Count: > 0 }
                 && report.ExecuteResults.All(static result => result.ExitCode == 0)));
 
     /// <summary>Checks native report completeness without interpreting any measured performance value.</summary>

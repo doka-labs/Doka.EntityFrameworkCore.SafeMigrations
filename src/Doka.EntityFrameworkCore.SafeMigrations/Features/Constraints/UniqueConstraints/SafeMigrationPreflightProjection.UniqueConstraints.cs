@@ -7,10 +7,7 @@ internal sealed partial class SafeMigrationPreflightProjection
         SafeMigrationProviderAnalysis liveAnalysis
     )
     {
-        var key = new IndexKey(
-            intent.Definition.Table,
-            intent.Definition.Schema,
-            intent.Definition.Name);
+        var key = new IndexKey(intent.Definition.Table, intent.Definition.Schema, intent.Definition.Name);
 
         if (IsProjectedUniqueConstraintReplacement(key, liveAnalysis, out var earlyReplacement))
         {
@@ -177,8 +174,7 @@ internal sealed partial class SafeMigrationPreflightProjection
             _droppedPhysicalKeys.Remove(
                 new IndexKey(intent.Definition.Table, intent.Definition.Schema, intent.Definition.Name));
 
-            _projectedCandidateKeyMutationTables.Add(
-                new TableKey(intent.Definition.Table, intent.Definition.Schema));
+            _projectedCandidateKeyMutationTables.Add(new TableKey(intent.Definition.Table, intent.Definition.Schema));
         }
     }
 
@@ -214,17 +210,14 @@ internal sealed partial class SafeMigrationPreflightProjection
         analysis = null;
 
         if (!_droppedPhysicalKeys.Contains(key)
-            || liveAnalysis.ObservedState is not (
-                SafeMigrationObservedState.Missing
+            || liveAnalysis.ObservedState is not (SafeMigrationObservedState.Missing
                 or SafeMigrationObservedState.Matching
                 or SafeMigrationObservedState.Different))
         {
             return false;
         }
 
-        analysis = StringComparer.Ordinal.Equals(
-            liveAnalysis.Code,
-            "unique_constraint_replacement_data_blocked")
+        analysis = StringComparer.Ordinal.Equals(liveAnalysis.Code, "unique_constraint_replacement_data_blocked")
             ? new SafeMigrationProviderAnalysis(
                 SafeMigrationObservedState.DataBlocked,
                 SafeMigrationRepairCapability.None,

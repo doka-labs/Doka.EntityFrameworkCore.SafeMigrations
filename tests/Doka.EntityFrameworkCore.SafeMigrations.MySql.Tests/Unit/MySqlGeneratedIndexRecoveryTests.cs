@@ -98,9 +98,7 @@ public sealed class MySqlGeneratedIndexRecoveryTests
 
         typeof(MySqlSafeMigrationProviderAnalyzer)
             .GetField("_tableNamesIgnoreCase", flags)
-            ?.SetValue(
-                analyzer,
-                foldOwners);
+            ?.SetValue(analyzer, foldOwners);
 
         typeof(MySqlSafeMigrationProviderAnalyzer)
             .GetMethod("PrepareGeneratedIndexIdentityCapture", flags)

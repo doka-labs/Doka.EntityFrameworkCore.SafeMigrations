@@ -116,16 +116,11 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
                 SafeMigrationTableMode.StrictDefinition));
 
         var add = Operation(
-            new EnsureColumnIntent(
-                "child",
-                new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
+            new EnsureColumnIntent("child", new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
 
         var index = Operation(
             new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "IX_child",
-                    "child",
-                    [new ExpectedIndexKeyDefinition("ParentId")])));
+                new ExpectedIndexDefinition("IX_child", "child", [new ExpectedIndexKeyDefinition("ParentId")])));
 
         var ensure = Operation(
             new EnsureForeignKeyIntent(
@@ -177,15 +172,11 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         await using var connection = new GraphConnection(true);
         var create = Operation(
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "child",
-                    [new ExpectedColumnDefinition("Id", typeof(int), false, "int")]),
+                new ExpectedTableDefinition("child", [new ExpectedColumnDefinition("Id", typeof(int), false, "int")]),
                 SafeMigrationTableMode.StrictDefinition));
 
         var add = Operation(
-            new EnsureColumnIntent(
-                "child",
-                new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
+            new EnsureColumnIntent("child", new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
 
         var ensure = Operation(new EnsureForeignKeyIntent(ForeignKey()));
         var graph = await ReadGraph(connection, [create, add, ensure], cancellationToken: CancellationToken.None);
@@ -237,9 +228,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Arrange
         await using var connection = new GraphConnection(true, existingChild: true);
         var add = Operation(
-            new EnsureColumnIntent(
-                "child",
-                new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
+            new EnsureColumnIntent("child", new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
 
         var proposal = new SafeMigrationOperation(
             new EnsureColumnIntent(
@@ -330,13 +319,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         }
 
         var ensure = Operation(
-            new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "FK_child",
-                    "child",
-                    names,
-                    "parent",
-                    names)));
+            new EnsureForeignKeyIntent(new ExpectedForeignKeyDefinition("FK_child", "child", names, "parent", names)));
 
         operations.Add(ensure);
         var graph = await ReadGraph(connection, operations, cancellationToken: CancellationToken.None);
@@ -353,9 +336,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Act
         var candidates = graph.GetLiveForeignKeyCandidateKeys((EnsureForeignKeyIntent)ensure.Intent, projection);
         var analysis = projection.Project(ensure, UnknownLivePrerequisite());
-        var captures = connection.Statements.Sum(static sql => Regex.Count(
-            sql,
-            @"CONVERT\(bit, CASE WHEN [01] = 1"));
+        var captures = connection.Statements.Sum(static sql => Regex.Count(sql, @"CONVERT\(bit, CASE WHEN [01] = 1"));
 
         // Assert
         Assert.Equal(count * 2, captures);
@@ -395,16 +376,11 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Arrange
         await using var connection = new GraphConnection(true, existingChild: true);
         var add = Operation(
-            new EnsureColumnIntent(
-                "child",
-                new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
+            new EnsureColumnIntent("child", new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
 
         var index = Operation(
             new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "IX_child",
-                    "child",
-                    [new ExpectedIndexKeyDefinition("ParentId")])));
+                new ExpectedIndexDefinition("IX_child", "child", [new ExpectedIndexKeyDefinition("ParentId")])));
 
         var ensure = Operation(new EnsureForeignKeyIntent(ForeignKey()));
         var graph = await ReadGraph(connection, [add, index, ensure], cancellationToken: CancellationToken.None);
@@ -442,21 +418,13 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Arrange
         await using var connection = new GraphConnection(true, existingChild: true, captureReadyOverride: false);
         var principal = Operation(
-            new EnsureColumnIntent(
-                "parent",
-                new ExpectedColumnDefinition("Id", typeof(int), false, "int")));
+            new EnsureColumnIntent("parent", new ExpectedColumnDefinition("Id", typeof(int), false, "int")));
 
         var key = Operation(
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition(
-                    "PK_parent",
-                    "parent",
-                    ["Id"])));
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("PK_parent", "parent", ["Id"])));
 
         var add = Operation(
-            new EnsureColumnIntent(
-                "child",
-                new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
+            new EnsureColumnIntent("child", new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
 
         var ensure = Operation(new EnsureForeignKeyIntent(ForeignKey()));
         var graph = await ReadGraph(
@@ -575,9 +543,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Arrange
         await using var connection = new GraphConnection(true, existingChild: true);
         var add = Operation(
-            new EnsureColumnIntent(
-                "child",
-                new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
+            new EnsureColumnIntent("child", new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
 
         var ensure = Operation(new EnsureForeignKeyIntent(ForeignKey()));
         var changes = Mutations(mutation);
@@ -631,9 +597,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Arrange
         await using var connection = new GraphConnection(true, existingChild: true);
         var add = Operation(
-            new EnsureColumnIntent(
-                "child",
-                new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
+            new EnsureColumnIntent("child", new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
 
         var ensure = Operation(new EnsureForeignKeyIntent(ForeignKey()));
         var graph = await ReadGraph(connection, [add, ensure], cancellationToken: CancellationToken.None);
@@ -672,9 +636,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Arrange
         await using var connection = new GraphConnection(true, kind, existingChild: true);
         var add = Operation(
-            new EnsureColumnIntent(
-                "child",
-                new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
+            new EnsureColumnIntent("child", new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
 
         var ensure = Operation(new EnsureForeignKeyIntent(ForeignKey()));
         var graph = await ReadGraph(connection, [add, ensure], cancellationToken: CancellationToken.None);
@@ -715,9 +677,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
 
             operations.Add(
                 Operation(
-                    new EnsureColumnIntent(
-                        table,
-                        new ExpectedColumnDefinition("ParentId", typeof(int), true, "int"))));
+                    new EnsureColumnIntent(table, new ExpectedColumnDefinition("ParentId", typeof(int), true, "int"))));
 
             operations.Add(Operation(new EnsureForeignKeyIntent(ForeignKey(table))));
         }
@@ -728,9 +688,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Assert
         Assert.Equal(
             1,
-            connection.Statements.Count(static sql => sql.StartsWith(
-                "SELECT i.object_id",
-                StringComparison.Ordinal)));
+            connection.Statements.Count(static sql => sql.StartsWith("SELECT i.object_id", StringComparison.Ordinal)));
 
         Assert.Equal(
             3,
@@ -764,9 +722,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Arrange
         await using var connection = new GraphConnection(true, existingChild: true, keyKind: keyKind);
         var add = Operation(
-            new EnsureColumnIntent(
-                "child",
-                new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
+            new EnsureColumnIntent("child", new ExpectedColumnDefinition("ParentId", typeof(int), true, "int")));
 
         var ensure = Operation(new EnsureForeignKeyIntent(ForeignKey()));
         var drop = Operation(
@@ -867,9 +823,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
 
         Assert.Equal(
             1,
-            connection.Statements.Count(static sql => sql.StartsWith(
-                "SELECT i.object_id",
-                StringComparison.Ordinal)));
+            connection.Statements.Count(static sql => sql.StartsWith("SELECT i.object_id", StringComparison.Ordinal)));
 
         Assert.Equal(
             1,
@@ -989,8 +943,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         var create = Operation(new EnsureTableIntent(Child(), SafeMigrationTableMode.StrictDefinition));
         var drop = Operation(new DropPrimaryKeyIntent("PK_parent", "parent"));
         var replacement = Operation(
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition("PK_replacement", "parent", ["Id"])));
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("PK_replacement", "parent", ["Id"])));
 
         var ensure = Operation(new EnsureForeignKeyIntent(ForeignKey()));
         var graph = await ReadGraph(
@@ -1116,9 +1069,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
                 : "other_new";
 
         var occupied = Operation(
-            new EnsureTableIntent(
-                OccupiedTable(table, kind),
-                SafeMigrationTableMode.StrictDefinition));
+            new EnsureTableIntent(OccupiedTable(table, kind), SafeMigrationTableMode.StrictDefinition));
 
         var create = sameChild
             ? occupied
@@ -1157,9 +1108,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Arrange
         await using var connection = new GraphConnection(true);
         var owner = Operation(
-            new EnsureTableIntent(
-                OccupiedTable("other_new", "PK"),
-                SafeMigrationTableMode.StrictDefinition));
+            new EnsureTableIntent(OccupiedTable("other_new", "PK"), SafeMigrationTableMode.StrictDefinition));
 
         var drop = Operation(new DropPrimaryKeyIntent("FK_child", "other_new"));
         var rename = Operation(new RenameTableIntent("other_new", "other_new", newSchema: "target"));
@@ -1360,18 +1309,11 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Arrange
         await using var connection = new GraphConnection(true);
         var owner = Operation(
-            new EnsureTableIntent(
-                Child(table: "other_new"),
-                SafeMigrationTableMode.StrictDefinition));
+            new EnsureTableIntent(Child(table: "other_new"), SafeMigrationTableMode.StrictDefinition));
 
         var first = Operation(
             new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "FK_child",
-                    "other_new",
-                    ["ParentId"],
-                    "parent",
-                    ["Id"])));
+                new ExpectedForeignKeyDefinition("FK_child", "other_new", ["ParentId"], "parent", ["Id"])));
 
         var drop = Operation(new DropForeignKeyIntent("FK_child", "other_new"));
         var create = Operation(new EnsureTableIntent(Child(), SafeMigrationTableMode.StrictDefinition));
@@ -1440,10 +1382,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         {
             var name = "child_" + ordinal;
             operations.Add(
-                Operation(
-                    new EnsureTableIntent(
-                        Child(table: name),
-                        SafeMigrationTableMode.StrictDefinition)));
+                Operation(new EnsureTableIntent(Child(table: name), SafeMigrationTableMode.StrictDefinition)));
 
             operations.Add(Operation(new EnsureForeignKeyIntent(ForeignKey(name))));
         }
@@ -1454,9 +1393,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         // Assert
         Assert.Equal(
             1,
-            connection.Statements.Count(static sql => sql.StartsWith(
-                "SELECT i.object_id",
-                StringComparison.Ordinal)));
+            connection.Statements.Count(static sql => sql.StartsWith("SELECT i.object_id", StringComparison.Ordinal)));
 
         Assert.Equal(
             3,

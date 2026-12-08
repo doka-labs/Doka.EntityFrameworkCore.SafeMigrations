@@ -22,8 +22,7 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE sparse_generated (unrelated integer); "
-            + "INSERT INTO sparse_generated VALUES(9);",
+            "CREATE TABLE sparse_generated (unrelated integer); " + "INSERT INTO sparse_generated VALUES(9);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);

@@ -92,8 +92,7 @@ public sealed class SqlServerCheckValidationSqlTests
             context.GetService<ISqlGenerationHelper>());
 
         var operation = new SafeMigrationOperation(
-            new EnsureCheckConstraintIntent(
-                new ExpectedCheckConstraintDefinition("CK_items", "items", sql)),
+            new EnsureCheckConstraintIntent(new ExpectedCheckConstraintDefinition("CK_items", "items", sql)),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act

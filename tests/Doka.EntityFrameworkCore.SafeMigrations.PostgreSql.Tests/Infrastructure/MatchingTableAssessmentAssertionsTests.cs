@@ -11,8 +11,8 @@ public sealed class MatchingTableAssessmentAssertionsTests
         var assessments = CreateAssessments();
 
         // Act
-        var failure = Record.Exception(() =>
-            MatchingTableAssessmentAssertions.AssertComplete(assessments, 100, "expected_perf_"));
+        var failure = Record.Exception(()
+            => MatchingTableAssessmentAssertions.AssertComplete(assessments, 100, "expected_perf_"));
 
         // Assert
         Assert.Null(failure);
@@ -60,8 +60,8 @@ public sealed class MatchingTableAssessmentAssertionsTests
         }
 
         // Act
-        var failure = Record.Exception(() =>
-            MatchingTableAssessmentAssertions.AssertComplete(assessments, 100, "expected_perf_"));
+        var failure = Record.Exception(()
+            => MatchingTableAssessmentAssertions.AssertComplete(assessments, 100, "expected_perf_"));
 
         // Assert
         Assert.IsAssignableFrom<XunitException>(failure);

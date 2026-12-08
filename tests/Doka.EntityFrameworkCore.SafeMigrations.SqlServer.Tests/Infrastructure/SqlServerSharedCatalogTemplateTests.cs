@@ -63,11 +63,7 @@ public sealed class SqlServerSharedCatalogTemplateTests
             Assert.Equal(captureStart + index, Assert.IsType<int>(ordinal.Value));
             Assert.Equal(index, Assert.IsType<int>(source.Value));
             Assert.Contains(
-                "@doka_ordinal = @doka_ordinal"
-                + slot
-                + ", @doka_value0 = @doka_source"
-                + slot
-                + "_0;",
+                "@doka_ordinal = @doka_ordinal" + slot + ", @doka_value0 = @doka_source" + slot + "_0;",
                 statement,
                 StringComparison.Ordinal);
 
@@ -214,16 +210,12 @@ public sealed class SqlServerSharedCatalogTemplateTests
         Assert.Equal(2, secondParameters.Length);
         Assert.Equal(
             captureStart + 32,
-            Assert.Single(
-                    secondParameters,
-                    parameter => parameter.ParameterName == "@doka_ordinal0")
+            Assert.Single(secondParameters, parameter => parameter.ParameterName == "@doka_ordinal0")
                 .Value);
 
         Assert.Equal(
             32,
-            Assert.Single(
-                    secondParameters,
-                    parameter => parameter.ParameterName == "@doka_source0_0")
+            Assert.Single(secondParameters, parameter => parameter.ParameterName == "@doka_source0_0")
                 .Value);
 
         Assert.Contains(
@@ -385,8 +377,7 @@ public sealed class SqlServerSharedCatalogTemplateTests
                 .ToArray();
 
             var payload = Encoding.UTF8.GetByteCount(statement)
-                + ordinals.Sum(ordinal =>
-                    plans[ordinal]
+                + ordinals.Sum(ordinal => plans[ordinal]
                         .AnalysisParameters
                         .Sum(parameter => parameter.PayloadBytes)
                     + 128);
@@ -424,7 +415,8 @@ public sealed class SqlServerSharedCatalogTemplateTests
                 .AnalysisParameters,
         };
 
-        var standaloneBytes = Encoding.UTF8.GetByteCount(
+        var standaloneBytes =
+            Encoding.UTF8.GetByteCount(
                 SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogSelection(1, second, 1))
             + second.AnalysisParameters.Sum(parameter => parameter.PayloadBytes)
             + 128;
@@ -436,8 +428,8 @@ public sealed class SqlServerSharedCatalogTemplateTests
         var results = new SafeMigrationProviderAnalysis[2];
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,

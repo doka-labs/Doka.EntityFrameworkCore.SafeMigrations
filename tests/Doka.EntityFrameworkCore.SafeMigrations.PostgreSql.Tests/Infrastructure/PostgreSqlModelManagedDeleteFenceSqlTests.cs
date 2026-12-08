@@ -98,9 +98,7 @@ public sealed class PostgreSqlModelManagedDeleteFenceSqlTests
         // Act
         var commands = context
             .GetService<IMigrationsSqlGenerator>()
-            .Generate(
-                [new SafeMigrationOperation(intent, SafeMigrationPolicy.ThrowIfDifferent)],
-                context.Model);
+            .Generate([new SafeMigrationOperation(intent, SafeMigrationPolicy.ThrowIfDifferent)], context.Model);
 
         // Assert
         var command = Assert.Single(commands);

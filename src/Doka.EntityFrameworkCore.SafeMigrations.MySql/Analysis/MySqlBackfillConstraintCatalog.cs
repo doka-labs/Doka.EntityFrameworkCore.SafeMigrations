@@ -76,8 +76,7 @@ internal sealed class MySqlBackfillConstraintCatalog
         }
 
         var tables = new Aliases<MySqlTableIdentity>(
-            new MySqlTableIdentityComparer(
-                tableComparer ?? StringComparer.Ordinal));
+            new MySqlTableIdentityComparer(tableComparer ?? StringComparer.Ordinal));
 
         Dictionary<int, TableHazards> hazards = [];
 

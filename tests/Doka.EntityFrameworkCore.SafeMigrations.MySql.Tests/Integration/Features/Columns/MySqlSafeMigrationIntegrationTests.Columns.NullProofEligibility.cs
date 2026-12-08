@@ -58,10 +58,7 @@ public sealed partial class MySqlColumnsNullProofEligibilityIntegrationTests : M
         // Act
         var providerAnalysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var inlineState = await ExecuteMySqlInlineNullEligibilitySentinelAsync(
             context,
@@ -75,10 +72,7 @@ public sealed partial class MySqlColumnsNullProofEligibilityIntegrationTests : M
 
         var replay = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var preservedRows = await ScalarIntAsync(
             connectionString,
@@ -163,13 +157,13 @@ public sealed partial class MySqlColumnsNullProofEligibilityIntegrationTests : M
         // Act
         var providerAnalysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
-        var sentinelException = await Record.ExceptionAsync(() =>
-            ExecuteMySqlInlineNullEligibilitySentinelAsync(context, plan, cancellationToken: CancellationToken.None));
+        var sentinelException = await Record.ExceptionAsync(()
+            => ExecuteMySqlInlineNullEligibilitySentinelAsync(
+                context,
+                plan,
+                cancellationToken: CancellationToken.None));
 
         var runtimeException = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -178,10 +172,7 @@ public sealed partial class MySqlColumnsNullProofEligibilityIntegrationTests : M
 
         var replay = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var preservedRows = await ScalarIntAsync(
             connectionString,
@@ -249,10 +240,7 @@ public sealed partial class MySqlColumnsNullProofEligibilityIntegrationTests : M
         // Act
         var preflight = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         await ExecuteSqlAsync(
             connectionString,
@@ -266,10 +254,7 @@ public sealed partial class MySqlColumnsNullProofEligibilityIntegrationTests : M
 
         var repeatedAnalysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var insertedNullRows = await ScalarIntAsync(
             connectionString,

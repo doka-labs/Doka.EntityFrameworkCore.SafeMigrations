@@ -28,11 +28,7 @@ public class SqlServerCatalogCommandAssemblyBenchmarks
     /// <returns>The complete catalog command text.</returns>
     [Benchmark]
     public string AssembleCatalogCommand() => _lastCommandText =
-        SqlServerSafeMigrationProviderAnalyzer.BuildCatalogCommandText(
-            _selections,
-            string.Empty,
-            "\n",
-            string.Empty);
+        SqlServerSafeMigrationProviderAnalyzer.BuildCatalogCommandText(_selections, string.Empty, "\n", string.Empty);
 
     /// <summary>Validates the exact assembled text and fixed workload length outside measurement.</summary>
     [GlobalCleanup]

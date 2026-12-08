@@ -101,8 +101,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             var plans = uniqueCandidates
                 .Skip(offset)
                 .Take(count)
-                .Select(operation =>
-                    _catalogSqlBuilder.BuildCheckPredicateCapturePlan((EnsureCheckConstraintIntent)operation.Intent))
+                .Select(operation
+                    => _catalogSqlBuilder.BuildCheckPredicateCapturePlan((EnsureCheckConstraintIntent)operation.Intent))
 
                 // WHY: Retain this explicit fluent snapshot instead of a collection-spread rewrite.
                 // ReSharper disable once UseCollectionExpression
@@ -152,8 +152,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             && _projectedKeyTables.TryGetValue(
                 (candidate.Definition.Schema ?? "dbo", candidate.Definition.Table),
                 out var snapshot)
-            && SqlServerSafeMigrationCatalogSqlBuilder.GetStructuredCheckExpression(candidate.Definition)
-                is { } expression
+            && SqlServerSafeMigrationCatalogSqlBuilder.GetStructuredCheckExpression(candidate.Definition) is
+                { } expression
             && SqlServerSafeMigrationCatalogSqlBuilder.IsSafeIntegerCheckPredicate(expression))
         {
             var operands = new HashSet<string>(StringComparer.Ordinal);
@@ -271,8 +271,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             case RenameTableIntent table:
                 _checkPredicateUnknownTables.Add((table.Schema ?? "dbo", table.Name));
                 _checkPredicateUnknownTables.Add(
-                    (table.NewSchema ?? table.Schema ?? "dbo",
-                        table.NewName ?? table.Name));
+                    (table.NewSchema ?? table.Schema ?? "dbo", table.NewName ?? table.Name));
 
                 break;
         }

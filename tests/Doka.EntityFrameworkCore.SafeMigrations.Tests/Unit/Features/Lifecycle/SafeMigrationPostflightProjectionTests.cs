@@ -9,19 +9,21 @@ public sealed class SafeMigrationPostflightProjectionTests
     /// <summary>
     /// Gets source removal, target removal and final rename contracts for every renamed object family.
     /// </summary>
-    public static TheoryData<SafeMigrationIntent, SafeMigrationIntent, SafeMigrationIntent>
-        RenameFinalWriterCases => new()
-    {
-        { new DropTableIntent("source"), new DropTableIntent("target"), new RenameTableIntent("source", "target") },
+    public static TheoryData<SafeMigrationIntent, SafeMigrationIntent, SafeMigrationIntent> RenameFinalWriterCases
+        => new()
         {
-            new DropColumnIntent("source", "records"), new DropColumnIntent("target", "records"),
-            new RenameColumnIntent("source", "records", "target")
-        },
-        {
-            new DropIndexIntent("source", "records"), new DropIndexIntent("target", "records"),
-            new RenameIndexIntent("source", "records", "target")
-        },
-    };
+            {
+                new DropTableIntent("source"), new DropTableIntent("target"), new RenameTableIntent("source", "target")
+            },
+            {
+                new DropColumnIntent("source", "records"), new DropColumnIntent("target", "records"),
+                new RenameColumnIntent("source", "records", "target")
+            },
+            {
+                new DropIndexIntent("source", "records"), new DropIndexIntent("target", "records"),
+                new RenameIndexIntent("source", "records", "target")
+            },
+        };
 
     /// <summary>
     /// Lets the later safe index writer supersede its earlier drop across ordinary metadata-only table and column
@@ -362,9 +364,7 @@ public sealed class SafeMigrationPostflightProjectionTests
         };
 
         // Act
-        var projection = new SafeMigrationPostflightProjection(
-            operations,
-            new CaseInsensitiveIdentityNormalizer());
+        var projection = new SafeMigrationPostflightProjection(operations, new CaseInsensitiveIdentityNormalizer());
 
         // Assert
         Assert.True(projection.IsSuperseded(0));
@@ -408,10 +408,7 @@ public sealed class SafeMigrationPostflightProjectionTests
         else
         {
             builder.EnsureTable(
-                new ExpectedTableDefinition(
-                    "records",
-                    [Column("code", "varchar(80)")],
-                    schema: schema),
+                new ExpectedTableDefinition("records", [Column("code", "varchar(80)")], schema: schema),
                 SafeMigrationTableMode.StrictDefinition,
                 SafeMigrationPolicy.ThrowIfDifferent);
 

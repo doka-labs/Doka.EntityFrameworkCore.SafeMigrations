@@ -97,12 +97,10 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
                 "index_prefix_required_for_key_limit"),
             MySqlProjectedIndexPhysicalShapeResult.KeyExceedsPhysicalLimit => Unsupported(
                 "index_key_exceeds_physical_limit"),
-            MySqlProjectedIndexPhysicalShapeResult.TooManyKeyParts => Unsupported(
-                "index_too_many_key_parts"),
+            MySqlProjectedIndexPhysicalShapeResult.TooManyKeyParts => Unsupported("index_too_many_key_parts"),
             MySqlProjectedIndexPhysicalShapeResult.UnsupportedStorageEngine => Unsupported(
                 "index_storage_engine_unsupported"),
-            MySqlProjectedIndexPhysicalShapeResult.Unverifiable => Unsupported(
-                "index_key_length_unverifiable"),
+            MySqlProjectedIndexPhysicalShapeResult.Unverifiable => Unsupported("index_key_length_unverifiable"),
             _ => throw new UnreachableException(),
         };
     }
@@ -142,11 +140,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
                 : QualifyReplacementPrimaryKey(intent, columns, liveAnalysis, projectedAnalysis);
         }
 
-        return QualifyProjectedConstraint(
-            result,
-            liveAnalysis,
-            projectedAnalysis,
-            "primary_key");
+        return QualifyProjectedConstraint(result, liveAnalysis, projectedAnalysis, "primary_key");
     }
 
     SafeMigrationProviderAnalysis ISafeMigrationProjectedKeyAnalyzer.ValidateProjectedUniqueConstraint(
@@ -210,11 +204,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
                 valuesPreserved);
         }
 
-        return QualifyProjectedConstraint(
-            result,
-            liveAnalysis,
-            projectedAnalysis,
-            "unique_constraint");
+        return QualifyProjectedConstraint(result, liveAnalysis, projectedAnalysis, "unique_constraint");
     }
 
     private static bool IsPhysicalIndexFailure(
@@ -232,9 +222,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
     )
     {
         var hasStalePhysicalFailure = liveAnalysis.ObservedState == SafeMigrationObservedState.Unsupported
-            && StringComparer.Ordinal.Equals(
-                liveAnalysis.Code,
-                $"{codePrefix}_exceeds_physical_limit");
+            && StringComparer.Ordinal.Equals(liveAnalysis.Code, $"{codePrefix}_exceeds_physical_limit");
 
         if (projectedAnalysis.ObservedState != SafeMigrationObservedState.Missing
             && !hasStalePhysicalFailure)
@@ -256,8 +244,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             MySqlProjectedIndexPhysicalShapeResult.KeyExceedsPhysicalLimit
                 or MySqlProjectedIndexPhysicalShapeResult.MissingRequiredPrefix => Unsupported(
                     $"{codePrefix}_exceeds_physical_limit"),
-            MySqlProjectedIndexPhysicalShapeResult.TooManyKeyParts => Unsupported(
-                $"{codePrefix}_too_many_columns"),
+            MySqlProjectedIndexPhysicalShapeResult.TooManyKeyParts => Unsupported($"{codePrefix}_too_many_columns"),
             MySqlProjectedIndexPhysicalShapeResult.UnsupportedStorageEngine => Unsupported(
                 $"{codePrefix}_storage_engine_unsupported"),
             MySqlProjectedIndexPhysicalShapeResult.Unverifiable
@@ -459,21 +446,23 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
 
                     if (observedTables.Add(table))
                     {
-                        result[table] = CreateIndexPhysicalEnvironment(
-                                engine,
-                                rowFormat,
-                                environmentDefaults.DynamicMaximumKeyBytes,
-                                environmentDefaults.PageSize) with
-                            {
-                                DefaultCharacterSet = environmentDefaults.DefaultEnvironment.DefaultCharacterSet,
-                                StrictSqlMode = environmentDefaults.DefaultEnvironment.StrictSqlMode,
-                                SupportsQuotedExpressionDefaults =
-                                environmentDefaults.DefaultEnvironment.SupportsQuotedExpressionDefaults,
-                                SupportsTextExpressionControlCharacters =
-                                environmentDefaults.DefaultEnvironment.SupportsTextExpressionControlCharacters,
-                                CollationCharacterSets = environmentDefaults.DefaultEnvironment.CollationCharacterSets,
-                                NewTableEnvironment = environmentDefaults.DefaultEnvironment,
-                            };
+                        result[table] =
+                            CreateIndexPhysicalEnvironment(
+                                    engine,
+                                    rowFormat,
+                                    environmentDefaults.DynamicMaximumKeyBytes,
+                                    environmentDefaults.PageSize) with
+                                {
+                                    DefaultCharacterSet = environmentDefaults.DefaultEnvironment.DefaultCharacterSet,
+                                    StrictSqlMode = environmentDefaults.DefaultEnvironment.StrictSqlMode,
+                                    SupportsQuotedExpressionDefaults =
+                                    environmentDefaults.DefaultEnvironment.SupportsQuotedExpressionDefaults,
+                                    SupportsTextExpressionControlCharacters =
+                                    environmentDefaults.DefaultEnvironment.SupportsTextExpressionControlCharacters,
+                                    CollationCharacterSets =
+                                    environmentDefaults.DefaultEnvironment.CollationCharacterSets,
+                                    NewTableEnvironment = environmentDefaults.DefaultEnvironment,
+                                };
                     }
 
                     var column = reader.GetString(3);
@@ -599,8 +588,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
 
                 var strictMode = sqlMode
                     .Split(',')
-                    .Any(static mode =>
-                        mode
+                    .Any(static mode => mode
                             .AsSpan()
                             .Trim()
                             .Equals("STRICT_TRANS_TABLES", StringComparison.OrdinalIgnoreCase)
@@ -616,11 +604,10 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
                 var supportsQuotedExpressionDefaults = isMariaDb
                     || !sqlMode
                         .Split(',')
-                        .Any(static mode =>
-                            mode
-                                .AsSpan()
-                                .Trim()
-                                .Equals("NO_BACKSLASH_ESCAPES", StringComparison.OrdinalIgnoreCase));
+                        .Any(static mode => mode
+                            .AsSpan()
+                            .Trim()
+                            .Equals("NO_BACKSLASH_ESCAPES", StringComparison.OrdinalIgnoreCase));
 
                 return new IndexEnvironmentDefaults(
                     CreateIndexPhysicalEnvironment(engine, rowFormat, dynamicMaximumKeyBytes, pageSize) with

@@ -24,8 +24,7 @@ public abstract class SqlServerScaffoldingModelDbContext : DbContext
             {
                 entity.ToTable(
                     "scaffolding_generated_nodes",
-                    table =>
-                        table.HasCheckConstraint("ck_scaffolding_generated_bounds", "[RightBound] > [LeftBound]"));
+                    table => table.HasCheckConstraint("ck_scaffolding_generated_bounds", "[RightBound] > [LeftBound]"));
 
                 entity
                     .Property<int>("Id")
@@ -153,8 +152,9 @@ public sealed class SqlServerLegacySafeMigrationScaffoldingDbContext : SqlServer
 /// Creates the SQL Server design-time context for EF tooling.
 /// </summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class SqlServerSafeMigrationScaffoldingDbContextFactory
-    : IDesignTimeDbContextFactory<SqlServerSafeMigrationScaffoldingDbContext>
+public sealed class
+    SqlServerSafeMigrationScaffoldingDbContextFactory : IDesignTimeDbContextFactory<
+    SqlServerSafeMigrationScaffoldingDbContext>
 {
     /// <inheritdoc />
     public SqlServerSafeMigrationScaffoldingDbContext CreateDbContext(
@@ -179,8 +179,9 @@ public sealed class SqlServerSafeMigrationScaffoldingDbContextFactory
 /// Creates the SQL Server legacy-convergence design-time context for EF tooling.
 /// </summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class SqlServerLegacySafeMigrationScaffoldingDbContextFactory
-    : IDesignTimeDbContextFactory<SqlServerLegacySafeMigrationScaffoldingDbContext>
+public sealed class
+    SqlServerLegacySafeMigrationScaffoldingDbContextFactory : IDesignTimeDbContextFactory<
+    SqlServerLegacySafeMigrationScaffoldingDbContext>
 {
     /// <inheritdoc />
     public SqlServerLegacySafeMigrationScaffoldingDbContext CreateDbContext(

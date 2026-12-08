@@ -919,10 +919,7 @@ public sealed partial class MySqlIndependentColumnDropIntegrationTests : MySqlSa
 
         var commands = context
             .GetService<IMigrationsSqlGenerator>()
-            .Generate(
-                operations,
-                context.Model,
-                MigrationsSqlGenerationOptions.Script);
+            .Generate(operations, context.Model, MigrationsSqlGenerationOptions.Script);
 
         return ExecuteMigrationScriptAsync(
             connectionString,

@@ -89,9 +89,7 @@ public sealed class SqlServerCatalogParameterBindingTests
             new[,] { { 1, value } });
 
         var operation = (SafeMigrationOperation)builder.Operations[0];
-        var unbound = new SqlServerSafeMigrationCatalogSqlBuilder(
-            mappings,
-            context.GetService<ISqlGenerationHelper>());
+        var unbound = new SqlServerSafeMigrationCatalogSqlBuilder(mappings, context.GetService<ISqlGenerationHelper>());
 
         var bindings = new SqlServerCatalogParameterBindings(mappings, 0);
         var bound = new SqlServerSafeMigrationCatalogSqlBuilder(
@@ -464,13 +462,9 @@ public sealed class SqlServerCatalogParameterBindingTests
         Assert.Equal(SafeMigrationObservedState.Missing, results[0].ObservedState);
         Assert.Equal(SafeMigrationObservedState.Matching, results[1].ObservedState);
         var parameters = Assert.Single(connection.RecordedParameters);
-        Assert.Contains(
-            parameters,
-            parameter => parameter is { ParameterName: "@doka_source0_0", Value: 1 });
+        Assert.Contains(parameters, parameter => parameter is { ParameterName: "@doka_source0_0", Value: 1 });
 
-        Assert.Contains(
-            parameters,
-            parameter => parameter is { ParameterName: "@doka_source1_0", Value: 2 });
+        Assert.Contains(parameters, parameter => parameter is { ParameterName: "@doka_source1_0", Value: 2 });
 
         Assert.Equal(93, Assert.Single(connection.ObservedTimeouts));
     }
@@ -510,9 +504,7 @@ public sealed class SqlServerCatalogParameterBindingTests
         Assert.Equal(2000, parameters.Length);
         Assert.DoesNotContain(
             parameters,
-            static parameter => parameter.ParameterName.StartsWith(
-                "@doka_ordinal",
-                StringComparison.Ordinal));
+            static parameter => parameter.ParameterName.StartsWith("@doka_ordinal", StringComparison.Ordinal));
 
         Assert.Equal(SafeMigrationObservedState.Missing, results[0].ObservedState);
     }
@@ -594,8 +586,7 @@ public sealed class SqlServerCatalogParameterBindingTests
         Assert.Contains("@doka_ordinal = 0,", statement, StringComparison.Ordinal);
         Assert.DoesNotContain("INSERT INTO @doka_analysis", statement, StringComparison.Ordinal);
         Assert.InRange(
-            Encoding.UTF8.GetByteCount(statement)
-            + plan.AnalysisParameters.Sum(parameter => parameter.PayloadBytes),
+            Encoding.UTF8.GetByteCount(statement) + plan.AnalysisParameters.Sum(parameter => parameter.PayloadBytes),
             1,
             SafeMigrationCatalogQueryLimits.MaximumUtf8PayloadBytes);
 
@@ -632,10 +623,7 @@ public sealed class SqlServerCatalogParameterBindingTests
 
         Assert.All(
             connection.BatchPayloadBytes,
-            bytes => Assert.InRange(
-                bytes,
-                1,
-                SafeMigrationCatalogQueryLimits.MaximumUtf8PayloadBytes));
+            bytes => Assert.InRange(bytes, 1, SafeMigrationCatalogQueryLimits.MaximumUtf8PayloadBytes));
     }
 
     /// <summary>Splits parameter-heavy classifiers before SQL Server's RPC parameter ceiling.</summary>
@@ -680,10 +668,7 @@ public sealed class SqlServerCatalogParameterBindingTests
         Assert.Equal(expectedStatements, connection.RecordedStatements.Count);
         Assert.All(
             connection.RecordedParameters,
-            parameters => Assert.InRange(
-                parameters.Length,
-                1,
-                SqlServerCatalogParameterBindings.MaximumParameters));
+            parameters => Assert.InRange(parameters.Length, 1, SqlServerCatalogParameterBindings.MaximumParameters));
 
         // WHY: The parameter ceiling also bounds the whole batch, so a parameter-heavy
         // capture keeps one statement per transport batch instead of packing them.
@@ -721,8 +706,7 @@ public sealed class SqlServerCatalogParameterBindingTests
         var mappings = context.GetService<IRelationalTypeMappingSource>();
         var plans = Enumerable
             .Range(0, 3)
-            .Select(ordinal =>
-                ParameterizedConstantPlan(mappings, ordinal, 1, new string('x', 1_100_000)))
+            .Select(ordinal => ParameterizedConstantPlan(mappings, ordinal, 1, new string('x', 1_100_000)))
             .ToArray();
 
         var results = new SafeMigrationProviderAnalysis[3];
@@ -772,8 +756,8 @@ public sealed class SqlServerCatalogParameterBindingTests
         var results = new SafeMigrationProviderAnalysis[1];
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,

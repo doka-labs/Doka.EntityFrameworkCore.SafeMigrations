@@ -84,8 +84,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         var rowCapacity = BuildColumnAdditionRowCapacityPredicate(intent);
         var identityFailure = identityAvailable == "1 = 1"
             ? "CONVERT(nvarchar(128), NULL)"
-            : $"CASE WHEN {table} AND NOT ({identityAvailable}) "
-            + "THEN N'identity_slot_occupied' ELSE NULL END";
+            : $"CASE WHEN {table} AND NOT ({identityAvailable}) " + "THEN N'identity_slot_occupied' ELSE NULL END";
 
         var identityGate = identityAvailable == "1 = 1"
             ? string.Empty
@@ -513,8 +512,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             var collation = computed switch
             {
                 true => ComputedVariable(definition, "collation"),
-                false when definition.Collation is null
-                    => "CONVERT(sysname, DATABASEPROPERTYEX(DB_NAME(), 'Collation'))",
+                false when definition.Collation is null =>
+                    "CONVERT(sysname, DATABASEPROPERTYEX(DB_NAME(), 'Collation'))",
                 false => Literal(definition.Collation.Name),
             };
 
@@ -697,12 +696,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             AND default_column.name = {Literal(definition.Name)}
             """;
 
-        var fingerprint = ContractFingerprint(
-            "default",
-            schema,
-            table,
-            definition.Name,
-            DefaultExpression(definition));
+        var fingerprint = ContractFingerprint("default", schema, table, definition.Name, DefaultExpression(definition));
 
         var stamped = $"""
             EXISTS ({query}
@@ -722,12 +716,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         ExpectedColumnDefinition definition
     )
     {
-        var fingerprint = ContractFingerprint(
-            "default",
-            schema,
-            table,
-            definition.Name,
-            DefaultExpression(definition));
+        var fingerprint = ContractFingerprint("default", schema, table, definition.Name, DefaultExpression(definition));
 
         var variable = "@doka_default_" + fingerprint;
 
@@ -781,8 +770,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             ?? FindColumnTypeMapping(definition)
                 ?.StoreType
             ?? throw new NotSupportedException("SQL Server has no default-value type mapping.")),
-        SafeMigrationDefaultValueKind.Sql when definition.DefaultValue.StructuredExpression is { } expression
-            => _expressionRenderer.RenderScalar(expression),
+        SafeMigrationDefaultValueKind.Sql when definition.DefaultValue.StructuredExpression is { } expression =>
+            _expressionRenderer.RenderScalar(expression),
         SafeMigrationDefaultValueKind.Sql => definition.DefaultValue.SqlExpression
             ?? throw new InvalidOperationException("A SQL default has no expression."),
         _ => throw new InvalidOperationException("No default expression exists."),
@@ -865,8 +854,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         // Our own CHECK row proof can create them during compilation; their
         // presence must not block otherwise valid DROP or ALTER operations.
         var statistics = allowAutomaticStatistics
-            ? "JOIN sys.stats s ON s.object_id = sc.object_id AND s.stats_id = sc.stats_id "
-            + "AND s.auto_created = 0 "
+            ? "JOIN sys.stats s ON s.object_id = sc.object_id AND s.stats_id = sc.stats_id " + "AND s.auto_created = 0 "
             : string.Empty;
 
         var defaultDependency = allowInlineDefault

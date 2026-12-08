@@ -127,22 +127,16 @@ internal static class ColumnBenchmarkWorkload
             var outcome = isBlocking
                 ? (blockerOffset % 4) switch
                 {
-                    0 => (
-                        ObservedState: SafeMigrationObservedState.Unsupported,
+                    0 => (ObservedState: SafeMigrationObservedState.Unsupported,
                         Action: SafeMigrationAction.RejectUnsupported),
-                    1 => (
-                        ObservedState: SafeMigrationObservedState.Different,
+                    1 => (ObservedState: SafeMigrationObservedState.Different,
                         Action: SafeMigrationAction.RejectDifferent),
-                    2 => (
-                        ObservedState: SafeMigrationObservedState.DataBlocked,
+                    2 => (ObservedState: SafeMigrationObservedState.DataBlocked,
                         Action: SafeMigrationAction.RejectDataBlocked),
-                    _ => (
-                        ObservedState: SafeMigrationObservedState.PrerequisiteMissing,
+                    _ => (ObservedState: SafeMigrationObservedState.PrerequisiteMissing,
                         Action: SafeMigrationAction.RejectPrerequisiteMissing),
                 }
-                : (
-                    ObservedState: SafeMigrationObservedState.Matching,
-                    Action: SafeMigrationAction.NoOp);
+                : (ObservedState: SafeMigrationObservedState.Matching, Action: SafeMigrationAction.NoOp);
 
             assessments[index] = new SafeMigrationAssessment(
                 index,

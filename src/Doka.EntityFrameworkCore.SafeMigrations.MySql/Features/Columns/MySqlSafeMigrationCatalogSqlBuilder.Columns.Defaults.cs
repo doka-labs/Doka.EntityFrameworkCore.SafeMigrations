@@ -621,10 +621,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         {
             case DateOnly when providerLiteral.StartsWith("DATE '", StringComparison.Ordinal)
                 && providerLiteral[^1] == '\'':
-                AddTemporalTypedCandidate(
-                    candidates,
-                    "DATE",
-                    providerLiteral[6..^1]);
+                AddTemporalTypedCandidate(candidates, "DATE", providerLiteral[6..^1]);
 
                 break;
             case TimeOnly when providerLiteral.StartsWith("TIME '", StringComparison.Ordinal)

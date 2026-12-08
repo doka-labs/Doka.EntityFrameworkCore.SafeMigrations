@@ -40,13 +40,9 @@ public sealed class MySqlModelManagedDataOwnershipTests
         var operations = differ.GetDifferences(source: null, model);
 
         // Assert
-        Assert.Contains(
-            operations,
-            operation => operation is InsertDataOperation { Table: "core_roles" });
+        Assert.Contains(operations, operation => operation is InsertDataOperation { Table: "core_roles" });
 
-        Assert.Contains(
-            operations,
-            operation => operation is InsertDataOperation { Table: "custom_profiles" });
+        Assert.Contains(operations, operation => operation is InsertDataOperation { Table: "custom_profiles" });
     }
 
     /// <summary>Treats an externally owned model-only seed difference as an empty managed migration.</summary>
@@ -87,10 +83,7 @@ public sealed class MySqlModelManagedDataOwnershipTests
         ];
 
         // Act
-        var filtered = SafeMigrationModelManagedDataOwnershipFilter.Filter(
-            operations,
-            source: null,
-            model);
+        var filtered = SafeMigrationModelManagedDataOwnershipFilter.Filter(operations, source: null, model);
 
         // Assert
         Assert.Same(operations, filtered);
@@ -115,17 +108,16 @@ public sealed class MySqlModelManagedDataOwnershipTests
         };
 
         // Act
-        var capturedException = Record.Exception(() =>
-            SafeMigrationModelManagedDataOwnershipFilter.Filter(
-                [operation],
+        var capturedException = Record.Exception(() => SafeMigrationModelManagedDataOwnershipFilter.Filter(
+            [operation],
 
-                // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
-                // ReSharper disable once AccessToDisposedClosure
-                RelationalModel(sourceContext),
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
+            RelationalModel(sourceContext),
 
-                // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
-                // ReSharper disable once AccessToDisposedClosure
-                RelationalModel(targetContext)));
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
+            RelationalModel(targetContext)));
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(capturedException);
@@ -161,17 +153,16 @@ public sealed class MySqlModelManagedDataOwnershipTests
             };
 
         // Act
-        var capturedException = Record.Exception(() =>
-            SafeMigrationModelManagedDataOwnershipFilter.Filter(
-                [operation],
+        var capturedException = Record.Exception(() => SafeMigrationModelManagedDataOwnershipFilter.Filter(
+            [operation],
 
-                // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
-                // ReSharper disable once AccessToDisposedClosure
-                RelationalModel(excludedContext),
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
+            RelationalModel(excludedContext),
 
-                // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
-                // ReSharper disable once AccessToDisposedClosure
-                RelationalModel(includedContext)));
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
+            RelationalModel(includedContext)));
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(capturedException);
@@ -201,10 +192,7 @@ public sealed class MySqlModelManagedDataOwnershipTests
         ];
 
         // Act
-        var filtered = SafeMigrationModelManagedDataOwnershipFilter.Filter(
-            operations,
-            model,
-            model);
+        var filtered = SafeMigrationModelManagedDataOwnershipFilter.Filter(operations, model, model);
 
         // Assert
         Assert.Collection(
@@ -244,15 +232,14 @@ public sealed class MySqlModelManagedDataOwnershipTests
         };
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationModelManagedDataOwnershipFilter.Filter(
-                [operation],
-                source: missingSource
-                    ? null
-                    : model,
-                target: missingSource
-                    ? model
-                    : null));
+        var exception = Record.Exception(() => SafeMigrationModelManagedDataOwnershipFilter.Filter(
+            [operation],
+            source: missingSource
+                ? null
+                : model,
+            target: missingSource
+                ? model
+                : null));
 
         // Assert
         Assert.Contains(
@@ -355,10 +342,7 @@ public sealed class MySqlModelManagedDataOwnershipTests
         }
 
         // Act
-        var filtered = SafeMigrationModelManagedDataOwnershipFilter.Filter(
-            operations,
-            source: null,
-            model);
+        var filtered = SafeMigrationModelManagedDataOwnershipFilter.Filter(operations, source: null, model);
 
         // Assert
         Assert.Equal(50_000, filtered.Count);
@@ -390,10 +374,7 @@ public sealed class MySqlModelManagedDataOwnershipTests
         }
 
         // Act
-        var filtered = SafeMigrationModelManagedDataOwnershipFilter.Filter(
-            operations,
-            source: null,
-            model);
+        var filtered = SafeMigrationModelManagedDataOwnershipFilter.Filter(operations, source: null, model);
 
         // Assert
         Assert.Empty(filtered);
@@ -604,8 +585,7 @@ public sealed class MySqlModelManagedDataOwnershipTests
                 "Server=127.0.0.1;Port=1;Database=test;User ID=test;Password=test",
                 MySqlServerVersion.MySql(new Version(8, 4, 11)));
 
-            optionsBuilder.UseMySqlSafeMigrations(options =>
-                options.ExcludeModelManagedDataForExcludedTables());
+            optionsBuilder.UseMySqlSafeMigrations(options => options.ExcludeModelManagedDataForExcludedTables());
         }
 
         protected override void OnModelCreating(

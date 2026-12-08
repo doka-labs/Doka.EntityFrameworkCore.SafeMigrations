@@ -92,9 +92,8 @@ public static class SafeMigrationDecisionPlanner
         OperationFamily.Drop => Decision(SafeMigrationAction.Apply, "existing_drop"),
         OperationFamily.Rename => Decision(SafeMigrationAction.Apply, "source_exists_rename"),
         OperationFamily.Alter => Decision(SafeMigrationAction.NoOp, "matching_noop"),
-        OperationFamily.ModelManagedEnsure
-            or OperationFamily.ModelManagedUpdate
-            or OperationFamily.ModelManagedDelete => Decision(SafeMigrationAction.NoOp, "matching_noop"),
+        OperationFamily.ModelManagedEnsure or OperationFamily.ModelManagedUpdate or OperationFamily.ModelManagedDelete
+            => Decision(SafeMigrationAction.NoOp, "matching_noop"),
         _ => throw new UnreachableException(),
     };
 
@@ -112,11 +111,8 @@ public static class SafeMigrationDecisionPlanner
                 SafeMigrationAction.Repair,
                 "different_repair"),
         OperationFamily.Alter => Decision(SafeMigrationAction.RejectDifferent, "alter_not_approved"),
-        OperationFamily.ModelManagedEnsure
-            or OperationFamily.ModelManagedUpdate
-            or OperationFamily.ModelManagedDelete => Decision(
-                SafeMigrationAction.RejectDifferent,
-                "different_reject"),
+        OperationFamily.ModelManagedEnsure or OperationFamily.ModelManagedUpdate or OperationFamily.ModelManagedDelete
+            => Decision(SafeMigrationAction.RejectDifferent, "different_reject"),
         _ => throw new UnreachableException(),
     };
 

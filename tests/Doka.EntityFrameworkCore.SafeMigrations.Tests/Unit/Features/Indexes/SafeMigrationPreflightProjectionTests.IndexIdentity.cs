@@ -174,11 +174,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         ObserveAccepted(
             projection,
-            new EnsureUniqueConstraintIntent(
-                new ExpectedUniqueConstraintDefinition(
-                    "logical_key",
-                    "items",
-                    ["value"])),
+            new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("logical_key", "items", ["value"])),
             SafeMigrationObservedState.Matching,
             "physical_key");
 

@@ -13,8 +13,8 @@ public partial class SqlServerColumnAttribution
         CancellationToken cancellationToken
     )
     {
-        (string Name, string State, SafeMigrationPolicy Policy, SafeMigrationRepairCapability Capability,
-            bool ShouldBind)[] probes =
+        (string Name, string State, SafeMigrationPolicy Policy, SafeMigrationRepairCapability Capability, bool
+            ShouldBind)[] probes =
             [
                 ("matching", "matching", SafeMigrationPolicy.RepairIfSafe, SafeMigrationRepairCapability.Safe, false),
                 ("eligible_different", "different", SafeMigrationPolicy.RepairIfSafe,

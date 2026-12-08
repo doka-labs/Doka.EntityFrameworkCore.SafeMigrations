@@ -289,10 +289,9 @@ public sealed class MySqlGuardCommandPlanTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var commands =
-            context
-                .GetService<IMigrationsSqlGenerator>()
-                .Generate([operation], context.Model);
+        var commands = context
+            .GetService<IMigrationsSqlGenerator>()
+            .Generate([operation], context.Model);
 
         // Assert
         var command = Assert.Single(commands);
@@ -330,10 +329,9 @@ public sealed class MySqlGuardCommandPlanTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var commands =
-            context
-                .GetService<IMigrationsSqlGenerator>()
-                .Generate([operation], context.Model);
+        var commands = context
+            .GetService<IMigrationsSqlGenerator>()
+            .Generate([operation], context.Model);
 
         // Assert
         var command = Assert.Single(commands);
@@ -357,11 +355,7 @@ public sealed class MySqlGuardCommandPlanTests
             SafeMigrationTableMode.StrictDefinition,
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        builder.AddUniqueConstraintIfNotExists(
-            "uq_users_id",
-            "users",
-            ["id"],
-            schema: "foreign");
+        builder.AddUniqueConstraintIfNotExists("uq_users_id", "users", ["id"], schema: "foreign");
 
         // Act
         var commands = context
@@ -395,17 +389,9 @@ public sealed class MySqlGuardCommandPlanTests
             SafeMigrationTableMode.StrictDefinition,
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        builder.AddUniqueConstraintIfNotExists(
-            "uq_users_id",
-            "users",
-            ["id"],
-            schema: "first");
+        builder.AddUniqueConstraintIfNotExists("uq_users_id", "users", ["id"], schema: "first");
 
-        builder.CreateIndexIfNotExists(
-            "ix_users_id",
-            "users",
-            ["id"],
-            schema: "second");
+        builder.CreateIndexIfNotExists("ix_users_id", "users", ["id"], schema: "second");
 
         // Act
         var commands = context
@@ -437,9 +423,7 @@ public sealed class MySqlGuardCommandPlanTests
 
         using var context = new DbContext(options.Options);
         var operation = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "items",
-                ServerGeneratedRequiredColumn()),
+            new EnsureColumnIntent("items", ServerGeneratedRequiredColumn()),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -533,17 +517,11 @@ public sealed class MySqlGuardCommandPlanTests
         // Assert
         var scopedSql = ReadRuntimeCommandBody(command.CommandText);
         var captureIndex = scopedSql.IndexOf("@__doka_previous_sql_mode", StringComparison.Ordinal);
-        var resetIndex = scopedSql.IndexOf(
-            "SET @doka_sm_provider_setup_entered = 0;",
-            StringComparison.Ordinal);
+        var resetIndex = scopedSql.IndexOf("SET @doka_sm_provider_setup_entered = 0;", StringComparison.Ordinal);
 
-        var decisionIndex = scopedSql.IndexOf(
-            "WHERE @doka_sm_action = 'reject_different'",
-            StringComparison.Ordinal);
+        var decisionIndex = scopedSql.IndexOf("WHERE @doka_sm_action = 'reject_different'", StringComparison.Ordinal);
 
-        var bodyIndex = scopedSql.IndexOf(
-            "PREPARE doka_sm_statement FROM @doka_sm_sql",
-            StringComparison.Ordinal);
+        var bodyIndex = scopedSql.IndexOf("PREPARE doka_sm_statement FROM @doka_sm_sql", StringComparison.Ordinal);
 
         var cleanupIndex = scopedSql.LastIndexOf("SET SESSION sql_mode", StringComparison.OrdinalIgnoreCase);
         var guardCleanupIndex = scopedSql.LastIndexOf(
@@ -599,10 +577,9 @@ public sealed class MySqlGuardCommandPlanTests
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
-        var commands =
-            context
-                .GetService<IMigrationsSqlGenerator>()
-                .Generate([operation], context.Model);
+        var commands = context
+            .GetService<IMigrationsSqlGenerator>()
+            .Generate([operation], context.Model);
 
         // Assert
         var command = Assert.Single(commands);
@@ -642,9 +619,7 @@ public sealed class MySqlGuardCommandPlanTests
 
         using var context = new DbContext(options.Options);
         var operation = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "items",
-                ServerGeneratedRequiredColumn()),
+            new EnsureColumnIntent("items", ServerGeneratedRequiredColumn()),
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
@@ -700,10 +675,9 @@ public sealed class MySqlGuardCommandPlanTests
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
-        var commands =
-            context
-                .GetService<IMigrationsSqlGenerator>()
-                .Generate([operation], context.Model);
+        var commands = context
+            .GetService<IMigrationsSqlGenerator>()
+            .Generate([operation], context.Model);
 
         // Assert
         var command = Assert.Single(commands);
@@ -751,10 +725,9 @@ public sealed class MySqlGuardCommandPlanTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var commands =
-            context
-                .GetService<IMigrationsSqlGenerator>()
-                .Generate([operation], context.Model);
+        var commands = context
+            .GetService<IMigrationsSqlGenerator>()
+            .Generate([operation], context.Model);
 
         // Assert
         var command = Assert.Single(commands);

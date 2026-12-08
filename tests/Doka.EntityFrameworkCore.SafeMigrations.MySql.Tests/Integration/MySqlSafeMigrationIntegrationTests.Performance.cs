@@ -115,10 +115,7 @@ public sealed partial class MySqlProcessWidePerformanceIntegrationTests : MySqlS
         await using var context = CreateContext(connectionString);
         context.Database.SetCommandTimeout(PerformanceFixtureCommandTimeoutSeconds);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        var expectation = ModelManagedDataLargeExecutionContract.Populate(
-            builder,
-            "int",
-            "varchar(32)");
+        var expectation = ModelManagedDataLargeExecutionContract.Populate(builder, "int", "varchar(32)");
 
         var runner = context.GetService<ISafeMigrationRunner>();
         var commands = context
@@ -135,13 +132,11 @@ public sealed partial class MySqlProcessWidePerformanceIntegrationTests : MySqlS
             CancellationToken.None);
 
         var initialExecution = await ModelManagedDataLargeExecutionEvidence.MeasureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             CancellationToken.None);
 
         var replayExecution = await ModelManagedDataLargeExecutionEvidence.MeasureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             CancellationToken.None);
 
         var replay = await ModelManagedDataLargeExecutionEvidence.MeasureAsync(
@@ -244,8 +239,7 @@ public sealed partial class MySqlPerformanceIntegrationTests
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE `catalog_timeout` (`id` int NOT NULL); "
-            + "INSERT INTO `catalog_timeout` (`id`) VALUES (1);",
+            "CREATE TABLE `catalog_timeout` (`id` int NOT NULL); " + "INSERT INTO `catalog_timeout` (`id`) VALUES (1);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -256,8 +250,7 @@ public sealed partial class MySqlPerformanceIntegrationTests
             .GetDbConnection()
             .CreateCommand();
 
-        checkpointCommand.CommandText =
-            "SELECT COALESCE(IS_USED_LOCK(@checkpoint) = CONNECTION_ID(), FALSE);";
+        checkpointCommand.CommandText = "SELECT COALESCE(IS_USED_LOCK(@checkpoint) = CONNECTION_ID(), FALSE);";
 
         var checkpointParameter = checkpointCommand.CreateParameter();
         checkpointParameter.ParameterName = "@checkpoint";
@@ -372,8 +365,7 @@ public sealed partial class MySqlPerformanceIntegrationTests
         Assert.Empty(clean.UnexpectedObjects);
         Assert.Equal(
             ForeignPerformanceTableCount,
-            noisy.UnexpectedObjects.Count(static value =>
-                value.ObjectKind == SafeMigrationDatabaseObjectKind.Table));
+            noisy.UnexpectedObjects.Count(static value => value.ObjectKind == SafeMigrationDatabaseObjectKind.Table));
 
         Assert.DoesNotContain(
             noisy.UnexpectedObjects,

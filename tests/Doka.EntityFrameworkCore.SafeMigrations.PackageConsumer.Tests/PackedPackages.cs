@@ -320,14 +320,12 @@ public sealed class PackedPackages : IAsyncDisposable
         CancellationToken cancellationToken
     )
     {
-        var root = Directory
-            .CreateTempSubdirectory("safemigrations-consumer-")
+        var root = Directory.CreateTempSubdirectory("safemigrations-consumer-")
             .FullName;
 
         try
         {
-            var feed = Directory
-                .CreateDirectory(Path.Combine(root, "feed"))
+            var feed = Directory.CreateDirectory(Path.Combine(root, "feed"))
                 .FullName;
 
             // WHY: A version no feed and no package cache can know makes sure the consumers get these files.
@@ -421,16 +419,14 @@ public sealed class PackedPackages : IAsyncDisposable
         var central = XDocument.Parse(
             await File.ReadAllTextAsync(Path.Combine(_repositoryRoot, "Directory.Packages.props"), cancellationToken));
 
-        return ConsumerAssetsContract
-            .PinnedPackages
-            .ToDictionary(
-                static id => id,
-                id => (string?)central
-                        .Descendants("PackageVersion")
-                        .Single(element => (string?)element.Attribute("Include") == id)
-                        .Attribute("Version")
-                    ?? throw new InvalidOperationException($"{id} has no central version."),
-                StringComparer.Ordinal);
+        return ConsumerAssetsContract.PinnedPackages.ToDictionary(
+            static id => id,
+            id => (string?)central
+                    .Descendants("PackageVersion")
+                    .Single(element => (string?)element.Attribute("Include") == id)
+                    .Attribute("Version")
+                ?? throw new InvalidOperationException($"{id} has no central version."),
+            StringComparer.Ordinal);
     }
 
     private string StageConsumer(
@@ -440,8 +436,7 @@ public sealed class PackedPackages : IAsyncDisposable
     )
     {
         var source = Path.Combine(_repositoryRoot, ConsumerRoot, provider);
-        var target = Directory
-            .CreateDirectory(Path.Combine(staging.Root, ConsumerRoot, directoryName))
+        var target = Directory.CreateDirectory(Path.Combine(staging.Root, ConsumerRoot, directoryName))
             .FullName;
 
         // WHY: The consumer gets its project file and all of its sources, not only the entry point; a lock

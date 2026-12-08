@@ -144,11 +144,7 @@ public sealed class PostgreSqlSimpleIndexFilterTests
         // Arrange
         using var context = Context();
         var intent = new EnsureIndexIntent(
-            new ExpectedIndexDefinition(
-                "lookup",
-                "nodes",
-                [new ExpectedIndexKeyDefinition("key")],
-                filter: filter));
+            new ExpectedIndexDefinition("lookup", "nodes", [new ExpectedIndexKeyDefinition("key")], filter: filter));
 
         var analyzer = new PostgreSqlSafeMigrationProviderAnalyzer(
             context.GetService<IRelationalTypeMappingSource>(),

@@ -291,9 +291,7 @@ public sealed class SafeMigrationReportDiagnosticsTests
         // Act
         using var complete = JsonDocument.Parse(SafeMigrationReportJson.SerializeToUtf8Bytes(report));
         using var view = JsonDocument.Parse(
-            SafeMigrationReportJson.SerializeToUtf8Bytes(
-                report,
-                SafeMigrationReportSelection.BlockingOnly));
+            SafeMigrationReportJson.SerializeToUtf8Bytes(report, SafeMigrationReportSelection.BlockingOnly));
 
         // Assert
         Assert.Equal(
@@ -341,10 +339,7 @@ public sealed class SafeMigrationReportDiagnosticsTests
     {
         // Arrange
         var intent = new EnsureIndexIntent(
-            new ExpectedIndexDefinition(
-                "ix_items",
-                "items",
-                [new ExpectedIndexKeyDefinition(column: "Id")]));
+            new ExpectedIndexDefinition("ix_items", "items", [new ExpectedIndexKeyDefinition(column: "Id")]));
 
         var assessment = new SafeMigrationAssessment(
             2,
@@ -572,8 +567,8 @@ public sealed class SafeMigrationReportDiagnosticsTests
         using var writer = new StringWriter(CultureInfo.InvariantCulture);
 
         // Act
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            SafeMigrationReportText.Write(writer, report, (SafeMigrationReportSelection)999));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(()
+            => SafeMigrationReportText.Write(writer, report, (SafeMigrationReportSelection)999));
 
         // Assert
         Assert.Equal("selection", exception.ParamName);
@@ -587,10 +582,7 @@ public sealed class SafeMigrationReportDiagnosticsTests
         // Arrange
         var report = Report(
         [
-            Assessment(
-                new EnsureColumnIntent("items", Column("Id")),
-                0,
-                SafeMigrationObservedState.Matching),
+            Assessment(new EnsureColumnIntent("items", Column("Id")), 0, SafeMigrationObservedState.Matching),
         ]);
 
         using var writer = new StringWriter(CultureInfo.InvariantCulture);

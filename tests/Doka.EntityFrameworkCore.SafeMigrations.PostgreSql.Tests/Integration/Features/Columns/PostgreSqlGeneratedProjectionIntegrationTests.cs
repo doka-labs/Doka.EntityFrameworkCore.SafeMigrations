@@ -269,8 +269,8 @@ public sealed class PostgreSqlGeneratedProjectionIntegrationTests : PostgreSqlIn
                 "SELECT COUNT(*) FROM pg_catalog.pg_class WHERE relname = 'ix_source_result' AND relkind = 'i';",
                 cancellationToken: CancellationToken.None));
 
-        void AddGenerated() => builder.AddColumnIfNotExistsFromModel(operationBuilder =>
-            operationBuilder.AddColumn<bool>(
+        void AddGenerated() => builder.AddColumnIfNotExistsFromModel(operationBuilder
+            => operationBuilder.AddColumn<bool>(
                 "result",
                 "source_lifetime",
                 type: "boolean",

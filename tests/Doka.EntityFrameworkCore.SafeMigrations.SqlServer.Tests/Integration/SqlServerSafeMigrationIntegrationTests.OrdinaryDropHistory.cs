@@ -7,8 +7,7 @@ public sealed class SqlServerSafeMigrationOrdinaryDropHistoryIntegrationTests : 
     /// <param name="fixture">The shared native container fixture.</param>
     public SqlServerSafeMigrationOrdinaryDropHistoryIntegrationTests(
         SqlServerContainerFixture fixture
-    )
-        : base(fixture) { }
+    ) : base(fixture) { }
 
     /// <summary>Both actual EF entry points preserve the source, rows, index and absent upgrade history.</summary>
     /// <param name="asynchronous">Whether to execute the asynchronous EF migration entry point.</param>

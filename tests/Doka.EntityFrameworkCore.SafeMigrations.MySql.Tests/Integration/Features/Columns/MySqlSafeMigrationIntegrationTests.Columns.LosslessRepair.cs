@@ -80,8 +80,7 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
 
         var preservedRowCount = await ScalarIntAsync(
             connectionString,
-            "SELECT COUNT(*) FROM `varchar_widening` "
-            + "WHERE `id` = 1 AND `value` = 'preserved';",
+            "SELECT COUNT(*) FROM `varchar_widening` " + "WHERE `id` = 1 AND `value` = 'preserved';",
             cancellationToken: CancellationToken.None);
 
         var preservedIndexCount = await ScalarIntAsync(
@@ -491,11 +490,7 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureColumn(
             "varchar_to_tinytext",
-            new ExpectedColumnDefinition(
-                "value",
-                typeof(string),
-                isNullable: true,
-                storeType: "tinytext"),
+            new ExpectedColumnDefinition("value", typeof(string), isNullable: true, storeType: "tinytext"),
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
@@ -567,11 +562,7 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureColumn(
             "text_transition_index",
-            new ExpectedColumnDefinition(
-                "value",
-                typeof(string),
-                isNullable: true,
-                storeType: "text"),
+            new ExpectedColumnDefinition("value", typeof(string), isNullable: true, storeType: "text"),
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
@@ -1070,8 +1061,7 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
             cancellationToken: CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         var preservedMaximumLength = await ScalarIntAsync(
@@ -1129,9 +1119,7 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
 
         await using var context = CreateContext(connectionString);
         context.Database.SetCommandTimeout(1);
-        var builder = BuildVarcharNarrowingOperation(
-            context.Database.ProviderName!,
-            "varchar_narrowing_timeout");
+        var builder = BuildVarcharNarrowingOperation(context.Database.ProviderName!, "varchar_narrowing_timeout");
 
         // Act
         var exception = await Record.ExceptionAsync(() => context
@@ -1186,9 +1174,7 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
 
         await using var context = CreateContext(connectionString);
         await context.Database.OpenConnectionAsync(CancellationToken.None);
-        var builder = BuildVarcharNarrowingOperation(
-            context.Database.ProviderName!,
-            "varchar_narrowing_cancellation");
+        var builder = BuildVarcharNarrowingOperation(context.Database.ProviderName!, "varchar_narrowing_cancellation");
 
         using var cancellation = new CancellationTokenSource();
 
@@ -1350,11 +1336,7 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
 
         builder.EnsureColumn(
             "boolean_repairs",
-            new ExpectedColumnDefinition(
-                "nullable_value",
-                typeof(bool),
-                isNullable: true,
-                storeType: "tinyint(1)"),
+            new ExpectedColumnDefinition("nullable_value", typeof(bool), isNullable: true, storeType: "tinyint(1)"),
             SafeMigrationPolicy.RepairIfSafe);
 
         var runner = context.GetService<ISafeMigrationRunner>();
@@ -1411,8 +1393,9 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
 
         Assert.All(
             preflight.Assessments,
-            static assessment =>
-                Assert.Equal(SafeMigrationOperationalImpact.TableRewritePossible, assessment.OperationalImpact));
+            static assessment => Assert.Equal(
+                SafeMigrationOperationalImpact.TableRewritePossible,
+                assessment.OperationalImpact));
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
         Assert.All(replay.Assessments, static assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
@@ -1445,20 +1428,12 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureColumn(
             "boolean_default_blocked",
-            new ExpectedColumnDefinition(
-                "value",
-                typeof(bool),
-                isNullable: true,
-                storeType: "tinyint(1)"),
+            new ExpectedColumnDefinition("value", typeof(bool), isNullable: true, storeType: "tinyint(1)"),
             SafeMigrationPolicy.RepairIfSafe);
 
         builder.EnsureColumn(
             "boolean_parent",
-            new ExpectedColumnDefinition(
-                "value",
-                typeof(bool),
-                isNullable: false,
-                storeType: "tinyint(1)"),
+            new ExpectedColumnDefinition("value", typeof(bool), isNullable: false, storeType: "tinyint(1)"),
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
@@ -1543,11 +1518,7 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureColumn(
             "boolean_repair_blocked",
-            new ExpectedColumnDefinition(
-                "value",
-                targetClrType,
-                isNullable: true,
-                storeType: targetStoreType),
+            new ExpectedColumnDefinition("value", targetClrType, isNullable: true, storeType: targetStoreType),
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
@@ -1840,8 +1811,7 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests : MySqlSa
             cancellationToken: CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, tightening.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, tightening.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         var preservedColumnType = await ScalarStringAsync(
@@ -1949,8 +1919,7 @@ public sealed partial class MySqlColumnsLosslessRepairIntegrationTests
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         if (!await reader.ReadAsync(cancellationToken))
         {
-            throw new InvalidOperationException(
-                "The server did not return the session Questions status variable.");
+            throw new InvalidOperationException("The server did not return the session Questions status variable.");
         }
 
         return Convert.ToInt32(reader.GetValue(1), CultureInfo.InvariantCulture);

@@ -501,8 +501,7 @@ public class MySqlMaintenanceAttribution : IDisposable, IAsyncDisposable
     {
         // WHY: Doka intentionally exposes no public feature/context constructor. This is fixture setup,
         // not timed reflection, and uses its canonical profile rather than an uninitialized capability stub.
-        const BindingFlags flags = BindingFlags.Instance
-            | BindingFlags.NonPublic;
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
 
         var version = mariaDb
             ? MySqlServerVersion.MariaDb(new Version(11, 8, 8))

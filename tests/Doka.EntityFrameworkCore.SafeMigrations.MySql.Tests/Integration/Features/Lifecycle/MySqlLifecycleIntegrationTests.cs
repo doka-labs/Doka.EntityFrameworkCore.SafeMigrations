@@ -32,13 +32,9 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
             policy: SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var exception =
-            await AssertOwnedGuardFailureAsync(
-                operationToken => ExecuteOperationsAsync(
-                    context,
-                    mismatch.Operations,
-                    operationToken),
-                cancellationToken: CancellationToken.None);
+        var exception = await AssertOwnedGuardFailureAsync(
+            operationToken => ExecuteOperationsAsync(context, mismatch.Operations, operationToken),
+            cancellationToken: CancellationToken.None);
 
         var valid = new MigrationBuilder(context.Database.ProviderName!);
         valid.AddColumnIfNotExists<string>("description", "accounts", type: "varchar(100)", nullable: true);
@@ -93,13 +89,9 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
             policy: SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var mismatchException =
-            await AssertOwnedGuardFailureAsync(
-                operationToken => ExecuteOperationsAsync(
-                    context,
-                    mismatch.Operations,
-                    operationToken),
-                cancellationToken: CancellationToken.None);
+        var mismatchException = await AssertOwnedGuardFailureAsync(
+            operationToken => ExecuteOperationsAsync(context, mismatch.Operations, operationToken),
+            cancellationToken: CancellationToken.None);
 
         var blockedCheck = new MigrationBuilder(context.Database.ProviderName!);
         blockedCheck.EnsureCheckConstraint(
@@ -109,13 +101,9 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
                 SqlColumnAndInt("quantity", SafeMigrationSqlBinaryOperator.GreaterThanOrEqual, 0)),
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        var blockedException =
-            await AssertOwnedGuardFailureAsync(
-                operationToken => ExecuteOperationsAsync(
-                    context,
-                    blockedCheck.Operations,
-                    operationToken),
-                cancellationToken: CancellationToken.None);
+        var blockedException = await AssertOwnedGuardFailureAsync(
+            operationToken => ExecuteOperationsAsync(context, blockedCheck.Operations, operationToken),
+            cancellationToken: CancellationToken.None);
 
         var recovery = new MigrationBuilder(context.Database.ProviderName!);
         recovery.AddColumnIfNotExists<string>(
@@ -303,8 +291,8 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
         await using var context = CreateContext(connectionString, registerSafeMigrations: false);
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            context.Database.MigrateAsync(cancellationToken: CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => context.Database.MigrateAsync(cancellationToken: CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<MySqlMigrationOperationHandlerException>(failure);
@@ -354,8 +342,7 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
 
         // Act
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                context.Database.MigrateAsync(cancellationToken: operationToken),
+            operationToken => context.Database.MigrateAsync(cancellationToken: operationToken),
             cancellationToken: CancellationToken.None);
 
         var probeTablesAfterFailure = await ScalarIntAsync(
@@ -466,8 +453,7 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
 
         // Act
         var failure =
-            await Record.ExceptionAsync(() =>
-                context.Database.MigrateAsync(cancellationToken: CancellationToken.None));
+            await Record.ExceptionAsync(() => context.Database.MigrateAsync(cancellationToken: CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<MySqlMigrationOperationHandlerException>(failure);
@@ -631,10 +617,7 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
             nullable: false,
             defaultValue: 0);
 
-        _ = builder.CreateIndexIfNotExistsFromModel(
-            "ix_mixed_evolution_customer_id",
-            "mixed_evolution",
-            "customer_id");
+        _ = builder.CreateIndexIfNotExistsFromModel("ix_mixed_evolution_customer_id", "mixed_evolution", "customer_id");
 
         _ = builder.Sql("UPDATE `mixed_evolution` SET `customer_id` = 7;");
         _ = builder.Sql("ALTER TABLE `mixed_evolution` ALTER COLUMN `customer_id` DROP DEFAULT;");
@@ -756,28 +739,17 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
             columnTypes: ["int", "int"],
             values: new object[,] { { 1, 7 } });
 
-        _ = builder.CreateIndexIfNotExistsFromModel(
-            "ix_seed_projection_group_id",
-            "seed_projection",
-            "GroupId");
+        _ = builder.CreateIndexIfNotExistsFromModel("ix_seed_projection_group_id", "seed_projection", "GroupId");
 
         var runner = context.GetService<ISafeMigrationRunner>();
         var options = new SafeMigrationRunOptions("provider-seed-projection");
 
         // Act
-        var preflight = await runner.AnalyzeAsync(
-            context,
-            builder.Operations,
-            options,
-            CancellationToken.None);
+        var preflight = await runner.AnalyzeAsync(context, builder.Operations, options, CancellationToken.None);
 
         await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
 
-        var replay = await runner.AnalyzeAsync(
-            context,
-            builder.Operations,
-            options,
-            CancellationToken.None);
+        var replay = await runner.AnalyzeAsync(context, builder.Operations, options, CancellationToken.None);
 
         var seededRowCount = await ScalarIntAsync(
             connectionString,
@@ -816,18 +788,10 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
     /// <param name="mode">The explicitly selected strict or legacy-convergence scaffolding mode.</param>
     /// <param name="guidFormat">The native GUID storage-format annotation under test.</param>
     [Theory]
-    [InlineData(
-        SafeMigrationScaffoldingMode.Strict,
-        DokaMySqlGuidFormat.Binary16)]
-    [InlineData(
-        SafeMigrationScaffoldingMode.Strict,
-        DokaMySqlGuidFormat.Char36)]
-    [InlineData(
-        SafeMigrationScaffoldingMode.LegacyConvergence,
-        DokaMySqlGuidFormat.Binary16)]
-    [InlineData(
-        SafeMigrationScaffoldingMode.LegacyConvergence,
-        DokaMySqlGuidFormat.Char36)]
+    [InlineData(SafeMigrationScaffoldingMode.Strict, DokaMySqlGuidFormat.Binary16)]
+    [InlineData(SafeMigrationScaffoldingMode.Strict, DokaMySqlGuidFormat.Char36)]
+    [InlineData(SafeMigrationScaffoldingMode.LegacyConvergence, DokaMySqlGuidFormat.Binary16)]
+    [InlineData(SafeMigrationScaffoldingMode.LegacyConvergence, DokaMySqlGuidFormat.Char36)]
     public async Task ProviderSeedJourneyPreservesStructureGuidValuesAndCascade(
         SafeMigrationScaffoldingMode mode,
         DokaMySqlGuidFormat guidFormat
@@ -861,11 +825,7 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
             columns: table => new
             {
                 id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
             },
             constraints: table => table.PrimaryKey("pk_seed_journey_principals", value => value.id));
@@ -878,18 +838,10 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
             {
                 id = table.Column<int>(type: "int", nullable: false),
                 public_id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
                 optional_guid = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: true)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: true)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
             },
             constraints: table => table.PrimaryKey("pk_seed_journey_scalars", value => value.id));
@@ -902,11 +854,7 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
             {
                 id = table.Column<int>(type: "int", nullable: false),
                 principal_id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maxLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maxLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
             },
             constraints: table =>
@@ -947,11 +895,7 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
         var options = new SafeMigrationRunOptions($"provider-seed-journey-{mode}-{guidFormat}");
 
         // Act
-        var preflight = await runner.AnalyzeAsync(
-            context,
-            builder.Operations,
-            options,
-            CancellationToken.None);
+        var preflight = await runner.AnalyzeAsync(context, builder.Operations, options, CancellationToken.None);
 
         var providerAssessments = preflight
             .Assessments
@@ -1046,13 +990,9 @@ public sealed partial class MySqlLifecycleIntegrationTests : MySqlSafeMigrationI
             providerAssessments,
             static assessment => Assert.Equal("provider_owned_not_analyzed", assessment.Code));
 
-        Assert.Equal(
-            providerAssessments[0].Ordinal + 1,
-            providerAssessments[1].Ordinal);
+        Assert.Equal(providerAssessments[0].Ordinal + 1, providerAssessments[1].Ordinal);
 
-        Assert.Equal(
-            providerAssessments[1].Ordinal + 1,
-            providerAssessments[2].Ordinal);
+        Assert.Equal(providerAssessments[1].Ordinal + 1, providerAssessments[2].Ordinal);
 
         Assert.Equal(SafeMigrationObservedState.Missing, indexAssessment.ObservedState);
         Assert.Equal(SafeMigrationAction.Apply, indexAssessment.Action);

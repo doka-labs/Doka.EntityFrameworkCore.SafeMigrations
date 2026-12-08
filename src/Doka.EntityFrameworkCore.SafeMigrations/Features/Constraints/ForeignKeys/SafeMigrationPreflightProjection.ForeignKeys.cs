@@ -21,9 +21,7 @@ internal sealed partial class SafeMigrationPreflightProjection
         }
 
         if (IsProjectedTableStructureUnknown(intent.Definition.Table, intent.Definition.Schema)
-            || IsProjectedTableStructureUnknown(
-                intent.Definition.PrincipalTable,
-                intent.Definition.PrincipalSchema)
+            || IsProjectedTableStructureUnknown(intent.Definition.PrincipalTable, intent.Definition.PrincipalSchema)
             || !ForeignKeyProjectedColumnsAllowSetNull(intent.Definition))
         {
             return StructureStateUnknown();
@@ -198,12 +196,8 @@ internal sealed partial class SafeMigrationPreflightProjection
         SafeMigrationProviderAnalysis analysis
     )
     {
-        var hasUnanalyzedDataChanges = HasUnanalyzedDataChanges(
-                intent.Definition.Table,
-                intent.Definition.Schema)
-            || HasUnanalyzedDataChanges(
-                intent.Definition.PrincipalTable,
-                intent.Definition.PrincipalSchema);
+        var hasUnanalyzedDataChanges = HasUnanalyzedDataChanges(intent.Definition.Table, intent.Definition.Schema)
+            || HasUnanalyzedDataChanges(intent.Definition.PrincipalTable, intent.Definition.PrincipalSchema);
 
         return hasUnanalyzedDataChanges
             && analysis.ObservedState is SafeMigrationObservedState.Missing

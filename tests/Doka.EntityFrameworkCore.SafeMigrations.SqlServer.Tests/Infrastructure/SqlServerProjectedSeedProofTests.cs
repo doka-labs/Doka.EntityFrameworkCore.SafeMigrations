@@ -327,8 +327,7 @@ public sealed class SqlServerProjectedSeedProofTests
         string code
     ) => new(state, SafeMigrationRepairCapability.None, false, code);
 
-    private sealed class Source
-        : ISafeMigrationProjectedColumnSource, ISafeMigrationProjectedTableSource
+    private sealed class Source : ISafeMigrationProjectedColumnSource, ISafeMigrationProjectedTableSource
     {
         private readonly bool _newlyCreated;
         private readonly ExpectedTableDefinition _table;

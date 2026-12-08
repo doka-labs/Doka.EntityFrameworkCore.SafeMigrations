@@ -71,8 +71,7 @@ public sealed class PostgreSqlIndexPrerequisiteInterningIntegrationTests : Postg
                 plan
                     .RootElement[0]
                     .GetProperty("Plan")),
-            static node =>
-                node.TryGetProperty("Subplan Name", out var name)
+            static node => node.TryGetProperty("Subplan Name", out var name)
                 && name.GetString()!.StartsWith("CTE _doka_sm_index_input_", StringComparison.Ordinal));
 
         Assert.DoesNotContain("SELECT 1 FROM \"_doka_sm_index_input_0\"", submission.Sql, StringComparison.Ordinal);
@@ -232,8 +231,9 @@ public sealed class PostgreSqlIndexPrerequisiteInterningIntegrationTests : Postg
                 [
                     computed
                         ? new ExpectedIndexKeyDefinition(
-                            structuredExpression:
-                            SafeMigrationSql.Function("lower", SafeMigrationSql.Identifier("label")))
+                            structuredExpression: SafeMigrationSql.Function(
+                                "lower",
+                                SafeMigrationSql.Identifier("label")))
                         : new ExpectedIndexKeyDefinition("payload"),
                 ],
                 unique: true),

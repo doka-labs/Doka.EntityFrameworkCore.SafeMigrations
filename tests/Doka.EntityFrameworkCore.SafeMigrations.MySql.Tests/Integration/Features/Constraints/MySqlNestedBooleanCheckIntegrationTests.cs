@@ -97,9 +97,7 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
         Assert.All(
             report.Assessments,
-            assessment => Assert.Equal(
-                SafeMigrationObservedState.Matching,
-                assessment.ObservedState));
+            assessment => Assert.Equal(SafeMigrationObservedState.Matching, assessment.ObservedState));
 
         Assert.Equal(1, rows);
     }
@@ -119,9 +117,7 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
         await using var context = CreateRegisteredContext(connectionString, safeFirst: false);
         await ExecuteSqlAsync(
             connectionString,
-            NativeTableSql
-            + "; "
-            + $"INSERT INTO `{Table}` (`S0`, `NextGeneration`) VALUES (42, 1);",
+            NativeTableSql + "; " + $"INSERT INTO `{Table}` (`S0`, `NextGeneration`) VALUES (42, 1);",
             CancellationToken.None);
 
         var before = await NativeClauseAsync(connectionString, "ck_active", CancellationToken.None);
@@ -268,9 +264,7 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            NativeTableSql
-            + "; "
-            + $"INSERT INTO `{Table}` (`S0`, `NextGeneration`) VALUES (42, 1);",
+            NativeTableSql + "; " + $"INSERT INTO `{Table}` (`S0`, `NextGeneration`) VALUES (42, 1);",
             CancellationToken.None);
 
         await using var context = CreateRegisteredContext(connectionString, safeFirst: true);
@@ -325,12 +319,18 @@ public sealed class MySqlNestedBooleanCheckIntegrationTests : MySqlSafeMigration
                 S0 = columns.Column<long>(type: "bigint", nullable: false),
                 ActiveGeneration = columns.Column<ulong>(type: "bigint unsigned", nullable: true),
                 ActiveProof = columns.Column<byte>(type: "tinyint unsigned", nullable: true),
-                ActiveShape =
-                    columns.Column<byte[]>(type: "binary(32)", maxLength: 32, fixedLength: true, nullable: true),
+                ActiveShape = columns.Column<byte[]>(
+                    type: "binary(32)",
+                    maxLength: 32,
+                    fixedLength: true,
+                    nullable: true),
                 NextGeneration = columns.Column<ulong>(type: "bigint unsigned", nullable: false),
                 TargetGeneration = columns.Column<ulong>(type: "bigint unsigned", nullable: true),
-                TargetShape =
-                    columns.Column<byte[]>(type: "binary(32)", maxLength: 32, fixedLength: true, nullable: true),
+                TargetShape = columns.Column<byte[]>(
+                    type: "binary(32)",
+                    maxLength: 32,
+                    fixedLength: true,
+                    nullable: true),
             },
             constraints: table =>
             {

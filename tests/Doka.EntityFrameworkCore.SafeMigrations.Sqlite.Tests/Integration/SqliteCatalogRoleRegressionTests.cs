@@ -34,10 +34,7 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
         await using var context = CreateContext(connection);
         var operations = new MigrationBuilder(context.Database.ProviderName!);
         operations.EnsureIndex(
-            new ExpectedIndexDefinition(
-                name,
-                "catalog_indexes",
-                [new ExpectedIndexKeyDefinition(expression: "a + 1")]),
+            new ExpectedIndexDefinition(name, "catalog_indexes", [new ExpectedIndexKeyDefinition(expression: "a + 1")]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -454,9 +451,7 @@ public sealed class SqliteCatalogRoleRegressionTests : SqliteIntegrationTestBase
                 typeof(string),
                 true,
                 storeType: "TEXT",
-                computedExpression: SafeMigrationSql.Collate(
-                    SafeMigrationSql.Identifier("source"),
-                    "NOCASE"),
+                computedExpression: SafeMigrationSql.Collate(SafeMigrationSql.Identifier("source"), "NOCASE"),
                 isStored: false),
             SafeMigrationPolicy.ThrowIfDifferent);
 

@@ -45,9 +45,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                 parameters.Add);
 
             var selections = new List<string>(
-                Math.Min(
-                    SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement,
-                    workOrder.Length - workIndex));
+                Math.Min(SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement, workOrder.Length - workIndex));
 
             var sqlBytes = trailerBytes;
             while (workIndex < workOrder.Length

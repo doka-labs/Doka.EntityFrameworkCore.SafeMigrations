@@ -403,10 +403,7 @@ public sealed class SqlServerProjectedKeyTests
             });
 
         var intent = new EnsureIndexIntent(
-            new ExpectedIndexDefinition(
-                "IX_keys_Code",
-                "keys",
-                [new ExpectedIndexKeyDefinition("Code")]));
+            new ExpectedIndexDefinition("IX_keys_Code", "keys", [new ExpectedIndexKeyDefinition("Code")]));
 
         var live = Analysis(SafeMigrationObservedState.Different);
         var projected = Analysis(SafeMigrationObservedState.Missing);
@@ -577,8 +574,7 @@ public sealed class SqlServerProjectedKeyTests
         bool primaryKey
     ) => primaryKey
         ? new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("PK_keys", "keys", ["Code"]))
-        : new EnsureUniqueConstraintIntent(
-            new ExpectedUniqueConstraintDefinition("UQ_keys_Code", "keys", ["Code"]));
+        : new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("UQ_keys_Code", "keys", ["Code"]));
 
     private static SafeMigrationProviderAnalysis Analysis(
         SafeMigrationObservedState state

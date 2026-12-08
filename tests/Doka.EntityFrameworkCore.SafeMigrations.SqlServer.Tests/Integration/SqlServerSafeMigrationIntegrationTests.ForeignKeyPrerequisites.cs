@@ -1,8 +1,8 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 
 /// <summary>Verifies foreign key prerequisites SQL Server contracts against isolated databases.</summary>
-public sealed class SqlServerSafeMigrationForeignKeyPrerequisitesIntegrationTests
-    : SqlServerSafeMigrationIntegrationTests
+public sealed class
+    SqlServerSafeMigrationForeignKeyPrerequisitesIntegrationTests : SqlServerSafeMigrationIntegrationTests
 {
     /// <summary>Creates the feature suite with the assembly-owned SQL Server fixture.</summary>
     /// <param name="fixture">The shared fixture providing a database per test.</param>
@@ -31,12 +31,7 @@ public sealed class SqlServerSafeMigrationForeignKeyPrerequisitesIntegrationTest
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddForeignKeyIfNotExists(
-            "FK_valid_child_parent",
-            "valid_child",
-            ["ParentId"],
-            "valid_parent",
-            ["Id"]);
+        builder.AddForeignKeyIfNotExists("FK_valid_child_parent", "valid_child", ["ParentId"], "valid_parent", ["Id"]);
 
         // Act
         await ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None);

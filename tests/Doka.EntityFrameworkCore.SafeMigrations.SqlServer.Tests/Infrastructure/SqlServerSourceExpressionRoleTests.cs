@@ -57,10 +57,7 @@ public sealed class SqlServerSourceExpressionRoleTests
             context.GetService<IRelationalTypeMappingSource>(),
             context.GetService<ISqlGenerationHelper>());
 
-        var definition = new ExpectedCheckConstraintDefinition(
-            "ck_roles",
-            "items",
-            "TRY_CONVERT(int, [value]) > 0");
+        var definition = new ExpectedCheckConstraintDefinition("ck_roles", "items", "TRY_CONVERT(int, [value]) > 0");
 
         // Act
         var plan = catalog.Build(

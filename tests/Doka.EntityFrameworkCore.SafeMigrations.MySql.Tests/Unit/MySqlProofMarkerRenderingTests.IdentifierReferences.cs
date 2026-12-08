@@ -125,11 +125,7 @@ public sealed partial class MySqlProofMarkerRenderingTests
         BinaryDefaultProofs = [],
         IdentifierReferenceProofs =
         [
-            new MySqlSafeMigrationIdentifierReferenceProof(
-                IdentifierMarker,
-                "id",
-                IdentifierScope,
-                binding),
+            new MySqlSafeMigrationIdentifierReferenceProof(IdentifierMarker, "id", IdentifierScope, binding),
         ],
     };
 }

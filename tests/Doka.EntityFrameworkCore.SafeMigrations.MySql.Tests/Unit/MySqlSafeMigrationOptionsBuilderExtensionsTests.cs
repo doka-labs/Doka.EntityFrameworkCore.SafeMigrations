@@ -3,11 +3,9 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests;
 /// <summary>Protects connection capability registration without mutating borrowed native resources.</summary>
 public sealed class MySqlSafeMigrationOptionsBuilderExtensionsTests
 {
-    private const string OwnedConnectionString =
-        "Server=127.0.0.1;Port=1;User ID=test;Password=test;Database=test";
+    private const string OwnedConnectionString = "Server=127.0.0.1;Port=1;User ID=test;Password=test;Database=test";
 
-    private static readonly MySqlServerVersion s_serverVersion =
-        MySqlServerVersion.MySql(new Version(8, 4, 11));
+    private static readonly MySqlServerVersion s_serverVersion = MySqlServerVersion.MySql(new Version(8, 4, 11));
 
     /// <summary>
     /// Enables required user variables without changing Doka's affected-row or connection invariants.
@@ -133,8 +131,7 @@ public sealed class MySqlSafeMigrationOptionsBuilderExtensionsTests
         }.ConnectionString;
 
         using var connection = new MySqlConnection(connectionString);
-        var optionsBuilder = new DbContextOptionsBuilder<DbContext>()
-            .UseMySql(connection, s_serverVersion);
+        var optionsBuilder = new DbContextOptionsBuilder<DbContext>().UseMySql(connection, s_serverVersion);
 
         // Act
         var capturedException = Record.Exception(optionsBuilder.UseMySqlSafeMigrations);
@@ -188,8 +185,7 @@ public sealed class MySqlSafeMigrationOptionsBuilderExtensionsTests
         }.ConnectionString;
 
         using var dataSource = new MySqlDataSourceBuilder(connectionString).Build();
-        var optionsBuilder = new DbContextOptionsBuilder<DbContext>()
-            .UseMySql(dataSource, s_serverVersion);
+        var optionsBuilder = new DbContextOptionsBuilder<DbContext>().UseMySql(dataSource, s_serverVersion);
 
         // Act
         var capturedException = Record.Exception(optionsBuilder.UseMySqlSafeMigrations);

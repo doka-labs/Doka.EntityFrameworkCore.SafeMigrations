@@ -109,8 +109,7 @@ public sealed class SqliteSafeMigrationsSqlGenerator : IMigrationsSqlGenerator
                 // segments. Retain the original supplied-stream origin for errors.
                 var firstOperationOrdinal = ordinal;
                 while (ordinal < operations.Count
-                    && SqliteSafeMigrationOperationClassifier.CanParticipateInStructuralBatch(
-                        operations[ordinal]))
+                    && SqliteSafeMigrationOperationClassifier.CanParticipateInStructuralBatch(operations[ordinal]))
                 {
                     structuralOperations.Add(operations[ordinal]);
                     ordinal++;
@@ -161,8 +160,7 @@ public sealed class SqliteSafeMigrationsSqlGenerator : IMigrationsSqlGenerator
                 while (ordinal < operations.Count
                     && operations[ordinal] is not SafeMigrationOperation
                     && operations[ordinal] is not SafeMigrationDesignTimeServicesRequiredOperation
-                    && !SqliteSafeMigrationOperationClassifier.CanParticipateInStructuralBatch(
-                        operations[ordinal]))
+                    && !SqliteSafeMigrationOperationClassifier.CanParticipateInStructuralBatch(operations[ordinal]))
                 {
                     providerOperations.Add(operations[ordinal]);
                     ordinal++;
@@ -380,8 +378,8 @@ public sealed class SqliteSafeMigrationsSqlGenerator : IMigrationsSqlGenerator
 
     private static bool RequiresCustomIndexSql(
         ExpectedIndexDefinition definition
-    ) => definition.Keys.Any(static key =>
-        key.Expression is not null || key.StructuredExpression is not null || key.Collation is not null);
+    ) => definition.Keys.Any(static key
+        => key.Expression is not null || key.StructuredExpression is not null || key.Collation is not null);
 
     private static void ValidateBaseline(
         SafeMigrationOperation operation,

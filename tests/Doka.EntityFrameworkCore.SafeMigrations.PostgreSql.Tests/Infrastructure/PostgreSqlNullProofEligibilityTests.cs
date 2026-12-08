@@ -108,10 +108,7 @@ public sealed class PostgreSqlNullProofEligibilityTests
             command,
             StringComparison.Ordinal);
 
-        Assert.Contains(
-            "IF doka_nullability_repair_eligible AND NOT COALESCE((",
-            command,
-            StringComparison.Ordinal);
+        Assert.Contains("IF doka_nullability_repair_eligible AND NOT COALESCE((", command, StringComparison.Ordinal);
 
         Assert.Contains("WHEN (doka_nullability_repair_eligible)\nAND (", runtimeState, StringComparison.Ordinal);
         Assert.StartsWith("(doka_nullability_repair_eligible) AND NOT (", runtimeRepair, StringComparison.Ordinal);

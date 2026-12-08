@@ -403,8 +403,10 @@ public sealed class BenchmarkProgramExecutionTests
         Type[] benchmarkTypes = [typeof(BenchmarkProgramOutcomeProbe)];
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            BenchmarkProgram.RunAsync(null!, benchmarkTypes, CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => BenchmarkProgram.RunAsync(
+            null!,
+            benchmarkTypes,
+            CancellationToken.None));
 
         // Assert
         var argument = Assert.IsType<ArgumentNullException>(exception);
@@ -419,8 +421,8 @@ public sealed class BenchmarkProgramExecutionTests
         string[] arguments = ["--list", "flat"];
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            BenchmarkProgram.RunAsync(arguments, null!, CancellationToken.None));
+        var exception =
+            await Record.ExceptionAsync(() => BenchmarkProgram.RunAsync(arguments, null!, CancellationToken.None));
 
         // Assert
         var argument = Assert.IsType<ArgumentNullException>(exception);
@@ -435,8 +437,8 @@ public sealed class BenchmarkProgramExecutionTests
         string[] arguments = ["--list", "flat"];
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            BenchmarkProgram.RunAsync(arguments, [], CancellationToken.None));
+        var exception =
+            await Record.ExceptionAsync(() => BenchmarkProgram.RunAsync(arguments, [], CancellationToken.None));
 
         // Assert
         var argument = Assert.IsType<ArgumentException>(exception);

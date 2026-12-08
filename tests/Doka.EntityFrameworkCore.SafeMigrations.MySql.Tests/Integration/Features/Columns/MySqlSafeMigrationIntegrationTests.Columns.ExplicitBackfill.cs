@@ -101,8 +101,10 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
                 new SafeMigrationRunOptions("null-guid-tightening"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var nullRows = await ScalarIntAsync(
             connectionString,
@@ -158,8 +160,10 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
             "INSERT INTO `explicit_backfill_items` (`value`, `owner_id`) VALUES (2, NULL);",
             cancellationToken: CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var nullRows = await ScalarIntAsync(
             connectionString,
@@ -211,8 +215,10 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
             "INSERT INTO `explicit_backfill_items` (`value`) VALUES (7);",
             cancellationToken: CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var idColumns = await ScalarIntAsync(
             connectionString,
@@ -411,8 +417,10 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
                 new SafeMigrationRunOptions("populated-required-guid-add"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var idColumns = await ScalarIntAsync(
             connectionString,
@@ -562,8 +570,10 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
                 new SafeMigrationRunOptions("retained-set-null-guid-tightening"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var required = await ExplicitBackfillRequiredColumnCountAsync(
             connectionString,
@@ -691,8 +701,10 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
                 new SafeMigrationRunOptions("partial-set-null-guid-tightening"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var required = await ExplicitBackfillRequiredColumnCountAsync(
             connectionString,
@@ -731,9 +743,7 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            ExplicitBackfillGuidForeignKeyFixture(
-                ReferentialAction.Cascade,
-                ReferentialAction.NoAction),
+            ExplicitBackfillGuidForeignKeyFixture(ReferentialAction.Cascade, ReferentialAction.NoAction),
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -793,9 +803,7 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            ExplicitBackfillGuidForeignKeyFixture(
-                ReferentialAction.SetNull,
-                ReferentialAction.NoAction),
+            ExplicitBackfillGuidForeignKeyFixture(ReferentialAction.SetNull, ReferentialAction.NoAction),
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -822,8 +830,10 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
                 new SafeMigrationRunOptions("recreated-set-null-guid-tightening"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var required = await ExplicitBackfillRequiredColumnCountAsync(
             connectionString,
@@ -890,8 +900,8 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
                 new SafeMigrationRunOptions("fresh-set-null-guid-tightening"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, operations, CancellationToken.None));
+        var exception =
+            await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, operations, CancellationToken.None));
 
         var required = await ExplicitBackfillRequiredColumnCountAsync(
             connectionString,
@@ -1110,8 +1120,10 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
                 new SafeMigrationRunOptions("retained-set-null-guid-ensure"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var required = await ExplicitBackfillRequiredColumnCountAsync(
             connectionString,
@@ -1219,9 +1231,7 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            ExplicitBackfillGuidForeignKeyFixture(
-                ReferentialAction.Cascade,
-                ReferentialAction.NoAction),
+            ExplicitBackfillGuidForeignKeyFixture(ReferentialAction.Cascade, ReferentialAction.NoAction),
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -1291,8 +1301,10 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
                 new SafeMigrationRunOptions("null-guid-ensure"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var nullRows = await ScalarIntAsync(
             connectionString,
@@ -1359,8 +1371,10 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
                 new SafeMigrationRunOptions("primary-guid-ensure"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var required = await ExplicitBackfillRequiredColumnCountAsync(
             connectionString,
@@ -1462,8 +1476,10 @@ public sealed class MySqlColumnsExplicitBackfillIntegrationTests : MySqlSafeMigr
                 new SafeMigrationRunOptions("strict-null-free-guid-tightening"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var required = await ExplicitBackfillRequiredColumnCountAsync(
             connectionString,

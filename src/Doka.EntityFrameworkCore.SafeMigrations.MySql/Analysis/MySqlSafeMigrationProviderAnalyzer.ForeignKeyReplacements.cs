@@ -40,8 +40,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
         {
             var namespaceDefinition = namespaceForeignKey.Definition;
             var owner = (NormalizeProofSchema(namespaceDefinition.Schema), namespaceDefinition.Table);
-            var hasRetainedMatchingAlias = namespaceFacts.MatchingForeignKeyNames.Any(name =>
-                _acceptedForeignKeyRemovals?.Contains((owner.Item1, owner.Table, name)) != true);
+            var hasRetainedMatchingAlias = namespaceFacts.MatchingForeignKeyNames.Any(name
+                => _acceptedForeignKeyRemovals?.Contains((owner.Item1, owner.Table, name)) != true);
 
             if (_livePrerequisiteSupportingIndexes?.HasKnownNameCollision(namespaceDefinition) == true
                 && !hasRetainedMatchingAlias
@@ -237,8 +237,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
 
                 (_acceptedForeignKeyRemovalOwners ??=
                         new HashSet<(string? Schema, string Table)>(PhysicalOwnerComparer))
-                    .Add(
-                        (removedKey.Item1, removedKey.Table));
+                    .Add((removedKey.Item1, removedKey.Table));
 
                 _acceptedForeignKeyCreations?.Remove(removedKey);
                 break;
@@ -278,8 +277,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
                     {
                         (_projectedForeignKeyColumnNullability ??=
                                 new Dictionary<(string? Schema, string Table, string Column), bool>(
-                                    PhysicalMemberComparer))[(
-                                NormalizeProofSchema(ensure.Schema), ensure.Table, ensure.Definition.Name)] =
+                                    PhysicalMemberComparer))
+                            [(NormalizeProofSchema(ensure.Schema), ensure.Table, ensure.Definition.Name)] =
                             ensure.Definition.IsNullable;
                     }
 
@@ -438,8 +437,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
                     // WHY: A caller may reuse an immutable operation instance in a
                     // stream. Its source certificate is identical, not a second key.
                     if ((candidateIdentities ??=
-                            new HashSet<SafeMigrationOperation>(ReferenceEqualityComparer.Instance))
-                        .Add(operation))
+                            new HashSet<SafeMigrationOperation>(ReferenceEqualityComparer.Instance)).Add(operation))
                     {
                         (candidates ??= []).Add((operation, sourceExists));
                     }
@@ -596,8 +594,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
 
         return liveAnalysis.ObservedState switch
         {
-            SafeMigrationObservedState.Different =>
-                removals?.Contains((schema, definition.Table, definition.Name)) == true,
+            SafeMigrationObservedState.Different => removals?.Contains((schema, definition.Table, definition.Name))
+                == true,
             SafeMigrationObservedState.Missing => removalOwners?.Contains((schema, definition.Table)) == true,
             SafeMigrationObservedState.Matching when liveAnalysis.PostconditionSatisfied => matchedName is not null
                 ? removals?.Contains((schema, definition.Table, matchedName)) == true
@@ -729,8 +727,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
         string table,
         string? schema
     ) => (_invalidatedForeignKeyPrincipalKeys ??= new HashSet<(string? Schema, string Table)>(PhysicalOwnerComparer))
-        .Add(
-            (NormalizeProofSchema(schema), table));
+        .Add((NormalizeProofSchema(schema), table));
 
     /// <summary>Uses the same verified database identity as ordinary provider analysis.</summary>
     /// <param name="schema">The authored database qualifier, when supplied.</param>
@@ -740,8 +737,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
     ) => MySqlTableIdentity.NormalizeDatabase(schema, _currentDatabase);
 
     /// <summary>Shares native owner equality across sparse source and accepted physical-removal inventories.</summary>
-    private sealed class PhysicalForeignKeyOwnerComparer
-        : IEqualityComparer<(string? Schema, string Table)>
+    private sealed class PhysicalForeignKeyOwnerComparer : IEqualityComparer<(string? Schema, string Table)>
     {
         private readonly StringComparer _tableComparer;
 
@@ -794,8 +790,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
     );
 
     /// <summary>Preserves owner identity while matching physical column and FK names without case.</summary>
-    private sealed class PhysicalForeignKeyMemberComparer
-        : IEqualityComparer<(string? Schema, string Table, string Name)>
+    private sealed class
+        PhysicalForeignKeyMemberComparer : IEqualityComparer<(string? Schema, string Table, string Name)>
     {
         private readonly StringComparer _tableComparer;
 

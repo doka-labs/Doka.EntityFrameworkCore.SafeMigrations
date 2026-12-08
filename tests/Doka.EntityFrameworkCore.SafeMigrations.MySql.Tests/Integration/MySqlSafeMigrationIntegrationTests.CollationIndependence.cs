@@ -31,8 +31,7 @@ public sealed class MySqlCollationIndependenceIntegrationTests : MySqlSafeMigrat
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE `collation_guard` (`plain` int NOT NULL, "
-            + "`escaped` int NOT NULL COMMENT 'a\\\\b');",
+            "CREATE TABLE `collation_guard` (`plain` int NOT NULL, " + "`escaped` int NOT NULL COMMENT 'a\\\\b');",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);

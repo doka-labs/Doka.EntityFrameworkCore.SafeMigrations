@@ -45,8 +45,12 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         projection.Observe(operation, live, analysis, decision);
 
         var strict = Project(projection, new EnsureColumnIntent("items", target), SafeMigrationObservedState.Different);
-        var sourceExists = ((ISafeMigrationProjectedColumnSource)projection)
-            .TryGetProjectedColumn("items", null, "value", out var source);
+        var sourceExists =
+            ((ISafeMigrationProjectedColumnSource)projection).TryGetProjectedColumn(
+                "items",
+                null,
+                "value",
+                out var source);
 
         // Assert
         Assert.Equal(SafeMigrationAction.NoOp, decision.Action);
@@ -84,10 +88,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             Apply(
                 projection,
                 new EnsureTableIntent(
-                    new ExpectedTableDefinition(
-                        "items",
-                        [Column("id"), Column("code")],
-                        primaryKey: actual),
+                    new ExpectedTableDefinition("items", [Column("id"), Column("code")], primaryKey: actual),
                     SafeMigrationTableMode.StrictDefinition));
         }
 
@@ -106,8 +107,12 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         projection.Observe(operation, live, analysis, decision);
 
         var strict = Project(projection, new EnsurePrimaryKeyIntent(target), SafeMigrationObservedState.Different);
-        var membership = ((ISafeMigrationProjectedColumnSource)projection)
-            .IsProjectedPrimaryKeyColumn("items", null, "code", StringComparer.Ordinal);
+        var membership =
+            ((ISafeMigrationProjectedColumnSource)projection).IsProjectedPrimaryKeyColumn(
+                "items",
+                null,
+                "code",
+                StringComparer.Ordinal);
 
         // Assert
         Assert.Equal(SafeMigrationAction.NoOp, decision.Action);
@@ -305,22 +310,15 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         "index" => (
             new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "alias",
-                    "items",
-                    [new ExpectedIndexKeyDefinition(column: "id")])),
+                new ExpectedIndexDefinition("alias", "items", [new ExpectedIndexKeyDefinition(column: "id")])),
             new EnsureIndexIntent(
                 new ExpectedIndexDefinition(
                     "physical_other",
                     "items",
                     [new ExpectedIndexKeyDefinition(column: "other")])),
             new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "alias",
-                    "items",
-                    [new ExpectedIndexKeyDefinition(column: "other")]))),
-        "unique" => (
-            new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("alias", "items", ["id"])),
+                new ExpectedIndexDefinition("alias", "items", [new ExpectedIndexKeyDefinition(column: "other")]))),
+        "unique" => (new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("alias", "items", ["id"])),
             new EnsureUniqueConstraintIntent(
                 new ExpectedUniqueConstraintDefinition("physical_other", "items", ["other"])),
             new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("alias", "items", ["other"]))),
@@ -332,8 +330,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             new EnsureCheckConstraintIntent(
                 ExpectedCheckConstraintDefinition.FromExpression("alias", "items", Positive("other")))),
         "foreign" => (
-            new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition("alias", "items", ["id"], "parents", ["id"])),
+            new EnsureForeignKeyIntent(new ExpectedForeignKeyDefinition("alias", "items", ["id"], "parents", ["id"])),
             new EnsureForeignKeyIntent(
                 new ExpectedForeignKeyDefinition("physical_other", "items", ["other"], "parents", ["id"])),
             new EnsureForeignKeyIntent(

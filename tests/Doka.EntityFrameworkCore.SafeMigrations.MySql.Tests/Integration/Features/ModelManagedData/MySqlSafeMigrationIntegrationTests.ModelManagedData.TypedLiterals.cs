@@ -42,11 +42,7 @@ public sealed class MySqlModelManagedDataTypedLiteralsIntegrationTests : MySqlSa
             table => new
             {
                 id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maximumLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maximumLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
                 symbol = table.Column<char>(type: "char(1)", maxLength: 1, fixedLength: true, nullable: false),
                 state = table.Column<int>(type: "int", nullable: false),

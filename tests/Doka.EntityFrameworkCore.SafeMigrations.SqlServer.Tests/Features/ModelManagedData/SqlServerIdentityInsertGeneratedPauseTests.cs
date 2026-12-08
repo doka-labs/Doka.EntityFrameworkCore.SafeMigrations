@@ -307,9 +307,7 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
         Assert.NotEmpty(commands);
         Assert.Contains(
             commands,
-            command => command.CommandText.Contains(
-                "SET IDENTITY_INSERT",
-                StringComparison.Ordinal));
+            command => command.CommandText.Contains("SET IDENTITY_INSERT", StringComparison.Ordinal));
 
         for (var index = 0; index < commands.Count; index++)
         {
@@ -347,9 +345,7 @@ public sealed class SqlServerIdentityInsertGeneratedPauseTests
         // Assert
         Assert.Contains(
             commands,
-            command => command.CommandText.Contains(
-                    "CREATE TABLE #doka_sm_identifiers_",
-                    StringComparison.Ordinal)
+            command => command.CommandText.Contains("CREATE TABLE #doka_sm_identifiers_", StringComparison.Ordinal)
                 && command.CommandText.Contains(table, StringComparison.Ordinal));
 
         for (var index = 0; index < commands.Count; index++)

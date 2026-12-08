@@ -15,8 +15,8 @@ public sealed partial class SafeMigrationStandardOperationFactoryTests
             [new ExpectedIndexKeyDefinition(expression: "lower(name)")]);
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationStandardOperationFactory.Create(new EnsureIndexIntent(definition)));
+        var exception = Record.Exception(()
+            => SafeMigrationStandardOperationFactory.Create(new EnsureIndexIntent(definition)));
 
         // Assert
         Assert.IsType<NotSupportedException>(exception);

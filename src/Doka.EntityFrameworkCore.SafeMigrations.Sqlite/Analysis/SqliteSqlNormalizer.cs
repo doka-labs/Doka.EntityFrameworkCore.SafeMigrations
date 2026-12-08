@@ -337,9 +337,7 @@ internal static class SqliteSqlNormalizer
                 case '(':
                     depth++;
                     break;
-                case ')'
-                    when --depth == 0
-                    && index != value.Length - 1:
+                case ')' when --depth == 0 && index != value.Length - 1:
                     return false;
             }
         }

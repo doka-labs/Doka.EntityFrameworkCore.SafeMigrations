@@ -5,8 +5,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// </summary>
 public sealed class SqlServerSchemaSqlTests
 {
-    private const string ConnectionString =
-        "Server=127.0.0.1,1433;Database=schemas;"
+    private const string ConnectionString = "Server=127.0.0.1,1433;Database=schemas;"
         + "User ID=sa;Password=unused;TrustServerCertificate=True";
 
     /// <summary>

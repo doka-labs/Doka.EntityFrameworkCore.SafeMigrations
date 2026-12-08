@@ -113,11 +113,9 @@ public class PostgreSqlMaintenanceAttribution : IDisposable, IAsyncDisposable
         var observed = ReadResult(resolved);
         var expected = _operations
             .Chunk(SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement)
-            .Select((chunk,
-                    window) => string.Join(
+            .Select((chunk, window) => string.Join(
                     SafeMigrationCatalogQueryLimits.Separator,
-                    chunk.Select((operation,
-                        ordinal) => EligibilitySql(
+                    chunk.Select((operation, ordinal) => EligibilitySql(
                         catalog,
                         operation,
                         window * SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement + ordinal)))
@@ -143,8 +141,7 @@ public class PostgreSqlMaintenanceAttribution : IDisposable, IAsyncDisposable
         // WHY: Retain fluent materialization and the resulting snapshot ownership.
         // ReSharper disable once UseCollectionExpression
         var batches = _connection.BatchCounts.ToArray();
-        var sqlBytes = _connection.Submissions.Sum(static submission =>
-            Encoding.UTF8.GetByteCount(submission.Sql));
+        var sqlBytes = _connection.Submissions.Sum(static submission => Encoding.UTF8.GetByteCount(submission.Sql));
 
         var hash = MaintenanceAttribution.Hash(string.Join("\n", expected));
         _connection.ResetCaptures();

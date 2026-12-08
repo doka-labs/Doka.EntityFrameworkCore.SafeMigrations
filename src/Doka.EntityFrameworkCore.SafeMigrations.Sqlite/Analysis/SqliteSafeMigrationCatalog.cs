@@ -67,8 +67,7 @@ internal static partial class SqliteSafeMigrationCatalog
                 // ReSharper disable once UseCollectionExpression
                 .ToArray()
             ?? primaryKeyColumns
-                .Select((column,
-                    ordinal) => new SqliteIndexKeySnapshot(
+                .Select((column, ordinal) => new SqliteIndexKeySnapshot(
                     ordinal,
                     columns[column].Ordinal,
                     column,

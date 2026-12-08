@@ -222,10 +222,7 @@ public sealed class SqliteSqlIdentifierScannerTests
         // Arrange: The fixed or theory-supplied SQL/value is the complete input.
 
         // Act
-        var containsSequence = SqliteSqlIdentifierScanner.ContainsKeywordSequence(
-            sql,
-            "WITHOUT",
-            "ROWID");
+        var containsSequence = SqliteSqlIdentifierScanner.ContainsKeywordSequence(sql, "WITHOUT", "ROWID");
 
         // Assert
         Assert.True(containsSequence);
@@ -248,10 +245,7 @@ public sealed class SqliteSqlIdentifierScannerTests
         // Arrange: The fixed or theory-supplied SQL/value is the complete input.
 
         // Act
-        var containsSequence = SqliteSqlIdentifierScanner.ContainsKeywordSequence(
-            sql,
-            "WITHOUT",
-            "ROWID");
+        var containsSequence = SqliteSqlIdentifierScanner.ContainsKeywordSequence(sql, "WITHOUT", "ROWID");
 
         // Assert
         Assert.False(containsSequence);

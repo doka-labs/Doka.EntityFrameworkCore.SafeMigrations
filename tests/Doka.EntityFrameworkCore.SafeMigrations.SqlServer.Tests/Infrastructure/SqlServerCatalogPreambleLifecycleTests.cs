@@ -89,8 +89,8 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         connection.MetadataVisible = false;
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            analyzer.FindUnexpectedObjectsAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => analyzer.FindUnexpectedObjectsAsync(
                 context,
                 InventoryOperations(),
                 cancellationToken: CancellationToken.None));
@@ -124,8 +124,8 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         connection.MetadataVisible = false;
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            analyzer.FindUnexpectedObjectsAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => analyzer.FindUnexpectedObjectsAsync(
                 context,
                 InventoryOperations(),
                 cancellationToken: CancellationToken.None));
@@ -171,8 +171,8 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         connection.MetadataVisible = false;
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            analyzer.FindUnexpectedObjectsAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => analyzer.FindUnexpectedObjectsAsync(
                 context,
                 InventoryOperations(),
                 cancellationToken: CancellationToken.None));
@@ -211,8 +211,8 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         connection.MetadataVisible = false;
 
         // Act
-        var inventoryFailure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            analyzer.FindUnexpectedObjectsAsync(
+        var inventoryFailure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => analyzer.FindUnexpectedObjectsAsync(
                 context,
                 InventoryOperations(),
                 cancellationToken: CancellationToken.None));
@@ -240,8 +240,8 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         await scope.DisposeAsync();
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            analyzer.FindUnexpectedObjectsAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => analyzer.FindUnexpectedObjectsAsync(
                 context,
                 InventoryOperations(),
                 cancellationToken: CancellationToken.None));
@@ -305,8 +305,8 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         connection.MetadataVisible = false;
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            analyzer.FindUnexpectedObjectsAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => analyzer.FindUnexpectedObjectsAsync(
                 context,
                 InventoryOperations(),
                 cancellationToken: CancellationToken.None));
@@ -346,11 +346,10 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         await scope.DisposeAsync();
         await analyzer.DisposeAsync();
         connection.MetadataVisible = false;
-        var failure = await Record.ExceptionAsync(() =>
-            analyzer.FindUnexpectedObjectsAsync(
-                context,
-                InventoryOperations(),
-                cancellationToken: CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => analyzer.FindUnexpectedObjectsAsync(
+            context,
+            InventoryOperations(),
+            cancellationToken: CancellationToken.None));
 
         // Assert
         Assert.Contains(
@@ -425,11 +424,10 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         analyzer.Dispose();
         await scope.DisposeAsync();
         connection.MetadataVisible = false;
-        var failure = await Record.ExceptionAsync(() =>
-            analyzer.FindUnexpectedObjectsAsync(
-                context,
-                InventoryOperations(),
-                cancellationToken: CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => analyzer.FindUnexpectedObjectsAsync(
+            context,
+            InventoryOperations(),
+            cancellationToken: CancellationToken.None));
 
         // Assert
         Assert.Contains(
@@ -545,11 +543,10 @@ public sealed class SqlServerCatalogPreambleLifecycleTests
         connection.PrincipalId = 2;
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            analyzer.FindUnexpectedObjectsAsync(
-                context,
-                InventoryOperations(),
-                cancellationToken: CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => analyzer.FindUnexpectedObjectsAsync(
+            context,
+            InventoryOperations(),
+            cancellationToken: CancellationToken.None));
 
         // Assert
         Assert.Contains(

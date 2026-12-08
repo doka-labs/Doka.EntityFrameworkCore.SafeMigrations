@@ -21,9 +21,7 @@ public class CoreEvidenceBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        _facets = string.Join(
-            "\u001e",
-            Enumerable.Repeat("column_store_type\u001fvarchar(200)\u001fvarchar(10)", 16));
+        _facets = string.Join("\u001e", Enumerable.Repeat("column_store_type\u001fvarchar(200)\u001fvarchar(10)", 16));
 
         _states = new string('2', 384);
         _counts = string.Join(',', Enumerable.Repeat("17", 64));
@@ -151,8 +149,8 @@ public class CoreEvidenceBenchmarks
     /// <summary>Captures immutable identity metadata from the prepared safe column intent.</summary>
     /// <returns>The captured authored column identity.</returns>
     [Benchmark]
-    public SafeMigrationOperationIdentity CaptureSafeColumnIdentity() => SafeMigrationOperationIdentity.Create(
-        _requiredColumn);
+    public SafeMigrationOperationIdentity CaptureSafeColumnIdentity()
+        => SafeMigrationOperationIdentity.Create(_requiredColumn);
 
     /// <summary>Captures identities for prepared ordinary EF add, alter, drop and rename operations.</summary>
     /// <returns>The total captured column count across all four families.</returns>
@@ -165,8 +163,7 @@ public class CoreEvidenceBenchmarks
         // ReSharper disable once LoopCanBeConvertedToQuery
         foreach (var operation in _ordinaryColumns)
         {
-            count += SafeMigrationRunner.CaptureProviderIdentity(operation)!
-                .Columns.Count;
+            count += SafeMigrationRunner.CaptureProviderIdentity(operation)!.Columns.Count;
         }
 
         return count;
@@ -332,9 +329,7 @@ public class CoreEvidenceBenchmarks
     )
     {
         var operation = new SafeMigrationOperation(
-            new EnsureTableIntent(
-                new ExpectedTableDefinition(name, [column]),
-                SafeMigrationTableMode.StrictDefinition),
+            new EnsureTableIntent(new ExpectedTableDefinition(name, [column]), SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var live = new SafeMigrationProviderAnalysis(

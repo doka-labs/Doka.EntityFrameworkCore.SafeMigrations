@@ -28,10 +28,9 @@ public sealed partial class PostgreSqlSafeMigrationSqlExpressionRendererTests
         {
             "qualified-identifier" => (value,
                 "(pg_catalog.quote_ident('app') || '.' || pg_catalog.quote_ident('value'))", false, true),
-            "keyword-identifier" => (SafeMigrationSql.Identifier("user"),
-                "pg_catalog.quote_ident('user')", false, true),
-            "dollar-identifier" => (SafeMigrationSql.Identifier("a$b"),
-                "pg_catalog.quote_ident('a$b')", false, true),
+            "keyword-identifier" => (SafeMigrationSql.Identifier("user"), "pg_catalog.quote_ident('user')", false,
+                true),
+            "dollar-identifier" => (SafeMigrationSql.Identifier("a$b"), "pg_catalog.quote_ident('a$b')", false, true),
             "between" => (SafeMigrationSql.Between(value, SafeMigrationSql.Literal(1), SafeMigrationSql.Literal(10)),
                 "('((' || pg_catalog.quote_ident('app') || '.' || pg_catalog.quote_ident('value') "
                 + "|| ' >= 1) AND (' || pg_catalog.quote_ident('app') || '.' "
@@ -39,7 +38,8 @@ public sealed partial class PostgreSqlSafeMigrationSqlExpressionRendererTests
             "in" => (SafeMigrationSql.In(value, [SafeMigrationSql.Literal(1), SafeMigrationSql.Literal(2)]),
                 " = ANY (ARRAY[1, 2])", false, false),
             "cast" => (SafeMigrationSql.Cast(value, "text"), ")::text", false, false),
-            "deparsed-additions" => (SafeMigrationSql.Binary(
+            "deparsed-additions" => (
+                SafeMigrationSql.Binary(
                     SafeMigrationSql.Binary(
                         SafeMigrationSql.Identifier("user"),
                         SafeMigrationSqlBinaryOperator.Add,

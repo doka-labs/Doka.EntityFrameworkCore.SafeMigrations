@@ -40,8 +40,7 @@ internal sealed partial class SafeMigrationPreflightProjection
                 ? ConstraintIdentityUnknown(origin)
                 : StructureStateUnknown(),
             ProjectedDefinitionMutation.None => null,
-            _ => throw new InvalidOperationException(
-                $"Unsupported projected definition mutation '{mutation}'."),
+            _ => throw new InvalidOperationException($"Unsupported projected definition mutation '{mutation}'."),
         };
     }
 
@@ -374,11 +373,15 @@ internal sealed partial class SafeMigrationPreflightProjection
                         prerequisites.PrimaryKey.Columns,
                         foreignKey.PrincipalColumns,
                         _objectIdentityNormalizer)),
-            SafeMigrationDatabaseObjectKind.UniqueConstraint =>
-                SurvivingLiveUniqueConstraint(prerequisites, candidate.PhysicalName, foreignKey.PrincipalColumns)
+            SafeMigrationDatabaseObjectKind.UniqueConstraint => SurvivingLiveUniqueConstraint(
+                    prerequisites,
+                    candidate.PhysicalName,
+                    foreignKey.PrincipalColumns)
                 && SurvivingLiveBackingIndex(prerequisites, candidate.BackingIndexName, foreignKey.PrincipalColumns),
-            SafeMigrationDatabaseObjectKind.Index =>
-                SurvivingLiveBackingIndex(prerequisites, candidate.PhysicalName, foreignKey.PrincipalColumns),
+            SafeMigrationDatabaseObjectKind.Index => SurvivingLiveBackingIndex(
+                prerequisites,
+                candidate.PhysicalName,
+                foreignKey.PrincipalColumns),
             _ => false,
         };
     }
@@ -432,8 +435,9 @@ internal sealed partial class SafeMigrationPreflightProjection
                 || part.PrefixLength is not null
                 || part.Collation is not null
                 || part.OperatorClass is not null
-                || !(_objectIdentityNormalizer?.ColumnIdentifierComparer ?? StringComparer.Ordinal)
-                    .Equals(part.Column, columns[ordinal]))
+                || !(_objectIdentityNormalizer?.ColumnIdentifierComparer ?? StringComparer.Ordinal).Equals(
+                    part.Column,
+                    columns[ordinal]))
             {
                 return false;
             }
@@ -673,8 +677,9 @@ internal sealed partial class SafeMigrationPreflightProjection
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var index = 0; index < left.Count; index++)
         {
-            if (!(objectIdentityNormalizer?.ColumnIdentifierComparer ?? StringComparer.Ordinal)
-                .Equals(left[index], right[index]))
+            if (!(objectIdentityNormalizer?.ColumnIdentifierComparer ?? StringComparer.Ordinal).Equals(
+                left[index],
+                right[index]))
             {
                 return false;
             }

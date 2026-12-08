@@ -66,14 +66,9 @@ internal sealed partial class SafeMigrationPreflightProjection
 
         foreach (var column in operation.Columns)
         {
-            prerequisites.Columns[column.Name] = ProjectedColumn.From(
-                column,
-                addedToExistingTable: false);
+            prerequisites.Columns[column.Name] = ProjectedColumn.From(column, addedToExistingTable: false);
 
-            CaptureProjectedProviderColumnDefinition(
-                operation.Name,
-                operation.Schema,
-                column);
+            CaptureProjectedProviderColumnDefinition(operation.Name, operation.Schema, column);
         }
 
         if (definition is not null)
@@ -110,8 +105,7 @@ internal sealed partial class SafeMigrationPreflightProjection
     {
         if (operation.OldColumn.IsNullable
             && !operation.IsNullable
-            && (operation.DefaultValue is not null
-                || operation.DefaultValueSql is not null))
+            && (operation.DefaultValue is not null || operation.DefaultValueSql is not null))
         {
             // WHY: A provider can backfill NULLs before changing nullability.
             // Row triggers may invalidate captured proofs on other tables too.
@@ -128,9 +122,7 @@ internal sealed partial class SafeMigrationPreflightProjection
 
         // WHY: Altering an existing column proves presence but not how pre-existing
         // rows populate a later unique key. Keep that safety fact conservative.
-        prerequisites.Columns[operation.Name] = ProjectedColumn.From(
-            operation,
-            addedToExistingTable: false);
+        prerequisites.Columns[operation.Name] = ProjectedColumn.From(operation, addedToExistingTable: false);
 
         InvalidateAcceptedIndexesForColumn(operation.Table, operation.Schema, operation.Name);
         MarkProjectedColumnChanged(operation.Table, operation.Schema, operation.Name);
@@ -181,21 +173,13 @@ internal sealed partial class SafeMigrationPreflightProjection
                 : ProjectedColumn.Unknown;
 
             prerequisites.Columns[operation.NewName] = column;
-            RenameProjectedColumnDefinition(
-                operation.Table,
-                operation.Schema,
-                operation.Name,
-                operation.NewName);
+            RenameProjectedColumnDefinition(operation.Table, operation.Schema, operation.Name, operation.NewName);
 
             table.RenameColumn(operation.Name, operation.NewName);
 
             foreach (var projection in _tables.Values)
             {
-                projection.RenamePrincipalColumn(
-                    operation.Table,
-                    operation.Schema,
-                    operation.Name,
-                    operation.NewName);
+                projection.RenamePrincipalColumn(operation.Table, operation.Schema, operation.Name, operation.NewName);
             }
 
             return;
@@ -229,8 +213,7 @@ internal sealed partial class SafeMigrationPreflightProjection
         if (SharesUniqueConstraintAndIndexIdentity)
         {
             _ = DropSharedUniqueIndex(prerequisites, operation.Name);
-            _projectedCandidateKeyMutationTables.Add(
-                new TableKey(operation.Table, operation.Schema));
+            _projectedCandidateKeyMutationTables.Add(new TableKey(operation.Table, operation.Schema));
         }
 
         if (_tables.TryGetValue(new TableKey(operation.Table, operation.Schema), out var table))
@@ -239,8 +222,7 @@ internal sealed partial class SafeMigrationPreflightProjection
             if (SharesUniqueConstraintAndIndexIdentity)
             {
                 _ = DropSharedUniqueIndex(table, operation.Name);
-                _projectedCandidateKeyMutationTables.Add(
-                    new TableKey(operation.Table, operation.Schema));
+                _projectedCandidateKeyMutationTables.Add(new TableKey(operation.Table, operation.Schema));
             }
         }
     }
@@ -322,11 +304,7 @@ internal sealed partial class SafeMigrationPreflightProjection
                 _projectedDataMutationTables.Add(target);
             }
 
-            RenameProjectedTableColumnDefinitions(
-                operation.Name,
-                operation.Schema,
-                targetTable,
-                targetSchema);
+            RenameProjectedTableColumnDefinitions(operation.Name, operation.Schema, targetTable, targetSchema);
 
             _prerequisites.Remove(source);
             _prerequisites[target] = prerequisites;
@@ -334,11 +312,7 @@ internal sealed partial class SafeMigrationPreflightProjection
 
             foreach (var projection in _tables.Values)
             {
-                projection.RenamePrincipalTable(
-                    operation.Name,
-                    operation.Schema,
-                    targetTable,
-                    targetSchema);
+                projection.RenamePrincipalTable(operation.Name, operation.Schema, targetTable, targetSchema);
             }
 
             _tables[target] = table;
@@ -422,17 +396,16 @@ internal sealed partial class SafeMigrationPreflightProjection
 
         if (_prerequisites.TryGetValue(key, out var prerequisites))
         {
-            if (prerequisites.Indexes.RemoveWhere(index => index.Keys.Any(indexKey =>
-                indexKey.Column is not null
-                && columnComparer.Equals(indexKey.Column, column))))
+            if (prerequisites.Indexes.RemoveWhere(index => index.Keys.Any(indexKey
+                => indexKey.Column is not null && columnComparer.Equals(indexKey.Column, column))))
             {
                 _projectedUnknownPhysicalKeys.Add(key);
             }
 
             if (SharesUniqueConstraintAndIndexIdentity)
             {
-                candidateKeyInvalidated = prerequisites.UniqueConstraints.RemoveWhere(constraint =>
-                    constraint.Columns.Any(candidate => columnComparer.Equals(candidate, column)));
+                candidateKeyInvalidated = prerequisites.UniqueConstraints.RemoveWhere(constraint
+                    => constraint.Columns.Any(candidate => columnComparer.Equals(candidate, column)));
 
                 if (candidateKeyInvalidated)
                 {
@@ -453,8 +426,8 @@ internal sealed partial class SafeMigrationPreflightProjection
 
         var names = projectedTable
             .Indexes
-            .Where(pair => pair.Value.Keys.Any(indexKey =>
-                indexKey.Column is not null && columnComparer.Equals(indexKey.Column, column)))
+            .Where(pair => pair.Value.Keys.Any(indexKey
+                => indexKey.Column is not null && columnComparer.Equals(indexKey.Column, column)))
             .Select(static pair => pair.Key)
 
             // WHY: Retain the existing LINQ snapshot and ownership contract instead of spread-based materialization.
@@ -492,10 +465,7 @@ internal sealed partial class SafeMigrationPreflightProjection
 
         try
         {
-            SetProjectedColumnDefinition(
-                table,
-                schema,
-                SafeMigrationExpectedDefinitionFactory.From(operation));
+            SetProjectedColumnDefinition(table, schema, SafeMigrationExpectedDefinitionFactory.From(operation));
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException)
         {

@@ -204,10 +204,7 @@ internal static class MySqlCatalogRelations
                 }
 
                 if (character == '#'
-                    || (character == '-'
-                        && next == '-'
-                        && position + 2 < end
-                        && text[position + 2] <= ' '))
+                    || (character == '-' && next == '-' && position + 2 < end && text[position + 2] <= ' '))
                 {
                     _lineComment = true;
                     position++;

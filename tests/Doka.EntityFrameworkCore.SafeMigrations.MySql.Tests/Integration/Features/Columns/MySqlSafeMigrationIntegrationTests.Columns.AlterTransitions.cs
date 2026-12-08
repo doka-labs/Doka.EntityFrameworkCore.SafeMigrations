@@ -383,11 +383,7 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
         var ensure = new SafeMigrationOperation(
             new EnsureColumnIntent(
                 "alter_rows",
-                new ExpectedColumnDefinition(
-                    "value",
-                    typeof(string),
-                    true,
-                    "varchar(5)")),
+                new ExpectedColumnDefinition("value", typeof(string), true, "varchar(5)")),
             SafeMigrationPolicy.RepairIfSafe);
 
         SafeMigrationOperation[] operations = alterFirst
@@ -397,10 +393,7 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
         // Act
         var results = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                CancellationToken.None);
+            .AnalyzeAsync(context, operations, CancellationToken.None);
 
         // Assert
         var rejectedResult = results[alterFirst
@@ -497,10 +490,7 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
         // Act
         var results = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                CancellationToken.None);
+            .AnalyzeAsync(context, operations, CancellationToken.None);
 
         // Assert
         Assert.Equal(1, connection.NarrowingEligibilityStatementCount);
@@ -591,8 +581,7 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
                 : SafeMigrationObservedState.DataBlocked,
             analysis.ObservedState);
 
-        if (hasDefault
-            || !containsNull)
+        if (hasDefault || !containsNull)
         {
             Assert.Null(failure);
         }
@@ -973,10 +962,7 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                CancellationToken.None);
+            .AnalyzeAsync(context, operations, CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -1628,10 +1614,7 @@ public sealed class MySqlColumnsAlterTransitionsIntegrationTests : MySqlSafeMigr
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,

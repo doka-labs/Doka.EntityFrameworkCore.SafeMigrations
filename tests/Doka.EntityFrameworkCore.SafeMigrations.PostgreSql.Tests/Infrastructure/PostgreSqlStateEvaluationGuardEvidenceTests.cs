@@ -107,8 +107,8 @@ public sealed class PostgreSqlStateEvaluationGuardEvidenceTests
         SafeMigrationObservedState?[] states = [null, null];
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            PostgreSqlSafeMigrationProviderAnalyzer.ReadStateEvaluationGuardBatchAsync(
+        var exception = await Record.ExceptionAsync(()
+            => PostgreSqlSafeMigrationProviderAnalyzer.ReadStateEvaluationGuardBatchAsync(
                 batch,
                 states,
                 Requests(),
@@ -134,8 +134,8 @@ public sealed class PostgreSqlStateEvaluationGuardEvidenceTests
         SafeMigrationObservedState?[] states = [null, null];
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            PostgreSqlSafeMigrationProviderAnalyzer.ReadStateEvaluationGuardBatchAsync(
+        var exception = await Record.ExceptionAsync(()
+            => PostgreSqlSafeMigrationProviderAnalyzer.ReadStateEvaluationGuardBatchAsync(
                 batch,
                 states,
                 Requests(),

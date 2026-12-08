@@ -92,8 +92,8 @@ public sealed class SqlServerFullCatalogCaptureTests
             operations,
             static schema => schema ?? "dbo");
 
-        var plans =
-            new SqlServerSafeMigrationRuntimePlan?[SafeMigrationCatalogQueryLimits.MaximumOperationsPerPlanCapture];
+        var plans = new SqlServerSafeMigrationRuntimePlan?[SafeMigrationCatalogQueryLimits
+            .MaximumOperationsPerPlanCapture];
 
         for (var ordinal = 0; ordinal < plans.Length; ordinal++)
         {
@@ -184,8 +184,8 @@ public sealed class SqlServerFullCatalogCaptureTests
             // ordinal parameters therefore identify every dispatcher and retain its original slot order.
             statements[index] = string.Join(
                 "\n",
-                slots.Select((ordinal, slot) =>
-                    SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogSelection(
+                slots.Select((ordinal, slot)
+                    => SqlServerSafeMigrationProviderAnalyzer.BuildDelayedCatalogSelection(
                         ordinal,
                         plans[ordinal]!,
                         slot)));

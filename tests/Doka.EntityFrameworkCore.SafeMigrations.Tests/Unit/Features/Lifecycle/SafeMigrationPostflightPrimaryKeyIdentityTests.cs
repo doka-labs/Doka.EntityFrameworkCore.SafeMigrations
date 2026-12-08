@@ -154,8 +154,8 @@ public sealed class SafeMigrationPostflightPrimaryKeyIdentityTests
         ];
 
         // Act
-        var exception = Assert.Throws<ArgumentException>(() =>
-            new SafeMigrationPostflightProjection(operations, liveAnalyses: []));
+        var exception =
+            Assert.Throws<ArgumentException>(() => new SafeMigrationPostflightProjection(operations, liveAnalyses: []));
 
         // Assert
         Assert.Equal("liveAnalyses", exception.ParamName);

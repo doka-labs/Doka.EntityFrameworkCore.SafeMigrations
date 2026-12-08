@@ -8,12 +8,10 @@ public sealed class SqlServerGeneratedMigrationDatabaseVerifierTests : SqlServer
     private const string Nodes = "dbo.scaffolding_generated_nodes";
     private const string NodesIndex = "IX_scaffolding_generated_nodes_HasDescendants_LeftBound_RightBound";
 
-    private const string Computed =
-        "CONVERT(bit, CASE WHEN [RightBound] > CASE WHEN [LeftBound] = 9223372036854775807 "
+    private const string Computed = "CONVERT(bit, CASE WHEN [RightBound] > CASE WHEN [LeftBound] = 9223372036854775807 "
         + "THEN [LeftBound] ELSE [LeftBound] + 1 END THEN 1 ELSE 0 END)";
 
-    private const string CompleteDatabase =
-        $"""
+    private const string CompleteDatabase = $"""
         CREATE TABLE dbo.[{HistoryTable}] (
             MigrationId nvarchar(150) NOT NULL PRIMARY KEY, ProductVersion nvarchar(32) NOT NULL);
         INSERT INTO dbo.[{HistoryTable}] VALUES (N'{MigrationId}', N'10.0.0');

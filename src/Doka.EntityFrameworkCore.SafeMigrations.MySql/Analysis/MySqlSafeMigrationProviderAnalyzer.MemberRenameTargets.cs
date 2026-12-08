@@ -63,9 +63,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             {
                 var parameters = new MySqlCatalogQueryParameterizer(command);
                 var selections = new List<string>(
-                    Math.Min(
-                        SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement,
-                        candidates.Count - offset));
+                    Math.Min(SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement, candidates.Count - offset));
 
                 var sqlBytes = trailerBytes;
                 while (offset + selections.Count < candidates.Count
@@ -139,10 +137,9 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
                         throw InvalidMemberRenameTargetResult();
                     }
 
-                    targets[offset + row] = (ReadColumnDependencyBoolean(reader, 1),
-                        hasSourceSupported
-                            ? ReadColumnDependencyBoolean(reader, 2)
-                            : null);
+                    targets[offset + row] = (ReadColumnDependencyBoolean(reader, 1), hasSourceSupported
+                        ? ReadColumnDependencyBoolean(reader, 2)
+                        : null);
 
                     row++;
                 }
@@ -178,8 +175,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
                 // exists. Source creation or a target tombstone cannot change
                 // that authored destination role; no live query is needed.
                 results[ordinal] = results[ordinal]
-                    .WithRenameTargetSupported(
-                        !StringComparer.OrdinalIgnoreCase.Equals(rename.NewName, "PRIMARY"));
+                    .WithRenameTargetSupported(!StringComparer.OrdinalIgnoreCase.Equals(rename.NewName, "PRIMARY"));
             }
         }
     }

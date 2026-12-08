@@ -134,9 +134,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
             }
 
             checks.Add(check.Definition);
-            var expression = SafeMigrationCapturedExpressionNormalization.NormalizeCheck(
-                    check.Definition,
-                    true)
+            var expression = SafeMigrationCapturedExpressionNormalization.NormalizeCheck(check.Definition, true)
                 .Expression!;
 
             foreach (var node in CheckExpressionNodes(expression))
@@ -144,27 +142,25 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                 var identity = node switch
                 {
                     SafeMigrationSqlBinaryExpression
-                        {
-                            Operator: not (SafeMigrationSqlBinaryOperator.And or SafeMigrationSqlBinaryOperator.Or),
-                        } binary
-                        => new CheckCallableIdentity(CheckOperator(binary.Operator), 2, Function: false),
-                    SafeMigrationSqlUnaryExpression { Operator: SafeMigrationSqlUnaryOperator.Negate }
-                        => new CheckCallableIdentity("-", 1, Function: false),
+                    {
+                        Operator: not (SafeMigrationSqlBinaryOperator.And or SafeMigrationSqlBinaryOperator.Or),
+                    } binary => new CheckCallableIdentity(CheckOperator(binary.Operator), 2, Function: false),
+                    SafeMigrationSqlUnaryExpression { Operator: SafeMigrationSqlUnaryOperator.Negate } =>
+                        new CheckCallableIdentity("-", 1, Function: false),
                     SafeMigrationSqlBetweenExpression => new CheckCallableIdentity(">=", 2, Function: false),
                     SafeMigrationSqlInExpression => new CheckCallableIdentity("=", 2, Function: false),
                     SafeMigrationSqlFunctionExpression function when !IsCommonTypeFunction(function.Name)
-                        && !function.Name.Equals("NULLIF", StringComparison.OrdinalIgnoreCase)
-                        => new CheckCallableIdentity(
-                            function.Name.ToLowerInvariant(),
-                            function.Arguments.Count,
-                            Function: true),
-                    SafeMigrationSqlCastExpression cast when CheckExpressionTypeIdentity(cast) is { } target
-                        => new CheckCallableIdentity(target.StoreType, 1, Function: false, ExplicitCast: true),
+                        && !function.Name.Equals("NULLIF", StringComparison.OrdinalIgnoreCase) => new
+                            CheckCallableIdentity(
+                                function.Name.ToLowerInvariant(),
+                                function.Arguments.Count,
+                                Function: true),
+                    SafeMigrationSqlCastExpression cast when CheckExpressionTypeIdentity(cast) is { } target =>
+                        new CheckCallableIdentity(target.StoreType, 1, Function: false, ExplicitCast: true),
                     SafeMigrationSqlCollateExpression collate => CheckCollationIdentity(collate),
                     SafeMigrationSqlFunctionExpression function when function.Name.Equals(
-                            "NULLIF",
-                            StringComparison.OrdinalIgnoreCase)
-                        => new CheckCallableIdentity("=", 2, Function: false),
+                        "NULLIF",
+                        StringComparison.OrdinalIgnoreCase) => new CheckCallableIdentity("=", 2, Function: false),
                     _ => (CheckCallableIdentity?)null,
                 };
 
@@ -299,13 +295,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                         }
 
                         signatures[requests[ordinal]]
-                            .Add(
-                                new CheckCallableSignature(
-                                    result,
-                                    arguments,
-                                    polymorphic,
-                                    variadic,
-                                    nativeNamespace));
+                            .Add(new CheckCallableSignature(result, arguments, polymorphic, variadic, nativeNamespace));
                     }
 
                     if (next != offset + count)
@@ -585,10 +575,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                 result = binary.Operator is SafeMigrationSqlBinaryOperator.And or SafeMigrationSqlBinaryOperator.Or
                     ? BooleanOperands(operands)
                     : ResolveCheckCallable(
-                        new CheckCallableIdentity(
-                            CheckOperator(binary.Operator),
-                            2,
-                            Function: false),
+                        new CheckCallableIdentity(CheckOperator(binary.Operator), 2, Function: false),
                         operands);
 
                 return false;
@@ -725,9 +712,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                     || (identifier.Parts.Count == 3
                         && identifier.Parts[1] == owner.Table
                         && identifier.Parts[0]
-                        == PostgreSqlSafeMigrationSchemaIdentity.Normalize(
-                            owner.Schema,
-                            _currentSchema));
+                        == PostgreSqlSafeMigrationSchemaIdentity.Normalize(owner.Schema, _currentSchema));
 
                 return owned
                     && TryGetCurrentForeignKeyStorage(
@@ -767,10 +752,9 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
 
                 if (literal.BorrowedValue is string text)
                 {
-                    return literalType.TypeOid is 25 or 1042 or 1043
-                        && !text.Contains('\0', StringComparison.Ordinal)
-                            ? literalType
-                            : default;
+                    return literalType.TypeOid is 25 or 1042 or 1043 && !text.Contains('\0', StringComparison.Ordinal)
+                        ? literalType
+                        : default;
                 }
 
                 return literalType;
@@ -883,10 +867,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
         : IsCommonTypeFunction(function.Name)
             ? ResolveCommonCheckType(arguments)
             : ResolveCheckCallable(
-                new CheckCallableIdentity(
-                    function.Name.ToLowerInvariant(),
-                    arguments.Length,
-                    Function: true),
+                new CheckCallableIdentity(function.Name.ToLowerInvariant(), arguments.Length, Function: true),
                 arguments);
 
     /// <summary>Uses exact overloads first and only native expression-implicit casts for nonexact operands.</summary>
@@ -1091,8 +1072,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
         foreach (var candidate in operands)
         {
             if (candidate.TypeOid != 705
-                && operands.All(item =>
-                    CanCoerceCheckOperand(item, candidate.TypeOid!.Value)))
+                && operands.All(item => CanCoerceCheckOperand(item, candidate.TypeOid!.Value)))
             {
                 return candidate;
             }
@@ -1156,9 +1136,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
     )
     {
         var incompatible = operands.Any(item => item.Incompatible
-            || (item.TypeOid is { } type
-                && type != 705
-                && !CanImplicitlyCast(type, 16)));
+            || (item.TypeOid is { } type && type != 705 && !CanImplicitlyCast(type, 16)));
 
         return incompatible
             ? new CheckExpressionType(null, Incompatible: true)
@@ -1301,46 +1279,41 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
         var type = expression switch
         {
             SafeMigrationSqlUnaryExpression
+            {
+                Operator: SafeMigrationSqlUnaryOperator.Negate,
+                Operand: SafeMigrationSqlLiteralExpression
                 {
-                    Operator: SafeMigrationSqlUnaryOperator.Negate,
-                    Operand: SafeMigrationSqlLiteralExpression
-                    {
-                        BorrowedValue: 2147483648L, NumericSourceToken.IsEmpty: false,
-                    },
-                }
-                => "integer",
+                    BorrowedValue: 2147483648L, NumericSourceToken.IsEmpty: false,
+                },
+            } => "integer",
             SafeMigrationSqlUnaryExpression
+            {
+                Operator: SafeMigrationSqlUnaryOperator.Negate,
+                Operand: SafeMigrationSqlLiteralExpression
                 {
-                    Operator: SafeMigrationSqlUnaryOperator.Negate,
-                    Operand: SafeMigrationSqlLiteralExpression
-                    {
-                        BorrowedValue: 9223372036854775808UL, NumericSourceToken.IsEmpty: false,
-                    },
-                }
-                => "bigint",
+                    BorrowedValue: 9223372036854775808UL, NumericSourceToken.IsEmpty: false,
+                },
+            } => "bigint",
             SafeMigrationSqlCastExpression cast => _typeMappingSource.FindMapping(cast.StoreType)
                 ?.StoreTypeNameBase,
-            SafeMigrationSqlLiteralExpression { StoreType: { } storeType }
-                => _typeMappingSource.FindMapping(storeType)
-                    ?.StoreTypeNameBase,
-            SafeMigrationSqlLiteralExpression { NumericSourceToken.IsEmpty: false } literal
-                when literal.NumericSourceToken.Span.ContainsAny('.', 'e', 'E') => "numeric",
+            SafeMigrationSqlLiteralExpression { StoreType: { } storeType } => _typeMappingSource.FindMapping(storeType)
+                ?.StoreTypeNameBase,
+            SafeMigrationSqlLiteralExpression { NumericSourceToken.IsEmpty: false } literal when literal
+                .NumericSourceToken.Span.ContainsAny('.', 'e', 'E') => "numeric",
             SafeMigrationSqlLiteralExpression { BorrowedValue: bool } => "boolean",
             SafeMigrationSqlLiteralExpression { BorrowedValue: byte or sbyte or short or ushort or int } => "integer",
-            SafeMigrationSqlLiteralExpression { BorrowedValue: long value }
-                => value is >= int.MinValue and <= int.MaxValue
-                    ? "integer"
-                    : "bigint",
-            SafeMigrationSqlLiteralExpression { BorrowedValue: uint value }
-                => value <= int.MaxValue
-                    ? "integer"
-                    : "bigint",
-            SafeMigrationSqlLiteralExpression { BorrowedValue: ulong value }
-                => value <= int.MaxValue
-                    ? "integer"
-                    : value <= long.MaxValue
-                        ? "bigint"
-                        : "numeric",
+            SafeMigrationSqlLiteralExpression { BorrowedValue: long value } => value is >= int.MinValue
+                and <= int.MaxValue
+                ? "integer"
+                : "bigint",
+            SafeMigrationSqlLiteralExpression { BorrowedValue: uint value } => value <= int.MaxValue
+                ? "integer"
+                : "bigint",
+            SafeMigrationSqlLiteralExpression { BorrowedValue: ulong value } => value <= int.MaxValue
+                ? "integer"
+                : value <= long.MaxValue
+                    ? "bigint"
+                    : "numeric",
             SafeMigrationSqlLiteralExpression { BorrowedValue: decimal } => "numeric",
             SafeMigrationSqlLiteralExpression { BorrowedValue: float } => "real",
             SafeMigrationSqlLiteralExpression { BorrowedValue: double } => "double precision",
@@ -1445,11 +1418,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var ordinal = 0; ordinal < parts.Length; ordinal++)
         {
-            if (!long.TryParse(
-                    parts[ordinal],
-                    NumberStyles.None,
-                    CultureInfo.InvariantCulture,
-                    out result[ordinal])
+            if (!long.TryParse(parts[ordinal], NumberStyles.None, CultureInfo.InvariantCulture, out result[ordinal])
                 || result[ordinal] <= 0)
             {
                 throw InvalidLivePrerequisiteEvidence();

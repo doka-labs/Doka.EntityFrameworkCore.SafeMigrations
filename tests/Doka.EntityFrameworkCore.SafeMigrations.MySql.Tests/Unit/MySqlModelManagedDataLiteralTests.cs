@@ -123,8 +123,8 @@ public sealed class MySqlModelManagedDataLiteralTests
         var mappingSource = context.GetService<IRelationalTypeMappingSource>();
 
         // Act
-        var capturedException = Record.Exception(() =>
-            MySqlCatalogTypeMapping.Resolve(mappingSource, new UnsupportedLiteral(), "varchar(32)"));
+        var capturedException = Record.Exception(()
+            => MySqlCatalogTypeMapping.Resolve(mappingSource, new UnsupportedLiteral(), "varchar(32)"));
 
         // Assert
         var exception = Assert.IsType<NotSupportedException>(capturedException);
@@ -158,10 +158,9 @@ public sealed class MySqlModelManagedDataLiteralTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var commands =
-            context
-                .GetService<IMigrationsSqlGenerator>()
-                .Generate([operation], context.Model);
+        var commands = context
+            .GetService<IMigrationsSqlGenerator>()
+            .Generate([operation], context.Model);
 
         // Assert
         var command = Assert.Single(commands);
@@ -176,9 +175,7 @@ public sealed class MySqlModelManagedDataLiteralTests
             ? "JSON_EQUALS(doka_actual.`payload`, doka_expected.`t1`)"
             : "doka_actual.`payload` <=> CAST(doka_expected.`t1` AS JSON)";
 
-        Assert.Contains(
-            payloads,
-            payload => payload.Contains(structuralComparison, StringComparison.Ordinal));
+        Assert.Contains(payloads, payload => payload.Contains(structuralComparison, StringComparison.Ordinal));
 
         Assert.Contains(
             payloads,

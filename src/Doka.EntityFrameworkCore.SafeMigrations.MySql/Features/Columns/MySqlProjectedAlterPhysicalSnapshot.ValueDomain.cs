@@ -21,8 +21,7 @@ internal sealed partial class MySqlProjectedAlterPhysicalSnapshot
             || !MySqlSafeMigrationColumnMetadata.CanSafelyConverge(target)
             || !Equals(source.Collation, target.Collation)
             || original.HasForeignKey
-            || (original.IsNullable
-                && !target.IsNullable)
+            || (original.IsNullable && !target.IsNullable)
             || source.StoreType is not { } sourceType
             || target.StoreType is not { } targetType)
         {

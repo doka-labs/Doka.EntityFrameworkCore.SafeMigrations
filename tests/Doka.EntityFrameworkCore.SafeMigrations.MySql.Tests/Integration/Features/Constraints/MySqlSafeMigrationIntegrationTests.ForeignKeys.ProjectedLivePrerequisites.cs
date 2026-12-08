@@ -81,8 +81,7 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
         Assert.Equal(3, preflight.Assessments.Count);
         Assert.All(
             preflight.Assessments,
-            static assessment =>
-                Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
+            static assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
         Assert.All(postflight.Assessments, static assessment => Assert.True(assessment.PostconditionSatisfied));
@@ -394,8 +393,7 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
         Assert.All(
             preflight.Assessments,
-            static assessment =>
-                Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
+            static assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
 
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
         Assert.All(replay.Assessments, static assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
@@ -520,8 +518,7 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
             cancellationToken: CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            async operationToken =>
-                await ExecuteOperationsAsync(context, [operations[2]], operationToken),
+            async operationToken => await ExecuteOperationsAsync(context, [operations[2]], operationToken),
             cancellationToken: CancellationToken.None);
 
         var final = await runner.AnalyzeAsync(
@@ -737,11 +734,7 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                new SafeMigrationRunOptions("sparse-fk-symbol"),
-                CancellationToken.None);
+            .AnalyzeAsync(context, operations, new SafeMigrationRunOptions("sparse-fk-symbol"), CancellationToken.None);
 
         // Assert
         Assert.Equal(
@@ -851,8 +844,7 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
         Assert.All(
             preflight.Assessments,
-            static assessment =>
-                Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
+            static assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
 
         Assert.Equal(SafeMigrationReportStatus.Ready, final.Status);
         Assert.Equal(
@@ -923,8 +915,8 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
             new SafeMigrationRunOptions("native-reference-compatibility"),
             CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(async () =>
-            await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var exception = await Record.ExceptionAsync(async ()
+            => await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
         var final = await runner.VerifyAsync(
             context,
@@ -1043,16 +1035,15 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
 
         var capturedBeforeCancellation = source.HasLiveColumn("live_parent", schema: null, "id");
         await cancellation.CancelAsync();
-        var exception = await Record.ExceptionAsync(async () =>
-            await analyzer.AnalyzeAsync(
-                context,
-                operations
-                    .Cast<SafeMigrationOperation>()
+        var exception = await Record.ExceptionAsync(async () => await analyzer.AnalyzeAsync(
+            context,
+            operations
+                .Cast<SafeMigrationOperation>()
 
-                    // WHY: Retain this explicit materialization/copy path and its collection lowering.
-                    // ReSharper disable once UseCollectionExpression
-                    .ToArray(),
-                cancellation.Token));
+                // WHY: Retain this explicit materialization/copy path and its collection lowering.
+                // ReSharper disable once UseCollectionExpression
+                .ToArray(),
+            cancellation.Token));
 
         var capturedAfterCancellation = source.HasLiveColumn("live_parent", schema: null, "id");
 
@@ -1122,8 +1113,7 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
         Assert.All(
             preflight.Assessments,
-            static assessment =>
-                Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
+            static assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
 
         Assert.Equal(SafeMigrationReportStatus.Ready, final.Status);
     }
@@ -1200,8 +1190,7 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
         Assert.All(
             preflight.Assessments,
-            static assessment =>
-                Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
+            static assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
 
         Assert.Equal(SafeMigrationReportStatus.Ready, final.Status);
     }
@@ -1307,11 +1296,7 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
 
         builder.EnsureColumn(
             "live_child",
-            new ExpectedColumnDefinition(
-                "parent_id",
-                typeof(string),
-                isNullable: true,
-                storeType: storeType),
+            new ExpectedColumnDefinition("parent_id", typeof(string), isNullable: true, storeType: storeType),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         builder.CreateIndexIfNotExistsFromModel("ix_live_child_parent", "live_child", "parent_id");
@@ -1660,9 +1645,7 @@ public sealed class MySqlForeignKeysProjectedLivePrerequisitesIntegrationTests :
 
             await ExecuteSqlAsync(
                 connectionString,
-                "CREATE INDEX `ix_child_expression` ON `live_child` (`parent_id`, ("
-                + expression
-                + "));",
+                "CREATE INDEX `ix_child_expression` ON `live_child` (`parent_id`, (" + expression + "));",
                 cancellationToken: CancellationToken.None);
         }
 

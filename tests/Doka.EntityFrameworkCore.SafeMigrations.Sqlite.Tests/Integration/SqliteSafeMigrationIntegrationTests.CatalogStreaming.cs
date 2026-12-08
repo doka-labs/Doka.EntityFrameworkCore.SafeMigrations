@@ -362,8 +362,8 @@ public sealed class SqliteSafeMigrationCatalogStreamingIntegrationTests : Sqlite
         await using var counter = new SnapshotCountingConnection(connection, "pragma_index_list", "execute");
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SqliteSafeMigrationCatalog.Read(counter, transaction));
+        var exception =
+            Assert.Throws<InvalidOperationException>(() => SqliteSafeMigrationCatalog.Read(counter, transaction));
 
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
@@ -413,8 +413,8 @@ public sealed class SqliteSafeMigrationCatalogStreamingIntegrationTests : Sqlite
         await using var counter = new SnapshotCountingConnection(connection, segment, fault);
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SqliteSafeMigrationCatalog.Read(counter, transaction: null));
+        var exception =
+            Assert.Throws<InvalidOperationException>(() => SqliteSafeMigrationCatalog.Read(counter, transaction: null));
 
         // Assert
         Assert.Equal("SQLite returned missing, inconsistent, or unowned catalog metadata.", exception.Message);
@@ -440,8 +440,8 @@ public sealed class SqliteSafeMigrationCatalogStreamingIntegrationTests : Sqlite
         await using var counter = new SnapshotCountingConnection(connection, "pragma_index_list", "empty_collection");
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SqliteSafeMigrationCatalog.Read(counter, transaction: null));
+        var exception =
+            Assert.Throws<InvalidOperationException>(() => SqliteSafeMigrationCatalog.Read(counter, transaction: null));
 
         // Assert
         Assert.Equal("SQLite returned missing, inconsistent, or unowned catalog metadata.", exception.Message);
@@ -465,8 +465,7 @@ public sealed class SqliteSafeMigrationCatalogStreamingIntegrationTests : Sqlite
         await using var connection = await OpenConnectionAsync(cancellationToken: CancellationToken.None);
         await ExecuteSqlAsync(
             connection,
-            "CREATE TABLE declared_parent (Id INTEGER PRIMARY KEY); "
-            + $"CREATE TABLE declared_child ({declaration});",
+            "CREATE TABLE declared_parent (Id INTEGER PRIMARY KEY); " + $"CREATE TABLE declared_child ({declaration});",
             cancellationToken: CancellationToken.None);
 
         await using var counter = new SnapshotCountingConnection(
@@ -475,8 +474,8 @@ public sealed class SqliteSafeMigrationCatalogStreamingIntegrationTests : Sqlite
             "empty_collection");
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SqliteSafeMigrationCatalog.Read(counter, transaction: null));
+        var exception =
+            Assert.Throws<InvalidOperationException>(() => SqliteSafeMigrationCatalog.Read(counter, transaction: null));
 
         // Assert
         Assert.Equal("SQLite returned missing, inconsistent, or unowned catalog metadata.", exception.Message);
@@ -664,8 +663,7 @@ public sealed class SqliteSafeMigrationCatalogStreamingIntegrationTests : Sqlite
         await using var connection = await OpenConnectionAsync(cancellationToken: CancellationToken.None);
         await ExecuteSqlAsync(
             connection,
-            "CREATE TABLE parent (Id INTEGER PRIMARY KEY); "
-            + $"CREATE TABLE token_child ({declaration});",
+            "CREATE TABLE parent (Id INTEGER PRIMARY KEY); " + $"CREATE TABLE token_child ({declaration});",
             cancellationToken: CancellationToken.None);
 
         await using var counter = new SnapshotCountingConnection(connection);

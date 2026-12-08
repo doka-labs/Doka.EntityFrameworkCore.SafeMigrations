@@ -150,8 +150,7 @@ public sealed class MySqlProvider106ContractTests
         // WHY: EF's standalone design-time provider resolves the captured context's scoped registrations
         // through its root, matching the actual tooling builder rather than an application-host scope.
         using var provider = services.BuildServiceProvider();
-        var selector = provider.GetRequiredService<
-            IMigrationsCodeGeneratorSelector>();
+        var selector = provider.GetRequiredService<IMigrationsCodeGeneratorSelector>();
 
         var generator = selector.Select("C#");
         var operations = CreateOperations(context);
@@ -261,13 +260,14 @@ public sealed class MySqlProvider106ContractTests
             limit,
             Columns: new Dictionary<string, SafeMigrationIndexColumnPhysicalShape>(StringComparer.Ordinal)
             {
-                ["amount"] = MySqlProjectedIndexPhysicalShape.CreateCatalogColumnShape(
-                    "decimal",
-                    null,
-                    null,
-                    precision,
-                    scale,
-                    null),
+                ["amount"] =
+                    MySqlProjectedIndexPhysicalShape.CreateCatalogColumnShape(
+                        "decimal",
+                        null,
+                        null,
+                        precision,
+                        scale,
+                        null),
                 ["payload"] = MySqlProjectedIndexPhysicalShape.CreateCatalogColumnShape(
                     "varbinary",
                     binaryLength,

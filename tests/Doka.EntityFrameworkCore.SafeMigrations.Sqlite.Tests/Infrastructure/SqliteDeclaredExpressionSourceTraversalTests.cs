@@ -58,9 +58,9 @@ public sealed class SqliteDeclaredExpressionSourceTraversalTests
             : Array.Empty<ExpectedCheckConstraintDefinition>();
 
         var table = new ExpectedTableDefinition("items", columns, checkConstraints: checks);
-        var lookup = typeof(SqliteSafeMigrationProviderAnalyzer)
-            .GetMethod("HasMissingDeclaredExpressionColumns", BindingFlags.NonPublic | BindingFlags.Static)!
-            .CreateDelegate<Func<ExpectedTableDefinition, bool>>();
+        var lookup = typeof(SqliteSafeMigrationProviderAnalyzer).GetMethod(
+            "HasMissingDeclaredExpressionColumns",
+            BindingFlags.NonPublic | BindingFlags.Static)!.CreateDelegate<Func<ExpectedTableDefinition, bool>>();
 
         columns[width - 1] = new ExpectedColumnDefinition("caller_mutation", typeof(int), true, "INTEGER");
 

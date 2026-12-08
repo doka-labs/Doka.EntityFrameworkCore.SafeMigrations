@@ -26,13 +26,12 @@ public sealed class SqlServerServerIdentityTests : SqlServerIntegrationTestBase
         {
             await connection.OpenAsync(TestContext.Current.CancellationToken);
             await using var command = connection.CreateCommand();
-            command.CommandText =
-                """
-                SELECT CONCAT(
-                    CONVERT(varchar(10), SERVERPROPERTY('ProductMajorVersion')),
-                    ':',
-                    CONVERT(varchar(30), SERVERPROPERTY('ProductVersion')));
-                """;
+            command.CommandText = """
+            SELECT CONCAT(
+                CONVERT(varchar(10), SERVERPROPERTY('ProductMajorVersion')),
+                ':',
+                CONVERT(varchar(30), SERVERPROPERTY('ProductVersion')));
+            """;
 
             answer = Convert.ToString(
                     await command.ExecuteScalarAsync(TestContext.Current.CancellationToken),

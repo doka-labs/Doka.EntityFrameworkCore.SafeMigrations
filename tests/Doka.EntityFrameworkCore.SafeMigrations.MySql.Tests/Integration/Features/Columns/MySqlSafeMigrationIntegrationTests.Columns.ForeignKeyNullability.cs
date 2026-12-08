@@ -159,8 +159,7 @@ public sealed class MySqlColumnsForeignKeyNullabilityIntegrationTests : MySqlSaf
         await ExecuteOperationsAsync(context, operations, CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "DELETE FROM `proof_parent` WHERE `id` = "
-            + "'00000000-0000-0000-0000-000000000001';",
+            "DELETE FROM `proof_parent` WHERE `id` = " + "'00000000-0000-0000-0000-000000000001';",
             cancellationToken: CancellationToken.None);
 
         var retained = await ScalarIntAsync(

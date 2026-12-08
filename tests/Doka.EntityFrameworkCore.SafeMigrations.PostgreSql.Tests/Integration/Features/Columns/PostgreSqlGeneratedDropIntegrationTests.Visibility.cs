@@ -70,10 +70,9 @@ public sealed partial class PostgreSqlGeneratedDropIntegrationTests
             var traceId = scope.TraceId;
             using var listener = new ActivityListener();
             listener.ShouldListenTo = static source => source.Name == "Npgsql";
-            listener.Sample = (ref options)
-                => options.TraceId == traceId
-                    ? ActivitySamplingResult.AllData
-                    : ActivitySamplingResult.None;
+            listener.Sample = (ref options) => options.TraceId == traceId
+                ? ActivitySamplingResult.AllData
+                : ActivitySamplingResult.None;
 
             listener.ActivityStopped = activity =>
             {

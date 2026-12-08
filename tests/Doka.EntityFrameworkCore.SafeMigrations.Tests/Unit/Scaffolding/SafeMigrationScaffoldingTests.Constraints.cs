@@ -44,8 +44,11 @@ public sealed partial class SafeMigrationScaffoldingTests
             });
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            generator.Generate("migrationBuilder", [operation], builder));
+        var exception =
+            Assert.Throws<InvalidOperationException>(() => generator.Generate(
+                "migrationBuilder",
+                [operation],
+                builder));
 
         // Assert
         Assert.DoesNotContain("CreateTable", builder.ToString(), StringComparison.Ordinal);
@@ -257,8 +260,11 @@ public sealed partial class SafeMigrationScaffoldingTests
         };
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            generator.Generate("migrationBuilder", [operation], builder));
+        var exception =
+            Assert.Throws<InvalidOperationException>(() => generator.Generate(
+                "migrationBuilder",
+                [operation],
+                builder));
 
         // Assert
         Assert.Empty(builder.ToString());
@@ -284,8 +290,11 @@ public sealed partial class SafeMigrationScaffoldingTests
         };
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            generator.Generate("migrationBuilder", [operation], builder));
+        var exception =
+            Assert.Throws<InvalidOperationException>(() => generator.Generate(
+                "migrationBuilder",
+                [operation],
+                builder));
 
         // Assert
         Assert.Empty(builder.ToString());
@@ -310,8 +319,11 @@ public sealed partial class SafeMigrationScaffoldingTests
         };
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            generator.Generate("migrationBuilder", [operation], builder));
+        var exception =
+            Assert.Throws<InvalidOperationException>(() => generator.Generate(
+                "migrationBuilder",
+                [operation],
+                builder));
 
         // Assert
         Assert.Empty(builder.ToString());
@@ -333,8 +345,11 @@ public sealed partial class SafeMigrationScaffoldingTests
         };
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            generator.Generate("migrationBuilder", [operation], builder));
+        var exception =
+            Assert.Throws<InvalidOperationException>(() => generator.Generate(
+                "migrationBuilder",
+                [operation],
+                builder));
 
         // Assert
         Assert.Empty(builder.ToString());
@@ -359,8 +374,11 @@ public sealed partial class SafeMigrationScaffoldingTests
         };
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            generator.Generate("migrationBuilder", [operation], builder));
+        var exception =
+            Assert.Throws<InvalidOperationException>(() => generator.Generate(
+                "migrationBuilder",
+                [operation],
+                builder));
 
         // Assert
         Assert.Empty(builder.ToString());
@@ -384,8 +402,11 @@ public sealed partial class SafeMigrationScaffoldingTests
         };
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            generator.Generate("migrationBuilder", [operation], builder));
+        var exception =
+            Assert.Throws<InvalidOperationException>(() => generator.Generate(
+                "migrationBuilder",
+                [operation],
+                builder));
 
         // Assert
         Assert.Empty(builder.ToString());

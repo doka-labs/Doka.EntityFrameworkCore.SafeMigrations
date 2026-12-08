@@ -19,16 +19,14 @@ internal static class MySqlGeneratedMigrationCompiler
                 .ToString("N"),
             sources.Select(static source => CSharpSyntaxTree.ParseText(source)),
             CreateReferences(),
-            new CSharpCompilationOptions(
-                OutputKind.DynamicallyLinkedLibrary));
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
         using var output = new MemoryStream();
         var emitted = compilation.Emit(output);
         if (!emitted.Success)
         {
             throw new InvalidOperationException(
-                "Generated MySQL migration did not compile: "
-                + string.Join(Environment.NewLine, emitted.Diagnostics));
+                "Generated MySQL migration did not compile: " + string.Join(Environment.NewLine, emitted.Diagnostics));
         }
 
         return Assembly.Load(output.ToArray());
@@ -37,8 +35,7 @@ internal static class MySqlGeneratedMigrationCompiler
     /// <summary>Preserves the same published runtime references in Rider and command-line test hosts.</summary>
     private static IEnumerable<MetadataReference> CreateReferences()
     {
-        var platformPaths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!)
-            .Split(Path.PathSeparator);
+        var platformPaths = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator);
 
         // WHY: Hosts differ in their platform assembly set; generated metadata also
         // names the public test context, so explicitly retain every consumer assembly.

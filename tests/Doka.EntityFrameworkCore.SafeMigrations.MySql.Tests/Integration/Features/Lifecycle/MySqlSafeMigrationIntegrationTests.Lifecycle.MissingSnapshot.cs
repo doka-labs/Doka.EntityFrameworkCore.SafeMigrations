@@ -3,8 +3,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests;
 /// <summary>Exercises the LifecycleMissingSnapshot migration contracts in an independent class collection.</summary>
 public sealed class MySqlLifecycleMissingSnapshotIntegrationTests : MySqlSafeMigrationIntegrationTests
 {
-    private const string SnapshotFreeCatalogCountSql =
-        """
+    private const string SnapshotFreeCatalogCountSql = """
         SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES
         WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME IN ('snapshotless_items', '__EFMigrationsHistory');
@@ -133,8 +132,7 @@ public sealed class MySqlLifecycleMissingSnapshotIntegrationTests : MySqlSafeMig
         var connectionTransitions = 0;
 
         // The final closed state alone would miss an unintended open-and-close cycle.
-        connection.StateChange += (_,
-            _) => connectionTransitions++;
+        connection.StateChange += (_, _) => connectionTransitions++;
 
         var snapshotBeforeRun = context.GetService<IMigrationsAssembly>()
             .ModelSnapshot;
@@ -142,10 +140,9 @@ public sealed class MySqlLifecycleMissingSnapshotIntegrationTests : MySqlSafeMig
         var connectionBeforeRun = connection.State;
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            mode == SafeMigrationReportMode.Preflight
-                ? runner.AnalyzeAsync(context, builder.Operations, options, CancellationToken.None)
-                : runner.VerifyAsync(context, builder.Operations, options, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => mode == SafeMigrationReportMode.Preflight
+            ? runner.AnalyzeAsync(context, builder.Operations, options, CancellationToken.None)
+            : runner.VerifyAsync(context, builder.Operations, options, CancellationToken.None));
 
         var remainingObjects = await ScalarIntAsync(
             connectionString,

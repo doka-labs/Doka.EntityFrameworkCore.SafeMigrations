@@ -5,8 +5,7 @@ internal static partial class SafeMigrationDefinitionEquivalence
     public static bool UniqueConstraint(
         ExpectedUniqueConstraintDefinition left,
         ExpectedUniqueConstraintDefinition right
-    ) => StringComparer.Ordinal.Equals(left.Name, right.Name)
-        && UniqueConstraintSemantics(left, right);
+    ) => StringComparer.Ordinal.Equals(left.Name, right.Name) && UniqueConstraintSemantics(left, right);
 
     public static bool UniqueConstraintSemantics(
         ExpectedUniqueConstraintDefinition left,

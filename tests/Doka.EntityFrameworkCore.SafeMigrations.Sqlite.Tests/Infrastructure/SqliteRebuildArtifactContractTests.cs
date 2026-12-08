@@ -28,11 +28,7 @@ public sealed class SqliteRebuildArtifactContractTests
         var snapshot = Snapshot(table);
 
         // Act
-        var code = contract.GetUnsupportedRebuildFeature(
-            snapshot,
-            table.Name,
-            (_, _) => true,
-            (_, _) => true);
+        var code = contract.GetUnsupportedRebuildFeature(snapshot, table.Name, (_, _) => true, (_, _) => true);
 
         // Assert
         Assert.Equal(expectedCode, code);
@@ -86,11 +82,7 @@ public sealed class SqliteRebuildArtifactContractTests
         var table = RebuildTable(includeCode: false);
 
         // Act
-        var code = contract.GetUnsupportedRebuildFeature(
-            Snapshot(table),
-            table.Name,
-            (_, _) => true,
-            (_, _) => true);
+        var code = contract.GetUnsupportedRebuildFeature(Snapshot(table), table.Name, (_, _) => true, (_, _) => true);
 
         // Assert
         Assert.Equal("table_rebuild_unmodeled_target_column", code);
@@ -105,29 +97,23 @@ public sealed class SqliteRebuildArtifactContractTests
         "missing_index" => ConstraintChildTable(),
         "different_primary_key" => RebuildTable(primaryKeyColumns: ["Code"]),
         "different_primary_key_name" => RebuildTable(primaryKeyName: "pk_legacy"),
-        "different_primary_key_collation" => RebuildTable(
-            primaryKeyKeys: [Key("Id", collation: "NOCASE")]),
+        "different_primary_key_collation" => RebuildTable(primaryKeyKeys: [Key("Id", collation: "NOCASE")]),
         "unmanaged_unique" => RebuildTable(
             uniqueConstraints:
             [Unique("uq_rebuild_entities_code", "Code"), UniqueComposite("uq_rebuild_entities_legacy", "Id", "Code")]),
         "different_unique_name" => RebuildTable(uniqueConstraints: [Unique("uq_legacy", "Code")]),
         "different_unique_collation" => RebuildTable(
-            uniqueConstraints:
-            [Unique("uq_rebuild_entities_code", "Code", collation: "NOCASE")]),
+            uniqueConstraints: [Unique("uq_rebuild_entities_code", "Code", collation: "NOCASE")]),
         "unmanaged_check" => RebuildTable(
-            checks:
-            [Check("ck_rebuild_entities_code", "length(\"Code\") > 0"), Check("ck_legacy", "Id > 10")]),
-        "different_check_name" => RebuildTable(
-            checks:
-            [Check("ck_legacy", "length(\"Code\") > 0")]),
+            checks: [Check("ck_rebuild_entities_code", "length(\"Code\") > 0"), Check("ck_legacy", "Id > 10")]),
+        "different_check_name" => RebuildTable(checks: [Check("ck_legacy", "length(\"Code\") > 0")]),
         "different_foreign_key_name" => ConstraintChildTable(
             indexes: [Index("ix_constraint_children_parent_id", "ParentId")],
             foreignKeys: [ForeignKey("fk_legacy")]),
         "provider_constraint_option" => RebuildTable(hasUnmodeledConstraintOptions: true),
         "missing_primary_key" => RebuildTable(primaryKeyColumns: []),
         "missing_unique" => RebuildTable(uniqueConstraints: []),
-        "missing_foreign_key" => ConstraintChildTable(
-            indexes: [Index("ix_constraint_children_parent_id", "ParentId")]),
+        "missing_foreign_key" => ConstraintChildTable(indexes: [Index("ix_constraint_children_parent_id", "ParentId")]),
         "missing_check" => RebuildTable(checks: []),
         _ => throw new ArgumentOutOfRangeException(nameof(drift), drift, "Unknown rebuild drift fixture."),
     };

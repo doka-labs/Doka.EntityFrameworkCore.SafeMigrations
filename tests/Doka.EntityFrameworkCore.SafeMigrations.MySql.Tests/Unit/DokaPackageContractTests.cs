@@ -65,9 +65,7 @@ public sealed class DokaPackageContractTests : IDisposable
                 Assert.Null(column["Doka:MySql:GuidFormat"]);
             });
 
-        Assert.Equal(
-            MySqlValueGenerationStrategy.ClientGuid,
-            columns[0]["Doka:MySql:ValueGenerationStrategy"]);
+        Assert.Equal(MySqlValueGenerationStrategy.ClientGuid, columns[0]["Doka:MySql:ValueGenerationStrategy"]);
     }
 
     /// <summary>Uses Doka's shape-preserving native rename for annotated historical column operations.</summary>

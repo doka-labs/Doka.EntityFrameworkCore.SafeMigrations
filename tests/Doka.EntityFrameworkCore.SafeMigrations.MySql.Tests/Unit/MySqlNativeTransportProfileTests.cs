@@ -92,8 +92,8 @@ public sealed class MySqlNativeTransportProfileTests
         await using var reader = facts.CreateDataReader();
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            MySqlSafeMigrationProviderAnalyzer.ReadNativeTransportProfileAsync(reader, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(()
+            => MySqlSafeMigrationProviderAnalyzer.ReadNativeTransportProfileAsync(reader, CancellationToken.None));
 
         // Assert
         Assert.IsType<InvalidOperationException>(failure);

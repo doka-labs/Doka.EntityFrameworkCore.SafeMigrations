@@ -31,9 +31,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         projection.Observe(drop, live, live, decision);
         var column = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "dependency_items",
-                new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
+            new EnsureColumnIntent("dependency_items", new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act

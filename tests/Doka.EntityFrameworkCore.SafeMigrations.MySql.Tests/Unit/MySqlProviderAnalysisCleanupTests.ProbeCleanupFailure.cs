@@ -63,8 +63,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         var analyzer = context.GetService<ISafeMigrationProviderAnalyzer>();
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            analyzer.FindUnexpectedObjectsAsync(context, [], cancellation.Token));
+        var failure =
+            await Record.ExceptionAsync(() => analyzer.FindUnexpectedObjectsAsync(context, [], cancellation.Token));
 
         // Assert
         Assert.Same(primary, failure);
@@ -143,8 +143,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         var analyzer = context.GetService<ISafeMigrationProviderAnalyzer>();
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            analyzer.FindUnexpectedObjectsAsync(context, [], CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => analyzer.FindUnexpectedObjectsAsync(context, [], CancellationToken.None));
 
         // Assert
         Assert.Same(secondary, failure);

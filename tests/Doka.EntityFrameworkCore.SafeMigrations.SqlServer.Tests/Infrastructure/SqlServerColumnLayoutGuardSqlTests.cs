@@ -3,8 +3,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// <summary>Verifies metadata-only column capacity rejection precedes runtime binding and mutation.</summary>
 public sealed class SqlServerColumnLayoutGuardSqlTests
 {
-    private const string ConnectionString =
-        "Server=127.0.0.1,1433;Database=column_layout;"
+    private const string ConnectionString = "Server=127.0.0.1,1433;Database=column_layout;"
         + "User ID=sa;Password=unused;TrustServerCertificate=True";
 
     /// <summary>Rejects layout failures before row probes, state, policy, and baseline DDL can execute.</summary>
@@ -81,9 +80,7 @@ public sealed class SqlServerColumnLayoutGuardSqlTests
         var plan = catalog.Build(operation);
         var runtime = GenerateGuardedCommand(context, operation);
         var guardOffset = runtime.IndexOf(
-            "DECLARE @doka_layout_failure nvarchar(64) = ("
-            + plan.ColumnLayoutFailureExpression
-            + ");",
+            "DECLARE @doka_layout_failure nvarchar(64) = (" + plan.ColumnLayoutFailureExpression + ");",
             StringComparison.Ordinal);
 
         var defaultOffset = runtime.IndexOf("DECLARE @doka_default_supported", StringComparison.Ordinal);
@@ -120,10 +117,7 @@ public sealed class SqlServerColumnLayoutGuardSqlTests
 
         // Assert
         var failureExpression = Assert.IsType<string>(plan.ColumnLayoutFailureExpression);
-        Assert.StartsWith(
-            "CASE WHEN EXISTS (SELECT 1 FROM sys.columns c",
-            failureExpression,
-            StringComparison.Ordinal);
+        Assert.StartsWith("CASE WHEN EXISTS (SELECT 1 FROM sys.columns c", failureExpression, StringComparison.Ordinal);
 
         Assert.Contains(
             "c.name = N'Value') THEN CONVERT(nvarchar(128), NULL) ELSE (",

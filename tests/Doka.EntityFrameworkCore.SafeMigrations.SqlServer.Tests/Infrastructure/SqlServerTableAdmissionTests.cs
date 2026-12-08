@@ -46,9 +46,7 @@ public sealed class SqlServerTableAdmissionTests
 
         var operation = new SafeMigrationOperation(
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "layout_items",
-                    columns),
+                new ExpectedTableDefinition("layout_items", columns),
                 SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
@@ -125,9 +123,7 @@ public sealed class SqlServerTableAdmissionTests
             ]);
 
         var operation = new SafeMigrationOperation(
-            new EnsureTableIntent(
-                definition,
-                SafeMigrationTableMode.StrictDefinition),
+            new EnsureTableIntent(definition, SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var catalog = new SqlServerSafeMigrationCatalogSqlBuilder(

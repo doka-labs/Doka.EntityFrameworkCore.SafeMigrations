@@ -77,8 +77,7 @@ public sealed partial class SafeMigrationScaffoldingTests
                 .ToString("N"),
             [CSharpSyntaxTree.ParseText(source)],
             references,
-            new CSharpCompilationOptions(
-                OutputKind.DynamicallyLinkedLibrary));
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
         using var image = new MemoryStream();
         var emitted = compilation.Emit(image);

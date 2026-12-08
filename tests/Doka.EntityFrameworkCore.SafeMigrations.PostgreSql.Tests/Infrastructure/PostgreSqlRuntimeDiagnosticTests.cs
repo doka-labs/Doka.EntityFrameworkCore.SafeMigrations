@@ -199,8 +199,7 @@ public sealed class PostgreSqlRuntimeDiagnosticTests
         Assert.Contains(messages, static message => message.StartsWith("doka_sm_different:", StringComparison.Ordinal));
         Assert.Contains(
             messages,
-            static message =>
-                message.StartsWith("doka_sm_postcondition:", StringComparison.Ordinal));
+            static message => message.StartsWith("doka_sm_postcondition:", StringComparison.Ordinal));
     }
 
     /// <summary>A reserved suffix budget cannot leave a partial Core display escape in the emitted MESSAGE.</summary>
@@ -274,9 +273,7 @@ public sealed class PostgreSqlRuntimeDiagnosticTests
     )
     {
         // Arrange
-        var operation = new SafeMigrationOperation(
-            new DropTableIntent("owner"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var operation = new SafeMigrationOperation(new DropTableIntent("owner"), SafeMigrationPolicy.ThrowIfDifferent);
 
         var diagnostic = new PostgreSqlSafeMigrationRuntimeDiagnostic(operation, null);
         var sql = new StringBuilder();
@@ -298,9 +295,7 @@ public sealed class PostgreSqlRuntimeDiagnosticTests
     public void ReservedMessageBudgetAcceptsTheExactMarkerCapacity()
     {
         // Arrange
-        var operation = new SafeMigrationOperation(
-            new DropTableIntent("owner"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var operation = new SafeMigrationOperation(new DropTableIntent("owner"), SafeMigrationPolicy.ThrowIfDifferent);
 
         var diagnostic = new PostgreSqlSafeMigrationRuntimeDiagnostic(operation, null);
         var sql = new StringBuilder();
@@ -471,26 +466,11 @@ public sealed class PostgreSqlRuntimeDiagnosticTests
                 "owner",
                 new ExpectedColumnDefinition(identifier, typeof(int), false, "integer")),
             "foreign_key_name" => new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    identifier,
-                    "owner",
-                    ["ParentId"],
-                    "principal",
-                    ["Id"])),
+                new ExpectedForeignKeyDefinition(identifier, "owner", ["ParentId"], "principal", ["Id"])),
             "foreign_key_column" => new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "FK_owner_principal",
-                    "owner",
-                    [identifier],
-                    "principal",
-                    ["Id"])),
+                new ExpectedForeignKeyDefinition("FK_owner_principal", "owner", [identifier], "principal", ["Id"])),
             "foreign_key_principal" => new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "FK_owner_principal",
-                    "owner",
-                    ["ParentId"],
-                    identifier,
-                    ["Id"])),
+                new ExpectedForeignKeyDefinition("FK_owner_principal", "owner", ["ParentId"], identifier, ["Id"])),
             "foreign_key_principal_schema" => new EnsureForeignKeyIntent(
                 new ExpectedForeignKeyDefinition(
                     "FK_owner_principal",

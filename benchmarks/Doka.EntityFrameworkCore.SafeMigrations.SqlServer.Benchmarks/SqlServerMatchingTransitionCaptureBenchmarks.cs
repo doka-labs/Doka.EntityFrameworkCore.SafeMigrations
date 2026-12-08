@@ -77,28 +77,30 @@ public class SqlServerMatchingTransitionCaptureBenchmarks : IDisposable
     /// <summary>Captures source certificates as the former state-independent selection did.</summary>
     /// <returns>The actual local catalog capture operation, excluding fixture creation.</returns>
     [Benchmark(Baseline = true)]
-    public Task CaptureFormer() => (_former ?? throw new InvalidOperationException("Setup has not completed."))
-        .ReadProjectedColumnTransitionsAsync(
-            _formerConnection,
-            null,
-            _operations,
-            _different,
-            true,
-            73,
-            CancellationToken.None);
+    public Task CaptureFormer()
+        => (_former ?? throw new InvalidOperationException("Setup has not completed."))
+            .ReadProjectedColumnTransitionsAsync(
+                _formerConnection,
+                null,
+                _operations,
+                _different,
+                true,
+                73,
+                CancellationToken.None);
 
     /// <summary>Prunes already matching replay candidates without catalog capture or retained growth.</summary>
     /// <returns>The actual matching capture-selection operation.</returns>
     [Benchmark]
-    public Task CaptureMatching() => (_current ?? throw new InvalidOperationException("Setup has not completed."))
-        .ReadProjectedColumnTransitionsAsync(
-            _currentConnection,
-            null,
-            _operations,
-            _matching,
-            true,
-            73,
-            CancellationToken.None);
+    public Task CaptureMatching()
+        => (_current ?? throw new InvalidOperationException("Setup has not completed."))
+            .ReadProjectedColumnTransitionsAsync(
+                _currentConnection,
+                null,
+                _operations,
+                _matching,
+                true,
+                73,
+                CancellationToken.None);
 
     /// <summary>Requires the counterfactual selection to retain actual nonempty generated catalog work.</summary>
     [IterationCleanup(Target = nameof(CaptureFormer))]
@@ -137,9 +139,7 @@ public class SqlServerMatchingTransitionCaptureBenchmarks : IDisposable
 
     private static SqlServerSafeMigrationProviderAnalyzer CreateAnalyzer(
         DbContext context
-    ) => new(
-        context.GetService<IRelationalTypeMappingSource>(),
-        context.GetService<ISqlGenerationHelper>());
+    ) => new(context.GetService<IRelationalTypeMappingSource>(), context.GetService<ISqlGenerationHelper>());
 
     private static SafeMigrationProviderAnalysis Analysis(
         SafeMigrationObservedState state

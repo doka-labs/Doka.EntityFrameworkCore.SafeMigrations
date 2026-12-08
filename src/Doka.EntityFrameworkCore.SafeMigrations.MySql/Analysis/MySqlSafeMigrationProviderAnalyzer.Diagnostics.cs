@@ -140,8 +140,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             plan.MayRequireNullabilityDataProof
             && (current.RepairCapability == SafeMigrationRepairCapability.Safe
                 || current.ObservedState == SafeMigrationObservedState.DataBlocked)
-            && differences.Any(static difference =>
-                StringComparer.Ordinal.Equals(difference.Facet, "column_nullability")));
+            && differences.Any(static difference
+                => StringComparer.Ordinal.Equals(difference.Facet, "column_nullability")));
     }
 
     private readonly record struct MySqlDiagnosticCandidate(

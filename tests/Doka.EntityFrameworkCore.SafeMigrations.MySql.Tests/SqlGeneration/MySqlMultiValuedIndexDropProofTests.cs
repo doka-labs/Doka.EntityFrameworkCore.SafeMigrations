@@ -127,8 +127,8 @@ public sealed class MySqlMultiValuedIndexDropProofTests
         await using var reader = facts.CreateDataReader();
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            MySqlSafeMigrationProviderAnalyzer.ReadMultiValuedIndexDropProofAsync(reader, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(()
+            => MySqlSafeMigrationProviderAnalyzer.ReadMultiValuedIndexDropProofAsync(reader, CancellationToken.None));
 
         // Assert
         Assert.IsType<InvalidOperationException>(failure);
