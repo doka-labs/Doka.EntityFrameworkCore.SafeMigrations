@@ -313,7 +313,7 @@
     {
       "id": "D-021",
       "title": "Run verification and releases through the shared workflows",
-      "status": "proposed",
+      "status": "implemented",
       "date": "2026-12-07",
       "path": "D-021-shared-workflows-replace-repository-tooling.md",
       "supersedes": [],
