@@ -55,8 +55,7 @@ public sealed class SafeMigrationExpectedCatalogNativeOwnerTests
 
         var authored = Assert.Single(
             inventory,
-            table => comparer.Equals(table.Table, "rows")
-                && table.Schema is null or "selected");
+            table => comparer.Equals(table.Table, "rows") && table.Schema is null or "selected");
 
         Assert.Equal(sameOwner, authored.UniqueIndexes.Contains("ux_value"));
         Assert.Equal(
@@ -80,9 +79,7 @@ public sealed class SafeMigrationExpectedCatalogNativeOwnerTests
             Table(),
             Table("ROWS"),
             Index("ROWS"),
-            new SafeMigrationOperation(
-                new DropIndexIntent("ux_value", "rows"),
-                SafeMigrationPolicy.ThrowIfDifferent),
+            new SafeMigrationOperation(new DropIndexIntent("ux_value", "rows"), SafeMigrationPolicy.ThrowIfDifferent),
         ];
 
         var comparer = foldTables

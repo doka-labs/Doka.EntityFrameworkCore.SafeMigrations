@@ -77,8 +77,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         var unchanged = await ScalarIntAsync(
             connectionString,
-            $"SELECT COUNT(*) FROM `{Table}` "
-            + $"WHERE id = 1 AND numeric_result = ({sql});",
+            $"SELECT COUNT(*) FROM `{Table}` " + $"WHERE id = 1 AND numeric_result = ({sql});",
             cancellationToken: CancellationToken.None);
 
         // Assert

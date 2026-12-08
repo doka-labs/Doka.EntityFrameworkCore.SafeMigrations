@@ -31,24 +31,18 @@ public sealed class SqliteSafeMigrationProviderCompositionIntegrationTests : Sql
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM provider_rewrite_entities "
-            + "WHERE Id = 1 AND Legacy = 'preserve';",
+            "SELECT COUNT(*) FROM provider_rewrite_entities " + "WHERE Id = 1 AND Legacy = 'preserve';",
             cancellationToken: CancellationToken.None);
 
         var observedScalar2 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM pragma_table_xinfo('provider_rewrite_entities') "
-            + "WHERE name = 'Replacement';",
+            "SELECT COUNT(*) FROM pragma_table_xinfo('provider_rewrite_entities') " + "WHERE name = 'Replacement';",
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            0,
-            observedScalar2);
+        Assert.Equal(0, observedScalar2);
     }
 
     /// <summary>
@@ -71,16 +65,9 @@ public sealed class SqliteSafeMigrationProviderCompositionIntegrationTests : Sql
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddColumn<int>(
-            "ParentId",
-            "constraint_children",
-            type: "INTEGER",
-            nullable: true);
+        builder.AddColumn<int>("ParentId", "constraint_children", type: "INTEGER", nullable: true);
 
-        builder.CreateIndexIfNotExists(
-            "ix_constraint_children_parent_id",
-            "constraint_children",
-            ["ParentId"]);
+        builder.CreateIndexIfNotExists("ix_constraint_children_parent_id", "constraint_children", ["ParentId"]);
 
         builder.AddForeignKeyIfNotExists(
             "fk_constraint_children_parent",
@@ -102,10 +89,7 @@ public sealed class SqliteSafeMigrationProviderCompositionIntegrationTests : Sql
         await ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None);
 
         var replay = new MigrationBuilder(context.Database.ProviderName!);
-        replay.CreateIndexIfNotExists(
-            "ix_constraint_children_parent_id",
-            "constraint_children",
-            ["ParentId"]);
+        replay.CreateIndexIfNotExists("ix_constraint_children_parent_id", "constraint_children", ["ParentId"]);
 
         replay.AddForeignKeyIfNotExists(
             "fk_constraint_children_parent",
@@ -144,8 +128,8 @@ public sealed class SqliteSafeMigrationProviderCompositionIntegrationTests : Sql
                 preflight
                     .Assessments
                     .Where(static assessment => assessment.Action?.RejectsExecution() == true)
-                    .Select(static assessment =>
-                        $"{assessment.Ordinal}: {assessment.OperationKind} {assessment.AnalysisCode} "
+                    .Select(static assessment
+                        => $"{assessment.Ordinal}: {assessment.OperationKind} {assessment.AnalysisCode} "
                         + assessment.DecisionCode)));
 
         Assert.Equal("provider_owned_not_analyzed", preflight.Assessments[0].Code);
@@ -153,17 +137,11 @@ public sealed class SqliteSafeMigrationProviderCompositionIntegrationTests : Sql
             preflight.Assessments.Skip(1),
             assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
 
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
 
-        Assert.Equal(
-            1,
-            observedScalar3);
+        Assert.Equal(1, observedScalar3);
     }
 
     /// <summary>
@@ -245,9 +223,7 @@ public sealed class SqliteSafeMigrationProviderCompositionIntegrationTests : Sql
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -310,11 +286,7 @@ public sealed class SqliteSafeMigrationProviderCompositionIntegrationTests : Sql
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddColumnIfNotExists<int>(
-            "AutoIncrementSeed",
-            "comment_entities",
-            type: "INTEGER",
-            nullable: true);
+        builder.AddColumnIfNotExists<int>("AutoIncrementSeed", "comment_entities", type: "INTEGER", nullable: true);
 
         builder.AddColumnIfNotExists<string>(
             "Code",

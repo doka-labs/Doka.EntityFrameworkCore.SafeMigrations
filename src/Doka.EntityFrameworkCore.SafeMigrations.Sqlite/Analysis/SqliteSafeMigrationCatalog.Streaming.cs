@@ -409,8 +409,7 @@ internal static partial class SqliteSafeMigrationCatalog
 
         // WHY: SQLite assigns foreign-key IDs in reverse declaration order.
         // Consume each declaration once, including unnamed and repeated keys.
-        var declaration = table.DeclaredForeignKeys.LastOrDefault(value =>
-            !table.MatchedForeignKeys.Contains(value)
+        var declaration = table.DeclaredForeignKeys.LastOrDefault(value => !table.MatchedForeignKeys.Contains(value)
             && s_identifierComparer.Equals(value.PrincipalTable, foreignKey.PrincipalTable)
             && IdentifiersEqual(value.Columns, columns)
             && (value.PrincipalColumns.Length == 0

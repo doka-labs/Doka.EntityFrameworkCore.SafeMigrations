@@ -209,8 +209,7 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
         var initial = Table("source");
         var final = Table("renamed");
         var analyzer = new FinalCatalogAnalyzer(final);
-        MigrationOperation[] operations =
-            [new SqlOperation { Sql = "SELECT 1;" }, .. RenameOperations(initial, final)];
+        MigrationOperation[] operations = [new SqlOperation { Sql = "SELECT 1;" }, .. RenameOperations(initial, final)];
 
         var tableModel = new ModelBuilder().FinalizeModel();
         List<IModel?> models = [null, tableModel, new ModelBuilder().FinalizeModel(), null];
@@ -505,8 +504,7 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
                 typeof(int),
                 false,
                 "int",
-                computedExpression:
-                SafeMigrationSql.Binary(
+                computedExpression: SafeMigrationSql.Binary(
                     SafeMigrationSql.Opaque("unknown()"),
                     SafeMigrationSqlBinaryOperator.Add,
                     SafeMigrationSql.Literal(1)))
@@ -604,9 +602,8 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
         CancellationToken cancellationToken
     ) => VerifyAsync(operations, analyzer, null, cancellationToken);
 
-    private sealed class FinalCatalogAnalyzer
-        : ISafeMigrationProviderAnalyzer, ISafeMigrationProviderObjectIdentityNormalizer,
-            ISafeMigrationProviderTargetModelAnalyzer
+    private sealed class FinalCatalogAnalyzer : ISafeMigrationProviderAnalyzer,
+        ISafeMigrationProviderObjectIdentityNormalizer, ISafeMigrationProviderTargetModelAnalyzer
     {
         private readonly ExpectedTableDefinition _finalTable;
 
@@ -671,9 +668,8 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
                             var missing = managed
                                 .KeyColumns
                                 .Concat(managed.Columns)
-                                .Any(member =>
-                                    !_finalTable.Columns.Any(column =>
-                                        StringComparer.Ordinal.Equals(column.Name, member)));
+                                .Any(member => !_finalTable.Columns.Any(column
+                                    => StringComparer.Ordinal.Equals(column.Name, member)));
 
                             var rowMatches = !missing
                                 && contracts.Any(expected => StringComparer.Ordinal.Equals(
@@ -703,10 +699,12 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
                                 table.Definition,
                                 _finalTable),
                             RenameColumnIntent => RenameSatisfied,
-                            EnsureColumnIntent column => _finalTable.Columns.Any(actual =>
-                                SafeMigrationDefinitionEquivalence.Column(actual, column.Definition)),
-                            EnsureCheckConstraintIntent check => _finalTable.CheckConstraints.Any(actual =>
-                                SafeMigrationDefinitionEquivalence.CheckConstraintSemantics(actual, check.Definition)),
+                            EnsureColumnIntent column => _finalTable.Columns.Any(actual
+                                => SafeMigrationDefinitionEquivalence.Column(actual, column.Definition)),
+                            EnsureCheckConstraintIntent check => _finalTable.CheckConstraints.Any(actual
+                                => SafeMigrationDefinitionEquivalence.CheckConstraintSemantics(
+                                    actual,
+                                    check.Definition)),
                             _ => true,
                         };
 
@@ -778,8 +776,7 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
         }
     }
 
-    private sealed class IdentitySnapshot
-        : ISafeMigrationProviderObjectIdentityNormalizer
+    private sealed class IdentitySnapshot : ISafeMigrationProviderObjectIdentityNormalizer
     {
         private readonly int? _firstUnproven;
         private readonly bool _historicalProven;

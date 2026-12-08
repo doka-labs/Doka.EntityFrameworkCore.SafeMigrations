@@ -26,8 +26,7 @@ internal sealed partial class SafeMigrationPostflightProjection
     )
     {
         var postflightNormalizer = objectIdentityNormalizer?.GetPostflightIdentityNormalizer(operations);
-        var finalWriters = new HashSet<PostflightResource>(
-            new PostflightResourceComparer(postflightNormalizer));
+        var finalWriters = new HashSet<PostflightResource>(new PostflightResourceComparer(postflightNormalizer));
 
         var safeOrdinal = liveAnalyses?.Count ?? 0;
         var primaryKeyNameIndependent = projectedKeyAnalyzer?.PrimaryKeyUsesNameIndependentIdentity == true;
@@ -141,98 +140,90 @@ internal sealed partial class SafeMigrationPostflightProjection
     {
         primaryResource = intent switch
         {
-            EnsureSchemaIntent value =>
-                new PostflightResource(PostflightResourceKind.Schema, Normalize(value.Name), null, null),
-            DropSchemaIntent value =>
-                new PostflightResource(PostflightResourceKind.Schema, Normalize(value.Name), null, null),
-            EnsureTableIntent value =>
-                new PostflightResource(
-                    PostflightResourceKind.Table,
-                    Normalize(value.Definition.Schema),
-                    value.Definition.Table,
-                    null),
-            DropTableIntent value =>
-                new PostflightResource(
-                    PostflightResourceKind.Table,
-                    Normalize(value.Schema),
-                    value.Table,
-                    null),
-            RenameTableIntent value =>
-                new PostflightResource(
-                    PostflightResourceKind.Table,
-                    Normalize(value.Schema),
-                    value.Name,
-                    null),
-            EnsureColumnIntent value =>
-                new PostflightResource(
-                    PostflightResourceKind.Column,
-                    Normalize(value.Schema),
-                    value.Table,
-                    value.Definition.Name),
-            DropColumnIntent value =>
-                new PostflightResource(
-                    PostflightResourceKind.Column,
-                    Normalize(value.Schema),
-                    value.Table,
-                    value.Name),
-            RenameColumnIntent value =>
-                new PostflightResource(
-                    PostflightResourceKind.Column,
-                    Normalize(value.Schema),
-                    value.Table,
-                    value.Name),
-            AlterColumnIntent value =>
-                new PostflightResource(
-                    PostflightResourceKind.Column,
-                    Normalize(value.Schema),
-                    value.Table,
-                    value.Definition.Name),
-            EnsureIndexIntent value =>
-                new PostflightResource(
-                    PostflightResourceKind.Index,
-                    Normalize(value.Definition.Schema),
-                    value.Definition.Table,
-                    PhysicalResourceName(value.Definition.Name, analysis)),
-            DropIndexIntent value =>
-                new PostflightResource(
-                    PostflightResourceKind.Index,
-                    Normalize(value.Schema),
-                    value.Table,
-                    value.Name),
-            RenameIndexIntent value =>
-                new PostflightResource(
-                    PostflightResourceKind.Index,
-                    Normalize(value.Schema),
-                    value.Table,
-                    value.Name),
-            EnsurePrimaryKeyIntent value =>
-                new PostflightResource(
-                    PostflightResourceKind.PrimaryKey,
-                    Normalize(value.Definition.Schema),
-                    value.Definition.Table,
-                    PrimaryKeyResourceName(value.Definition.Name, primaryKeyNameIndependent, analysis)),
-            DropPrimaryKeyIntent value =>
-                new PostflightResource(
-                    PostflightResourceKind.PrimaryKey,
-                    Normalize(value.Schema),
-                    value.Table,
-                    PrimaryKeyResourceName(value.Name, primaryKeyNameIndependent, analysis)),
-            EnsureUniqueConstraintIntent value =>
-                new PostflightResource(
-                    sharedUniqueIndexIdentity
-                        ? PostflightResourceKind.Index
-                        : PostflightResourceKind.UniqueConstraint,
-                    Normalize(value.Definition.Schema),
-                    value.Definition.Table,
-                    PhysicalResourceName(value.Definition.Name, analysis)),
-            DropUniqueConstraintIntent value =>
-                new PostflightResource(
-                    sharedUniqueIndexIdentity
-                        ? PostflightResourceKind.Index
-                        : PostflightResourceKind.UniqueConstraint,
-                    Normalize(value.Schema),
-                    value.Table,
-                    value.Name),
+            EnsureSchemaIntent value => new PostflightResource(
+                PostflightResourceKind.Schema,
+                Normalize(value.Name),
+                null,
+                null),
+            DropSchemaIntent value => new PostflightResource(
+                PostflightResourceKind.Schema,
+                Normalize(value.Name),
+                null,
+                null),
+            EnsureTableIntent value => new PostflightResource(
+                PostflightResourceKind.Table,
+                Normalize(value.Definition.Schema),
+                value.Definition.Table,
+                null),
+            DropTableIntent value => new PostflightResource(
+                PostflightResourceKind.Table,
+                Normalize(value.Schema),
+                value.Table,
+                null),
+            RenameTableIntent value => new PostflightResource(
+                PostflightResourceKind.Table,
+                Normalize(value.Schema),
+                value.Name,
+                null),
+            EnsureColumnIntent value => new PostflightResource(
+                PostflightResourceKind.Column,
+                Normalize(value.Schema),
+                value.Table,
+                value.Definition.Name),
+            DropColumnIntent value => new PostflightResource(
+                PostflightResourceKind.Column,
+                Normalize(value.Schema),
+                value.Table,
+                value.Name),
+            RenameColumnIntent value => new PostflightResource(
+                PostflightResourceKind.Column,
+                Normalize(value.Schema),
+                value.Table,
+                value.Name),
+            AlterColumnIntent value => new PostflightResource(
+                PostflightResourceKind.Column,
+                Normalize(value.Schema),
+                value.Table,
+                value.Definition.Name),
+            EnsureIndexIntent value => new PostflightResource(
+                PostflightResourceKind.Index,
+                Normalize(value.Definition.Schema),
+                value.Definition.Table,
+                PhysicalResourceName(value.Definition.Name, analysis)),
+            DropIndexIntent value => new PostflightResource(
+                PostflightResourceKind.Index,
+                Normalize(value.Schema),
+                value.Table,
+                value.Name),
+            RenameIndexIntent value => new PostflightResource(
+                PostflightResourceKind.Index,
+                Normalize(value.Schema),
+                value.Table,
+                value.Name),
+            EnsurePrimaryKeyIntent value => new PostflightResource(
+                PostflightResourceKind.PrimaryKey,
+                Normalize(value.Definition.Schema),
+                value.Definition.Table,
+                PrimaryKeyResourceName(value.Definition.Name, primaryKeyNameIndependent, analysis)),
+            DropPrimaryKeyIntent value => new PostflightResource(
+                PostflightResourceKind.PrimaryKey,
+                Normalize(value.Schema),
+                value.Table,
+                PrimaryKeyResourceName(value.Name, primaryKeyNameIndependent, analysis)),
+            EnsureUniqueConstraintIntent value => new PostflightResource(
+                sharedUniqueIndexIdentity
+                    ? PostflightResourceKind.Index
+                    : PostflightResourceKind.UniqueConstraint,
+                Normalize(value.Definition.Schema),
+                value.Definition.Table,
+                PhysicalResourceName(value.Definition.Name, analysis)),
+            DropUniqueConstraintIntent value => new PostflightResource(
+                sharedUniqueIndexIdentity
+                    ? PostflightResourceKind.Index
+                    : PostflightResourceKind.UniqueConstraint,
+                Normalize(value.Schema),
+                value.Table,
+                value.Name),
             EnsureCheckConstraintIntent value => new PostflightResource(
                 PostflightResourceKind.CheckConstraint,
                 Normalize(value.Definition.Schema),

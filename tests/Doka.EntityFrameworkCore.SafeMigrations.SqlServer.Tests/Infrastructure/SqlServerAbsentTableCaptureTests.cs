@@ -104,9 +104,7 @@ public sealed class SqlServerAbsentTableCaptureTests
         await using var connection = new SqlServerCatalogTestConnection { ReturnPresenceRows = true };
         var operations = Enumerable
             .Range(0, 512)
-            .Select(index => Table(
-                "target_"
-                + index.ToString(CultureInfo.InvariantCulture)))
+            .Select(index => Table("target_" + index.ToString(CultureInfo.InvariantCulture)))
             .ToArray();
 
         // Act
@@ -186,8 +184,8 @@ public sealed class SqlServerAbsentTableCaptureTests
         await using var connection = new SqlServerCatalogTestConnection { ReturnPresenceRows = true };
 
         // Act
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadAbsentTableTargetsAsync(
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadAbsentTableTargetsAsync(
                 connection,
                 null,
                 [Table("target")],
@@ -228,8 +226,8 @@ public sealed class SqlServerAbsentTableCaptureTests
         };
 
         // Act
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadAbsentTableTargetsAsync(
+        await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadAbsentTableTargetsAsync(
                 connection,
                 null,
                 [Table("first"), Table("second")],
@@ -262,8 +260,8 @@ public sealed class SqlServerAbsentTableCaptureTests
         };
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadAbsentTableTargetsAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadAbsentTableTargetsAsync(
                 connection,
                 null,
                 [Table("target")],
@@ -304,8 +302,8 @@ public sealed class SqlServerAbsentTableCaptureTests
         await cancellation.CancelAsync();
 
         // Act
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadAbsentTableTargetsAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadAbsentTableTargetsAsync(
                 connection,
                 null,
                 [Table("target")],
@@ -342,8 +340,8 @@ public sealed class SqlServerAbsentTableCaptureTests
         await using var transaction = await connection.BeginTransactionAsync(cancellation.Token);
 
         // Act
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadAbsentTableTargetsAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadAbsentTableTargetsAsync(
                 connection,
                 transaction,
                 [Table("first"), Table("second")],
@@ -409,9 +407,7 @@ public sealed class SqlServerAbsentTableCaptureTests
             ]);
 
         var operation = new SafeMigrationOperation(
-            new EnsureTableIntent(
-                definition,
-                SafeMigrationTableMode.StrictDefinition),
+            new EnsureTableIntent(definition, SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -455,9 +451,7 @@ public sealed class SqlServerAbsentTableCaptureTests
             primaryKey: new ExpectedPrimaryKeyDefinition("PK_invalid_target", "invalid_target", ["Id"]));
 
         var operation = new SafeMigrationOperation(
-            new EnsureTableIntent(
-                definition,
-                SafeMigrationTableMode.StrictDefinition),
+            new EnsureTableIntent(definition, SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act

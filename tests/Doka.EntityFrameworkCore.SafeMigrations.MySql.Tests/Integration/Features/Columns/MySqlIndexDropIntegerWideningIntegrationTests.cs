@@ -8,8 +8,7 @@ public sealed class MySqlIndexDropIntegerWideningIntegrationTests : MySqlSafeMig
     // WHY: COMPACT permits 767 key bytes. This live key starts at 760;
     // each independent INT-to-BIGINT analysis fits, but the second ordered
     // widening would reach 768 unless accepted sibling widths are included.
-    private const string CompactKeyBudgetSql =
-        """
+    private const string CompactKeyBudgetSql = """
         ALTER TABLE `integer_upgrade` ROW_FORMAT=COMPACT, ADD COLUMN `padding` varchar(187)
         NOT NULL DEFAULT ''; ALTER TABLE `integer_upgrade` ADD INDEX `ix_live_budget`
         (`padding`,`left_value`,`right_value`,`position`);
@@ -940,8 +939,7 @@ public sealed class MySqlIndexDropIntegerWideningIntegrationTests : MySqlSafeMig
 }
 
 /// <summary>Hosts only the isolated persisted integer upgrade without an unrelated application model.</summary>
-public sealed class IndexDropIntegerUpgradeDbContext
-    : DbContext
+public sealed class IndexDropIntegerUpgradeDbContext : DbContext
 {
     private readonly string _connectionString;
     private readonly MySqlServerVersion _serverVersion;

@@ -94,8 +94,7 @@ public sealed class MySqlModelManagedDataIntegrationTests : MySqlSafeMigrationIn
             1,
             await ScalarIntAsync(
                 connectionString,
-                "SELECT COUNT(*) FROM `model_initial_roles` "
-                + "WHERE `id` = 1 AND `name` = 'administrator';",
+                "SELECT COUNT(*) FROM `model_initial_roles` " + "WHERE `id` = 1 AND `name` = 'administrator';",
                 cancellationToken: CancellationToken.None));
     }
 
@@ -192,8 +191,7 @@ public sealed class MySqlModelManagedDataIntegrationTests : MySqlSafeMigrationIn
             CancellationToken.None);
 
         _ = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, unmodeledDependency.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, unmodeledDependency.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -519,8 +517,7 @@ public sealed class MySqlModelManagedDataIntegrationTests : MySqlSafeMigrationIn
             CancellationToken.None);
 
         _ = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, drift.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, drift.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert.
@@ -575,10 +572,7 @@ public sealed class MySqlModelManagedDataIntegrationTests : MySqlSafeMigrationIn
             },
             foreignKeys:
             [
-                new ExpectedModelManagedDataForeignKeyDefinition(
-                    "model_user_roles",
-                    ["role_id"],
-                    ["id"]),
+                new ExpectedModelManagedDataForeignKeyDefinition("model_user_roles", ["role_id"], ["id"]),
             ]);
 
         return builder;

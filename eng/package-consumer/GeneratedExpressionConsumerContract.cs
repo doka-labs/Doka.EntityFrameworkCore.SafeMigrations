@@ -84,12 +84,10 @@ internal static class GeneratedExpressionConsumerContract
             var attribute = metadata.GetCustomAttribute(handle);
             var owner = attribute.Constructor.Kind switch
             {
-                HandleKind.MemberReference => metadata.GetMemberReference(
-                        (MemberReferenceHandle)attribute.Constructor)
+                HandleKind.MemberReference => metadata.GetMemberReference((MemberReferenceHandle)attribute.Constructor)
                     .Parent,
                 HandleKind.MethodDefinition => metadata
-                    .GetMethodDefinition(
-                        (MethodDefinitionHandle)attribute.Constructor)
+                    .GetMethodDefinition((MethodDefinitionHandle)attribute.Constructor)
                     .GetDeclaringType(),
                 _ => throw new InvalidOperationException("An attribute constructor has unsupported metadata."),
             };

@@ -118,8 +118,8 @@ public sealed partial class SafeMigrationScaffoldingTests
         var builder = new MigrationBuilder("test");
 
         // Act
-        var exception = Record.Exception(() =>
-            builder.AddColumnIfNotExistsFromModel(static builder => builder.DropColumn("legacy", "items")));
+        var exception = Record.Exception(()
+            => builder.AddColumnIfNotExistsFromModel(static builder => builder.DropColumn("legacy", "items")));
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);

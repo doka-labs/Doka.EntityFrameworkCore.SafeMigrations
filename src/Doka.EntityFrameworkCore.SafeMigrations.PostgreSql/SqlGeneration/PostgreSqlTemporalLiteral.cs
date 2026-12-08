@@ -118,8 +118,7 @@ internal static class PostgreSqlTemporalLiteral
     internal static bool RequiresOwnedDefaultRendering(
         RelationalTypeMapping mapping,
         TimeSpan value
-    ) => IsIntervalMapping(mapping)
-        || (IsClockTimeMapping(mapping) && value.Ticks == TimeSpan.TicksPerDay);
+    ) => IsIntervalMapping(mapping) || (IsClockTimeMapping(mapping) && value.Ticks == TimeSpan.TicksPerDay);
 
     /// <summary>Rejects values outside the native TIME domain before a formatter can discard signs or days.</summary>
     private static bool IsUnsupportedClockTime(

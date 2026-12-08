@@ -98,11 +98,7 @@ public sealed class MySqlSafeMigrationColumnAnnotationTests
     )
     {
         // Arrange
-        var definition = CreateDefinition(
-            typeof(long),
-            "bigint",
-            "Doka:MySql:ValueGenerationStrategy",
-            strategy);
+        var definition = CreateDefinition(typeof(long), "bigint", "Doka:MySql:ValueGenerationStrategy", strategy);
 
         // Act
         var hasUnsupportedAnnotation =

@@ -23,7 +23,6 @@
 
   <ItemGroup Label="Package references">
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
 
   <!-- WHY: Update-only navigation preserves SDK Compile ownership. Every parent

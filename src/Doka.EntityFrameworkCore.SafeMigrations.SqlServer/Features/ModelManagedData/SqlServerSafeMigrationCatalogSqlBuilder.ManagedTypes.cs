@@ -12,8 +12,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         // WHY: A derived VALUES relation avoids compiling one correlated
         // metadata EXISTS per column in both delayed guard scopes. Duplicate
         // requirements remain rows, so every original conjunction is preserved.
-        var sql = new StringBuilder(768 + columns.Count * 96)
-            .Append("NOT EXISTS (SELECT 1 FROM (VALUES ");
+        var sql = new StringBuilder(768 + columns.Count * 96).Append("NOT EXISTS (SELECT 1 FROM (VALUES ");
 
         // WHY: Retain authored column order while placing VALUES separators.
         // ReSharper disable once ForCanBeConvertedToForeach

@@ -121,8 +121,10 @@ public sealed class MySqlColumnsAtomicRequiredAddIntegrationTests : MySqlSafeMig
         var runner = context.GetService<ISafeMigrationRunner>();
 
         // Act
-        var interrupted = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var interrupted = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var staged = await ReadAtomicRequiredAddStateAsync(connectionString, operation, null, CancellationToken.None);
 
@@ -189,8 +191,10 @@ public sealed class MySqlColumnsAtomicRequiredAddIntegrationTests : MySqlSafeMig
                 new SafeMigrationRunOptions("atomic-required-add-no-strict-mode"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var state = await ReadAtomicRequiredAddStateAsync(connectionString, operation, null, CancellationToken.None);
 
@@ -232,8 +236,10 @@ public sealed class MySqlColumnsAtomicRequiredAddIntegrationTests : MySqlSafeMig
                 new SafeMigrationRunOptions("atomic-required-add-non-innodb"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var state = await ReadAtomicRequiredAddStateAsync(connectionString, operation, null, CancellationToken.None);
 
@@ -290,8 +296,10 @@ public sealed class MySqlColumnsAtomicRequiredAddIntegrationTests : MySqlSafeMig
                 new SafeMigrationRunOptions("atomic-required-add-unenforced"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var state = await ReadAtomicRequiredAddStateAsync(connectionString, operation, null, CancellationToken.None);
 
@@ -385,8 +393,10 @@ public sealed class MySqlColumnsAtomicRequiredAddIntegrationTests : MySqlSafeMig
                 new SafeMigrationRunOptions("atomic-required-add-unowned-stage"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var after = await ReadAtomicRequiredAddStateAsync(
             connectionString,
@@ -453,8 +463,10 @@ public sealed class MySqlColumnsAtomicRequiredAddIntegrationTests : MySqlSafeMig
                 new SafeMigrationRunOptions("atomic-required-add-existing-final"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var state = await ReadAtomicRequiredAddStateAsync(connectionString, operation, null, CancellationToken.None);
 
@@ -598,10 +610,7 @@ public sealed class MySqlColumnsAtomicRequiredAddIntegrationTests : MySqlSafeMig
         // Act
         var inventory = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .FindUnexpectedObjectsAsync(
-                context,
-                builder.Operations,
-                CancellationToken.None);
+            .FindUnexpectedObjectsAsync(context, builder.Operations, CancellationToken.None);
 
         var state = await ReadAtomicRequiredAddStateAsync(
             connectionString,
@@ -792,12 +801,7 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
         {
             builder.AddColumnIfNotExistsFromModel(
                 operationFactory: operations => operations
-                    .AddColumn<int>(
-                        name: column,
-                        table: table,
-                        schema: schema,
-                        type: "int",
-                        nullable: false)
+                    .AddColumn<int>(name: column, table: table, schema: schema, type: "int", nullable: false)
                     .Annotation("Doka:MySql:RequiresExplicitBackfill", true)
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None));
         }

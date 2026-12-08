@@ -91,10 +91,7 @@ public sealed class MySqlGeneratedColumnRenamePlanTests
         Assert.False(plan.RequiresLazyStateEvaluation);
         Assert.Contains("GENERATION_EXPRESSION", plan.StateExpression, StringComparison.Ordinal);
         Assert.Contains("CAST(LOWER(c.COLUMN_NAME) AS BINARY) <>", plan.StateExpression, StringComparison.Ordinal);
-        Assert.Contains(
-            "generated_column_drop_unproven",
-            plan.ClassificationCodeExpression,
-            StringComparison.Ordinal);
+        Assert.Contains("generated_column_drop_unproven", plan.ClassificationCodeExpression, StringComparison.Ordinal);
 
         Assert.NotNull(plan.DropLeavesNoGeneratedColumnsExpression);
         Assert.Contains(
@@ -105,9 +102,7 @@ public sealed class MySqlGeneratedColumnRenamePlanTests
 
         Assert.Equal(
             isMariaDb,
-            plan.Postcondition.Contains(
-                "CAST(LOWER(c.COLUMN_NAME) AS BINARY) =",
-                StringComparison.Ordinal));
+            plan.Postcondition.Contains("CAST(LOWER(c.COLUMN_NAME) AS BINARY) =", StringComparison.Ordinal));
 
         Assert.DoesNotContain("FROM `items`", plan.StateExpression, StringComparison.Ordinal);
     }

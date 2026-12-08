@@ -43,10 +43,7 @@ internal static class SafeMigrationSqlExpressionPropertyCases
     {
         var firstSql = render(expected);
 
-        if (!SafeMigrationSqlExpressionParser.TryParse(
-                firstSql,
-                out var firstParsed,
-                out var firstFailureCode)
+        if (!SafeMigrationSqlExpressionParser.TryParse(firstSql, out var firstParsed, out var firstFailureCode)
             || firstFailureCode.Length != 0
             || !SafeMigrationSqlExpressionContract.Equivalent(expected, firstParsed))
         {
@@ -55,10 +52,7 @@ internal static class SafeMigrationSqlExpressionPropertyCases
 
         var secondSql = render(firstParsed);
 
-        if (!SafeMigrationSqlExpressionParser.TryParse(
-            secondSql,
-            out var secondParsed,
-            out var secondFailureCode))
+        if (!SafeMigrationSqlExpressionParser.TryParse(secondSql, out var secondParsed, out var secondFailureCode))
         {
             return false;
         }
@@ -78,14 +72,9 @@ internal static class SafeMigrationSqlExpressionPropertyCases
     )
     {
         var unsafeSql = render(expression) + "; DROP TABLE audit_log";
-        var parsed = SafeMigrationSqlExpressionParser.TryParse(
-            unsafeSql,
-            out var result,
-            out var failureCode);
+        var parsed = SafeMigrationSqlExpressionParser.TryParse(unsafeSql, out var result, out var failureCode);
 
-        return !parsed
-            && result is null
-            && StringComparer.Ordinal.Equals("invalid_token", failureCode);
+        return !parsed && result is null && StringComparer.Ordinal.Equals("invalid_token", failureCode);
     }
 
     private static SafeMigrationSqlExpression CreateExpression(
@@ -137,12 +126,8 @@ internal static class SafeMigrationSqlExpressionPropertyCases
                 "coalesce",
                 CreateExpression(identifier, literal, first, depth - 1),
                 CreateExpression(identifier, literal, second, depth - 1)),
-            6 => SafeMigrationSql.Cast(
-                CreateExpression(identifier, literal, first, depth - 1),
-                "DATE"),
-            7 => SafeMigrationSql.Collate(
-                CreateExpression(identifier, literal, first, depth - 1),
-                "canonical"),
+            6 => SafeMigrationSql.Cast(CreateExpression(identifier, literal, first, depth - 1), "DATE"),
+            7 => SafeMigrationSql.Collate(CreateExpression(identifier, literal, first, depth - 1), "canonical"),
             8 => CreateCurrentValue(selector),
             9 => SafeMigrationSql.Case(
                 [

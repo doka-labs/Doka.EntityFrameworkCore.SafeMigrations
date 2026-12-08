@@ -128,9 +128,7 @@ public sealed class MySqlTablesColumnsIntegrationTests : MySqlSafeMigrationInteg
 
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE `strict_column_default` (`id` int NOT NULL, `code` int NOT NULL"
-            + defaultClause
-            + ");",
+            "CREATE TABLE `strict_column_default` (`id` int NOT NULL, `code` int NOT NULL" + defaultClause + ");",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);

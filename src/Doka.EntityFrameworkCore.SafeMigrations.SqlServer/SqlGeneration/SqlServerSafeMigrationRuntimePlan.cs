@@ -93,8 +93,8 @@ internal sealed record SqlServerSafeMigrationRuntimePlan(
     public string? PostApplySql { get; init; }
 
     /// <summary>Gets the expected impact of an accepted repair.</summary>
-    public SafeMigrationOperationalImpact RepairOperationalImpact { get; init; }
-        = SafeMigrationOperationalImpact.Unknown;
+    public SafeMigrationOperationalImpact RepairOperationalImpact { get; init; } =
+        SafeMigrationOperationalImpact.Unknown;
 
     /// <summary>Gets bounded catalog-only difference evidence.</summary>
     public string? DiagnosticEvidenceExpression { get; init; }

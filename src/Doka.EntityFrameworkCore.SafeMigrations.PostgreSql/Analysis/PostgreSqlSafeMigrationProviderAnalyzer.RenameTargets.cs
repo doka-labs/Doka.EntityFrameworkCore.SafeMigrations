@@ -61,9 +61,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                     parameters.Add);
 
                 var selections = new List<string>(
-                    Math.Min(
-                        SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement,
-                        candidates.Count - offset));
+                    Math.Min(SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement, candidates.Count - offset));
 
                 var sqlBytes = trailerBytes;
                 while (offset + selections.Count < candidates.Count
@@ -153,11 +151,10 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                     }
 
                     targets[offset + row] = (target, hasIntermediate
-                            ? reader.GetBoolean(2)
-                            : null,
-                        hasSourceSupported
-                            ? reader.GetBoolean(3)
-                            : null);
+                        ? reader.GetBoolean(2)
+                        : null, hasSourceSupported
+                        ? reader.GetBoolean(3)
+                        : null);
 
                     row++;
                 }
@@ -179,9 +176,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
         {
             var ordinal = candidates[index];
             results[ordinal] = results[ordinal]
-                .WithRenameTargetExists(
-                    targets[index].Target,
-                    targets[index].Intermediate);
+                .WithRenameTargetExists(targets[index].Target, targets[index].Intermediate);
 
             if (targets[index].SourceSupported is { } supported)
             {

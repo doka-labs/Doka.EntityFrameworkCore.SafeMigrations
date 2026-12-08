@@ -51,8 +51,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             candidates.Count,
             SafeMigrationCatalogQueryLimits.MaximumUtf8PayloadBytes,
             commandTimeout,
-            (command,
-                offset) =>
+            (command, offset) =>
             {
                 var count = Math.Min(
                     SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement,

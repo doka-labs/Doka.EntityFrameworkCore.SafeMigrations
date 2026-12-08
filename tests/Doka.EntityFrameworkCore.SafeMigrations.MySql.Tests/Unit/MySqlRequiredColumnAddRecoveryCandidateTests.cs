@@ -539,10 +539,7 @@ public sealed class MySqlRequiredColumnAddRecoveryCandidateTests
         string? schema = null,
         string table = "items"
     ) => new(
-        new EnsureColumnIntent(
-            table,
-            new ExpectedColumnDefinition(column, typeof(int), nullable, "int"),
-            schema),
+        new EnsureColumnIntent(table, new ExpectedColumnDefinition(column, typeof(int), nullable, "int"), schema),
         SafeMigrationPolicy.ThrowIfDifferent);
 
     /// <summary>Creates one reported CHECK identity without claiming anything about its live expression.</summary>

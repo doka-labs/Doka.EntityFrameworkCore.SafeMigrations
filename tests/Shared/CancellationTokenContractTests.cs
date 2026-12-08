@@ -52,9 +52,7 @@ public sealed class CancellationTokenContractTests
         // Assert
         Assert.True(
             violations.Length == 0,
-            "Tokenless owned async helpers:"
-            + Environment.NewLine
-            + string.Join(Environment.NewLine, violations));
+            "Tokenless owned async helpers:" + Environment.NewLine + string.Join(Environment.NewLine, violations));
     }
 
     /// <summary>An owned interface does not become a framework exemption merely by defining a familiar name.</summary>
@@ -174,10 +172,10 @@ internal static class CancellationTokenContract
                 // That compiler transport parameter is not part of the source cancellation contract.
                 var parameters = member
                     .GetParameters()
-                    .Where(static parameter =>
-                        !(parameter.ParameterType.IsByRef
-                            && parameter.ParameterType.GetElementType()!
-                                .IsDefined(typeof(CompilerGeneratedAttribute), inherit: false)))
+                    .Where(static parameter => !(parameter.ParameterType.IsByRef
+                        && parameter.ParameterType.GetElementType()!.IsDefined(
+                            typeof(CompilerGeneratedAttribute),
+                            inherit: false)))
                     .ToArray();
 
                 foreach (var parameter in parameters)
@@ -251,8 +249,7 @@ internal static class CancellationTokenContract
                     || !IsAsynchronous(method)
                     || method
                         .GetParameters()
-                        .Any(static parameter =>
-                            parameter.ParameterType == typeof(CancellationToken))
+                        .Any(static parameter => parameter.ParameterType == typeof(CancellationToken))
                     || IsExternalMethodContract(method)
                     || IsFrameworkEntryPoint(method)
                     || IsCompilerAdapter(method)
@@ -334,8 +331,7 @@ internal static class CancellationTokenContract
 
         return method
             .GetCustomAttributesData()
-            .Any(static attribute =>
-                typeof(FactAttribute).IsAssignableFrom(attribute.AttributeType)
+            .Any(static attribute => typeof(FactAttribute).IsAssignableFrom(attribute.AttributeType)
                 || (attribute.AttributeType.Assembly.GetName()
                         .Name is "BenchmarkDotNet" or "BenchmarkDotNet.Annotations"
                     && attribute.AttributeType.FullName is "BenchmarkDotNet.Attributes.BenchmarkAttribute"
@@ -422,23 +418,22 @@ internal static class CancellationTokenContract
         // owner, including forward work, still require their own final cancellation parameter.
         return (identity, member.Name, parameter.Name, parameters) switch
         {
-            ("Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests.PostgreSqlContainerFixture",
-                ".ctor", "disposeContainer",
+            ("Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests.PostgreSqlContainerFixture", ".ctor",
+                "disposeContainer",
                 "System.Func`3[System.String,System.Threading.CancellationToken,System.Threading.Tasks.Task],"
                 + "System.Func`3[System.String,System.Threading.CancellationToken,System.Threading.Tasks.Task],"
-                + "System.Func`2[System.String,System.String],System.Func`1[System.Threading.Tasks.Task]")
-                => member is ConstructorInfo,
-            ("Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests.PostgreSqlOwnedConcurrentAttempt",
-                "RunAsync", "releaseOnFailure",
-                "System.Func`2[System.Threading.CancellationToken,System.Threading.Tasks.Task],"
+                + "System.Func`2[System.String,System.String],System.Func`1[System.Threading.Tasks.Task]") =>
+                member is ConstructorInfo,
+            ("Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests.PostgreSqlOwnedConcurrentAttempt", "RunAsync",
+                "releaseOnFailure", "System.Func`2[System.Threading.CancellationToken,System.Threading.Tasks.Task],"
                 + "System.Func`3[System.Threading.Tasks.Task,"
                 + "System.Threading.CancellationToken,System.Threading.Tasks.Task],"
                 + "System.Func`2[System.Threading.CancellationToken,System.Threading.Tasks.Task],"
                 + "System.Func`1[System.Threading.Tasks.Task],System.Threading.CancellationTokenSource,"
-                + "System.Threading.CancellationToken")
-                => member is MethodInfo { IsStatic: true } method && method.ReturnType == typeof(Task<Exception>),
-            ("Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests.SqlServerContainerFixture",
-                ".ctor", "disposeContainerAsync", "System.String,"
+                + "System.Threading.CancellationToken") => member is MethodInfo { IsStatic: true } method
+                && method.ReturnType == typeof(Task<Exception>),
+            ("Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests.SqlServerContainerFixture", ".ctor",
+                "disposeContainerAsync", "System.String,"
                 + "System.Func`3[System.String,System.Threading.CancellationToken,System.Threading.Tasks.Task],"
                 + "System.Func`3[System.String,System.Threading.CancellationToken,System.Threading.Tasks.Task],"
                 + "System.Func`1[System.Threading.Tasks.Task]") => member is ConstructorInfo,
@@ -471,20 +466,20 @@ internal static class CancellationTokenContract
         // are not exceptions; each owner/signature must be reviewed as a resource-recovery boundary.
         return (identity, method.Name, parameters) switch
         {
-            ("Doka.EntityFrameworkCore.SafeMigrations.SafeMigrationAnalysisCleanup",
-                "DisposeAsync", "System.IAsyncDisposable,System.Exception,System.String") => true,
-            ("Doka.EntityFrameworkCore.SafeMigrations.SafeMigrationAnalysisCleanup",
-                "CloseAsync", "System.Data.Common.DbConnection,System.Exception") => true,
-            ("Doka.EntityFrameworkCore.SafeMigrations.Testing.OwnedTestOperationCleanup",
-                "CompleteAsync", "System.Exception,System.Threading.Tasks.Task,"
+            ("Doka.EntityFrameworkCore.SafeMigrations.SafeMigrationAnalysisCleanup", "DisposeAsync",
+                "System.IAsyncDisposable,System.Exception,System.String") => true,
+            ("Doka.EntityFrameworkCore.SafeMigrations.SafeMigrationAnalysisCleanup", "CloseAsync",
+                "System.Data.Common.DbConnection,System.Exception") => true,
+            ("Doka.EntityFrameworkCore.SafeMigrations.Testing.OwnedTestOperationCleanup", "CompleteAsync",
+                "System.Exception,System.Threading.Tasks.Task,"
                 + "System.Func`1[System.Threading.Tasks.Task],System.Threading.CancellationTokenSource,"
                 + "System.Func`1[System.Threading.Tasks.Task]") => true,
-            ("Doka.EntityFrameworkCore.SafeMigrations.MySql.MySqlCatalogSnapshot",
-                "DisposeAfterFailureAsync", "System.Exception") => true,
-            ("Doka.EntityFrameworkCore.SafeMigrations.MySql.MySqlCatalogSnapshot",
-                "InvalidateConnectionAsync", "System.Exception") => true,
-            ("Doka.EntityFrameworkCore.SafeMigrations.MySql.MySqlCatalogSnapshot",
-                "DisposeCommandAfterFailureAsync", "System.Data.Common.DbCommand,System.Exception") => true,
+            ("Doka.EntityFrameworkCore.SafeMigrations.MySql.MySqlCatalogSnapshot", "DisposeAfterFailureAsync",
+                "System.Exception") => true,
+            ("Doka.EntityFrameworkCore.SafeMigrations.MySql.MySqlCatalogSnapshot", "InvalidateConnectionAsync",
+                "System.Exception") => true,
+            ("Doka.EntityFrameworkCore.SafeMigrations.MySql.MySqlCatalogSnapshot", "DisposeCommandAfterFailureAsync",
+                "System.Data.Common.DbCommand,System.Exception") => true,
             ("Doka.EntityFrameworkCore.SafeMigrations.SqlServer.SqlServerSafeMigrationIdentityInsertCommand",
                 "RecoverSessionAsync", "Microsoft.EntityFrameworkCore.Storage.IRelationalConnection,"
                 + "System.String,System.Boolean,System.Exception") => true,
@@ -497,32 +492,31 @@ internal static class CancellationTokenContract
             ("Doka.EntityFrameworkCore.SafeMigrations.SqlServer.SqlServerSafeMigrationProviderAnalyzer",
                 "CleanupTemporaryCommandAsync", "System.Data.Common.DbConnection,System.Data.Common.DbTransaction,"
                 + "System.String,System.Nullable`1[System.Int32]") => true,
-            ("Doka.EntityFrameworkCore.SafeMigrations.Testing.SharedContainerFixtureLifecycle`1",
-                "DisposeAsync", "") => true,
-            ("Doka.EntityFrameworkCore.SafeMigrations.Testing.SharedContainerFixtureLifecycle`1",
-                "DisposeCoreAsync", "System.Threading.Tasks.Task") => true,
+            ("Doka.EntityFrameworkCore.SafeMigrations.Testing.SharedContainerFixtureLifecycle`1", "DisposeAsync", "") =>
+                true,
+            ("Doka.EntityFrameworkCore.SafeMigrations.Testing.SharedContainerFixtureLifecycle`1", "DisposeCoreAsync",
+                "System.Threading.Tasks.Task") => true,
             ("Doka.EntityFrameworkCore.SafeMigrations.Testing.SharedContainerTestAssemblyRunner`1",
                 "EnsureFixtureDisposedAsync", "") => true,
-            ("Doka.EntityFrameworkCore.SafeMigrations.Testing.SharedContainerTestAssemblyRunner`1",
-                "FinishAsync", "System.Threading.Tasks.Task`1[Xunit.Sdk.RunSummary][]") => true,
+            ("Doka.EntityFrameworkCore.SafeMigrations.Testing.SharedContainerTestAssemblyRunner`1", "FinishAsync",
+                "System.Threading.Tasks.Task`1[Xunit.Sdk.RunSummary][]") => true,
             ("Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests.MySqlEngineContainerFixture",
                 "DropOwnedDatabasesAsync", "") => true,
-            ("Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests.MySqlFixtureLifecycle",
-                "DisposeAsync", "System.Func`1[System.Threading.Tasks.Task],"
+            ("Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests.MySqlFixtureLifecycle", "DisposeAsync",
+                "System.Func`1[System.Threading.Tasks.Task],"
                 + "System.Func`1[System.Threading.Tasks.Task],System.Action") => true,
             ("Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests.MySqlProviderAnalysisCleanupTests"
                 + "+ProbeCleanupFailureState", "DisposeTargetAsync", "System.String") => true,
             ("Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests.MySqlGeneratedCaseIntegrationTests",
                 "ReleaseSparseDropGateAsync", "MySqlConnector.MySqlConnection,System.String") => true,
             ("Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests.MySqlSafeMigrationIntegrationTests",
-                "FinishAtomicAddConcurrentAttemptAsync",
-                "System.Exception,System.Threading.Tasks.Task,"
+                "FinishAtomicAddConcurrentAttemptAsync", "System.Exception,System.Threading.Tasks.Task,"
                 + "System.Threading.CancellationTokenSource,MySqlConnector.MySqlTransaction,"
                 + "System.Boolean") => true,
             ("Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests.PostgreSqlContainerFixture",
                 "DisposeNativeContainerAsync", "") => true,
-            ("Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests.PostgreSqlNativeAdmission",
-                "CompleteAsync", "System.Exception,System.Threading.Tasks.Task,System.Data.Common.DbConnection,"
+            ("Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests.PostgreSqlNativeAdmission", "CompleteAsync",
+                "System.Exception,System.Threading.Tasks.Task,System.Data.Common.DbConnection,"
                 + "System.Data.Common.DbCommand,System.Threading.CancellationTokenSource") => true,
             ("Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests.SqlServerLocalCatalogDiagnostics",
                 "DropDatabaseAsync", "Microsoft.Data.SqlClient.SqlConnection,System.String") => true,
@@ -560,8 +554,8 @@ internal static class CancellationTokenContract
                 or root + ".MySql.Tests.MySqlSafeMigrationIntegrationTests" => assembly == root + ".MySql.Tests",
             root + ".PostgreSql.Tests.PostgreSqlContainerFixture"
                 or root + ".PostgreSql.Tests.PostgreSqlNativeAdmission"
-                or root + ".PostgreSql.Tests.PostgreSqlOwnedConcurrentAttempt"
-                => assembly == root + ".PostgreSql.Tests",
+                or root + ".PostgreSql.Tests.PostgreSqlOwnedConcurrentAttempt" =>
+                assembly == root + ".PostgreSql.Tests",
             root + ".SqlServer.Tests.SqlServerLocalCatalogDiagnostics"
                 or root + ".SqlServer.Tests.SqlServerContainerFixture" => assembly == root + ".SqlServer.Tests",
             _ => false,
@@ -668,8 +662,7 @@ internal static class CancellationTokenContract
     private static bool IsExternal(
         Type type
     ) => !type.Assembly.GetName()
-        .Name!
-        .StartsWith("Doka.EntityFrameworkCore.SafeMigrations", StringComparison.Ordinal);
+        .Name!.StartsWith("Doka.EntityFrameworkCore.SafeMigrations", StringComparison.Ordinal);
 
     /// <summary>Checks the same parameter position on a structurally proven contract method.</summary>
     private static bool IsOptionalToken(

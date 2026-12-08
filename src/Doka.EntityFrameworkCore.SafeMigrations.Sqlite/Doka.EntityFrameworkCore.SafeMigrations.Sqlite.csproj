@@ -24,7 +24,6 @@
 
   <ItemGroup Label="Package references">
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
   </ItemGroup>
 
   <!-- WHY: Update-only navigation preserves SDK Compile ownership. Every parent

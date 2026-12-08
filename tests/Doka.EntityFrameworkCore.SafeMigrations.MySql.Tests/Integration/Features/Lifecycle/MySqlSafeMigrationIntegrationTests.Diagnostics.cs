@@ -97,13 +97,9 @@ public sealed class MySqlDiagnosticsIntegrationTests : MySqlSafeMigrationIntegra
             .Select(ordinal => $"dependent_column_{ordinal:00}_{new string('d', 24)}")
             .ToArray();
 
-        var principalDefinitions = string.Join(
-            ", ",
-            principalColumns.Select(column => $"`{column}` int NOT NULL"));
+        var principalDefinitions = string.Join(", ", principalColumns.Select(column => $"`{column}` int NOT NULL"));
 
-        var dependentDefinitions = string.Join(
-            ", ",
-            dependentColumns.Select(column => $"`{column}` int NOT NULL"));
+        var dependentDefinitions = string.Join(", ", dependentColumns.Select(column => $"`{column}` int NOT NULL"));
 
         var reversedPrincipalKeys = string.Join(
             ", ",

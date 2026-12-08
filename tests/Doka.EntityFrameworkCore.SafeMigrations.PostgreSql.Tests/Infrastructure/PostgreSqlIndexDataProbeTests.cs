@@ -31,9 +31,7 @@ public sealed class PostgreSqlIndexDataProbeTests
         var results = Analyses(1, state);
         var previous = results[0];
         await CaptureAsync(analyzer, operations, results, supported, cancellationToken: CancellationToken.None);
-        await using var connection = new CatalogStatementTestConnection(
-            true,
-            (sql, _) => RowResults(sql, duplicate));
+        await using var connection = new CatalogStatementTestConnection(true, (sql, _) => RowResults(sql, duplicate));
 
         // Act
         await analyzer.PopulateIndexDataProofsAsync(connection, operations, results, 71, CancellationToken.None);
@@ -313,12 +311,7 @@ public sealed class PostgreSqlIndexDataProbeTests
                 return table;
             });
 
-        await analyzer.PopulateLivePrerequisiteEvidenceAsync(
-            connection,
-            operations,
-            results,
-            71,
-            cancellationToken);
+        await analyzer.PopulateLivePrerequisiteEvidenceAsync(connection, operations, results, 71, cancellationToken);
     }
 
     private static DataTable RowResults(

@@ -83,9 +83,7 @@ public sealed class MySqlForeignKeySupportingIndexSqlTests
 
         Assert.Equal(
             !mariaDb,
-            plan.StateExpression.Contains(
-                "supporting_index.COLLATION = 'A'",
-                StringComparison.Ordinal));
+            plan.StateExpression.Contains("supporting_index.COLLATION = 'A'", StringComparison.Ordinal));
 
         Assert.DoesNotContain(
             "SUM(CASE WHEN supporting_index.COLLATION = 'D'",
@@ -196,8 +194,8 @@ public sealed class MySqlForeignKeySupportingIndexSqlTests
         };
 
         // Act
-        var exception = Record.Exception(() =>
-            MySqlSafeMigrationCatalogSqlBuilder.BuildNativeCaseInsensitiveIdentifierMatches(catalog!, expected!));
+        var exception = Record.Exception(()
+            => MySqlSafeMigrationCatalogSqlBuilder.BuildNativeCaseInsensitiveIdentifierMatches(catalog!, expected!));
 
         // Assert
         Assert.IsType<ArgumentException>(exception, exactMatch: false);
@@ -357,12 +355,7 @@ public sealed class MySqlForeignKeySupportingIndexSqlTests
         using var context = CreateContext(mariaDb);
         var operation = new SafeMigrationOperation(
             new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "fk_owner",
-                    "child_items",
-                    ["owner"],
-                    "parent_items",
-                    ["id"])),
+                new ExpectedForeignKeyDefinition("fk_owner", "child_items", ["owner"], "parent_items", ["id"])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         using var lease = context
@@ -388,9 +381,7 @@ public sealed class MySqlForeignKeySupportingIndexSqlTests
         Assert.Equal(!mariaDb, state.Contains("supporting_index.EXPRESSION IS NOT NULL", StringComparison.Ordinal));
         Assert.Equal(
             !mariaDb,
-            plan.Postcondition.Contains(
-                "supporting_index.EXPRESSION IS NOT NULL",
-                StringComparison.Ordinal));
+            plan.Postcondition.Contains("supporting_index.EXPRESSION IS NOT NULL", StringComparison.Ordinal));
 
         Assert.Contains(
             mariaDb
@@ -441,9 +432,7 @@ public sealed class MySqlForeignKeySupportingIndexSqlTests
 
         Assert.Equal(
             !mariaDb,
-            state.Contains(
-                "dependent_fk.REFERENCED_TABLE_NAME IS NOT NULL",
-                StringComparison.Ordinal));
+            state.Contains("dependent_fk.REFERENCED_TABLE_NAME IS NOT NULL", StringComparison.Ordinal));
 
         Assert.Equal(!mariaDb, state.Contains("array_part.EXPRESSION IS NOT NULL", StringComparison.Ordinal));
         Assert.DoesNotContain("DROP FOREIGN KEY", state, StringComparison.Ordinal);
@@ -465,8 +454,7 @@ public sealed class MySqlForeignKeySupportingIndexSqlTests
 
         // Assert
         Assert.StartsWith(
-            "SELECT DISTINCT dependent_fk.CONSTRAINT_NAME\n"
-            + "FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE ",
+            "SELECT DISTINCT dependent_fk.CONSTRAINT_NAME\n" + "FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE ",
             query,
             StringComparison.Ordinal);
 
@@ -549,8 +537,7 @@ public sealed class MySqlForeignKeySupportingIndexSqlTests
         Assert.Contains("unsafe_prefix.SUB_PART IS NULL", query, StringComparison.Ordinal);
         Assert.Contains("unsafe_prefix.INDEX_TYPE = 'BTREE'", query, StringComparison.Ordinal);
         Assert.Contains(
-            "HAVING COUNT(*) = COUNT(bound_index.SEQ_IN_INDEX)\n"
-            + "AND COUNT(*) = COUNT(unsafe_prefix.SEQ_IN_INDEX)",
+            "HAVING COUNT(*) = COUNT(bound_index.SEQ_IN_INDEX)\n" + "AND COUNT(*) = COUNT(unsafe_prefix.SEQ_IN_INDEX)",
             query,
             StringComparison.Ordinal);
 
@@ -660,8 +647,8 @@ public sealed class MySqlForeignKeySupportingIndexSqlTests
         };
 
         // Act
-        var exception = Record.Exception(() =>
-            MySqlSafeMigrationCatalogSqlBuilder.BuildMultiValuedIndexBoundForeignKeysQuery(table!, index!, mariaDb));
+        var exception = Record.Exception(()
+            => MySqlSafeMigrationCatalogSqlBuilder.BuildMultiValuedIndexBoundForeignKeysQuery(table!, index!, mariaDb));
 
         // Assert
         Assert.IsType<ArgumentException>(exception, exactMatch: false);
@@ -869,8 +856,8 @@ public sealed class MySqlForeignKeySupportingIndexSqlTests
         };
 
         // Act
-        var exception = Record.Exception(() =>
-            MySqlSafeMigrationCatalogSqlBuilder.BuildForeignKeyChildCoveringIndexQuery(
+        var exception = Record.Exception(()
+            => MySqlSafeMigrationCatalogSqlBuilder.BuildForeignKeyChildCoveringIndexQuery(
                 table!,
                 columns!,
                 isMariaDb: false));
@@ -902,8 +889,8 @@ public sealed class MySqlForeignKeySupportingIndexSqlTests
         };
 
         // Act
-        var exception = Record.Exception(() =>
-            MySqlSafeMigrationCatalogSqlBuilder.IsSupportingIndexNameOccupied(table!, symbol!));
+        var exception = Record.Exception(()
+            => MySqlSafeMigrationCatalogSqlBuilder.IsSupportingIndexNameOccupied(table!, symbol!));
 
         // Assert
         Assert.IsType<ArgumentException>(exception, exactMatch: false);

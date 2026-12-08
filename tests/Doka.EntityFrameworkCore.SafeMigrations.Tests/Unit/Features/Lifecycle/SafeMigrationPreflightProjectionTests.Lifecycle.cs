@@ -79,9 +79,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             new EnsureTableIntent(table, SafeMigrationTableMode.ConvergenceContainer),
             SafeMigrationObservedState.Matching);
 
-        var repair = new SafeMigrationOperation(
-            new EnsureColumnIntent("items", id),
-            SafeMigrationPolicy.RepairIfSafe);
+        var repair = new SafeMigrationOperation(new EnsureColumnIntent("items", id), SafeMigrationPolicy.RepairIfSafe);
 
         var repairAnalysis = new SafeMigrationProviderAnalysis(
             SafeMigrationObservedState.Different,
@@ -126,15 +124,9 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             new EnsureTableIntent(table, SafeMigrationTableMode.ConvergenceContainer),
             SafeMigrationObservedState.Matching);
 
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent("users", id),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new EnsureColumnIntent("users", id), SafeMigrationObservedState.Matching);
 
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent("users", email),
-            SafeMigrationObservedState.Missing);
+        ObserveAccepted(projection, new EnsureColumnIntent("users", email), SafeMigrationObservedState.Missing);
 
         var index = new EnsureIndexIntent(
             new ExpectedIndexDefinition(
@@ -169,16 +161,10 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             new EnsureTableIntent(table, SafeMigrationTableMode.ConvergenceContainer),
             SafeMigrationObservedState.Matching);
 
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent("items", id),
-            SafeMigrationObservedState.Missing);
+        ObserveAccepted(projection, new EnsureColumnIntent("items", id), SafeMigrationObservedState.Missing);
 
         var index = new EnsureIndexIntent(
-            new ExpectedIndexDefinition(
-                "ix_items_id",
-                "items",
-                [new ExpectedIndexKeyDefinition(column: "id")]));
+            new ExpectedIndexDefinition("ix_items_id", "items", [new ExpectedIndexKeyDefinition(column: "id")]));
 
         var operation = new SafeMigrationOperation(index, SafeMigrationPolicy.ThrowIfDifferent);
 
@@ -270,10 +256,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             new EnsureTableIntent(table, SafeMigrationTableMode.ConvergenceContainer),
             SafeMigrationObservedState.Matching);
 
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent("items", externalId),
-            SafeMigrationObservedState.Missing);
+        ObserveAccepted(projection, new EnsureColumnIntent("items", externalId), SafeMigrationObservedState.Missing);
 
         var index = new EnsureIndexIntent(
             new ExpectedIndexDefinition(
@@ -322,10 +305,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             new EnsureTableIntent(table, SafeMigrationTableMode.ConvergenceContainer),
             SafeMigrationObservedState.Matching);
 
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent("items", key),
-            SafeMigrationObservedState.Missing);
+        ObserveAccepted(projection, new EnsureColumnIntent("items", key), SafeMigrationObservedState.Missing);
 
         var index = new EnsureIndexIntent(
             new ExpectedIndexDefinition(
@@ -409,10 +389,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             new EnsureTableIntent(table, SafeMigrationTableMode.ConvergenceContainer),
             SafeMigrationObservedState.Matching);
 
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent("items", externalId),
-            SafeMigrationObservedState.Missing);
+        ObserveAccepted(projection, new EnsureColumnIntent("items", externalId), SafeMigrationObservedState.Missing);
 
         var index = new EnsureIndexIntent(
             new ExpectedIndexDefinition(
@@ -638,10 +615,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
-        ObserveAccepted(
-            projection,
-            new DropColumnIntent("legacy", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropColumnIntent("legacy", "items"), SafeMigrationObservedState.Matching);
 
         // Act
         var analysis = projection.Project(

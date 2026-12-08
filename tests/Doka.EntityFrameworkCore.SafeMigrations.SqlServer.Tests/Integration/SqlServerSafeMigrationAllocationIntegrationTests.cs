@@ -35,9 +35,7 @@ public sealed class SqlServerSafeMigrationAllocationIntegrationTests : SqlServer
         var runner = context.GetService<ISafeMigrationRunner>();
         var environment = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .GetEnvironmentAsync(
-                context,
-                cancellationToken: CancellationToken.None);
+            .GetEnvironmentAsync(context, cancellationToken: CancellationToken.None);
 
         var commands = context
             .GetService<IMigrationsSqlGenerator>()
@@ -57,14 +55,12 @@ public sealed class SqlServerSafeMigrationAllocationIntegrationTests : SqlServer
 
         SqlServerLiveQualificationEvidence.WriteStage("managed-50k", "initial-execution");
         var initialExecution = await ModelManagedDataLargeExecutionEvidence.MeasureAsync(
-            token =>
-                ExecuteOperationsAsync(context, builder.Operations, cancellationToken: token),
+            token => ExecuteOperationsAsync(context, builder.Operations, cancellationToken: token),
             CancellationToken.None);
 
         SqlServerLiveQualificationEvidence.WriteStage("managed-50k", "replay-execution");
         var replayExecution = await ModelManagedDataLargeExecutionEvidence.MeasureAsync(
-            token =>
-                ExecuteOperationsAsync(context, builder.Operations, cancellationToken: token),
+            token => ExecuteOperationsAsync(context, builder.Operations, cancellationToken: token),
             CancellationToken.None);
 
         SqlServerLiveQualificationEvidence.WriteStage("managed-50k", "replay-analysis");

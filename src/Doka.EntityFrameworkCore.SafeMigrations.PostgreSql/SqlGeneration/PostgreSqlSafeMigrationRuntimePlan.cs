@@ -84,8 +84,8 @@ internal sealed partial record PostgreSqlSafeMigrationRuntimePlan(
     public bool IsStaticallyUnsupported { get; init; }
 
     /// <summary>Gets the conservative execution-impact classification for an accepted repair.</summary>
-    public SafeMigrationOperationalImpact RepairOperationalImpact { get; init; }
-        = SafeMigrationOperationalImpact.Unknown;
+    public SafeMigrationOperationalImpact RepairOperationalImpact { get; init; } =
+        SafeMigrationOperationalImpact.Unknown;
 
     /// <summary>Gets optional bounded catalog-only facet-difference evidence.</summary>
     public string? DiagnosticEvidenceExpression { get; init; }
@@ -140,10 +140,7 @@ internal sealed partial record PostgreSqlSafeMigrationRuntimePlan(
     public string RenderStateExpression(
         string dataBlockedExpression,
         string transitionEligibleExpression
-    ) => RenderTransitionExpressions(
-        StateExpression,
-        dataBlockedExpression,
-        transitionEligibleExpression);
+    ) => RenderTransitionExpressions(StateExpression, dataBlockedExpression, transitionEligibleExpression);
 
     /// <summary>Appends the state expression without materializing an intermediate string.</summary>
     /// <param name="builder">The destination SQL builder.</param>
@@ -185,10 +182,7 @@ internal sealed partial record PostgreSqlSafeMigrationRuntimePlan(
     public string RenderRepairPrecondition(
         string dataBlockedExpression,
         string transitionEligibleExpression
-    ) => RenderTransitionExpressions(
-        RepairPrecondition,
-        dataBlockedExpression,
-        transitionEligibleExpression);
+    ) => RenderTransitionExpressions(RepairPrecondition, dataBlockedExpression, transitionEligibleExpression);
 
     /// <summary>Appends the repair precondition without materializing an intermediate string.</summary>
     /// <param name="builder">The destination SQL builder.</param>
@@ -198,11 +192,7 @@ internal sealed partial record PostgreSqlSafeMigrationRuntimePlan(
         StringBuilder builder,
         string dataBlockedExpression,
         string transitionEligibleExpression
-    ) => AppendTransitionExpressions(
-        builder,
-        RepairPrecondition,
-        dataBlockedExpression,
-        transitionEligibleExpression);
+    ) => AppendTransitionExpressions(builder, RepairPrecondition, dataBlockedExpression, transitionEligibleExpression);
 
     /// <summary>Renders fresh NULL-proof eligibility against the current operation's transition evidence.</summary>
     /// <returns>The physical repair invariant without a row-reading NULL query.</returns>

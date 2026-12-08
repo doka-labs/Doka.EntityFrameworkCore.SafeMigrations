@@ -550,11 +550,7 @@ public sealed partial class PostgreSqlSafeMigrationsSqlGenerator : IMigrationsSq
 
         if (runtimePlan.DataProbe is not null)
         {
-            AppendDataProbeEvaluationSql(
-                builder,
-                runtimePlan.DataProbe,
-                blockedExpression,
-                classificationIndentation);
+            AppendDataProbeEvaluationSql(builder, runtimePlan.DataProbe, blockedExpression, classificationIndentation);
         }
 
         if (runtimePlan.NullabilityDataProbe is not null)
@@ -585,10 +581,7 @@ public sealed partial class PostgreSqlSafeMigrationsSqlGenerator : IMigrationsSq
             .Append(classificationIndentation)
             .Append("doka_repair_ok := COALESCE((");
 
-        runtimePlan.AppendRepairPrecondition(
-            builder,
-            dataBlockedExpression,
-            transitionEligibleExpression);
+        runtimePlan.AppendRepairPrecondition(builder, dataBlockedExpression, transitionEligibleExpression);
 
         builder.Append("), FALSE);\n");
         if (proofTable is not null)
@@ -1106,8 +1099,7 @@ public sealed partial class PostgreSqlSafeMigrationsSqlGenerator : IMigrationsSq
             // WHY: Command separators are newlines and added semicolons;
             // neither can form a dollar tag across command boundaries.
             // Raw command scans cover every tag in their trimmed output.
-            var collision = HasDollarTagCollision(baseline, tag)
-                || HasDollarTagCollision(repairBaseline, tag);
+            var collision = HasDollarTagCollision(baseline, tag) || HasDollarTagCollision(repairBaseline, tag);
 
             foreach (var sql in sqlParts)
             {

@@ -38,8 +38,10 @@ public sealed partial class MySqlColumnsPrimaryKeyRemovalNegativeIntegrationTest
                 new SafeMigrationRunOptions("retained-primary-nullability"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var retained = await PrimaryKeyRemovalSentinelCountAsync(
             connectionString,
@@ -105,8 +107,8 @@ public sealed partial class MySqlColumnsPrimaryKeyRemovalNegativeIntegrationTest
                 new SafeMigrationRunOptions("primary-removal-source-drift"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, operations, CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, operations, CancellationToken.None));
 
         var retained = await PrimaryKeyRemovalSentinelCountAsync(
             connectionString,
@@ -166,8 +168,8 @@ public sealed partial class MySqlColumnsPrimaryKeyRemovalNegativeIntegrationTest
                 new SafeMigrationRunOptions("primary-removal-recreated"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, operations, CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, operations, CancellationToken.None));
 
         var retained = await PrimaryKeyRemovalSentinelCountAsync(
             connectionString,
@@ -248,8 +250,10 @@ public sealed partial class MySqlColumnsPrimaryKeyRemovalNegativeIntegrationTest
             connectionString,
             cancellationToken: CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operations[3]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operations[3]],
+            CancellationToken.None));
 
         var retained = await PrimaryKeyRemovalSentinelCountAsync(
             connectionString,
@@ -314,8 +318,10 @@ public sealed partial class MySqlColumnsPrimaryKeyRemovalNegativeIntegrationTest
                 new SafeMigrationRunOptions("unrelated-primary-nullability"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var retained = await PrimaryKeyRemovalSentinelCountAsync(
             connectionString,
@@ -381,8 +387,8 @@ public sealed partial class MySqlColumnsPrimaryKeyRemovalNegativeIntegrationTest
                 new SafeMigrationRunOptions("opaque-primary-recreation"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, operations, CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, operations, CancellationToken.None));
 
         var retained = await PrimaryKeyRemovalSentinelCountAsync(
             connectionString,
@@ -417,8 +423,7 @@ public sealed partial class MySqlColumnsPrimaryKeyRemovalNegativeIntegrationTest
     ) => mutation switch
     {
         "primary" => "ALTER TABLE `key_items` ADD PRIMARY KEY (`question_id`, `user_id`);",
-        "comment" => "ALTER TABLE `key_items` MODIFY COLUMN `user_id` char(36) NOT NULL "
-            + "COMMENT 'source-drift';",
+        "comment" => "ALTER TABLE `key_items` MODIFY COLUMN `user_id` char(36) NOT NULL " + "COMMENT 'source-drift';",
         "default" => "ALTER TABLE `key_items` MODIFY COLUMN `user_id` char(36) NOT NULL "
             + "DEFAULT '00000000-0000-0000-0000-000000000003';",
         "store-type" => "ALTER TABLE `key_items` MODIFY COLUMN `user_id` varchar(36) NOT NULL;",

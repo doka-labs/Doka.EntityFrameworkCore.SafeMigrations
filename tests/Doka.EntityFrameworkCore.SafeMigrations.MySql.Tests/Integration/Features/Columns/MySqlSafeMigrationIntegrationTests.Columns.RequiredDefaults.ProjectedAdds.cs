@@ -58,8 +58,8 @@ public sealed partial class
                 new SafeMigrationRunOptions("projected-required-enum-quote-mode"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, operations, CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, operations, CancellationToken.None));
 
         var finalMode = await RequiredDefaultsEnumCommentSessionModeAsync(
             context,
@@ -160,8 +160,8 @@ public sealed partial class
                 new SafeMigrationRunOptions("projected-required-add-environment"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, operations, CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, operations, CancellationToken.None));
 
         var state = await ReadAtomicRequiredAddStateAsync(connectionString, column, null, CancellationToken.None);
 
@@ -210,8 +210,7 @@ public sealed partial class
     }
 }
 
-public sealed partial class
-    MySqlColumnsRequiredDefaultsProjectedAddsIntegrationTests
+public sealed partial class MySqlColumnsRequiredDefaultsProjectedAddsIntegrationTests
 {
     /// <summary>Fresh MariaDB owners cannot certify a no-default add with session CHECK protection disabled.</summary>
     [AtomicAddMariaDbFact]
@@ -241,8 +240,8 @@ public sealed partial class
                 new SafeMigrationRunOptions("projected-required-add-check-off"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, operations, CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, operations, CancellationToken.None));
 
         var state = await ReadAtomicRequiredAddStateAsync(connectionString, column, null, CancellationToken.None);
 
@@ -260,8 +259,7 @@ public sealed partial class
     }
 }
 
-public sealed partial class
-    MySqlColumnsRequiredDefaultsProjectedAddsIntegrationTests
+public sealed partial class MySqlColumnsRequiredDefaultsProjectedAddsIntegrationTests
 {
     /// <summary>
     /// A dropped matching TIMESTAMP target cannot borrow its former completion for an unavailable required add.
@@ -318,8 +316,10 @@ public sealed partial class
                 new SafeMigrationRunOptions("projected-required-timestamp-readd"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var targetColumns = await ScalarIntAsync(
             connectionString,

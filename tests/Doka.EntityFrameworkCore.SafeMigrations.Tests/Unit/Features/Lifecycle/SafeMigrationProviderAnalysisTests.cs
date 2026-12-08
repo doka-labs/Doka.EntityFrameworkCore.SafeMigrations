@@ -124,9 +124,7 @@ public sealed class SafeMigrationProviderAnalysisTests
     {
         // Arrange
         var original = Analysis();
-        var differences = Enumerable.Repeat(
-            new SafeMigrationFacetDifference("column_max_length", "200", "100"),
-            count);
+        var differences = Enumerable.Repeat(new SafeMigrationFacetDifference("column_max_length", "200", "100"), count);
 
         // Act
         var copy = original.WithDifferences(differences, requiresLiveDataProof: false);
@@ -146,8 +144,7 @@ public sealed class SafeMigrationProviderAnalysisTests
         var original = Analysis();
 
         // Act
-        var exception = Record.Exception(() =>
-            original.WithDifferences(null!, requiresLiveDataProof: false));
+        var exception = Record.Exception(() => original.WithDifferences(null!, requiresLiveDataProof: false));
 
         // Assert
         Assert.Equal(
@@ -169,8 +166,7 @@ public sealed class SafeMigrationProviderAnalysisTests
         SafeMigrationFacetDifference[] differences = [null!];
 
         // Act
-        var exception = Record.Exception(() =>
-            original.WithDifferences(differences, requiresLiveDataProof: false));
+        var exception = Record.Exception(() => original.WithDifferences(differences, requiresLiveDataProof: false));
 
         // Assert
         Assert.Equal(
@@ -194,8 +190,7 @@ public sealed class SafeMigrationProviderAnalysisTests
             SafeMigrationFacetDifference.MaximumDifferenceCount + 1);
 
         // Act
-        var exception = Record.Exception(() =>
-            original.WithDifferences(differences, requiresLiveDataProof: false));
+        var exception = Record.Exception(() => original.WithDifferences(differences, requiresLiveDataProof: false));
 
         // Assert
         Assert.Equal(

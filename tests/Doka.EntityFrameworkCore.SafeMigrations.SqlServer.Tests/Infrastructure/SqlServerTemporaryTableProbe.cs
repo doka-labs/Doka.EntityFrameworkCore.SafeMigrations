@@ -31,8 +31,7 @@ internal static class SqlServerTemporaryTableProbe
         // name; quoting and parameters also preserve literal punctuation.
         command.CommandText = "SELECT OBJECT_ID(@qualified_name, N'U');";
         command.Parameters.Add("@qualified_name", SqlDbType.NVarChar, 258)
-                .Value =
-            "tempdb..[" + localName.Replace("]", "]]", StringComparison.Ordinal) + "]";
+            .Value = "tempdb..[" + localName.Replace("]", "]]", StringComparison.Ordinal) + "]";
 
         return command;
     }

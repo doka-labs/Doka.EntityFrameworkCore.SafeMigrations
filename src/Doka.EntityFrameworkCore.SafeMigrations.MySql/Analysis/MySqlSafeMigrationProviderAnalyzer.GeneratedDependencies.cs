@@ -145,7 +145,6 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             string table,
             string? schema
         ) => (_expiredGeneratedDependencyOwners ??= new HashSet<(string? Schema, string Table)>(PhysicalOwnerComparer))
-            .Add(
-                (NormalizeProofSchema(schema), table));
+            .Add((NormalizeProofSchema(schema), table));
     }
 }

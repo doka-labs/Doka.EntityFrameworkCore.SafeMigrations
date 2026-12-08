@@ -474,8 +474,7 @@ public sealed class SqlServerIdentityInsertCommandTests
         Assert.Equal(4, session.Commands.Count);
         Assert.Equal(2, session.IdentityOffCount);
         Assert.All(
-            session.Commands.Where(static command =>
-                command.Sql.StartsWith("DECLARE", StringComparison.Ordinal)),
+            session.Commands.Where(static command => command.Sql.StartsWith("DECLARE", StringComparison.Ordinal)),
             cleanup =>
             {
                 Assert.Contains("SET IDENTITY_INSERT [dbo].[roles] OFF;", cleanup.Sql, StringComparison.Ordinal);
@@ -702,12 +701,11 @@ public sealed class SqlServerIdentityInsertCommandTests
         Assert.Equal(0, otherOriginal.ExecutionCount);
         Assert.All(
             new[] { retry, laterCommand, quarantine },
-            rejected =>
-                Assert.Contains(
-                    "requires a new context",
-                    Assert.IsType<InvalidOperationException>(rejected)
-                        .Message,
-                    StringComparison.Ordinal));
+            rejected => Assert.Contains(
+                "requires a new context",
+                Assert.IsType<InvalidOperationException>(rejected)
+                    .Message,
+                StringComparison.Ordinal));
 
         var cleanup = Assert.Single(
             session.Commands,
@@ -826,15 +824,14 @@ public sealed class SqlServerIdentityInsertCommandTests
             bool acquireIdentity = true,
             bool acquisitionUncertain = false,
             Action? cancelOnExecute = null
-        )
-            : base(
-                dependencies
-                    .CommandBuilderFactory
-                    .Create()
-                    .Append("SELECT 1;")
-                    .Build(),
-                dependencies.CurrentContext.Context,
-                dependencies.Logger)
+        ) : base(
+            dependencies
+                .CommandBuilderFactory
+                .Create()
+                .Append("SELECT 1;")
+                .Build(),
+            dependencies.CurrentContext.Context,
+            dependencies.Logger)
         {
             _failure = failure;
             _acquireIdentity = acquireIdentity;
@@ -884,8 +881,7 @@ public sealed class SqlServerIdentityInsertCommandTests
         }
     }
 
-    private sealed class SuccessfulCommand
-        : MigrationCommand
+    private sealed class SuccessfulCommand : MigrationCommand
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         public SuccessfulCommand(

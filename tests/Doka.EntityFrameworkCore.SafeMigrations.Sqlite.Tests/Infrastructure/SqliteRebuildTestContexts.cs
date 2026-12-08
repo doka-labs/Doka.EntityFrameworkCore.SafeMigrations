@@ -352,9 +352,7 @@ internal sealed class SqliteEscapedIdentifierRebuildTestContext : DbContext
     {
         modelBuilder.Entity<EscapedIdentifierEntity>(entity =>
         {
-            entity.ToTable(
-                "order\"items",
-                table => table.HasCheckConstraint("ck_order_items_id", "Id > 0"));
+            entity.ToTable("order\"items", table => table.HasCheckConstraint("ck_order_items_id", "Id > 0"));
 
             entity
                 .HasKey(value => value.Id)
@@ -556,9 +554,7 @@ internal sealed class SqliteForeignKeyCollationTestContext : DbContext
     {
         modelBuilder.Entity<CollationParent>(entity =>
         {
-            entity.ToTable(
-                "collation_parents",
-                table => table.HasCheckConstraint("ck_collation_parents_id", "Id > 0"));
+            entity.ToTable("collation_parents", table => table.HasCheckConstraint("ck_collation_parents_id", "Id > 0"));
 
             entity
                 .HasKey(value => value.Id)
@@ -653,9 +649,7 @@ internal sealed class SqliteConvertedBackfillDefaultRebuildTestContext : DbConte
         {
             entity.ToTable(
                 "converted_backfill_entities",
-                table => table.HasCheckConstraint(
-                    "ck_converted_backfill_entities_state",
-                    "length(\"State\") >= 0"));
+                table => table.HasCheckConstraint("ck_converted_backfill_entities_state", "length(\"State\") >= 0"));
 
             entity
                 .HasKey(value => value.Id)
@@ -715,9 +709,7 @@ internal sealed class SqliteHighByteIdentifierRebuildTestContext : DbContext
     {
         modelBuilder.Entity<HighByteIdentifierEntity>(entity =>
         {
-            entity.ToTable(
-                "\u20AC",
-                table => table.HasCheckConstraint("ck_high_byte_identifier_id", "Id > 0"));
+            entity.ToTable("\u20AC", table => table.HasCheckConstraint("ck_high_byte_identifier_id", "Id > 0"));
 
             entity
                 .HasKey(value => value.Id)

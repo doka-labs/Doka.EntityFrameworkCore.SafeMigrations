@@ -384,12 +384,7 @@ public sealed class MySqlNativeUuidIntegrationTests : MySqlIntegrationTestBase
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddForeignKeyIfNotExists(
-            "fk_uuid_owner",
-            "uuid_children",
-            ["owner_id"],
-            "uuid_parents",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_uuid_owner", "uuid_children", ["owner_id"], "uuid_parents", ["id"]);
 
         // Act
         var report = await context
@@ -1231,12 +1226,7 @@ public sealed class MySqlNativeUuidIntegrationTests : MySqlIntegrationTestBase
         bool nullable,
         Guid? defaultValue = null
     ) => builder.AddColumnIfNotExistsFromModel(operations => operations
-        .AddColumn<Guid>(
-            column,
-            table,
-            type: "uuid",
-            nullable: nullable,
-            defaultValue: defaultValue)
+        .AddColumn<Guid>(column, table, type: "uuid", nullable: nullable, defaultValue: defaultValue)
         .Annotation("Doka:MySql:GuidFormat", DokaMySqlGuidFormat.Uuid)
         .Annotation("Doka:MySql:RequiresExplicitBackfill", true)
         .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None));

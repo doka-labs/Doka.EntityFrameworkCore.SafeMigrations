@@ -55,8 +55,10 @@ public sealed class MySqlModelManagedDataConcurrencyIntegrationTests : MySqlSafe
         Exception? failure;
         await using (var transaction = await context.Database.BeginTransactionAsync(CancellationToken.None))
         {
-            failure = await Record.ExceptionAsync(() =>
-                ExecuteOperationsAsync(context, update.Operations, CancellationToken.None));
+            failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+                context,
+                update.Operations,
+                CancellationToken.None));
 
             // The provider intentionally leaves transaction ownership with EF.
             // Roll back explicitly here because this helper invokes the generated
@@ -124,8 +126,7 @@ public sealed class MySqlModelManagedDataConcurrencyIntegrationTests : MySqlSafe
             cancellationToken: CancellationToken.None);
 
         _ = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, deletion.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, deletion.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -246,10 +247,7 @@ public sealed class MySqlModelManagedDataConcurrencyIntegrationTests : MySqlSafe
             new object?[,] { { 1, "source" } },
             foreignKeys:
             [
-                new ExpectedModelManagedDataForeignKeyDefinition(
-                    "model_dependency_users",
-                    ["role_id"],
-                    ["id"]),
+                new ExpectedModelManagedDataForeignKeyDefinition("model_dependency_users", ["role_id"], ["id"]),
             ]);
 
         return builder;

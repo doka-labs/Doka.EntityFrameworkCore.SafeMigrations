@@ -173,8 +173,10 @@ public sealed class MySqlColumnsRequiredDefaultsIntegrationTests : MySqlSafeMigr
                 new SafeMigrationRunOptions("required-structured-null-default"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var required = await ScalarIntAsync(
             connectionString,
@@ -296,8 +298,10 @@ public sealed class MySqlColumnsRequiredDefaultsIntegrationTests : MySqlSafeMigr
                 new SafeMigrationRunOptions("required-timestamp-session"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var required = await ScalarIntAsync(
             connectionString,
@@ -466,8 +470,10 @@ public sealed class MySqlColumnsRequiredDefaultsIntegrationTests : MySqlSafeMigr
                 new SafeMigrationRunOptions("projected-required-timestamp-session"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var required = await ScalarIntAsync(
             connectionString,

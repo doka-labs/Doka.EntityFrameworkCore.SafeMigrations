@@ -219,8 +219,7 @@ public sealed partial class SafeMigrationScaffoldingTests
         var builder = new IndentedStringBuilder();
 
         // Act
-        var exception = Record.Exception(() =>
-            generator.Generate("migrationBuilder", [operation], builder));
+        var exception = Record.Exception(() => generator.Generate("migrationBuilder", [operation], builder));
 
         // Assert
         var unsupported = Assert.IsType<NotSupportedException>(exception);

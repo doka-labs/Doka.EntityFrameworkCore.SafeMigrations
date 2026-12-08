@@ -24,8 +24,8 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
             return PrerequisiteMissing();
         }
 
-        var named = table.Indexes.FirstOrDefault(index =>
-            s_identifierComparer.Equals(index.Name, intent.Definition.Name));
+        var named = table.Indexes.FirstOrDefault(index
+            => s_identifierComparer.Equals(index.Name, intent.Definition.Name));
 
         if (named is not null)
         {

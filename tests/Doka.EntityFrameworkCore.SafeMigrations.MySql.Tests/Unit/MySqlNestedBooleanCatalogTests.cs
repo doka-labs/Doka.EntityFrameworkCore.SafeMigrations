@@ -24,8 +24,7 @@ public sealed class MySqlNestedBooleanCatalogTests
     {
         // Arrange
         using var context = new DbContext(
-            new DbContextOptionsBuilder()
-                .UseMySql(
+            new DbContextOptionsBuilder().UseMySql(
                     "Server=localhost;Database=offline;User ID=root;Password=unused;",
                     MySqlServerVersion.MySql(new Version(8, 4, 13)))
                 .Options);

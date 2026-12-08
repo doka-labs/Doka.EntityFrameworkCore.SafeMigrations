@@ -231,10 +231,7 @@ public sealed class MySqlProjectedAlterPhysicalSnapshotTests : IDisposable
         if (retainedPrimary)
         {
             indexes.Add(
-                new MySqlAlterIndexPhysicalShape(
-                    false,
-                    [new MySqlAlterIndexPart("value_0", null)],
-                    IsPrimary: true));
+                new MySqlAlterIndexPhysicalShape(false, [new MySqlAlterIndexPart("value_0", null)], IsPrimary: true));
         }
 
         var snapshot = new MySqlProjectedAlterPhysicalSnapshot(columns, indexes, Environment());
@@ -596,7 +593,10 @@ public sealed class MySqlProjectedAlterPhysicalSnapshotTests : IDisposable
         var target = Varchar("value", 200);
         var table = new TableView(source)
         {
-            Indexes = [new ExpectedIndexDefinition("ix_value", "records", [new ExpectedIndexKeyDefinition("value")])],
+            Indexes =
+            [
+                new ExpectedIndexDefinition("ix_value", "records", [new ExpectedIndexKeyDefinition("value")]),
+            ],
         };
 
         var environment = Environment(
@@ -1318,22 +1318,14 @@ public sealed class MySqlProjectedAlterPhysicalSnapshotTests : IDisposable
     private static ExpectedColumnDefinition Character(
         string name,
         string storeType
-    ) => new(
-        name,
-        typeof(string),
-        isNullable: false,
-        storeType: storeType);
+    ) => new(name, typeof(string), isNullable: false, storeType: storeType);
 
     /// <summary>Describes fixed native UUID storage without character or binary length facets.</summary>
     /// <param name="name">The exact column name.</param>
     /// <returns>A native UUID column with no textual length facets.</returns>
     private static ExpectedColumnDefinition NativeUuid(
         string name
-    ) => new(
-        name,
-        typeof(Guid),
-        isNullable: false,
-        storeType: "uuid");
+    ) => new(name, typeof(Guid), isNullable: false, storeType: "uuid");
 
     private static ExpectedColumnDefinition Varchar(
         string name,
@@ -1352,10 +1344,7 @@ public sealed class MySqlProjectedAlterPhysicalSnapshotTests : IDisposable
     private static AlterColumnIntent Alter(
         string column,
         int length
-    ) => new(
-        "renamed_records",
-        Varchar(column, length),
-        Character(column, "longtext"));
+    ) => new("renamed_records", Varchar(column, length), Character(column, "longtext"));
 
     private static DbContext CreateContext()
     {
@@ -1396,8 +1385,7 @@ public sealed class MySqlProjectedAlterPhysicalSnapshotTests : IDisposable
             params ExpectedColumnDefinition[] definitions
         )
         {
-            _columns = definitions
-                .ToDictionary(static definition => definition.Name, StringComparer.OrdinalIgnoreCase);
+            _columns = definitions.ToDictionary(static definition => definition.Name, StringComparer.OrdinalIgnoreCase);
 
             UniqueConstraints = [];
             Indexes = [];

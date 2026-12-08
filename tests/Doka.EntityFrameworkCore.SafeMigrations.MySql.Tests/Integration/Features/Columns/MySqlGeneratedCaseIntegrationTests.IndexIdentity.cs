@@ -35,20 +35,14 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         if (acceptedPrefix)
         {
             builder.EnsureIndex(
-                new ExpectedIndexDefinition(
-                    name,
-                    Table,
-                    [new ExpectedIndexKeyDefinition("left_bound")]),
+                new ExpectedIndexDefinition(name, Table, [new ExpectedIndexKeyDefinition("left_bound")]),
                 SafeMigrationPolicy.ThrowIfDifferent);
         }
 
         builder.DropColumnIfExists("unrelated", Table);
         builder.EnsureColumn(Table, CaseColumn(stored: false), SafeMigrationPolicy.ThrowIfDifferent);
         builder.EnsureIndex(
-            new ExpectedIndexDefinition(
-                name,
-                Table,
-                [new ExpectedIndexKeyDefinition("has_descendants")]),
+            new ExpectedIndexDefinition(name, Table, [new ExpectedIndexKeyDefinition("has_descendants")]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -457,10 +451,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         builder.DropColumnIfExists("unrelated", Table);
         builder.EnsureColumn(Table, CaseColumn(stored: false), SafeMigrationPolicy.ThrowIfDifferent);
         builder.EnsureIndex(
-            new ExpectedIndexDefinition(
-                requested,
-                Table,
-                [new ExpectedIndexKeyDefinition("has_descendants")]),
+            new ExpectedIndexDefinition(requested, Table, [new ExpectedIndexKeyDefinition("has_descendants")]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -532,10 +523,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         builder.DropColumnIfExists("has_descendants", Table);
         builder.EnsureColumn(Table, CaseColumn(stored: false), SafeMigrationPolicy.ThrowIfDifferent);
         builder.EnsureIndex(
-            new ExpectedIndexDefinition(
-                name,
-                Table,
-                [new ExpectedIndexKeyDefinition("has_descendants")]),
+            new ExpectedIndexDefinition(name, Table, [new ExpectedIndexKeyDefinition("has_descendants")]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -629,14 +617,13 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         SafeMigrationRunReport? preflight = null;
 
         // Act
-        var preflightFailure = await Record.ExceptionAsync(async () => preflight =
-            await context
-                .GetService<ISafeMigrationRunner>()
-                .AnalyzeAsync(
-                    context,
-                    builder.Operations,
-                    new SafeMigrationRunOptions("generated-index-recreated-member"),
-                    CancellationToken.None));
+        var preflightFailure = await Record.ExceptionAsync(async () => preflight = await context
+            .GetService<ISafeMigrationRunner>()
+            .AnalyzeAsync(
+                context,
+                builder.Operations,
+                new SafeMigrationRunOptions("generated-index-recreated-member"),
+                CancellationToken.None));
 
         var failure = explicitDrop
             ? await Record.ExceptionAsync(async () =>
@@ -733,10 +720,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         {
             builder.EnsureColumn(Table, CaseColumn(stored: false), SafeMigrationPolicy.ThrowIfDifferent);
             builder.EnsureIndex(
-                new ExpectedIndexDefinition(
-                    name,
-                    Table,
-                    [new ExpectedIndexKeyDefinition("has_descendants")]),
+                new ExpectedIndexDefinition(name, Table, [new ExpectedIndexKeyDefinition("has_descendants")]),
                 SafeMigrationPolicy.ThrowIfDifferent);
         }
         else
@@ -760,10 +744,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
 
         builder.EnsureColumn(Table, CaseColumn(stored: false), SafeMigrationPolicy.ThrowIfDifferent);
         builder.EnsureIndex(
-            new ExpectedIndexDefinition(
-                name,
-                Table,
-                [new ExpectedIndexKeyDefinition("has_descendants")]),
+            new ExpectedIndexDefinition(name, Table, [new ExpectedIndexKeyDefinition("has_descendants")]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -775,17 +756,16 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
                 new SafeMigrationRunOptions("generated-index-matching-implicit-change"),
                 CancellationToken.None);
 
-        var prefixFailure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(
-                context,
-                builder
-                    .Operations
-                    .Take(builder.Operations.Count - 1)
+        var prefixFailure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder
+                .Operations
+                .Take(builder.Operations.Count - 1)
 
-                    // WHY: Retain this explicit materialization/copy path and its collection lowering.
-                    // ReSharper disable once UseCollectionExpression
-                    .ToArray(),
-                CancellationToken.None));
+                // WHY: Retain this explicit materialization/copy path and its collection lowering.
+                // ReSharper disable once UseCollectionExpression
+                .ToArray(),
+            CancellationToken.None));
 
         var supporting = await ScalarIntAsync(
             connectionString,
@@ -864,10 +844,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         builder.DropColumnIfExists("unrelated", Table);
         builder.EnsureColumn(Table, CaseColumn(stored: false), SafeMigrationPolicy.ThrowIfDifferent);
         builder.EnsureIndex(
-            new ExpectedIndexDefinition(
-                name,
-                Table,
-                [new ExpectedIndexKeyDefinition("has_descendants")]),
+            new ExpectedIndexDefinition(name, Table, [new ExpectedIndexKeyDefinition("has_descendants")]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -879,17 +856,16 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
                 new SafeMigrationRunOptions("generated-index-implicit-namespace-change"),
                 CancellationToken.None);
 
-        var prefixFailure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(
-                context,
-                builder
-                    .Operations
-                    .Take(builder.Operations.Count - 1)
+        var prefixFailure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder
+                .Operations
+                .Take(builder.Operations.Count - 1)
 
-                    // WHY: Retain this explicit materialization/copy path and its collection lowering.
-                    // ReSharper disable once UseCollectionExpression
-                    .ToArray(),
-                CancellationToken.None));
+                // WHY: Retain this explicit materialization/copy path and its collection lowering.
+                // ReSharper disable once UseCollectionExpression
+                .ToArray(),
+            CancellationToken.None));
 
         var supporting = await ScalarIntAsync(
             connectionString,

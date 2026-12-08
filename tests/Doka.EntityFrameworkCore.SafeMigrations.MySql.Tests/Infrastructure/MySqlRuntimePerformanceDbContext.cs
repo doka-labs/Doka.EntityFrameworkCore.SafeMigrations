@@ -178,10 +178,7 @@ public sealed class MySqlRuntimeFreshStateUniqueMigration : Migration
     )
     {
         migrationBuilder.Sql("UPDATE `runtime_fresh_rows` SET `Code` = 'duplicate' WHERE `Code` = 'second';");
-        migrationBuilder.AddUniqueConstraintIfNotExists(
-            "UQ_runtime_fresh_rows_Code",
-            "runtime_fresh_rows",
-            ["Code"]);
+        migrationBuilder.AddUniqueConstraintIfNotExists("UQ_runtime_fresh_rows_Code", "runtime_fresh_rows", ["Code"]);
     }
 
     /// <inheritdoc />

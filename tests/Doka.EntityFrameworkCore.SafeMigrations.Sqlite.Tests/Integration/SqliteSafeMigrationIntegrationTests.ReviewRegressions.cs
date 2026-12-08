@@ -377,13 +377,9 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal("table_drop_foreign_key_dependency", assessment.AnalysisCode);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>
@@ -432,9 +428,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
         Assert.All(report.Assessments, assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -462,11 +456,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
             constraints: table =>
             {
                 table.PrimaryKey("pk_projected_child", value => value.Id);
-                table.ForeignKey(
-                    "fk_projected_child_parent",
-                    value => value.ParentId,
-                    "projected_parent",
-                    "Id");
+                table.ForeignKey("fk_projected_child_parent", value => value.ParentId, "projected_parent", "Id");
             });
 
         builder.DropTableIfExists("projected_parent");
@@ -482,8 +472,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM main.sqlite_schema "
-            + "WHERE type = 'table' AND name = 'projected_parent';",
+            "SELECT COUNT(*) FROM main.sqlite_schema " + "WHERE type = 'table' AND name = 'projected_parent';",
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -493,9 +482,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal("table_drop_foreign_key_dependency", assessment.AnalysisCode);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -541,8 +528,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM main.sqlite_schema "
-            + "WHERE type = 'table' AND name = 'collation_parents';",
+            "SELECT COUNT(*) FROM main.sqlite_schema " + "WHERE type = 'table' AND name = 'collation_parents';",
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -552,9 +538,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal("table_drop_foreign_key_dependency", assessment.AnalysisCode);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -649,16 +633,13 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM main.sqlite_schema "
-            + "WHERE type = 'table' AND name = 'self_drop_tree';",
+            "SELECT COUNT(*) FROM main.sqlite_schema " + "WHERE type = 'table' AND name = 'self_drop_tree';",
             cancellationToken: CancellationToken.None);
 
         // Assert
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationAction.Apply, assessment.Action);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -693,8 +674,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM main.sqlite_schema "
-            + "WHERE type = 'table' AND name = 'legacy_rename_source';",
+            "SELECT COUNT(*) FROM main.sqlite_schema " + "WHERE type = 'table' AND name = 'legacy_rename_source';",
             cancellationToken: CancellationToken.None);
 
         var observedScalar2 = await ScalarIntAsync(
@@ -710,13 +690,9 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal("legacy_alter_table", assessment.AnalysisCode);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>
@@ -764,9 +740,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal("table_rebuild_trigger", assessment.AnalysisCode);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -818,13 +792,9 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>
@@ -866,9 +836,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
             Assert.Single(report.Assessments)
                 .Action);
 
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -1078,8 +1046,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
             $"Expected status '{expectedStatus}', actual '{report.Status}': "
             + string.Join(
                 ", ",
-                report.Assessments.Select(static value =>
-                    $"{value.ObservedState}/{value.AnalysisCode}")));
+                report.Assessments.Select(static value => $"{value.ObservedState}/{value.AnalysisCode}")));
 
         if (expectedStatus == SafeMigrationReportStatus.Ready)
         {
@@ -1142,8 +1109,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM converted_backfill_entities "
-            + "WHERE Id = 1 AND State = '';",
+            "SELECT COUNT(*) FROM converted_backfill_entities " + "WHERE Id = 1 AND State = '';",
             cancellationToken: CancellationToken.None);
 
         var observedScalar2 = await ScalarIntAsync(
@@ -1154,13 +1120,9 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>
@@ -1220,8 +1182,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
             retainedRowCount = await ScalarIntAsync(
                 connection,
-                "SELECT COUNT(*) FROM missing_principal_children "
-                + "WHERE Id = 1 AND ParentId IS NULL;",
+                "SELECT COUNT(*) FROM missing_principal_children " + "WHERE Id = 1 AND ParentId IS NULL;",
                 cancellationToken: CancellationToken.None);
         }
 
@@ -1231,8 +1192,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
             $"Expected status '{expectedStatus}', actual '{report.Status}': "
             + string.Join(
                 ", ",
-                report.Assessments.Select(static value =>
-                    $"{value.ObservedState}/{value.AnalysisCode}")));
+                report.Assessments.Select(static value => $"{value.ObservedState}/{value.AnalysisCode}")));
 
         if (expectedStatus == SafeMigrationReportStatus.Ready)
         {
@@ -1266,10 +1226,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         await using var context = new SqliteCheckLiteralRebuildTestContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists(
-            "ck_check_literal_entities_id",
-            "check_literal_entities",
-            "Id > 0");
+        builder.AddCheckConstraintIfNotExists("ck_check_literal_entities_id", "check_literal_entities", "Id > 0");
 
         // Act
         var report = await context
@@ -1284,15 +1241,12 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM check_literal_entities "
-            + "WHERE Id = 1 AND Note = 'mycheck(';",
+            "SELECT COUNT(*) FROM check_literal_entities " + "WHERE Id = 1 AND Note = 'mycheck(';",
             cancellationToken: CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -1346,9 +1300,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -1398,9 +1350,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.DataBlocked, assessment.ObservedState);
         Assert.Equal("table_rebuild_foreign_key_violation", assessment.AnalysisCode);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -1429,11 +1379,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.DropForeignKeyIfExists("fk_structural_posts_blog", "structural_posts");
         builder.DropColumn("BlogId", "structural_posts");
-        builder.AddColumn<int>(
-            "AuthorId",
-            "structural_posts",
-            type: "INTEGER",
-            nullable: true);
+        builder.AddColumn<int>("AuthorId", "structural_posts", type: "INTEGER", nullable: true);
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -1453,8 +1399,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM structural_posts "
-            + "WHERE Id = 11 AND Title = 'preserve' AND AuthorId IS NULL;",
+            "SELECT COUNT(*) FROM structural_posts " + "WHERE Id = 11 AND Title = 'preserve' AND AuthorId IS NULL;",
             cancellationToken: CancellationToken.None);
 
         var observedScalar2 = await ScalarIntAsync(
@@ -1465,13 +1410,9 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         // Assert
         Assert.Equal(SafeMigrationReportStatus.ReadyWithProviderOperations, preflight.Status);
         Assert.Equal(SafeMigrationReportStatus.ReadyWithProviderOperations, postflight.Status);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            0,
-            observedScalar2);
+        Assert.Equal(0, observedScalar2);
     }
 
     /// <summary>
@@ -1497,17 +1438,10 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         await using var context = new SqliteStructuralSequenceTestContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.DropForeignKeyIfExists("fk_structural_posts_blog", "structural_posts");
-        builder.InsertData(
-            "structural_posts",
-            ["Id", "Title", "BlogId"],
-            [11, "barrier", 1]);
+        builder.InsertData("structural_posts", ["Id", "Title", "BlogId"], [11, "barrier", 1]);
 
         builder.DropColumn("BlogId", "structural_posts");
-        builder.AddColumn<int>(
-            "AuthorId",
-            "structural_posts",
-            type: "INTEGER",
-            nullable: true);
+        builder.AddColumn<int>("AuthorId", "structural_posts", type: "INTEGER", nullable: true);
 
         // Act
         var report = await context
@@ -1527,13 +1461,10 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         // Assert
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.True(
-            assessment.AnalysisCode is "table_rebuild_unmanaged_column"
-                or "table_rebuild_unmodeled_target_column",
+            assessment.AnalysisCode is "table_rebuild_unmanaged_column" or "table_rebuild_unmodeled_target_column",
             $"Unexpected analysis code '{assessment.AnalysisCode}'.");
 
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -1573,10 +1504,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         await using var context = new SqliteRebuildShapeTestContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists(
-            "ck_rebuild_shape_entities_id",
-            "rebuild_shape_entities",
-            "Id > 0");
+        builder.AddCheckConstraintIfNotExists("ck_rebuild_shape_entities_id", "rebuild_shape_entities", "Id > 0");
 
         // Act
         var report = await context
@@ -1596,9 +1524,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal(expectedCode, assessment.AnalysisCode);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -1621,10 +1547,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists(
-            "ck_rebuild_entities_code",
-            "rebuild_entities",
-            "length(\"Code\") > 0");
+        builder.AddCheckConstraintIfNotExists("ck_rebuild_entities_code", "rebuild_entities", "length(\"Code\") > 0");
 
         // Act
         var report = await context
@@ -1645,9 +1568,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal("table_rebuild_provider_constraint_option", assessment.AnalysisCode);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -1671,16 +1592,9 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         await using var context = new SqliteAddColumnCheckTestContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddColumn<string>(
-            "Description",
-            "add_column_check_entities",
-            type: "TEXT",
-            nullable: true);
+        builder.AddColumn<string>("Description", "add_column_check_entities", type: "TEXT", nullable: true);
 
-        builder.AddCheckConstraintIfNotExists(
-            "ck_add_column_check_entities_id",
-            "add_column_check_entities",
-            "Id > 0");
+        builder.AddCheckConstraintIfNotExists("ck_add_column_check_entities_id", "add_column_check_entities", "Id > 0");
 
         // Act
         var report = await context
@@ -1695,15 +1609,12 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM add_column_check_entities "
-            + "WHERE Id = 1 AND Description IS NULL;",
+            "SELECT COUNT(*) FROM add_column_check_entities " + "WHERE Id = 1 AND Description IS NULL;",
             cancellationToken: CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.ReadyWithProviderOperations, report.Status);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -1760,9 +1671,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing, assessment.ObservedState);
         Assert.Equal("classified_prerequisite_missing", assessment.AnalysisCode);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -1806,9 +1715,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.Different, assessment.ObservedState);
         Assert.Equal(SafeMigrationAction.RejectDifferent, assessment.Action);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -1851,9 +1758,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.Different, assessment.ObservedState);
         Assert.Equal(SafeMigrationAction.RejectDifferent, assessment.Action);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -1911,10 +1816,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.DropIndexIfExists("IX_Case_Identity_Code", "case_identity_entities");
-        builder.CreateIndexIfNotExists(
-            "ix_case_identity_code",
-            "case_identity_entities",
-            ["Code"]);
+        builder.CreateIndexIfNotExists("ix_case_identity_code", "case_identity_entities", ["Code"]);
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -1934,17 +1836,14 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM main.sqlite_schema "
-            + "WHERE type = 'index' AND name = 'ix_case_identity_code';",
+            "SELECT COUNT(*) FROM main.sqlite_schema " + "WHERE type = 'index' AND name = 'ix_case_identity_code';",
             cancellationToken: CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationAction.Apply, preflight.Assessments[0].Action);
         Assert.Equal(SafeMigrationAction.Apply, preflight.Assessments[1].Action);
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -1994,9 +1893,7 @@ public sealed class SqliteSafeMigrationReviewRegressionsIntegrationTests : Sqlit
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal("database_qualifier_mismatch", assessment.AnalysisCode);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>

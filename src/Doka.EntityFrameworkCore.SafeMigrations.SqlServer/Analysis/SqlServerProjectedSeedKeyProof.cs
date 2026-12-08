@@ -224,8 +224,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
                 && lineage.Seeds.Count != 0)
             {
                 var columns = UniqueKeyColumns(operation.Intent);
-                var capturedMetadataMatches = lineage.Seeds.All(capturedSeed =>
-                    capturedSeed.KeyColumns.SequenceEqual(columns, StringComparer.Ordinal)
+                var capturedMetadataMatches = lineage.Seeds.All(capturedSeed
+                    => capturedSeed.KeyColumns.SequenceEqual(columns, StringComparer.Ordinal)
                     || capturedSeed.UniqueKeys.Any(key => key.Columns.SequenceEqual(columns, StringComparer.Ordinal)));
 
                 var filter = operation.Intent is EnsureIndexIntent index
@@ -470,8 +470,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
         switch (intent)
         {
             case EnsureTableIntent ensure when !noOp:
-                lineages[(ensure.Definition.Schema ?? "dbo", ensure.Definition.Table)]
-                    = new SqlServerProjectedSeedLineage(ensure.Definition);
+                lineages[(ensure.Definition.Schema ?? "dbo", ensure.Definition.Table)] =
+                    new SqlServerProjectedSeedLineage(ensure.Definition);
 
                 break;
             case EnsureModelManagedDataIntent seed:
@@ -506,17 +506,16 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
 
                     if (!indexLineage.HasUnprovenContract)
                     {
-                        indexLineage.UniqueContracts[key.Definition.Name]
-                            = new SqlServerProjectedSeedContract(
-                                key
-                                    .Definition
-                                    .Keys
-                                    .Select(static column => column.Column!)
+                        indexLineage.UniqueContracts[key.Definition.Name] = new SqlServerProjectedSeedContract(
+                            key
+                                .Definition
+                                .Keys
+                                .Select(static column => column.Column!)
 
-                                    // WHY: Retain this explicit fluent snapshot instead of a collection-spread rewrite.
-                                    // ReSharper disable once UseCollectionExpression
-                                    .ToArray(),
-                                filter);
+                                // WHY: Retain this explicit fluent snapshot instead of a collection-spread rewrite.
+                                // ReSharper disable once UseCollectionExpression
+                                .ToArray(),
+                            filter);
                     }
                 }
 
@@ -579,9 +578,8 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
     {
         EnsurePrimaryKeyIntent key => (key.Definition.Schema ?? "dbo", key.Definition.Table),
         EnsureUniqueConstraintIntent key => (key.Definition.Schema ?? "dbo", key.Definition.Table),
-        EnsureIndexIntent { Definition.Unique: true } key
-            when key.Definition.Keys.All(static column => column.Column is not null)
-            => (key.Definition.Schema ?? "dbo", key.Definition.Table),
+        EnsureIndexIntent { Definition.Unique: true } key when key.Definition.Keys.All(static column
+            => column.Column is not null) => (key.Definition.Schema ?? "dbo", key.Definition.Table),
         _ => null,
     };
 

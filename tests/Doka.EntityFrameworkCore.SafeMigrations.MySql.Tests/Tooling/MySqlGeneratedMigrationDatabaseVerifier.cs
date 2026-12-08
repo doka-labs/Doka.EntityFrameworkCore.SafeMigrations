@@ -11,27 +11,20 @@ internal static class MySqlGeneratedMigrationDatabaseVerifier
 
     private static readonly (string Name, string Sql)[] s_facts =
     [
-        (
-            "migration_history",
+        ("migration_history",
             "SELECT IF(COUNT(*) = 1 AND MIN(`MigrationId`) = @migrationId, 1, 0) FROM `__EFMigrationsHistory`;"),
-        (
-            "seed_row",
-            """
+        ("seed_row", """
             SELECT COALESCE(GROUP_CONCAT(CONCAT(`Id`, ':', `TenantId`, ':', `Email`) ORDER BY `Id` SEPARATOR ','), '')
                 = '1:7:administrator@example.test'
             FROM `scaffolding_users`;
             """),
-        (
-            "generated_column",
-            """
+        ("generated_column", """
             SELECT COUNT(*) FROM information_schema.columns
             WHERE table_schema = DATABASE() AND table_name = 'scaffolding_generated_nodes'
                 AND column_name = 'HasDescendants' AND data_type = 'tinyint'
                 AND LOWER(extra) LIKE '%virtual generated%' AND LOWER(generation_expression) LIKE '%case%';
             """),
-        (
-            "composite_index",
-            """
+        ("composite_index", """
             SELECT COUNT(*) FROM (
                 SELECT index_name FROM information_schema.statistics
                 WHERE table_schema = DATABASE() AND table_name = 'scaffolding_generated_nodes'
@@ -42,16 +35,12 @@ internal static class MySqlGeneratedMigrationDatabaseVerifier
                         = 'HasDescendants,LeftBound,RightBound'
                     AND SUM(sub_part IS NOT NULL) = 0) exact_index;
             """),
-        (
-            "check_constraint",
-            """
+        ("check_constraint", """
             SELECT COUNT(*) FROM information_schema.table_constraints
             WHERE constraint_schema = DATABASE() AND table_name = 'scaffolding_generated_nodes'
                 AND constraint_name = 'ck_scaffolding_generated_bounds' AND constraint_type = 'CHECK';
             """),
-        (
-            "discriminator_columns",
-            """
+        ("discriminator_columns", """
             SELECT IF(
                 (SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
                     AND table_name = 'scaffolding_work_items' AND column_name = 'Discriminator'
@@ -60,9 +49,7 @@ internal static class MySqlGeneratedMigrationDatabaseVerifier
                     AND table_name = 'scaffolding_attributed_work_items'
                     AND column_name = 'AttributedDiscriminator' AND data_type = 'varchar') = 1, 1, 0);
             """),
-        (
-            "cyclic_foreign_keys",
-            """
+        ("cyclic_foreign_keys", """
             SELECT IF(COUNT(*) = 2, 1, 0) FROM information_schema.referential_constraints
             WHERE constraint_schema = DATABASE()
                 AND table_name IN ('scaffolding_cycle_left', 'scaffolding_cycle_right');

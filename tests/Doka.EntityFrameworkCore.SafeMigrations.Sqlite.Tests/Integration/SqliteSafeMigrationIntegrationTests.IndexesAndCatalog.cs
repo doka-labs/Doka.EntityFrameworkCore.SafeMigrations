@@ -207,19 +207,13 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
             "inventory_parents",
             ["Id"]);
 
-        builder.CreateIndexIfNotExists(
-            "expected_item_parent_idx",
-            "inventory_items",
-            ["ParentId"]);
+        builder.CreateIndexIfNotExists("expected_item_parent_idx", "inventory_items", ["ParentId"]);
 
         var analyzer = context.GetService<ISafeMigrationProviderAnalyzer>();
         var counter = new CatalogReadCounter(connection);
 
         // Act
-        var inventory = await analyzer.FindUnexpectedObjectsAsync(
-            context,
-            builder.Operations,
-            CancellationToken.None);
+        var inventory = await analyzer.FindUnexpectedObjectsAsync(context, builder.Operations, CancellationToken.None);
 
         // Assert
         Assert.Equal(1, counter.Count);
@@ -289,8 +283,7 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM main.sqlite_schema "
-            + "WHERE type = 'index' AND name = 'ix_indexed_items_search';",
+            "SELECT COUNT(*) FROM main.sqlite_schema " + "WHERE type = 'index' AND name = 'ix_indexed_items_search';",
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -299,9 +292,7 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
             Assert.Single(matching.Assessments)
                 .Action);
 
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -348,9 +339,7 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.DataBlocked, assessment.ObservedState);
         Assert.Equal("unique_index_duplicate_values", assessment.AnalysisCode);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -403,9 +392,7 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.DataBlocked, assessment.ObservedState);
         Assert.Equal("unique_index_duplicate_values", assessment.AnalysisCode);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -433,9 +420,7 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
                 "duplicate_expression_values",
                 [
                     new ExpectedIndexKeyDefinition(
-                        structuredExpression: SafeMigrationSql.Function(
-                            "lower",
-                            SafeMigrationSql.Identifier("code"))),
+                        structuredExpression: SafeMigrationSql.Function("lower", SafeMigrationSql.Identifier("code"))),
                 ],
                 unique: true),
             SafeMigrationPolicy.ThrowIfDifferent);
@@ -459,9 +444,7 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.DataBlocked, assessment.ObservedState);
         Assert.Equal("unique_index_duplicate_values", assessment.AnalysisCode);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>
@@ -489,9 +472,7 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
                 "distinct_expression_values",
                 [
                     new ExpectedIndexKeyDefinition(
-                        structuredExpression: SafeMigrationSql.Function(
-                            "lower",
-                            SafeMigrationSql.Identifier("code"))),
+                        structuredExpression: SafeMigrationSql.Function("lower", SafeMigrationSql.Identifier("code"))),
                 ],
                 unique: true),
             SafeMigrationPolicy.ThrowIfDifferent);
@@ -507,9 +488,7 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -571,9 +550,7 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
                 "expression_items",
                 [
                     new ExpectedIndexKeyDefinition(
-                        structuredExpression: SafeMigrationSql.Function(
-                            "lower",
-                            SafeMigrationSql.Identifier("value"))),
+                        structuredExpression: SafeMigrationSql.Function("lower", SafeMigrationSql.Identifier("value"))),
                 ],
                 structuredFilter: SafeMigrationSql.IsNotNull(SafeMigrationSql.Identifier("value"))),
             SafeMigrationPolicy.ThrowIfDifferent);
@@ -608,13 +585,9 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            0,
-            observedScalar2);
+        Assert.Equal(0, observedScalar2);
     }
 
     /// <summary>
@@ -643,15 +616,9 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddUniqueConstraintIfNotExists(
-            "uq_constraint_code_a",
-            "constraint_children",
-            ["code_a"]);
+        builder.AddUniqueConstraintIfNotExists("uq_constraint_code_a", "constraint_children", ["code_a"]);
 
-        builder.AddUniqueConstraintIfNotExists(
-            "uq_constraint_code_b",
-            "constraint_children",
-            ["code_b"]);
+        builder.AddUniqueConstraintIfNotExists("uq_constraint_code_b", "constraint_children", ["code_b"]);
 
         builder.AddForeignKeyIfNotExists(
             "fk_constraint_parent_a",
@@ -750,15 +717,9 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddUniqueConstraintIfNotExists(
-            "uq_rebuild_entities_code",
-            "rebuild_entities",
-            ["Code"]);
+        builder.AddUniqueConstraintIfNotExists("uq_rebuild_entities_code", "rebuild_entities", ["Code"]);
 
-        builder.AddCheckConstraintIfNotExists(
-            "ck_rebuild_entities_code",
-            "rebuild_entities",
-            "length(\"Code\") > 0");
+        builder.AddCheckConstraintIfNotExists("ck_rebuild_entities_code", "rebuild_entities", "length(\"Code\") > 0");
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -799,17 +760,11 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
         Assert.All(preflight.Assessments, assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
         Assert.All(replay.Assessments, assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
 
-        Assert.Equal(
-            1,
-            observedScalar3);
+        Assert.Equal(1, observedScalar3);
     }
 
     /// <summary>
@@ -830,10 +785,7 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists(
-            "ck_rebuild_entities_code",
-            "rebuild_entities",
-            "length(\"Code\") > 0");
+        builder.AddCheckConstraintIfNotExists("ck_rebuild_entities_code", "rebuild_entities", "length(\"Code\") > 0");
 
         // Act
         var report = await context
@@ -854,9 +806,7 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal("table_rebuild_unmanaged_column", assessment.AnalysisCode);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -879,15 +829,9 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddUniqueConstraintIfNotExists(
-            "uq_rebuild_entities_code",
-            "rebuild_entities",
-            ["Code"]);
+        builder.AddUniqueConstraintIfNotExists("uq_rebuild_entities_code", "rebuild_entities", ["Code"]);
 
-        builder.AddCheckConstraintIfNotExists(
-            "ck_rebuild_entities_code",
-            "rebuild_entities",
-            "length(\"Code\") > 0");
+        builder.AddCheckConstraintIfNotExists("ck_rebuild_entities_code", "rebuild_entities", "length(\"Code\") > 0");
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -898,8 +842,8 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
             new SafeMigrationRunOptions("sqlite-rebuild-batch-blocked"),
             cancellationToken: CancellationToken.None);
 
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None));
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
@@ -915,13 +859,9 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationObservedState.DataBlocked, report.Assessments[1].ObservedState);
         Assert.Contains("check_constraint_violated", exception.Message, StringComparison.Ordinal);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>
@@ -1008,10 +948,7 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists(
-            "ck_rebuild_entities_code",
-            "rebuild_entities",
-            "length(\"Code\") > 0");
+        builder.AddCheckConstraintIfNotExists("ck_rebuild_entities_code", "rebuild_entities", "length(\"Code\") > 0");
 
         // Act
         var report = await context
@@ -1031,9 +968,7 @@ public sealed class SqliteSafeMigrationIndexesAndCatalogIntegrationTests : Sqlit
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal("table_rebuild_view", assessment.AnalysisCode);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>

@@ -59,10 +59,7 @@ public sealed class PostgreSqlMemberRenameEvidenceIntegrationTests : PostgreSqlS
         if (index)
         {
             builder.EnsureIndex(
-                new ExpectedIndexDefinition(
-                    source,
-                    "member_rows",
-                    [new ExpectedIndexKeyDefinition("id")]),
+                new ExpectedIndexDefinition(source, "member_rows", [new ExpectedIndexKeyDefinition("id")]),
                 SafeMigrationPolicy.ThrowIfDifferent);
 
             builder.RenameIndexIfExists(source, "member_rows", target);
@@ -82,10 +79,7 @@ public sealed class PostgreSqlMemberRenameEvidenceIntegrationTests : PostgreSqlS
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [rename],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [rename], CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
@@ -188,10 +182,7 @@ public sealed class PostgreSqlMemberRenameEvidenceIntegrationTests : PostgreSqlS
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureIndex(
-            new ExpectedIndexDefinition(
-                "source_index",
-                "member_rows",
-                [new ExpectedIndexKeyDefinition("id")]),
+            new ExpectedIndexDefinition("source_index", "member_rows", [new ExpectedIndexKeyDefinition("id")]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         builder.RenameIndexIfExists("source_index", "member_rows", "target_index");
@@ -200,10 +191,7 @@ public sealed class PostgreSqlMemberRenameEvidenceIntegrationTests : PostgreSqlS
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [rename],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [rename], CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
@@ -318,10 +306,7 @@ public sealed class PostgreSqlMemberRenameEvidenceIntegrationTests : PostgreSqlS
         if (index)
         {
             builder.EnsureIndex(
-                new ExpectedIndexDefinition(
-                    "source_index",
-                    "member_rows",
-                    [new ExpectedIndexKeyDefinition("id")]),
+                new ExpectedIndexDefinition("source_index", "member_rows", [new ExpectedIndexKeyDefinition("id")]),
                 SafeMigrationPolicy.ThrowIfDifferent);
 
             builder.RenameIndexIfExists("source_index", "member_rows", "target_index");
@@ -330,11 +315,7 @@ public sealed class PostgreSqlMemberRenameEvidenceIntegrationTests : PostgreSqlS
         {
             builder.EnsureColumn(
                 "member_rows",
-                new ExpectedColumnDefinition(
-                    "source_value",
-                    typeof(int),
-                    true,
-                    "integer"),
+                new ExpectedColumnDefinition("source_value", typeof(int), true, "integer"),
                 policy: SafeMigrationPolicy.ThrowIfDifferent);
 
             builder.RenameColumnIfExists("source_value", "member_rows", "target_value");
@@ -345,10 +326,7 @@ public sealed class PostgreSqlMemberRenameEvidenceIntegrationTests : PostgreSqlS
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [rename],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [rename], CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
@@ -409,10 +387,7 @@ public sealed class PostgreSqlMemberRenameEvidenceIntegrationTests : PostgreSqlS
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [rename],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [rename], CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()

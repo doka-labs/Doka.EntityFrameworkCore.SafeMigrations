@@ -92,10 +92,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Assert.Equal(SafeMigrationObservedState.Different, analysis.ObservedState);
         Assert.Equal(
             SafeMigrationAction.RejectDifferent,
-            SafeMigrationDecisionPlanner.Plan(
-                    operation.Intent.Kind,
-                    analysis.ObservedState,
-                    operation.Policy)
+            SafeMigrationDecisionPlanner.Plan(operation.Intent.Kind, analysis.ObservedState, operation.Policy)
                 .Action);
     }
 }

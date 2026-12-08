@@ -148,10 +148,7 @@ public sealed class MySqlColumnsNullDefaultIdentityIntegrationTests : MySqlSafeM
         // Act
         var results = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -227,10 +224,7 @@ public sealed class MySqlColumnsNullDefaultIdentityIntegrationTests : MySqlSafeM
         await ExecuteOperationsAsync(context, [operation], CancellationToken.None);
         var results = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         await ExecuteSqlAsync(
             connectionString,
@@ -258,11 +252,7 @@ public sealed class MySqlColumnsNullDefaultIdentityIntegrationTests : MySqlSafeM
         var operation = new SafeMigrationOperation(
             new EnsureColumnIntent(
                 "null_defaults",
-                new ExpectedColumnDefinition(
-                    "value",
-                    typeof(string),
-                    false,
-                    "varchar(40)")),
+                new ExpectedColumnDefinition("value", typeof(string), false, "varchar(40)")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         await using var context = CreateContext(connectionString);
@@ -283,10 +273,7 @@ public sealed class MySqlColumnsNullDefaultIdentityIntegrationTests : MySqlSafeM
         {
             results = await context
                 .GetService<ISafeMigrationProviderAnalyzer>()
-                .AnalyzeAsync(
-                    context,
-                    [operation],
-                    CancellationToken.None);
+                .AnalyzeAsync(context, [operation], CancellationToken.None);
 
             failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
                 context,

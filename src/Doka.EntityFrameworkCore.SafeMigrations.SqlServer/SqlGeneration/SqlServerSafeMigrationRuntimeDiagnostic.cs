@@ -56,13 +56,7 @@ internal sealed class SqlServerSafeMigrationRuntimeDiagnostic
     )
     {
         _scratch.Clear();
-        SafeMigrationDiagnosticMessages.AppendRuntime(
-            _scratch,
-            _operation,
-            _identity,
-            guardCode,
-            _ordinal,
-            reasonCode);
+        SafeMigrationDiagnosticMessages.AppendRuntime(_scratch, _operation, _identity, guardCode, _ordinal, reasonCode);
 
         destination.Append("N'");
         AppendEscaped(destination, _scratch);

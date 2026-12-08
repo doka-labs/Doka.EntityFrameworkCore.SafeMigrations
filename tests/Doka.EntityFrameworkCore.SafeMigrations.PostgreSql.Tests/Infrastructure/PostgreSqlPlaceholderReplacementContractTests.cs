@@ -66,8 +66,7 @@ public sealed class PostgreSqlPlaceholderReplacementContractTests
         var markers = Markers();
         var quoted = string.Join(
                 " | ",
-                markers.Select(static marker =>
-                    "'escaped ''" + marker + "' || \"escaped\"\"" + marker + "\""))
+                markers.Select(static marker => "'escaped ''" + marker + "' || \"escaped\"\"" + marker + "\""))
             + " | ";
 
         var template = quoted + string.Join(" | ", markers);
@@ -127,9 +126,8 @@ public sealed class PostgreSqlPlaceholderReplacementContractTests
         // WHY: Invalid kinds cannot be authored through the scanner. Exercise
         // the private contract directly so a future catch-all mapping cannot
         // silently reuse target-matching evidence for a new marker.
-        var contract = typeof(PostgreSqlSafeMigrationRuntimePlan).GetNestedType(
-                "PlaceholderReplacements",
-                BindingFlags.NonPublic)
+        var contract =
+            typeof(PostgreSqlSafeMigrationRuntimePlan).GetNestedType("PlaceholderReplacements", BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("The named PostgreSQL proof contract was not found.");
 
         var values = Activator.CreateInstance(contract, "data", "transition", "nulls", "repair", "matching")

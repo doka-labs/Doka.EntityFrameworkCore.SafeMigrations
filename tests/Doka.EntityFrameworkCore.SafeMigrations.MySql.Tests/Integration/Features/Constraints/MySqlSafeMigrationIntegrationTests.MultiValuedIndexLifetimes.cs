@@ -63,11 +63,7 @@ public sealed class MySqlMultiValuedIndexLifetimesIntegrationTests : MySqlSafeMi
 
         builder.DropForeignKeyIfExists("fk_dropped", "live_child");
         builder.AddColumnIfNotExistsFromModel(
-            static operation => operation.AddColumn<int>(
-                "parent_id",
-                "live_child",
-                type: "int",
-                nullable: false),
+            static operation => operation.AddColumn<int>("parent_id", "live_child", type: "int", nullable: false),
             SafeMigrationPolicy.RepairIfSafe);
 
         var runner = context.GetService<ISafeMigrationRunner>();
@@ -137,11 +133,7 @@ public sealed class MySqlMultiValuedIndexLifetimesIntegrationTests : MySqlSafeMi
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.DropForeignKeyIfExists("fk_native", "live_child");
         builder.AddColumnIfNotExistsFromModel(
-            operation => operation.AddColumn<int>(
-                "parent_id",
-                "live_child",
-                type: "int",
-                nullable: makeNullable),
+            operation => operation.AddColumn<int>("parent_id", "live_child", type: "int", nullable: makeNullable),
             SafeMigrationPolicy.RepairIfSafe);
 
         builder.AddForeignKeyIfNotExists(
@@ -210,11 +202,7 @@ public sealed class MySqlMultiValuedIndexLifetimesIntegrationTests : MySqlSafeMi
         if (ensureRepair)
         {
             builder.AddColumnIfNotExistsFromModel(
-                operation => operation.AddColumn<int>(
-                    "parent_id",
-                    "live_child",
-                    type: "int",
-                    nullable: makeNullable),
+                operation => operation.AddColumn<int>("parent_id", "live_child", type: "int", nullable: makeNullable),
                 SafeMigrationPolicy.RepairIfSafe);
         }
         else
@@ -1299,10 +1287,7 @@ public sealed class MySqlMultiValuedIndexLifetimesIntegrationTests : MySqlSafeMi
 
         var commands = context
             .GetService<IMigrationsSqlGenerator>()
-            .Generate(
-                operations,
-                context.Model,
-                MigrationsSqlGenerationOptions.Script);
+            .Generate(operations, context.Model, MigrationsSqlGenerationOptions.Script);
 
         return ExecuteMigrationScriptAsync(
             connectionString,
@@ -1358,9 +1343,7 @@ public sealed class MySqlMultiValuedIndexLifetimesIntegrationTests : MySqlSafeMi
                 STORED; CREATE INDEX `ix_multi` ON `live_child` ({leading},
                 `derived_id`);
                 """
-                : "CREATE INDEX `ix_multi` ON `live_child` ("
-                + leading
-                + ", (CAST(`values_json` AS UNSIGNED ARRAY)));",
+                : "CREATE INDEX `ix_multi` ON `live_child` (" + leading + ", (CAST(`values_json` AS UNSIGNED ARRAY)));",
             cancellationToken: CancellationToken.None);
 
         if (multipleUnsafeAliases && !Fixture.IsMariaDb)
@@ -1524,8 +1507,7 @@ public sealed class MySqlMultiValuedIndexLifetimesIntegrationTests : MySqlSafeMi
                 STORED; CREATE INDEX `ix_multi` ON `live_child` (`old_id`,
                 `derived_id`);
                 """
-                : "CREATE INDEX `ix_multi` ON `live_child` (`old_id`, "
-                + "(CAST(`values_json` AS UNSIGNED ARRAY)));",
+                : "CREATE INDEX `ix_multi` ON `live_child` (`old_id`, " + "(CAST(`values_json` AS UNSIGNED ARRAY)));",
             cancellationToken: CancellationToken.None);
 
         await ExecuteSqlAsync(

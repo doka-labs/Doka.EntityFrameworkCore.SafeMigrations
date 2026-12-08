@@ -113,11 +113,7 @@ public sealed class SafeMigrationCapturedExpressionSourceTests
     {
         // Arrange
         var expression = SafeMigrationSql.Literal(2147483648L);
-        var column = new ExpectedColumnDefinition(
-            "computed_value",
-            typeof(long),
-            true,
-            computedExpression: expression);
+        var column = new ExpectedColumnDefinition("computed_value", typeof(long), true, computedExpression: expression);
 
         var check = ExpectedCheckConstraintDefinition.FromExpression("ck_items", "items", expression);
 

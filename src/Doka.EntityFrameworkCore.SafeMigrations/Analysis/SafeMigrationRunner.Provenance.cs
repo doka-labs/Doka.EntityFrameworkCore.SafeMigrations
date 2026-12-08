@@ -79,8 +79,8 @@ public sealed partial class SafeMigrationRunner
         {
             var deferredOrigin = analysis switch
             {
-                { IsModelManagedProjectionUnknown: true, HasStaleGlobalModelManagedData: true }
-                    => _globalDataOrigin ?? _managedDataOrigin,
+                { IsModelManagedProjectionUnknown: true, HasStaleGlobalModelManagedData: true } => _globalDataOrigin
+                    ?? _managedDataOrigin,
                 { IsModelManagedProjectionUnknown: true } => _managedDataOrigin,
                 { IsOpaqueProjectionUnknown: true } => _rawSqlOrigin,
                 _ => null,
@@ -112,8 +112,7 @@ public sealed partial class SafeMigrationRunner
                 if (providerOriginOrdinal < 0
                     || providerOriginOrdinal >= ordinal)
                 {
-                    throw new InvalidOperationException(
-                        "The provider returned an invalid deferred-validation origin.");
+                    throw new InvalidOperationException("The provider returned an invalid deferred-validation origin.");
                 }
 
                 var originOperation = _operations[providerOriginOrdinal];

@@ -274,19 +274,13 @@ public sealed class SafeMigrationSqlExpressionTests
                 SafeMigrationSql.Unary(SafeMigrationSqlUnaryOperator.Negate, SafeMigrationSql.Literal(1))),
             (SafeMigrationSql.IsNotNull(SafeMigrationSql.Identifier("value")),
                 SafeMigrationSql.IsNotNull(SafeMigrationSql.Identifier("value"))),
-            (SafeMigrationSql.Between(
-                    SafeMigrationSql.Identifier("value"),
-                    SafeMigrationSql.Literal(1),
-                    SafeMigrationSql.Literal(10),
-                    negated: true),
+            (SafeMigrationSql.Between(SafeMigrationSql.Identifier("value"), SafeMigrationSql.Literal(1), SafeMigrationSql.Literal(10), negated: true),
                 SafeMigrationSql.Between(
                     SafeMigrationSql.Identifier("value"),
                     SafeMigrationSql.Literal(1),
                     SafeMigrationSql.Literal(10),
                     negated: true)),
-            (SafeMigrationSql.In(
-                    SafeMigrationSql.Identifier("value"),
-                    [SafeMigrationSql.Literal(1), SafeMigrationSql.Literal(2)]),
+            (SafeMigrationSql.In(SafeMigrationSql.Identifier("value"), [SafeMigrationSql.Literal(1), SafeMigrationSql.Literal(2)]),
                 SafeMigrationSql.In(
                     SafeMigrationSql.Identifier("value"),
                     [SafeMigrationSql.Literal(1), SafeMigrationSql.Literal(2)])),

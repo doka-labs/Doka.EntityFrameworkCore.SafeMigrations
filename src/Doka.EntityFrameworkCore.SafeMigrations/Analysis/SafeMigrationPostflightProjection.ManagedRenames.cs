@@ -299,15 +299,20 @@ internal sealed partial class SafeMigrationPostflightProjection
 
         result = source switch
         {
-            EnsureModelManagedDataIntent ensure when
-                !ReferenceEquals(keyColumns, source.KeyColumns)
+            EnsureModelManagedDataIntent ensure when !ReferenceEquals(keyColumns, source.KeyColumns)
                 || !ReferenceEquals(columns, source.Columns)
-                || !ReferenceEquals(uniqueKeys, ensure.UniqueKeys) =>
-                new EnsureModelManagedDataIntent(ensure, keyColumns, columns, uniqueKeys!),
+                || !ReferenceEquals(uniqueKeys, ensure.UniqueKeys) => new EnsureModelManagedDataIntent(
+                    ensure,
+                    keyColumns,
+                    columns,
+                    uniqueKeys!),
             UpdateModelManagedDataIntent update when !ReferenceEquals(keyColumns, source.KeyColumns)
                 || !ReferenceEquals(columns, source.Columns)
-                || !ReferenceEquals(uniqueKeys, update.UniqueKeys) =>
-                new UpdateModelManagedDataIntent(update, keyColumns, columns, uniqueKeys!),
+                || !ReferenceEquals(uniqueKeys, update.UniqueKeys) => new UpdateModelManagedDataIntent(
+                    update,
+                    keyColumns,
+                    columns,
+                    uniqueKeys!),
             DeleteModelManagedDataIntent delete when !ReferenceEquals(keyColumns, source.KeyColumns)
                 || !ReferenceEquals(columns, source.Columns)
                 || !ReferenceEquals(foreignKeys, delete.ForeignKeys) => new DeleteModelManagedDataIntent(

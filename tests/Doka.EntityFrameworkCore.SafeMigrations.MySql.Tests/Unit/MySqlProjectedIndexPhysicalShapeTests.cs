@@ -18,11 +18,9 @@ public sealed class MySqlProjectedIndexPhysicalShapeTests : IDisposable
     public void WidenedCharacterColumnAcceptsAValidTargetPrefix()
     {
         // Arrange
-        var columns = ProjectedColumns.Create(
-            CharacterColumn("property", length: 800));
+        var columns = ProjectedColumns.Create(CharacterColumn("property", length: 800));
 
-        var index = Index(
-            new ExpectedIndexKeyDefinition(column: "property", prefixLength: 768));
+        var index = Index(new ExpectedIndexKeyDefinition(column: "property", prefixLength: 768));
 
         // Act
         var result = Validate(index, columns, maximumKeyBytes: 3072);
@@ -36,11 +34,9 @@ public sealed class MySqlProjectedIndexPhysicalShapeTests : IDisposable
     public void PrefixLongerThanTheProjectedColumnIsRejected()
     {
         // Arrange
-        var columns = ProjectedColumns.Create(
-            CharacterColumn("property", length: 767));
+        var columns = ProjectedColumns.Create(CharacterColumn("property", length: 767));
 
-        var index = Index(
-            new ExpectedIndexKeyDefinition(column: "property", prefixLength: 768));
+        var index = Index(new ExpectedIndexKeyDefinition(column: "property", prefixLength: 768));
 
         // Act
         var result = Validate(index, columns, maximumKeyBytes: 3072);
@@ -73,8 +69,7 @@ public sealed class MySqlProjectedIndexPhysicalShapeTests : IDisposable
     public void OverlongUnprefixedProjectedColumnRequiresAnExplicitPrefix()
     {
         // Arrange
-        var columns = ProjectedColumns.Create(
-            CharacterColumn("property", length: 800));
+        var columns = ProjectedColumns.Create(CharacterColumn("property", length: 800));
 
         var index = Index(new ExpectedIndexKeyDefinition(column: "property"));
 
@@ -101,11 +96,9 @@ public sealed class MySqlProjectedIndexPhysicalShapeTests : IDisposable
     )
     {
         // Arrange
-        var columns = ProjectedColumns.Create(
-            CharacterColumn("property", length: 800));
+        var columns = ProjectedColumns.Create(CharacterColumn("property", length: 800));
 
-        var index = Index(
-            new ExpectedIndexKeyDefinition(column: "property", prefixLength: prefixLength));
+        var index = Index(new ExpectedIndexKeyDefinition(column: "property", prefixLength: prefixLength));
 
         // Act
         var result = Validate(index, columns, maximumKeyBytes);
@@ -161,8 +154,7 @@ public sealed class MySqlProjectedIndexPhysicalShapeTests : IDisposable
                 storeType: $"varbinary({columnLength.ToString(CultureInfo.InvariantCulture)})",
                 maxLength: columnLength));
 
-        var index = Index(
-            new ExpectedIndexKeyDefinition(column: "payload", prefixLength: prefixLength));
+        var index = Index(new ExpectedIndexKeyDefinition(column: "payload", prefixLength: prefixLength));
 
         // Act
         var result = Validate(index, columns, maximumKeyBytes: 768);
@@ -222,8 +214,7 @@ public sealed class MySqlProjectedIndexPhysicalShapeTests : IDisposable
     public void UnsupportedStorageEngineRemainsFailClosed()
     {
         // Arrange
-        var columns = ProjectedColumns.Create(
-            CharacterColumn("property", length: 80));
+        var columns = ProjectedColumns.Create(CharacterColumn("property", length: 80));
 
         var index = Index(new ExpectedIndexKeyDefinition(column: "property"));
 
@@ -239,13 +230,9 @@ public sealed class MySqlProjectedIndexPhysicalShapeTests : IDisposable
     public void PrimaryKeyUsesTheFullProjectedColumnWidth()
     {
         // Arrange
-        var columns = ProjectedColumns.Create(
-            CharacterColumn("external_id", length: 192));
+        var columns = ProjectedColumns.Create(CharacterColumn("external_id", length: 192));
 
-        var primaryKey = new ExpectedPrimaryKeyDefinition(
-            "pk_records",
-            "records",
-            ["external_id"]);
+        var primaryKey = new ExpectedPrimaryKeyDefinition("pk_records", "records", ["external_id"]);
 
         // Act
         var result = MySqlProjectedIndexPhysicalShape.Validate(
@@ -401,13 +388,7 @@ public sealed class MySqlProjectedIndexPhysicalShapeTests : IDisposable
         const string dataType = "UUID";
 
         // Act
-        var shape = MySqlProjectedIndexPhysicalShape.CreateCatalogColumnShape(
-            dataType,
-            null,
-            null,
-            null,
-            null,
-            null);
+        var shape = MySqlProjectedIndexPhysicalShape.CreateCatalogColumnShape(dataType, null, null, null, null, null);
 
         // Assert
         Assert.Equal(16L, shape.FullWidthBytes);
@@ -479,11 +460,7 @@ public sealed class MySqlProjectedIndexPhysicalShapeTests : IDisposable
         var typeMappingSource = _context.GetService<IRelationalTypeMappingSource>();
 
         // Act
-        var indexResult = MySqlProjectedIndexPhysicalShape.Validate(
-            index,
-            columns,
-            environment,
-            typeMappingSource);
+        var indexResult = MySqlProjectedIndexPhysicalShape.Validate(index, columns, environment, typeMappingSource);
 
         var primaryKeyResult = MySqlProjectedIndexPhysicalShape.Validate(
             primaryKey,
@@ -528,11 +505,7 @@ public sealed class MySqlProjectedIndexPhysicalShapeTests : IDisposable
     /// <returns>A native UUID column with no textual length facets.</returns>
     private static ExpectedColumnDefinition NativeUuidColumn(
         string name
-    ) => new(
-        name,
-        typeof(Guid),
-        isNullable: false,
-        storeType: "uuid");
+    ) => new(name, typeof(Guid), isNullable: false, storeType: "uuid");
 
     private static ExpectedIndexDefinition Index(
         params ExpectedIndexKeyDefinition[] keys
@@ -542,8 +515,7 @@ public sealed class MySqlProjectedIndexPhysicalShapeTests : IDisposable
     {
         var options = new DbContextOptionsBuilder<DbContext>();
         options.UseMySql(
-            "Server=127.0.0.1;Port=1;User ID=test;Password=test;Database=test;"
-            + "Allow User Variables=true",
+            "Server=127.0.0.1;Port=1;User ID=test;Password=test;Database=test;" + "Allow User Variables=true",
             MySqlServerVersion.MySql(new Version(8, 4, 11)));
 
         return new DbContext(options.Options);

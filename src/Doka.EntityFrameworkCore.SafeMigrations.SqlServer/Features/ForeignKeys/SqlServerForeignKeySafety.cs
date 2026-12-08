@@ -98,8 +98,7 @@ internal static class SqlServerForeignKeySafety
         var sql = new StringBuilder(4096);
         var missingCandidates = string.Join(
             " OR ",
-            candidates.Select(candidate =>
-                $"""
+            candidates.Select(candidate => $"""
                 NOT EXISTS (SELECT 1 FROM sys.foreign_keys
                 WHERE parent_object_id = {TableId(candidate.Table, candidate.Schema, literal)}
                 AND name = {literal(candidate.Name)})
@@ -264,8 +263,8 @@ internal static class SqlServerForeignKeySafety
 
                 if (selfReference)
                 {
-                    if (foreignKey.PrincipalColumns.Any(name =>
-                        IsRowVersion(table.Columns.First(value => value.Name == name))))
+                    if (foreignKey.PrincipalColumns.Any(name
+                        => IsRowVersion(table.Columns.First(value => value.Name == name))))
                     {
                         return "1 = 0";
                     }

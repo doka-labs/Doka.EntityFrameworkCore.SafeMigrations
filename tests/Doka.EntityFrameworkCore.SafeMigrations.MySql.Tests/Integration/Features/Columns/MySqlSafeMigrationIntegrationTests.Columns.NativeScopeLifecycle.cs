@@ -5,8 +5,7 @@ public sealed class MySqlColumnsNativeScopeLifecycleIntegrationTests : MySqlSafe
 {
     private const string NativeScopeLifecycleComment = "native\\scope";
 
-    private const string NativeScopeLifecycleFixtureSql =
-        """
+    private const string NativeScopeLifecycleFixtureSql = """
         CREATE TABLE `native_scope_items` (`key` int NOT NULL PRIMARY KEY) ENGINE=InnoDB;
         INSERT INTO `native_scope_items` (`key`) VALUES (1);
         """;
@@ -65,8 +64,10 @@ public sealed class MySqlColumnsNativeScopeLifecycleIntegrationTests : MySqlSafe
         var operation = NativeScopeLifecycleOperation(rejectModeDomain: true);
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var failedConnectionState = context.Database.GetDbConnection()
             .State;
@@ -178,8 +179,8 @@ public sealed class MySqlColumnsNativeScopeLifecycleIntegrationTests : MySqlSafe
         var operation = NativeScopeLifecycleOperation(rejectModeDomain: false);
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], cancellation.Token));
+        var exception =
+            await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, [operation], cancellation.Token));
 
         var failedConnectionState = context.Database.GetDbConnection()
             .State;
@@ -285,8 +286,10 @@ public sealed class MySqlColumnsNativeScopeLifecycleIntegrationTests : MySqlSafe
         var operation = NativeScopeLifecycleOperation(rejectModeDomain: false);
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         // WHY: Inspect closure before checking out any replacement. Reopening the
         // failed context connection would hide a lost-session cleanup regression.
@@ -456,8 +459,7 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
     {
         private const string CapturePrefix = "/*! SET @__doka_previous_sql_mode = @@SESSION.sql_mode";
 
-        private const string MutationPrefix = "/*! SET SESSION sql_mode = IF("
-            + "FIND_IN_SET('NO_BACKSLASH_ESCAPES'";
+        private const string MutationPrefix = "/*! SET SESSION sql_mode = IF(" + "FIND_IN_SET('NO_BACKSLASH_ESCAPES'";
 
         private const string RestorePrefix = "/*! SET SESSION sql_mode = IF("
             + "COALESCE(@doka_sm_provider_setup_entered = 1";

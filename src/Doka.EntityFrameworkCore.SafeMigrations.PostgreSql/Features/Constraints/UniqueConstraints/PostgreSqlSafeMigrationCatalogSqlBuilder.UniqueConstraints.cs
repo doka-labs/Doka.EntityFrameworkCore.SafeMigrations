@@ -31,9 +31,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             intent.Definition.Columns,
             requireExpectedName: false,
             requireLocalIdentity: false),
-        namespaceCollision: RelationNameExists(
-            intent.Definition.Name,
-            intent.Definition.Schema),
+        namespaceCollision: RelationNameExists(intent.Definition.Name, intent.Definition.Schema),
         semanticCandidates: ConstraintColumnsMatchQuery(
             intent.Definition.Table,
             intent.Definition.Schema,

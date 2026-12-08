@@ -71,8 +71,8 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             return oldTemporalFeature;
         }
 
-        return definitions.Any(static definition =>
-            (definition.ComputedColumnSql is not null || definition.ComputedExpression is not null)
+        return definitions.Any(static definition
+            => (definition.ComputedColumnSql is not null || definition.ComputedExpression is not null)
 
             // WHY: Npgsql 10 interprets an omitted storage argument as virtual;
             // only explicit STORED belongs to this provider's certified grammar.
@@ -183,10 +183,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
                 MayRequireNullabilityDataProof = repairCapability == SafeMigrationRepairCapability.Safe
                 && !intent.Definition.IsNullable,
                 DiagnosticEvidenceExpression = includeAnalysisEvidence
-                    ? BuildColumnDiagnosticEvidence(
-                        intent.Table,
-                        intent.Schema,
-                        intent.Definition)
+                    ? BuildColumnDiagnosticEvidence(intent.Table, intent.Schema, intent.Definition)
                     : null,
             };
 
@@ -340,8 +337,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
                 : string.Empty)
             : transition.InvariantExpression;
 
-        var nullabilityDataProbe =
-            repair == SafeMigrationRepairCapability.Safe
+        var nullabilityDataProbe = repair == SafeMigrationRepairCapability.Safe
             && intent.OldDefinition!.IsNullable
             && !intent.Definition.IsNullable
                 ? new PostgreSqlSafeMigrationNullabilityDataProbe(
@@ -464,10 +460,10 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         && target.ClrType == typeof(string)
         && PostgreSqlSafeMigrationColumnMetadata.CanSafelyConverge(source)
         && PostgreSqlSafeMigrationColumnMetadata.CanSafelyConverge(target)
-        && PostgreSqlSafeMigrationColumnMetadata.GetValueGenerationStrategy(source)
-            is null or NpgsqlValueGenerationStrategy.None
-        && PostgreSqlSafeMigrationColumnMetadata.GetValueGenerationStrategy(target)
-            is null or NpgsqlValueGenerationStrategy.None
+        && PostgreSqlSafeMigrationColumnMetadata.GetValueGenerationStrategy(source) is null
+            or NpgsqlValueGenerationStrategy.None
+        && PostgreSqlSafeMigrationColumnMetadata.GetValueGenerationStrategy(target) is null
+            or NpgsqlValueGenerationStrategy.None
         && StringComparer.Ordinal.Equals(source.Name, target.Name)
         && source.IsUnicode == target.IsUnicode
         && source.IsFixedLength == target.IsFixedLength
@@ -911,9 +907,8 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         ExpectedColumnDefinition definition
     )
     {
-        if (PostgreSqlSafeMigrationColumnMetadata.GetValueGenerationStrategy(definition)
-            is NpgsqlValueGenerationStrategy.IdentityAlwaysColumn
-            or NpgsqlValueGenerationStrategy.IdentityByDefaultColumn)
+        if (PostgreSqlSafeMigrationColumnMetadata.GetValueGenerationStrategy(definition) is
+            NpgsqlValueGenerationStrategy.IdentityAlwaysColumn or NpgsqlValueGenerationStrategy.IdentityByDefaultColumn)
         {
             return "identity";
         }
@@ -934,9 +929,8 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         RelationalTypeMapping mapping
     )
     {
-        if (PostgreSqlSafeMigrationColumnMetadata.GetValueGenerationStrategy(definition)
-            is NpgsqlValueGenerationStrategy.IdentityAlwaysColumn
-            or NpgsqlValueGenerationStrategy.IdentityByDefaultColumn)
+        if (PostgreSqlSafeMigrationColumnMetadata.GetValueGenerationStrategy(definition) is
+            NpgsqlValueGenerationStrategy.IdentityAlwaysColumn or NpgsqlValueGenerationStrategy.IdentityByDefaultColumn)
         {
             return DefaultKind(definition);
         }
@@ -984,9 +978,8 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         ExpectedColumnDefinition definition
     )
     {
-        if (PostgreSqlSafeMigrationColumnMetadata.GetValueGenerationStrategy(definition)
-            is NpgsqlValueGenerationStrategy.IdentityAlwaysColumn
-            or NpgsqlValueGenerationStrategy.IdentityByDefaultColumn)
+        if (PostgreSqlSafeMigrationColumnMetadata.GetValueGenerationStrategy(definition) is
+            NpgsqlValueGenerationStrategy.IdentityAlwaysColumn or NpgsqlValueGenerationStrategy.IdentityByDefaultColumn)
         {
             return "identity";
         }
@@ -1120,8 +1113,8 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         ExpectedColumnDefinition definition
     ) => definition.ComputedColumnSql is null
         && definition.ComputedExpression is null
-        && PostgreSqlSafeMigrationColumnMetadata.GetValueGenerationStrategy(definition)
-            is null or NpgsqlValueGenerationStrategy.None
+        && PostgreSqlSafeMigrationColumnMetadata.GetValueGenerationStrategy(definition) is null
+            or NpgsqlValueGenerationStrategy.None
             ? "a.attgenerated = '' AND a.attidentity = ''"
             : "FALSE";
 

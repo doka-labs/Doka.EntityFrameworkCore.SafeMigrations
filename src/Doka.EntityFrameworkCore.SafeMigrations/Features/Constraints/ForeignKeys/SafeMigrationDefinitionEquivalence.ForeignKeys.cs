@@ -5,8 +5,7 @@ internal static partial class SafeMigrationDefinitionEquivalence
     public static bool ForeignKey(
         ExpectedForeignKeyDefinition left,
         ExpectedForeignKeyDefinition right
-    ) => StringComparer.Ordinal.Equals(left.Name, right.Name)
-        && ForeignKeySemantics(left, right);
+    ) => StringComparer.Ordinal.Equals(left.Name, right.Name) && ForeignKeySemantics(left, right);
 
     public static bool ForeignKeySemantics(
         ExpectedForeignKeyDefinition left,

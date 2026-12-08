@@ -247,10 +247,7 @@ public sealed class PostgreSqlTableDefinitionCatalogSqlTests
         var state = BuildStateExpression(context, ColumnCount(3), [], null, ForeignKeys(2));
 
         // Assert
-        Assert.Contains(
-            "confupdtype, confdeltype)\nWHERE NOT COALESCE(",
-            state,
-            StringComparison.Ordinal);
+        Assert.Contains("confupdtype, confdeltype)\nWHERE NOT COALESCE(", state, StringComparison.Ordinal);
     }
 
     /// <summary>The principal relation is still resolved through the catalog resolver.</summary>

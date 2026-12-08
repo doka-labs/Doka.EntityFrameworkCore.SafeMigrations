@@ -168,17 +168,12 @@ public sealed class SqlServerGeneratedHistoryScriptTests
         // Act
         var script = context
             .GetService<IMigrator>()
-            .GenerateScript(
-                Migration.InitialDatabase,
-                SqlServerMultilineUpgradeMigration.MigrationIdentifier,
-                options);
+            .GenerateScript(Migration.InitialDatabase, SqlServerMultilineUpgradeMigration.MigrationIdentifier, options);
 
         var payloads = DecodeNestedPayloads(script);
 
         // Assert
-        Assert.Contains(
-            payloads,
-            payload => payload.Contains(expectedDefault, StringComparison.Ordinal));
+        Assert.Contains(payloads, payload => payload.Contains(expectedDefault, StringComparison.Ordinal));
 
         Assert.Contains(
             payloads,
@@ -223,9 +218,7 @@ public sealed class SqlServerGeneratedHistoryScriptTests
         // Act
         var commands = context
             .GetService<IMigrationsSqlGenerator>()
-            .Generate(
-                builder.Operations,
-                options: options);
+            .Generate(builder.Operations, options: options);
 
         var payloads = commands
             .SelectMany(command => DecodeNestedPayloads(command.CommandText))
@@ -266,9 +259,7 @@ public sealed class SqlServerGeneratedHistoryScriptTests
                 pending.Enqueue(payload);
             }
 
-            foreach (Match scope in Regex.Matches(
-                current,
-                "EXEC sys\\.sp_executesql N'((?:''|[^'])*)';"))
+            foreach (Match scope in Regex.Matches(current, "EXEC sys\\.sp_executesql N'((?:''|[^'])*)';"))
             {
                 var payload = scope
                     .Groups[1]
@@ -299,9 +290,7 @@ public sealed class SqlServerGeneratedHistoryScriptTests
         string script
     )
     {
-        var scopes = Regex.Matches(
-            script,
-            "EXEC sys\\.sp_executesql N'((?:''|[^'])*)';");
+        var scopes = Regex.Matches(script, "EXEC sys\\.sp_executesql N'((?:''|[^'])*)';");
 
         var payloads = new List<string>();
         foreach (Match scope in scopes)
@@ -317,9 +306,7 @@ public sealed class SqlServerGeneratedHistoryScriptTests
             }
 
             var reconstructed = new StringBuilder();
-            foreach (Match part in Regex.Matches(
-                body,
-                "N'(?:''|[^'])*'|NCHAR\\((?:10|13)\\)"))
+            foreach (Match part in Regex.Matches(body, "N'(?:''|[^'])*'|NCHAR\\((?:10|13)\\)"))
             {
                 if (part.Value.StartsWith("N'", StringComparison.Ordinal))
                 {
@@ -399,9 +386,7 @@ public sealed class SqlServerGeneratedHistoryScriptTests
         // Act
         var script = context
             .GetService<IMigrator>()
-            .GenerateScript(
-                SqlServerGeneratedUpgradeMigration.MigrationIdentifier,
-                "0");
+            .GenerateScript(SqlServerGeneratedUpgradeMigration.MigrationIdentifier, "0");
 
         // Assert
         Assert.Contains("DROP TABLE", script, StringComparison.Ordinal);
@@ -425,9 +410,7 @@ public sealed class SqlServerGeneratedHistoryScriptTests
         var generator = context.GetService<IMigrationsSqlGenerator>();
         var targetModel = context
             .GetService<IModelRuntimeInitializer>()
-            .Initialize(
-                migration.TargetModel,
-                designTime: true);
+            .Initialize(migration.TargetModel, designTime: true);
 
         // Act
         var failure = Record.Exception(() => generator.Generate(migration.UpOperations, targetModel));
@@ -464,6 +447,9 @@ public sealed class SqlServerMultilineScriptContext : DbContext
         optionsBuilder.UseSqlServer(
             _connectionString,
             provider => provider
+
+                // WHY: Scripts must remain executable on the oldest declared SQL Server engine.
+                .UseCompatibilityLevel(150)
                 .MigrationsAssembly(typeof(SqlServerMultilineScriptContext).Assembly.FullName)
                 .CommandTimeout(SafeMigrationDbContext.CommandTimeoutSeconds));
 

@@ -383,11 +383,7 @@ public sealed class SafeMigrationSqlCapturedTokenTests
         var literal = Assert.IsType<SafeMigrationSqlLiteralExpression>(captured);
         Assert.Equal(sql, literal.NumericSourceToken.Span.ToString());
         Assert.True(
-            MemoryMarshal.TryGetString(
-                literal.NumericSourceToken,
-                out var source,
-                out var start,
-                out var length));
+            MemoryMarshal.TryGetString(literal.NumericSourceToken, out var source, out var start, out var length));
 
         Assert.Same(sql, source);
         Assert.Equal(0, start);
@@ -430,10 +426,7 @@ public sealed class SafeMigrationSqlCapturedTokenTests
         Assert.Equal(expected, renamedSql);
         Assert.NotNull(renamed);
         Assert.True(
-            SafeMigrationSqlExpressionInspector.ReferencesColumnIdentifier(
-                renamed,
-                target,
-                StringComparer.Ordinal));
+            SafeMigrationSqlExpressionInspector.ReferencesColumnIdentifier(renamed, target, StringComparer.Ordinal));
     }
 
     /// <summary>Function names, type roles, literals, and qualifiers never become rename targets.</summary>
@@ -457,10 +450,7 @@ public sealed class SafeMigrationSqlCapturedTokenTests
         Assert.Equal("source([target]) + CAST(other AS source) + qualifier.[target]", renamedSql);
         Assert.NotNull(renamed);
         Assert.False(
-            SafeMigrationSqlExpressionInspector.ReferencesColumnIdentifier(
-                renamed,
-                "source",
-                StringComparer.Ordinal));
+            SafeMigrationSqlExpressionInspector.ReferencesColumnIdentifier(renamed, "source", StringComparer.Ordinal));
     }
 
     /// <summary>

@@ -112,9 +112,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         {
             PrerequisiteExpression = BuildNativePrerequisiteExpression(intent),
             ObjectIdentityGuardExpression = identityGuard,
-            PostExecutionObjectIdentityGuardExpression = BuildPostExecutionObjectIdentityGuard(
-                intent,
-                identityGuard),
+            PostExecutionObjectIdentityGuardExpression = BuildPostExecutionObjectIdentityGuard(intent, identityGuard),
         };
     }
 
@@ -161,8 +159,9 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             // WHY: The finite state classifier proves each builtin operand
             // independently. Initial source absence must remain a requalifiable
             // type refusal, not erase accepted sparse ADD evidence before it.
-            EnsureColumnIntent value when RequiresCapturedOperandBinding(value.Definition)
-                => TableExists(value.Table, value.Schema),
+            EnsureColumnIntent value when RequiresCapturedOperandBinding(value.Definition) => TableExists(
+                value.Table,
+                value.Schema),
             EnsureColumnIntent value => TableAndColumnsExist(
                 value.Table,
                 value.Schema,
@@ -240,8 +239,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         return GetUnsupportedSqlExpressionFeature(intent)
             ?? GetUnsupportedColumnFeature(intent)
             ?? GetUnsupportedModelManagedTemporalFeature(intent)
-            ?? GetUnsupportedIndexFeature(intent)
-            ?? GetUnsupportedGeneratedCaseCheckFeature(intent);
+            ?? GetUnsupportedIndexFeature(intent) ?? GetUnsupportedGeneratedCaseCheckFeature(intent);
     }
 
     private string? GetUnsupportedSqlExpressionFeature(
@@ -404,8 +402,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             : _typeMappingSource.FindMapping(value.GetType(), storeType);
 
         return PostgreSqlTemporalLiteral.RenderMapped(
-            mapping
-            ?? throw new NotSupportedException($"PostgreSQL has no type mapping for store type '{storeType}'."),
+            mapping ?? throw new NotSupportedException($"PostgreSQL has no type mapping for store type '{storeType}'."),
             value);
     }
 }

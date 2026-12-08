@@ -133,10 +133,7 @@ internal static class ToolingDatabaseVerifier
         Require(Scalar(connection, "PRAGMA foreign_keys;") == 1, "foreign_key_enforcement");
         Require(Scalar(connection, "SELECT COUNT(*) FROM pragma_foreign_key_check;") == 0, "foreign_key_integrity");
         Require(
-            Scalar(
-                connection,
-                "SELECT COUNT(*) FROM pragma_integrity_check WHERE integrity_check <> 'ok';")
-            == 0,
+            Scalar(connection, "SELECT COUNT(*) FROM pragma_integrity_check WHERE integrity_check <> 'ok';") == 0,
             "database_integrity");
 
         Require(Scalar(connection, "SELECT COUNT(*) FROM scaffolding_generated_nodes;") == 0, "generated_initial_data");

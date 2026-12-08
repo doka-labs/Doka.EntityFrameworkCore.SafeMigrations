@@ -51,10 +51,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
                 DiagnosticEvidenceExpression = diagnosticEvidence,
                 MatchedObjectNameExpression = semanticCandidates is null
                     ? null
-                    : ResolveMatchingObjectName(
-                        matching,
-                        Literal(name),
-                        semanticCandidates),
+                    : ResolveMatchingObjectName(matching, Literal(name), semanticCandidates),
             };
     }
 
@@ -202,8 +199,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         string? schema,
         string name,
         char type
-    ) => ConstraintBaseWithoutName(table, schema, type)
-        + $" AND co.conname = {Literal(name)}";
+    ) => ConstraintBaseWithoutName(table, schema, type) + $" AND co.conname = {Literal(name)}";
 
     private string ConstraintBaseWithoutName(
         string table,
@@ -270,13 +266,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
     {
         var exists = ConstraintExists(table, schema, name, type);
         var exact = ConstraintColumnsMatch(table, schema, name, type, columns);
-        var semanticAlias = ConstraintColumnsMatch(
-            table,
-            schema,
-            name,
-            type,
-            columns,
-            requireExpectedName: false);
+        var semanticAlias = ConstraintColumnsMatch(table, schema, name, type, columns, requireExpectedName: false);
 
         return $"({exact}) OR (NOT ({exists}) AND ({semanticAlias}))";
     }

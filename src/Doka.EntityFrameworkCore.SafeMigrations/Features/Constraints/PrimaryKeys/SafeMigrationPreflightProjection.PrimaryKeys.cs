@@ -132,9 +132,7 @@ internal sealed partial class SafeMigrationPreflightProjection
                 && prerequisites.PrimaryKey is not null)
             {
                 var accepted = Analysis(
-                    SafeMigrationDefinitionEquivalence.PrimaryKeySemantics(
-                        prerequisites.PrimaryKey,
-                        intent.Definition)
+                    SafeMigrationDefinitionEquivalence.PrimaryKeySemantics(prerequisites.PrimaryKey, intent.Definition)
                         ? SafeMigrationObservedState.Matching
                         : SafeMigrationObservedState.Different);
 
@@ -384,8 +382,7 @@ internal sealed partial class SafeMigrationPreflightProjection
                         ? "PRIMARY"
                         : intent.Definition.Name));
 
-            _projectedCandidateKeyMutationTables.Add(
-                new TableKey(intent.Definition.Table, intent.Definition.Schema));
+            _projectedCandidateKeyMutationTables.Add(new TableKey(intent.Definition.Table, intent.Definition.Schema));
         }
     }
 

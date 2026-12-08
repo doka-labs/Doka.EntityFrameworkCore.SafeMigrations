@@ -44,11 +44,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
                 new object?[,] { { 2, "member" } },
                 "identity",
                 [
-                    new ExpectedModelManagedDataForeignKeyDefinition(
-                        "user_roles",
-                        ["role_id"],
-                        ["id"],
-                        "identity"),
+                    new ExpectedModelManagedDataForeignKeyDefinition("user_roles", ["role_id"], ["id"], "identity"),
                 ]));
 
         // Act
@@ -142,8 +138,11 @@ public sealed partial class SafeMigrationModelManagedDataTests
         var builder = new IndentedStringBuilder();
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            generator.Generate("migrationBuilder", [operation], builder));
+        var exception =
+            Assert.Throws<InvalidOperationException>(() => generator.Generate(
+                "migrationBuilder",
+                [operation],
+                builder));
 
         // Assert
         Assert.Contains("unpaired", exception.Message, StringComparison.OrdinalIgnoreCase);
@@ -176,9 +175,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
             {
                 ModelDifferRegistration.Instance => ServiceDescriptor.Singleton<IMigrationsModelDiffer>(differ),
                 ModelDifferRegistration.Factory => ServiceDescriptor.Singleton<IMigrationsModelDiffer>(_ => differ),
-                ModelDifferRegistration.ImplementationType => ServiceDescriptor.Singleton<
-                    IMigrationsModelDiffer,
-                    StubMigrationsModelDiffer>(),
+                ModelDifferRegistration.ImplementationType => ServiceDescriptor
+                    .Singleton<IMigrationsModelDiffer, StubMigrationsModelDiffer>(),
                 _ => throw new UnreachableException(),
             },
         };
@@ -195,9 +193,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
         var differences = decorated.GetDifferences(source: null, target: null);
 
         // Assert
-        Assert.Equal(
-            registration != ModelDifferRegistration.ImplementationType,
-            hasDifferences);
+        Assert.Equal(registration != ModelDifferRegistration.ImplementationType, hasDifferences);
 
         Assert.Same(
             registration == ModelDifferRegistration.ImplementationType
@@ -227,8 +223,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
         // Arrange: A null collection cannot contain a provider registration.
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationServiceCollectionDecorator.DecorateMigrationsModelDiffer(null!));
+        var exception =
+            Record.Exception(() => SafeMigrationServiceCollectionDecorator.DecorateMigrationsModelDiffer(null!));
 
         // Assert
         Assert.IsType<ArgumentNullException>(exception);
@@ -276,8 +272,8 @@ public sealed partial class SafeMigrationModelManagedDataTests
         var providerDiffer = new StubMigrationsModelDiffer();
 
         // Act
-        var exception = Assert.Throws<ArgumentNullException>(() =>
-            new SafeMigrationMigrationsModelDiffer(providerDiffer, null!));
+        var exception =
+            Assert.Throws<ArgumentNullException>(() => new SafeMigrationMigrationsModelDiffer(providerDiffer, null!));
 
         // Assert
         Assert.Equal("configuration", exception.ParamName);
@@ -289,9 +285,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
     {
         // Arrange
         var providerOperation = new SqlOperation { Sql = "SELECT 1;" };
-        var providerDiffer = new StubMigrationsModelDiffer(
-            [providerOperation],
-            hasDifferences: true);
+        var providerDiffer = new StubMigrationsModelDiffer([providerOperation], hasDifferences: true);
 
         var configuration = new SafeMigrationScaffoldingConfiguration(
             IsEnabled: true,
@@ -317,9 +311,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
         // Arrange
         var providerOperation = new SqlOperation { Sql = "SELECT 1;" };
         var providerOperations = new MigrationOperation[] { providerOperation };
-        var providerDiffer = new StubMigrationsModelDiffer(
-            providerOperations,
-            hasDifferences: true);
+        var providerDiffer = new StubMigrationsModelDiffer(providerOperations, hasDifferences: true);
 
         var configuration = new SafeMigrationScaffoldingConfiguration(
             IsEnabled: false,
@@ -348,9 +340,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
 
         return new SafeMigrationCSharpMigrationOperationGenerator(
             dependencies,
-            new SafeMigrationScaffoldingConfiguration(
-                isEnabled,
-                SafeMigrationScaffoldingMode.Strict),
+            new SafeMigrationScaffoldingConfiguration(isEnabled, SafeMigrationScaffoldingMode.Strict),
             createIndexProjectors: [],
             providerOperationAdapters: []);
     }
@@ -409,11 +399,6 @@ public sealed partial class SafeMigrationModelManagedDataTests
         /// <inheritdoc />
         public CoreTypeMapping? FindMapping(
             IElementType elementType
-        ) => null;
-
-        /// <inheritdoc />
-        public CoreTypeMapping? FindMapping(
-            MemberInfo member
         ) => null;
 
         /// <inheritdoc />

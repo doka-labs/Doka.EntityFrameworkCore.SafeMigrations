@@ -57,13 +57,12 @@ public sealed class SqlServerSafeMigrationFilterPredicatesIntegrationTests : Sql
 
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [ordinaryPrefix, operation], cancellationToken: CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [ordinaryPrefix, operation],
+            cancellationToken: CancellationToken.None));
 
         var remainingTableId = await ScalarIntAsync(
             connectionString,
@@ -170,10 +169,7 @@ public sealed class SqlServerSafeMigrationFilterPredicatesIntegrationTests : Sql
 
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -251,12 +247,7 @@ public sealed class SqlServerSafeMigrationFilterPredicatesIntegrationTests : Sql
         await CreateFilterPredicateAuditAsync(connectionString, cancellationToken: CancellationToken.None);
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateIndexIfNotExists(
-            "IX_filter_items_Code",
-            "filter_items",
-            ["Code"],
-            unique: true,
-            filter: filter);
+        builder.CreateIndexIfNotExists("IX_filter_items_Code", "filter_items", ["Code"], unique: true, filter: filter);
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -358,10 +349,7 @@ public sealed class SqlServerSafeMigrationFilterPredicatesIntegrationTests : Sql
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,

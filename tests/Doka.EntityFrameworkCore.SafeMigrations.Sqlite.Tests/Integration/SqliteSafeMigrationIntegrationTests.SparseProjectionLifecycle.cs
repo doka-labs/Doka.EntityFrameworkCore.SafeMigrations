@@ -1,8 +1,8 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests;
 
 /// <summary>Exercises sparse projection lifecycle with independently owned SQLite state.</summary>
-public sealed class SqliteSafeMigrationSparseProjectionLifecycleIntegrationTests
-    : SqliteSafeMigrationCatalogIntegrationTests
+public sealed class
+    SqliteSafeMigrationSparseProjectionLifecycleIntegrationTests : SqliteSafeMigrationCatalogIntegrationTests
 {
     /// <summary>A newly accepted index is dropped once, without reviving immutable live state on replay.</summary>
     /// <param name="createTable">Whether the owner is new instead of an incompletely projected live table.</param>
@@ -75,9 +75,7 @@ public sealed class SqliteSafeMigrationSparseProjectionLifecycleIntegrationTests
         Assert.Equal(SafeMigrationAction.Apply, report.Assessments[indexOrdinal + 1].Action);
         Assert.Equal(SafeMigrationAction.NoOp, report.Assessments[indexOrdinal + 2].Action);
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.DoesNotContain(
-            snapshot.Tables["projection_index"].Indexes,
-            index => index.Name == "ix_projection_code");
+        Assert.DoesNotContain(snapshot.Tables["projection_index"].Indexes, index => index.Name == "ix_projection_code");
 
         Assert.Equal(
             createTable

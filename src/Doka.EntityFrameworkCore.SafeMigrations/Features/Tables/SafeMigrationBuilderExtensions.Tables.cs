@@ -65,10 +65,7 @@ public static partial class SafeMigrationBuilderExtensions
     {
         var definition = CaptureTableDefinition(migrationBuilder, name, columns, schema, constraints, comment);
 
-        return Add(
-            migrationBuilder,
-            new EnsureTableIntent(definition, mode),
-            policy);
+        return Add(migrationBuilder, new EnsureTableIntent(definition, mode), policy);
     }
 
     /// <summary>

@@ -34,9 +34,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         }
 
         return "DATABASE() IS NOT NULL AND "
-            + string.Join(
-                " AND ",
-                collector.Distinct.Select(BuildCurrentDatabaseEquality));
+            + string.Join(" AND ", collector.Distinct.Select(BuildCurrentDatabaseEquality));
     }
 
     private string BuildCurrentDatabaseEquality(
@@ -200,9 +198,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         IReadOnlyList<string>? requiredDatabaseQualifiers
     )
     {
-        var expression = BuildCurrentDatabaseQualificationExpression(
-            intent,
-            requiredDatabaseQualifiers);
+        var expression = BuildCurrentDatabaseQualificationExpression(intent, requiredDatabaseQualifiers);
 
         if (expression is null)
         {
@@ -256,8 +252,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             Distinct.Add(qualifier);
         }
 
-        public string[] GetValues(
-        ) => First is null
+        public string[] GetValues() => First is null
             ? []
 
             // WHY: Retain fluent materialization and its existing snapshot
@@ -296,8 +291,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         )
         {
             if (qualifier is not null
-                && (_currentDatabase is null
-                    || !StringComparer.Ordinal.Equals(qualifier, _currentDatabase)))
+                && (_currentDatabase is null || !StringComparer.Ordinal.Equals(qualifier, _currentDatabase)))
             {
                 AllQualifiersMatch = false;
             }

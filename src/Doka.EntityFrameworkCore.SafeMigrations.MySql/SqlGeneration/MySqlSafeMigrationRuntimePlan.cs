@@ -771,8 +771,7 @@ internal sealed record MySqlSafeMigrationRuntimePlan(
             (Expression: expression, Data: dataReplacement, Transition: transitionReplacement,
                 Nullability: nullabilityReplacement, RepairInvariant: repairInvariantReplacement,
                 RequiredAddStatus: requiredAddStatusReplacement ?? RequiredColumnAddStatusPlaceholder),
-            static (destination,
-                state) =>
+            static (destination, state) =>
             {
                 var source = state.Expression.AsSpan();
                 var sourceOffset = 0;

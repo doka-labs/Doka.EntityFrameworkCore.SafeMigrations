@@ -58,8 +58,7 @@ public sealed class SqliteTableConstraintTransitionsTests
         {
             Assert.IsType<SafeMigrationOperation>(builder.Operations[^2]);
             Assert.Single(
-                Assert.IsType<SafeMigrationExpectedTableConstraints>(
-                        laterContract)
+                Assert.IsType<SafeMigrationExpectedTableConstraints>(laterContract)
                     .AllowedForeignKeys);
         }
     }

@@ -50,9 +50,7 @@ public sealed class
                 "mixed_columns",
                 SqlBinary(
                     SqlBinary(
-                        SafeMigrationSql.Collate(
-                            SafeMigrationSql.Identifier("id"),
-                            collation),
+                        SafeMigrationSql.Collate(SafeMigrationSql.Identifier("id"), collation),
                         SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
                         comparison),
                     SafeMigrationSqlBinaryOperator.And,

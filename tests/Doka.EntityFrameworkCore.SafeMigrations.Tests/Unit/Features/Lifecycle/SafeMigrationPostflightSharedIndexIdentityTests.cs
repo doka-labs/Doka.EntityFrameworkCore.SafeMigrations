@@ -30,11 +30,7 @@ public sealed class SafeMigrationPostflightSharedIndexIdentityTests
 
         SafeMigrationIntent ensure = dropConstraint
             ? new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "ix_code",
-                    "items",
-                    [new ExpectedIndexKeyDefinition("code")],
-                    unique: true))
+                new ExpectedIndexDefinition("ix_code", "items", [new ExpectedIndexKeyDefinition("code")], unique: true))
             : new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("ix_code", "items", ["code"]));
 
         MigrationOperation[] operations = [Operation(drop), Operation(ensure)];
@@ -186,8 +182,7 @@ public sealed class SafeMigrationPostflightSharedIndexIdentityTests
     };
 
     /// <summary>Certifies only native namespace/member identity, never key shape or row safety.</summary>
-    private sealed class SharedIndexIdentityContract :
-        ISafeMigrationProviderObjectIdentityNormalizer,
+    private sealed class SharedIndexIdentityContract : ISafeMigrationProviderObjectIdentityNormalizer,
         ISafeMigrationProjectedKeyAnalyzer
     {
         private readonly bool _insensitive;

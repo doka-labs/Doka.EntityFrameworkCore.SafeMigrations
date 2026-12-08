@@ -145,8 +145,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         ObserveAccepted(
             projection,
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["Id"])),
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_parents", "parents", ["Id"])),
             SafeMigrationObservedState.Missing);
 
         Apply(

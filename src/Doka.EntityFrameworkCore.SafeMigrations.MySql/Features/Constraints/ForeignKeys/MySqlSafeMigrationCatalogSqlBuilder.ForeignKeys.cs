@@ -16,8 +16,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         // MySQL and MariaDB before 12.1 allocate FK symbols in the database
         // namespace. MariaDB 12.1 deliberately changed that boundary to the
         // owning table, so a same-name FK on another table is then harmless.
-        var usesDatabaseScopedNames = !serverVersion.IsMariaDb
-            || serverVersion.Version < new Version(12, 1);
+        var usesDatabaseScopedNames = !serverVersion.IsMariaDb || serverVersion.Version < new Version(12, 1);
 
         var nameCollision = usesDatabaseScopedNames
             ? DatabaseConstraintNameExists(definition.Name, "FOREIGN KEY")
@@ -25,9 +24,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
 
         var dataBlocked = ForeignKeyDataBlocked(definition);
         var satisfied = $"NOT ({nativeIndexRisk}) AND (({matching}) OR (NOT ({exists}) AND ({semanticAlias})))";
-        var semanticCandidates = ForeignKeyMatchQuery(
-            definition,
-            $"rc.CONSTRAINT_NAME <> {Literal(definition.Name)}");
+        var semanticCandidates = ForeignKeyMatchQuery(definition, $"rc.CONSTRAINT_NAME <> {Literal(definition.Name)}");
 
         // An exact-name collision remains authoritative. A second object
         // must never hide drift on the identity owned by this operation.
@@ -83,9 +80,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         string namePredicate
     )
     {
-        var localColumnsMatch = OrderedConstraintColumnsMatch(
-            definition.Columns,
-            "kcu.COLUMN_NAME");
+        var localColumnsMatch = OrderedConstraintColumnsMatch(definition.Columns, "kcu.COLUMN_NAME");
 
         var principalColumnsMatch = OrderedConstraintColumnsMatch(
             definition.PrincipalColumns,
@@ -138,8 +133,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             " AND ",
             definition.Columns.Zip(
                 definition.PrincipalColumns,
-                (local,
-                        principal) => $"d.{Delimited(local)} = p.{Delimited(principal)}"));
+                (local, principal) => $"d.{Delimited(local)} = p.{Delimited(principal)}"));
 
         return $"""
             EXISTS (SELECT 1 FROM {Delimited(definition.Table, definition.Schema)} d
@@ -157,9 +151,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         var expectedPrincipalColumns = OrderedColumnsSql(definition.PrincipalColumns);
         var expectedUpdateRules = ReferentialRules(definition.OnUpdate);
         var expectedDeleteRules = ReferentialRules(definition.OnDelete);
-        var localColumnsMatch = OrderedConstraintColumnsMatch(
-            definition.Columns,
-            "kcu.COLUMN_NAME");
+        var localColumnsMatch = OrderedConstraintColumnsMatch(definition.Columns, "kcu.COLUMN_NAME");
 
         var principalColumnsMatch = OrderedConstraintColumnsMatch(
             definition.PrincipalColumns,
@@ -249,22 +241,19 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
     {
         if (expected.Length <= SafeMigrationFacetDifference.MaximumValueLength)
         {
-            return (
-                Literal(expected),
-                $"LEFT({actualExpression}, {SafeMigrationFacetDifference.MaximumValueLength})");
+            return (Literal(expected), $"LEFT({actualExpression}, {SafeMigrationFacetDifference.MaximumValueLength})");
         }
 
         var positions = Enumerable
             .Range(1, expectedCount)
-            .Select(position =>
-                $"MAX(CASE WHEN kcu.ORDINAL_POSITION = {position.ToString(CultureInfo.InvariantCulture)} "
+            .Select(position
+                => $"MAX(CASE WHEN kcu.ORDINAL_POSITION = {position.ToString(CultureInfo.InvariantCulture)} "
                 + $"THEN {columnExpression} END)");
 
         var expectedPayload = $"count={expectedCount.ToString(CultureInfo.InvariantCulture)};{expected}";
         var actualPayload = $"CONCAT('count=', COUNT(*), ';', CONCAT_WS(',', {string.Join(", ", positions)}))";
 
-        return (
-            $"CONCAT('sha256:', LOWER(SHA2({Literal(expectedPayload)}, 256)))",
+        return ($"CONCAT('sha256:', LOWER(SHA2({Literal(expectedPayload)}, 256)))",
             $"CONCAT('sha256:', LOWER(SHA2({actualPayload}, 256)))");
     }
 

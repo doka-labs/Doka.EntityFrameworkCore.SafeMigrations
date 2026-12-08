@@ -46,8 +46,7 @@ internal sealed class SqliteGeneratedRenameTargetContext<TShape> : DbContext
             {
                 entity.ToTable(
                     "source_nodes",
-                    table =>
-                        table.HasCheckConstraint("ck_source_nodes", "\"" + source + "\" >= 0"));
+                    table => table.HasCheckConstraint("ck_source_nodes", "\"" + source + "\" >= 0"));
 
                 entity
                     .Property<int>("Id")

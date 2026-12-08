@@ -10,12 +10,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var projection = new SafeMigrationPreflightProjection();
         var foreignKey = new SafeMigrationOperation(
             new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "FK_children_parent",
-                    "children",
-                    ["ParentId"],
-                    "parents",
-                    ["Id"])),
+                new ExpectedForeignKeyDefinition("FK_children_parent", "children", ["ParentId"], "parents", ["Id"])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var missing = new SafeMigrationProviderAnalysis(
@@ -44,9 +39,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
         var column = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "children",
-                new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
+            new EnsureColumnIntent("children", new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var matching = new SafeMigrationProviderAnalysis(
@@ -82,9 +75,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
         var column = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "values",
-                new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
+            new EnsureColumnIntent("values", new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var snapshot = new SafeMigrationProviderAnalysis(
@@ -119,8 +110,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
         var check = new SafeMigrationOperation(
-            new EnsureCheckConstraintIntent(
-                new ExpectedCheckConstraintDefinition("CK_values", "values", "Value>=0")),
+            new EnsureCheckConstraintIntent(new ExpectedCheckConstraintDefinition("CK_values", "values", "Value>=0")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var unsupported = new SafeMigrationProviderAnalysis(
@@ -148,9 +138,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
         var column = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "values",
-                new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
+            new EnsureColumnIntent("values", new ExpectedColumnDefinition("Id", typeof(int), false, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var matching = new SafeMigrationProviderAnalysis(

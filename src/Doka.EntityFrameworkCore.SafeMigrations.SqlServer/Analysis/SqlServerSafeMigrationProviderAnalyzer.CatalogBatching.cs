@@ -486,9 +486,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
         string trailer
     )
     {
-        var length = checked(prefix.Length
-            + trailer.Length
-            + Math.Max(0, selections.Count - 1) * separator.Length);
+        var length = checked(prefix.Length + trailer.Length + Math.Max(0, selections.Count - 1) * separator.Length);
 
         // WHY: Size the final SQL directly from indexed selections without an iterator.
         // ReSharper disable once ForCanBeConvertedToForeach

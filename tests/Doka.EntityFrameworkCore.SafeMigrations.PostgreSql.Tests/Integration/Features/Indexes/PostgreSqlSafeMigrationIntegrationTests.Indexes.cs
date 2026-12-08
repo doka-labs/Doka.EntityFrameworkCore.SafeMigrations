@@ -163,10 +163,7 @@ public sealed class PostgreSqlIndexesIntegrationTests : PostgreSqlSafeMigrationI
                     $"ix_ordered_{name}",
                     "ordered_indexes",
                     [
-                        new ExpectedIndexKeyDefinition(
-                            column: $"value_{name}",
-                            sortOrder: sort,
-                            nullOrder: nulls),
+                        new ExpectedIndexKeyDefinition(column: $"value_{name}", sortOrder: sort, nullOrder: nulls),
                     ],
                     method: "btree"),
                 SafeMigrationPolicy.ThrowIfDifferent);
@@ -192,8 +189,8 @@ public sealed class PostgreSqlIndexesIntegrationTests : PostgreSqlSafeMigrationI
 
         // WHY: Verify every explicit NULL ordering against its own native index property.
         // ReSharper disable once LoopCanBeConvertedToQuery
-        foreach (var ordering in orderings.Where(static value =>
-            value.Nulls != SafeMigrationIndexNullOrder.ProviderDefault))
+        foreach (var ordering in orderings.Where(static value
+            => value.Nulls != SafeMigrationIndexNullOrder.ProviderDefault))
         {
             var expectedProperty = ordering.Nulls == SafeMigrationIndexNullOrder.First
                 ? "nulls_first"

@@ -38,8 +38,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         ObserveAccepted(
             projection,
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition("pk_parent", "live_parent", ["id"])),
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_parent", "live_parent", ["id"])),
             newKey
                 ? SafeMigrationObservedState.Missing
                 : SafeMigrationObservedState.Matching);
@@ -245,8 +244,9 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             : kind switch
             {
                 SafeMigrationDatabaseObjectKind.PrimaryKey => new DropPrimaryKeyIntent("live_key", "live_parent"),
-                SafeMigrationDatabaseObjectKind.UniqueConstraint =>
-                    new DropUniqueConstraintIntent("live_key", "live_parent"),
+                SafeMigrationDatabaseObjectKind.UniqueConstraint => new DropUniqueConstraintIntent(
+                    "live_key",
+                    "live_parent"),
                 _ => new DropIndexIntent("live_key", "live_parent"),
             };
 
@@ -281,8 +281,9 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         SafeMigrationIntent removal = kind switch
         {
             SafeMigrationDatabaseObjectKind.PrimaryKey => new DropPrimaryKeyIntent("live_key", "live_parent"),
-            SafeMigrationDatabaseObjectKind.UniqueConstraint =>
-                new DropUniqueConstraintIntent("live_key", "live_parent"),
+            SafeMigrationDatabaseObjectKind.UniqueConstraint => new DropUniqueConstraintIntent(
+                "live_key",
+                "live_parent"),
             _ => new DropIndexIntent("live_key", "live_parent"),
         };
 

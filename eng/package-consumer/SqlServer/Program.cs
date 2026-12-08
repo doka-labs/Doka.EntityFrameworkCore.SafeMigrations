@@ -49,8 +49,7 @@ if (expectsDesignTimeReference
     Console.Error.WriteLine(
         expectsDesignTimeReference
             ? "The SQL Server package consumer is missing the expected design-time service reference."
-            : "The runtime-only SQL Server package consumer contains an unexpected design-time service reference."
-    );
+            : "The runtime-only SQL Server package consumer contains an unexpected design-time service reference.");
 
     return 2;
 }
@@ -74,7 +73,8 @@ internal sealed class PackageScaffoldingDbContext : DbContext
     )
     {
         optionsBuilder.UseSqlServer(
-            "Server=127.0.0.1,1;Database=package;User ID=sa;Password=PackageConsumer123!;TrustServerCertificate=True");
+            "Server=127.0.0.1,1;Database=package;User ID=sa;Password=PackageConsumer123!;TrustServerCertificate=True",
+            provider => provider.UseCompatibilityLevel(150));
 
         optionsBuilder.UseSqlServerSafeMigrations();
     }

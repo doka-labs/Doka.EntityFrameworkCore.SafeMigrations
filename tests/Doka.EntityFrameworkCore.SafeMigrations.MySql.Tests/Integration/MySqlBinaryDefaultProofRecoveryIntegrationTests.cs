@@ -118,8 +118,7 @@ public sealed class MySqlBinaryDefaultProofRecoveryIntegrationTests : MySqlInteg
         await insert.ExecuteNonQueryAsync(CancellationToken.None);
         var defaultRows = await SessionScalarAsync(
             connection,
-            "SELECT COUNT(*) FROM `binary_default_recovery` WHERE `id` = 2 "
-            + "AND HEX(`value`) = 'A0B1';",
+            "SELECT COUNT(*) FROM `binary_default_recovery` WHERE `id` = 2 " + "AND HEX(`value`) = 'A0B1';",
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -191,8 +190,7 @@ public sealed class MySqlBinaryDefaultProofRecoveryIntegrationTests : MySqlInteg
     }
 
     /// <summary>Cancels only after a real completed proof has made operation-local evidence available.</summary>
-    private sealed class AcquiredBinaryDefaultCancellationInterceptor
-        : DbCommandInterceptor
+    private sealed class AcquiredBinaryDefaultCancellationInterceptor : DbCommandInterceptor
     {
         private const string ProofReset = "SET @doka_sm_binary_default_0 = FALSE;";
         private const string PreparedExecution = "EXECUTE doka_sm_statement;";

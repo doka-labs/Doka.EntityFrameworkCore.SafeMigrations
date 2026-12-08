@@ -175,8 +175,10 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
             const string explicitValue = "00000000-0000-0000-0000-000000000031";
 
             // Act
-            var interrupted = await Record.ExceptionAsync(() =>
-                ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+            var interrupted = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+                context,
+                [operation],
+                CancellationToken.None));
 
             await ExecuteSqlAsync(
                 connectionString,
@@ -246,8 +248,7 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
             Assert.Equal(new AtomicRequiredAddState(1, 1, 1, 1), staged);
             Assert.DoesNotContain(
                 inventory,
-                item => item.ObjectKind == SafeMigrationDatabaseObjectKind.CheckConstraint
-                    && item.Name == guardName);
+                item => item.ObjectKind == SafeMigrationDatabaseObjectKind.CheckConstraint && item.Name == guardName);
 
             Assert.Equal(SafeMigrationReportStatus.Ready, resume.Status);
             Assert.Equal(
@@ -298,8 +299,10 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
             await using var context = CreateRuntimeContext(connectionString, probe);
 
             // Act
-            var interrupted = await Record.ExceptionAsync(() =>
-                ExecuteOperationsAsync(context, [original], CancellationToken.None));
+            var interrupted = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+                context,
+                [original],
+                CancellationToken.None));
 
             var unambiguous = await context
                 .GetService<ISafeMigrationProviderAnalyzer>()
@@ -311,13 +314,12 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
             // WHY: Full table inventory rejects duplicate physical expected
             // definitions before recovery filtering. This fail-closed boundary
             // must remain distinct from a successful inventory containing a CHECK.
-            var inventoryFailure = await Record.ExceptionAsync(() =>
-                context
-                    .GetService<ISafeMigrationProviderAnalyzer>()
-                    .FindUnexpectedObjectsAsync(
-                        context,
-                        AtomicRequiredAddOwnerInventoryOperations([original, alias]),
-                        CancellationToken.None));
+            var inventoryFailure = await Record.ExceptionAsync(() => context
+                .GetService<ISafeMigrationProviderAnalyzer>()
+                .FindUnexpectedObjectsAsync(
+                    context,
+                    AtomicRequiredAddOwnerInventoryOperations([original, alias]),
+                    CancellationToken.None));
 
             var aliasReport = await context
                 .GetService<ISafeMigrationRunner>()
@@ -327,8 +329,8 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
                     new SafeMigrationRunOptions("atomic-add-mode-one-other-authored-owner"),
                     CancellationToken.None);
 
-            var aliasFailure = await Record.ExceptionAsync(() =>
-                ExecuteOperationsAsync(context, [alias], CancellationToken.None));
+            var aliasFailure =
+                await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, [alias], CancellationToken.None));
 
             var state = await ReadAtomicRequiredAddStateAsync(connectionString, original, null, CancellationToken.None);
 
@@ -425,8 +427,8 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
                 new SafeMigrationRunOptions("atomic-add-mode-zero-distinct-owner"),
                 CancellationToken.None);
 
-        var otherFailure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [other], CancellationToken.None));
+        var otherFailure =
+            await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, [other], CancellationToken.None));
 
         var originalState = await ReadAtomicRequiredAddExactOwnerStateAsync(
             connectionString,
@@ -508,9 +510,7 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
         // WHY: Real matching operations reach the MariaDB snapshot threshold;
         // a missing owner would short-circuit before the faulty terminal match.
         var operations = Enumerable
-            .Repeat<MigrationOperation>(
-                benign,
-                SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement)
+            .Repeat<MigrationOperation>(benign, SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement)
             .Append(requested)
 
             // WHY: Retain this explicit materialization/copy path and its collection lowering.
@@ -650,9 +650,7 @@ public sealed partial class MySqlColumnsAtomicRequiredAddOwnerCaseIntegrationTes
         var owner = "TABLE_SCHEMA = DATABASE() AND BINARY TABLE_NAME = BINARY "
             + AtomicRequiredAddLiteral(intent.Table);
 
-        var column = owner
-            + " AND BINARY COLUMN_NAME = BINARY "
-            + AtomicRequiredAddLiteral(intent.Definition.Name);
+        var column = owner + " AND BINARY COLUMN_NAME = BINARY " + AtomicRequiredAddLiteral(intent.Definition.Name);
 
         var columns = await ScalarIntAsync(
             connectionString,

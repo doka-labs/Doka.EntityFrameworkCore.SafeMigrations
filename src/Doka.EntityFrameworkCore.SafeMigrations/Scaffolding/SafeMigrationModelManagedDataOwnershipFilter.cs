@@ -109,12 +109,7 @@ internal static class SafeMigrationModelManagedDataOwnershipFilter
 
         if (sourceExcluded != targetExcluded)
         {
-            throw OwnershipTransition(
-                identity,
-                "source",
-                sourceExcluded,
-                "target",
-                targetExcluded);
+            throw OwnershipTransition(identity, "source", sourceExcluded, "target", targetExcluded);
         }
 
         return sourceExcluded;

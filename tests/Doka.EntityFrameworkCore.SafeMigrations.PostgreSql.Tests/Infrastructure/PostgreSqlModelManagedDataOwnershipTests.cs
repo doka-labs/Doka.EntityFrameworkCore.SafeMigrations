@@ -60,14 +60,13 @@ public sealed class PostgreSqlModelManagedDataOwnershipTests
         };
 
         // Act
-        var failure = Record.Exception(() =>
-            SafeMigrationModelManagedDataOwnershipFilter.Filter(
-                [operation],
-                source: null,
+        var failure = Record.Exception(() => SafeMigrationModelManagedDataOwnershipFilter.Filter(
+            [operation],
+            source: null,
 
-                // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
-                // ReSharper disable once AccessToDisposedClosure
-                RelationalModel(context)));
+            // WHY: Record.Exception executes this callback synchronously before the owning using scope ends.
+            // ReSharper disable once AccessToDisposedClosure
+            RelationalModel(context)));
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(failure);
@@ -103,10 +102,7 @@ public sealed class PostgreSqlModelManagedDataOwnershipTests
         }
 
         // Act
-        var filtered = SafeMigrationModelManagedDataOwnershipFilter.Filter(
-            operations,
-            source: null,
-            model);
+        var filtered = SafeMigrationModelManagedDataOwnershipFilter.Filter(operations, source: null, model);
 
         // Assert
         Assert.Equal(50_000, filtered.Count);
@@ -148,8 +144,7 @@ public sealed class PostgreSqlModelManagedDataOwnershipTests
             DbContextOptionsBuilder optionsBuilder
         )
         {
-            optionsBuilder.UseNpgsql(
-                "Host=127.0.0.1;Port=1;Database=test;Username=test;Password=test");
+            optionsBuilder.UseNpgsql("Host=127.0.0.1;Port=1;Database=test;Username=test;Password=test");
 
             optionsBuilder.UsePostgreSqlSafeMigrations(options =>
             {
@@ -166,10 +161,7 @@ public sealed class PostgreSqlModelManagedDataOwnershipTests
         {
             modelBuilder.Entity<CoreRole>(entity =>
             {
-                entity.ToTable(
-                    "core_roles",
-                    "shared",
-                    table => table.ExcludeFromMigrations());
+                entity.ToTable("core_roles", "shared", table => table.ExcludeFromMigrations());
 
                 entity.HasKey(role => role.Id);
                 entity
@@ -234,11 +226,9 @@ public sealed class PostgreSqlModelManagedDataOwnershipTests
             DbContextOptionsBuilder optionsBuilder
         )
         {
-            optionsBuilder.UseNpgsql(
-                "Host=127.0.0.1;Port=1;Database=test;Username=test;Password=test");
+            optionsBuilder.UseNpgsql("Host=127.0.0.1;Port=1;Database=test;Username=test;Password=test");
 
-            optionsBuilder.UsePostgreSqlSafeMigrations(options =>
-                options.ExcludeModelManagedDataForExcludedTables());
+            optionsBuilder.UsePostgreSqlSafeMigrations(options => options.ExcludeModelManagedDataForExcludedTables());
         }
 
         protected override void OnModelCreating(
@@ -247,10 +237,7 @@ public sealed class PostgreSqlModelManagedDataOwnershipTests
         {
             modelBuilder.Entity<CoreRole>(entity =>
             {
-                entity.ToTable(
-                    "roles",
-                    "shared",
-                    table => table.ExcludeFromMigrations());
+                entity.ToTable("roles", "shared", table => table.ExcludeFromMigrations());
 
                 entity.HasKey(role => role.Id);
                 entity

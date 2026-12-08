@@ -168,9 +168,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Arrange
         var probe = new ProjectionPrecedenceProbe(sequenceAware: true);
         var projection = new SafeMigrationPreflightProjection(probe, objectIdentityNormalizer: probe);
-        var operation = new SafeMigrationOperation(
-            new DropTableIntent("items"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var operation = new SafeMigrationOperation(new DropTableIntent("items"), SafeMigrationPolicy.ThrowIfDifferent);
 
         var live = Live(SafeMigrationObservedState.Matching);
 
@@ -196,9 +194,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Arrange
         var probe = new ProjectionPrecedenceProbe(sequenceAware: true);
         var projection = new SafeMigrationPreflightProjection(probe, objectIdentityNormalizer: probe);
-        var operation = new SafeMigrationOperation(
-            new DropTableIntent("items"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var operation = new SafeMigrationOperation(new DropTableIntent("items"), SafeMigrationPolicy.ThrowIfDifferent);
 
         var live = Live(SafeMigrationObservedState.Matching);
 
@@ -223,9 +219,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Arrange
         var probe = new ProjectionPrecedenceProbe(sequenceAware: false);
         var projection = new SafeMigrationPreflightProjection(probe, objectIdentityNormalizer: probe);
-        var operation = new SafeMigrationOperation(
-            new DropTableIntent("items"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var operation = new SafeMigrationOperation(new DropTableIntent("items"), SafeMigrationPolicy.ThrowIfDifferent);
 
         var live = Live(SafeMigrationObservedState.Matching);
 
@@ -269,11 +263,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
-        var providerColumn = ProviderColumn(
-            "customer_id",
-            "shipments",
-            isNullable: false,
-            defaultValue: 0);
+        var providerColumn = ProviderColumn("customer_id", "shipments", isNullable: false, defaultValue: 0);
 
         projection.ObserveProviderPostcondition(providerColumn);
 
@@ -304,11 +294,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var analysis = ProjectColumn(
             projection,
             "shipments",
-            new ExpectedColumnDefinition(
-                "customer_id",
-                typeof(int),
-                isNullable: true,
-                storeType: "int"),
+            new ExpectedColumnDefinition("customer_id", typeof(int), isNullable: true, storeType: "int"),
             Live(SafeMigrationObservedState.Missing));
 
         // Assert
@@ -380,11 +366,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var analysis = ProjectColumn(
             projection,
             "shipments",
-            new ExpectedColumnDefinition(
-                "customer_id",
-                typeof(int),
-                isNullable: true,
-                storeType: "int"),
+            new ExpectedColumnDefinition("customer_id", typeof(int), isNullable: true, storeType: "int"),
             Live(SafeMigrationObservedState.Matching));
 
         // Assert
@@ -455,11 +437,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var analysis = ProjectColumn(
             projection,
             "shipments",
-            new ExpectedColumnDefinition(
-                "customer_id",
-                typeof(int),
-                isNullable: true,
-                storeType: "int"),
+            new ExpectedColumnDefinition("customer_id", typeof(int), isNullable: true, storeType: "int"),
             Live(SafeMigrationObservedState.Matching));
 
         // Assert
@@ -566,9 +544,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var projection = new SafeMigrationPreflightProjection();
         var independent = new ExpectedTableDefinition("audit_entries", [Column("id")]);
 
-        Apply(
-            projection,
-            new EnsureTableIntent(independent, SafeMigrationTableMode.StrictDefinition));
+        Apply(projection, new EnsureTableIntent(independent, SafeMigrationTableMode.StrictDefinition));
 
         projection.ObserveProviderPostcondition(
             new DropColumnOperation
@@ -609,11 +585,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
-        var definition = new ExpectedColumnDefinition(
-            "new_value",
-            typeof(int),
-            isNullable,
-            "int");
+        var definition = new ExpectedColumnDefinition("new_value", typeof(int), isNullable, "int");
 
         projection.ObserveProviderPostcondition(
             new DropColumnOperation
@@ -664,11 +636,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var renameLive = Live(SafeMigrationObservedState.Matching);
-        var unrelated = new ExpectedColumnDefinition(
-            "new_value",
-            typeof(int),
-            isNullable,
-            storeType: "int");
+        var unrelated = new ExpectedColumnDefinition("new_value", typeof(int), isNullable, storeType: "int");
 
         var columnOperation = new SafeMigrationOperation(
             new EnsureColumnIntent("items", unrelated),
@@ -727,9 +695,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var projection = new SafeMigrationPreflightProjection();
         var originalTable = new ExpectedTableDefinition("shipments", [Column("id")]);
 
-        Apply(
-            projection,
-            new EnsureTableIntent(originalTable, SafeMigrationTableMode.StrictDefinition));
+        Apply(projection, new EnsureTableIntent(originalTable, SafeMigrationTableMode.StrictDefinition));
 
         projection.ObserveProviderPostcondition(
             ProviderColumn("customer_id", "shipments", isNullable: false, defaultValue: 0));
@@ -762,9 +728,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var projection = new SafeMigrationPreflightProjection(new AlterDatabaseProjection());
         var definition = new ExpectedTableDefinition("items", [Column("id")]);
 
-        Apply(
-            projection,
-            new EnsureTableIntent(definition, SafeMigrationTableMode.StrictDefinition));
+        Apply(projection, new EnsureTableIntent(definition, SafeMigrationTableMode.StrictDefinition));
 
         projection.ObserveProviderPostcondition(new AlterDatabaseOperation());
 
@@ -792,9 +756,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         projection.ObserveProviderPostcondition(new AlterDatabaseOperation());
 
-        Apply(
-            projection,
-            new EnsureTableIntent(definition, SafeMigrationTableMode.StrictDefinition));
+        Apply(projection, new EnsureTableIntent(definition, SafeMigrationTableMode.StrictDefinition));
 
         // Act
         var analysis = ProjectIndex(projection, "artifacts", "id", unique: false);
@@ -921,9 +883,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Apply(
             projection,
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "shipments",
-                    [Column("id"), Column("customer_id")]),
+                new ExpectedTableDefinition("shipments", [Column("id"), Column("customer_id")]),
                 SafeMigrationTableMode.StrictDefinition));
 
         projection.ObserveProviderPostcondition(dataOperations[operationOrdinal]);
@@ -947,9 +907,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Apply(
             projection,
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "shipments",
-                    [Column("id"), Column("customer_id")]),
+                new ExpectedTableDefinition("shipments", [Column("id"), Column("customer_id")]),
                 SafeMigrationTableMode.StrictDefinition));
 
         projection.ObserveProviderPostcondition(
@@ -993,9 +951,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Apply(
             projection,
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "shipments",
-                    [Column("id"), Column("customer_id")]),
+                new ExpectedTableDefinition("shipments", [Column("id"), Column("customer_id")]),
                 SafeMigrationTableMode.StrictDefinition));
 
         projection.ObserveProviderPostcondition(
@@ -1008,13 +964,9 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         SafeMigrationIntent[] dataDependentOperations =
         [
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition("pk_shipments", "shipments", ["id"])),
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_shipments", "shipments", ["id"])),
             new EnsureUniqueConstraintIntent(
-                new ExpectedUniqueConstraintDefinition(
-                    "uq_shipments_customer_id",
-                    "shipments",
-                    ["customer_id"])),
+                new ExpectedUniqueConstraintDefinition("uq_shipments_customer_id", "shipments", ["customer_id"])),
             new EnsureCheckConstraintIntent(
                 ExpectedCheckConstraintDefinition.FromExpression(
                     "ck_shipments_customer_id",
@@ -1032,11 +984,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                     ["id"])),
             new EnsureColumnIntent(
                 "shipments",
-                new ExpectedColumnDefinition(
-                    "required_after_seed",
-                    typeof(int),
-                    isNullable: false,
-                    storeType: "int")),
+                new ExpectedColumnDefinition("required_after_seed", typeof(int), isNullable: false, storeType: "int")),
         ];
 
         var intent = dataDependentOperations[intentOrdinal];
@@ -1100,8 +1048,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 Values = new object[,] { { 1, 7 } },
             });
 
-        projection.ObserveProviderPostcondition(
-            ProviderColumn("tracking_id", "shipments", isNullable: true));
+        projection.ObserveProviderPostcondition(ProviderColumn("tracking_id", "shipments", isNullable: true));
 
         // Act
         var analysis = ProjectIndex(
@@ -1161,11 +1108,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var operation = new SafeMigrationOperation(
             new EnsureColumnIntent(
                 "shipments",
-                new ExpectedColumnDefinition(
-                    "required_after_seed",
-                    typeof(int),
-                    isNullable: false,
-                    storeType: "int")),
+                new ExpectedColumnDefinition("required_after_seed", typeof(int), isNullable: false, storeType: "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -1194,11 +1137,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 Values = new object?[,] { { null } },
             });
 
-        var oldColumn = new ExpectedColumnDefinition(
-            "customer_id",
-            typeof(int),
-            isNullable: true,
-            storeType: "int");
+        var oldColumn = new ExpectedColumnDefinition("customer_id", typeof(int), isNullable: true, storeType: "int");
 
         var requiredColumn = new ExpectedColumnDefinition(
             "customer_id",
@@ -1243,11 +1182,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var operation = new SafeMigrationOperation(
             new EnsureColumnIntent(
                 "shipments",
-                new ExpectedColumnDefinition(
-                    "optional_after_seed",
-                    typeof(int),
-                    isNullable: true,
-                    storeType: "int")),
+                new ExpectedColumnDefinition("optional_after_seed", typeof(int), isNullable: true, storeType: "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -1277,9 +1212,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Apply(
             projection,
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "shipments",
-                    [Column("id"), Column("customer_id")]),
+                new ExpectedTableDefinition("shipments", [Column("id"), Column("customer_id")]),
                 SafeMigrationTableMode.StrictDefinition));
 
         // Act
@@ -1309,12 +1242,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
         projection.ObserveProviderPostcondition(
-            ProviderColumn(
-                providerColumn,
-                providerTable,
-                isNullable: false,
-                defaultValue: 0,
-                providerSchema));
+            ProviderColumn(providerColumn, providerTable, isNullable: false, defaultValue: 0, providerSchema));
 
         var live = Live(SafeMigrationObservedState.PrerequisiteMissing);
 
@@ -1400,8 +1328,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
-        projection.ObserveProviderPostcondition(
-            ProviderColumn("external_id", "items", isNullable: true));
+        projection.ObserveProviderPostcondition(ProviderColumn("external_id", "items", isNullable: true));
 
         // Act
         var initiallySafe = ProjectIndex(projection, "items", "external_id", unique: true);
@@ -1491,8 +1418,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Arrange
         const string indexName = "ix_shipments_customer_id";
         var projection = new SafeMigrationPreflightProjection();
-        projection.ObserveProviderPostcondition(
-            ProviderColumn("customer_id", "shipments", isNullable: false));
+        projection.ObserveProviderPostcondition(ProviderColumn("customer_id", "shipments", isNullable: false));
 
         ObserveAccepted(
             projection,
@@ -1531,8 +1457,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
-        projection.ObserveProviderPostcondition(
-            ProviderColumn("customer_id", "shipments", isNullable: false));
+        projection.ObserveProviderPostcondition(ProviderColumn("customer_id", "shipments", isNullable: false));
 
         ObserveAccepted(
             projection,
@@ -1573,10 +1498,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         const string indexName = "ix_records_tenant_id_code";
         var projection = new SafeMigrationPreflightProjection();
 
-        ObserveAccepted(
-            projection,
-            new DropIndexIntent(indexName, "records"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropIndexIntent(indexName, "records"), SafeMigrationObservedState.Matching);
 
         projection.ObserveProviderPostcondition(
             new AlterTableOperation
@@ -1625,9 +1547,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
-        var analysis = projection.Project(
-            replacement,
-            Live(SafeMigrationObservedState.Different));
+        var analysis = projection.Project(replacement, Live(SafeMigrationObservedState.Different));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, analysis.ObservedState);
@@ -1644,10 +1564,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         const string indexName = "ix_shipments_customer_id";
         var projection = new SafeMigrationPreflightProjection();
 
-        ObserveAccepted(
-            projection,
-            new DropIndexIntent(indexName, "shipments"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropIndexIntent(indexName, "shipments"), SafeMigrationObservedState.Matching);
 
         projection.ObserveProviderPostcondition(
             new SqlOperation

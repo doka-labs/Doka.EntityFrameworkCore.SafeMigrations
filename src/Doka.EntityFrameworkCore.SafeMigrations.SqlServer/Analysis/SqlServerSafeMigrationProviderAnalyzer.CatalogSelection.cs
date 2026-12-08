@@ -178,17 +178,9 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             ? "@doka_selection_sql" + (dispatchSlot ?? ordinal).ToString(CultureInfo.InvariantCulture)
             : string.Empty;
 
-        var statement = SqlServerSqlStringLiteral.StatementArgument(
-            template,
-            variable,
-            out var declaration);
+        var statement = SqlServerSqlStringLiteral.StatementArgument(template, variable, out var declaration);
 
-        var selection = BuildDelayedCatalogInvocation(
-            ordinal,
-            plan,
-            dispatchSlot,
-            statement,
-            definitions);
+        var selection = BuildDelayedCatalogInvocation(ordinal, plan, dispatchSlot, statement, definitions);
 
         selection = declaration + selection;
 

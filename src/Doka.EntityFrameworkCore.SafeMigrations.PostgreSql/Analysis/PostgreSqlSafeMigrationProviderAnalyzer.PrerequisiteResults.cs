@@ -150,8 +150,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
     /// Rejects malformed native proof rows without copying their untrusted contents into diagnostics.
     /// </summary>
     private static InvalidOperationException InvalidStateEvaluationGuardEvidence() => new(
-        "The PostgreSQL SafeMigrations state-evaluation guard classifier "
-        + "returned invalid capability evidence.");
+        "The PostgreSQL SafeMigrations state-evaluation guard classifier " + "returned invalid capability evidence.");
 
     /// <summary>Scopes one ordered guard result to its exact expected bounded capability-code family.</summary>
     /// <param name="Ordinal">The immutable operation-stream ordinal.</param>

@@ -132,12 +132,7 @@ public sealed class MySqlProjectedForeignKeySupportingIndexesTests
                 Apply(indexes, new DropTableIntent("child"));
                 break;
             case "WrongOwner":
-                requested = new ExpectedForeignKeyDefinition(
-                    foreignKey.Name,
-                    "Child",
-                    ["parent_id"],
-                    "parent",
-                    ["id"]);
+                requested = new ExpectedForeignKeyDefinition(foreignKey.Name, "Child", ["parent_id"], "parent", ["id"]);
 
                 break;
             case "UncapturedShape":
@@ -678,11 +673,10 @@ public sealed class MySqlProjectedForeignKeySupportingIndexesTests
             SafeMigrationPolicy.RepairIfSafe);
 
         var analysis = new SafeMigrationProviderAnalysis(
-                SafeMigrationObservedState.Different,
-                SafeMigrationRepairCapability.Safe,
-                false,
-                "CapturedSafeRepair")
-            .WithRepairPreservesPhysicalKeys();
+            SafeMigrationObservedState.Different,
+            SafeMigrationRepairCapability.Safe,
+            false,
+            "CapturedSafeRepair").WithRepairPreservesPhysicalKeys();
 
         // Act
         indexes.ObserveAcceptedOperation(
@@ -728,11 +722,10 @@ public sealed class MySqlProjectedForeignKeySupportingIndexesTests
             SafeMigrationPolicy.RepairIfSafe);
 
         var analysis = new SafeMigrationProviderAnalysis(
-                SafeMigrationObservedState.Different,
-                SafeMigrationRepairCapability.Safe,
-                false,
-                "CapturedSafeRepair")
-            .WithRepairPreservesPhysicalKeys();
+            SafeMigrationObservedState.Different,
+            SafeMigrationRepairCapability.Safe,
+            false,
+            "CapturedSafeRepair").WithRepairPreservesPhysicalKeys();
 
         // Act
         indexes.ObserveAcceptedOperation(operation, analysis, new SafeMigrationDecision(action, "Nonexecuting"));
@@ -1385,12 +1378,7 @@ public sealed class MySqlProjectedForeignKeySupportingIndexesTests
     public void SuppliedCaseInsensitiveOwnerProfileSharesAcceptedMixedCaseLifetimes()
     {
         // Arrange
-        var foreignKey = new ExpectedForeignKeyDefinition(
-            "fk_child_parent",
-            "Child",
-            ["parent_id"],
-            "parent",
-            ["id"]);
+        var foreignKey = new ExpectedForeignKeyDefinition("fk_child_parent", "Child", ["parent_id"], "parent", ["id"]);
 
         var indexes = new MySqlProjectedForeignKeySupportingIndexes(
             static schema => schema,

@@ -211,8 +211,7 @@ internal sealed class MySqlProjectedForeignKeySupportingIndexes
             case EnsureForeignKeyIntent foreignKey when creates:
                 ObserveAutomaticIndex(foreignKey.Definition);
                 break;
-            case EnsureTableIntent table when creates
-                && !projectedAnalysis.RequiresLiveDataProof:
+            case EnsureTableIntent table when creates && !projectedAnalysis.RequiresLiveDataProof:
                 CreateTable(table.Definition);
                 break;
             case EnsureTableIntent table:
@@ -222,11 +221,7 @@ internal sealed class MySqlProjectedForeignKeySupportingIndexes
                 DropTable(table.Table, table.Schema);
                 break;
             case RenameTableIntent table:
-                RenameTable(
-                    table.Name,
-                    table.Schema,
-                    table.NewName ?? table.Name,
-                    table.NewSchema ?? table.Schema);
+                RenameTable(table.Name, table.Schema, table.NewName ?? table.Name, table.NewSchema ?? table.Schema);
 
                 break;
             case DropColumnIntent column:
@@ -278,11 +273,7 @@ internal sealed class MySqlProjectedForeignKeySupportingIndexes
                 DropTable(table.Name, table.Schema);
                 break;
             case RenameTableOperation table:
-                RenameTable(
-                    table.Name,
-                    table.Schema,
-                    table.NewName ?? table.Name,
-                    table.NewSchema ?? table.Schema);
+                RenameTable(table.Name, table.Schema, table.NewName ?? table.Name, table.NewSchema ?? table.Schema);
 
                 break;
             case DropColumnOperation column:
@@ -436,8 +427,7 @@ internal sealed class MySqlProjectedForeignKeySupportingIndexes
     )
     {
         var keys = columns
-            ?
-            .Select(static column => new ExpectedIndexKeyDefinition(column: column))
+            ?.Select(static column => new ExpectedIndexKeyDefinition(column: column))
 
             // WHY: Retain fluent materialization and its existing snapshot
             // ownership rather than replacing this boundary with a spread.
@@ -457,8 +447,7 @@ internal sealed class MySqlProjectedForeignKeySupportingIndexes
     )
     {
         var state = GetOrAdd(table, schema);
-        var eligible = keys is not null
-            && (definition is null || IsEligible(definition));
+        var eligible = keys is not null && (definition is null || IsEligible(definition));
 
         if (eligible)
         {
@@ -644,8 +633,8 @@ internal sealed class MySqlProjectedForeignKeySupportingIndexes
         internal Dictionary<string, PhysicalIndex> Indexes { get; } = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Gets deduplicated immutable requests by symbol without scanning unrelated foreign keys.</summary>
-        internal Dictionary<string, List<IReadOnlyList<string>>> CapturedRequests { get; }
-            = new(StringComparer.OrdinalIgnoreCase);
+        internal Dictionary<string, List<IReadOnlyList<string>>> CapturedRequests { get; } =
+            new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Gets whether a complete new table namespace was genuinely created.</summary>
         internal bool Fresh { get; init; }
@@ -660,8 +649,8 @@ internal sealed class MySqlProjectedForeignKeySupportingIndexes
         internal bool UnsafeOpaqueBoundary { get; set; }
 
         /// <summary>Gets unsafe aliases retained across drops so name reuse cannot certify a new lifetime.</summary>
-        internal Dictionary<string, List<IReadOnlyList<string>>> UnsafeAliasHistory { get; }
-            = new(StringComparer.OrdinalIgnoreCase);
+        internal Dictionary<string, List<IReadOnlyList<string>>> UnsafeAliasHistory { get; } =
+            new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>Gets unsafe aliases whose complete shape was invalidated by a member transition.</summary>
         internal HashSet<string> UnsafeUnknownAliases { get; } = new(StringComparer.OrdinalIgnoreCase);

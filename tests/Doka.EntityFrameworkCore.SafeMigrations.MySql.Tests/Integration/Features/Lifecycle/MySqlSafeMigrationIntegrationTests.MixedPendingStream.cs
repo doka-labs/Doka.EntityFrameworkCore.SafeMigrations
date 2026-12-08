@@ -108,9 +108,7 @@ public sealed class MySqlMixedPendingStreamIntegrationTests : MySqlSafeMigration
             CancellationToken.None);
 
         using var nonMatchingDocument = JsonDocument.Parse(
-            SafeMigrationReportJson.SerializeToUtf8Bytes(
-                preflight,
-                SafeMigrationReportSelection.NonMatching));
+            SafeMigrationReportJson.SerializeToUtf8Bytes(preflight, SafeMigrationReportSelection.NonMatching));
 
         var uncertainAssessment = nonMatchingDocument
             .RootElement
@@ -169,9 +167,7 @@ public sealed class MySqlMixedPendingStreamIntegrationTests : MySqlSafeMigration
             cancellationToken: CancellationToken.None);
 
         await using var context = new MixedPendingStreamDbContext(connectionString, Fixture.ServerVersion);
-        await context.Database.MigrateAsync(
-            "20260925000002_MixedDataPreparation",
-            CancellationToken.None);
+        await context.Database.MigrateAsync("20260925000002_MixedDataPreparation", CancellationToken.None);
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -240,11 +236,7 @@ public sealed class MySqlMixedPendingStreamIntegrationTests : MySqlSafeMigration
         await using var context = new MixedPendingStreamDbContext(connectionString, Fixture.ServerVersion);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         _ = builder.Sql(sql);
-        builder.CreateIndexIfNotExists(
-            "ux_mixed_records_code",
-            "mixed_records",
-            ["code"],
-            unique: true);
+        builder.CreateIndexIfNotExists("ux_mixed_records_code", "mixed_records", ["code"], unique: true);
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -275,9 +267,7 @@ public sealed class MySqlMixedPendingStreamIntegrationTests : MySqlSafeMigration
         Assert.Equal(SafeMigrationAction.ValidateAtRuntime, preflight.Assessments[1].Action);
         Assert.Null(preflight.Assessments[1].DeferredOrigin?.MigrationId);
         Assert.Equal(0, preflight.Assessments[1].DeferredOrigin?.OperationOrdinal);
-        Assert.Equal(
-            "projected_structure_state_unknown",
-            preflight.Assessments[1].AnalysisCode);
+        Assert.Equal("projected_structure_state_unknown", preflight.Assessments[1].AnalysisCode);
 
         var providerFailure = AssertOwnedGuardFailure(failure);
         Assert.Contains(expectedFailureCode, providerFailure.Message, StringComparison.OrdinalIgnoreCase);
@@ -486,8 +476,7 @@ public sealed class MixedDataPreparationMigration : Migration
     protected override void Up(
         MigrationBuilder migrationBuilder
     ) => migrationBuilder.Sql(
-        "UPDATE `mixed_records` SET `code` = CONCAT(`code`, `id`) "
-        + "WHERE `code` = 'duplicate';");
+        "UPDATE `mixed_records` SET `code` = CONCAT(`code`, `id`) " + "WHERE `code` = 'duplicate';");
 
     /// <inheritdoc />
     protected override void Down(
@@ -514,11 +503,7 @@ public sealed class MixedStrictObjectsMigration : Migration
             },
             constraints: table => table.PrimaryKey("PK_mixed_marker", row => row.Id));
 
-        migrationBuilder.CreateIndexIfNotExists(
-            "ux_mixed_records_code",
-            "mixed_records",
-            ["code"],
-            unique: true);
+        migrationBuilder.CreateIndexIfNotExists("ux_mixed_records_code", "mixed_records", ["code"], unique: true);
     }
 
     /// <inheritdoc />

@@ -137,7 +137,8 @@ public partial class PostgreSqlLiveColumnAttributionBenchmarks
             [
                 new
                 {
-                    ServerVersionNumber = _database?.ServerVersionNumber
+                    ServerVersionNumber =
+                        _database?.ServerVersionNumber
                         ?? throw new InvalidOperationException("Native structural evidence has no database owner."),
                     Columns = ColumnCount,
                     MixedCollations,

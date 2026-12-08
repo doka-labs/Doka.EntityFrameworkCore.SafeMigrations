@@ -176,8 +176,8 @@ internal sealed partial class SafeMigrationPostflightProjection
                 // WHY: A certified rename can introduce native member quotes.
                 // The same captured CHECK must retain its complete-table probe;
                 // changed source roles still terminate this exact shape lineage.
-                return table.CheckConstraints.Any(candidate =>
-                    SafeMigrationPreflightProjection.AreProjectedCheckSemanticsEquivalent(
+                return table.CheckConstraints.Any(candidate
+                    => SafeMigrationPreflightProjection.AreProjectedCheckSemanticsEquivalent(
                         candidate,
                         targetCheck,
                         normalizer));

@@ -31,8 +31,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         var analyzer = context.GetService<ISafeMigrationProviderAnalyzer>();
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            analyzer.FindUnexpectedObjectsAsync(context, [], cancellation.Token));
+        var failure =
+            await Record.ExceptionAsync(() => analyzer.FindUnexpectedObjectsAsync(context, [], cancellation.Token));
 
         // Assert
         Assert.Same(primary, failure);
@@ -66,17 +66,15 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         var analyzer = context.GetService<ISafeMigrationProviderAnalyzer>();
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            analyzer.FindUnexpectedObjectsAsync(context, [], CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => analyzer.FindUnexpectedObjectsAsync(context, [], CancellationToken.None));
 
         // Assert
         Assert.Same(secondary, failure);
         Assert.Equal(1, connection.CloseAttempts);
         Assert.Contains(
             commands.Submissions,
-            static statement => statement.Sql.Contains(
-                "SELECT 'table', t.TABLE_NAME",
-                StringComparison.Ordinal));
+            static statement => statement.Sql.Contains("SELECT 'table', t.TABLE_NAME", StringComparison.Ordinal));
     }
 
     /// <summary>Inventory owns only an open scope that it actually acquired.</summary>
@@ -138,8 +136,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         var analyzer = context.GetService<ISafeMigrationProviderAnalyzer>();
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            analyzer.FindUnexpectedObjectsAsync(context, [], CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => analyzer.FindUnexpectedObjectsAsync(context, [], CancellationToken.None));
 
         // Assert
         Assert.Same(primary, failure);
@@ -164,8 +162,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         var analyzer = context.GetService<ISafeMigrationProviderAnalyzer>();
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            analyzer.FindUnexpectedObjectsAsync(context, [], CancellationToken.None));
+        var failure =
+            await Record.ExceptionAsync(() => analyzer.FindUnexpectedObjectsAsync(context, [], CancellationToken.None));
 
         // Assert
         Assert.Same(primary, failure);

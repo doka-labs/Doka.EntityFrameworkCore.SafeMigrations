@@ -174,8 +174,7 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
         SafeMigrationIntent intent
     ) => intent switch
     {
-        EnsureTableIntent value =>
-            value.Definition.Schema is null
+        EnsureTableIntent value => value.Definition.Schema is null
             || value.Definition.ForeignKeys.Any(static foreignKey => foreignKey.PrincipalSchema is null),
         DropTableIntent value => value.Schema is null,
         RenameTableIntent value => value.Schema is null,

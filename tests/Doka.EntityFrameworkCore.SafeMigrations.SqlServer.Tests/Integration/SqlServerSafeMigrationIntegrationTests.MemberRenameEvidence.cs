@@ -17,8 +17,7 @@ public sealed class SqlServerSafeMigrationMemberRenameEvidenceIntegrationTests :
         var connectionString = await CreateDatabaseAsync(cancellationToken: CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE dbo.member_rows (id int NOT NULL); "
-            + "CREATE INDEX source_index ON dbo.member_rows (id);",
+            "CREATE TABLE dbo.member_rows (id int NOT NULL); " + "CREATE INDEX source_index ON dbo.member_rows (id);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -110,10 +109,7 @@ public sealed class SqlServerSafeMigrationMemberRenameEvidenceIntegrationTests :
         if (index)
         {
             builder.EnsureIndex(
-                new ExpectedIndexDefinition(
-                    source,
-                    "member_rows",
-                    [new ExpectedIndexKeyDefinition("id")]),
+                new ExpectedIndexDefinition(source, "member_rows", [new ExpectedIndexKeyDefinition("id")]),
                 SafeMigrationPolicy.ThrowIfDifferent);
 
             builder.RenameIndexIfExists(source, "member_rows", target);
@@ -133,10 +129,7 @@ public sealed class SqlServerSafeMigrationMemberRenameEvidenceIntegrationTests :
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [rename],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [rename], cancellationToken: CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
@@ -227,10 +220,7 @@ public sealed class SqlServerSafeMigrationMemberRenameEvidenceIntegrationTests :
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureIndex(
-            new ExpectedIndexDefinition(
-                "source_index",
-                "member_rows",
-                [new ExpectedIndexKeyDefinition("id")]),
+            new ExpectedIndexDefinition("source_index", "member_rows", [new ExpectedIndexKeyDefinition("id")]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         builder.RenameIndexIfExists("source_index", "member_rows", "target_index");
@@ -345,10 +335,7 @@ public sealed class SqlServerSafeMigrationMemberRenameEvidenceIntegrationTests :
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [rename],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [rename], cancellationToken: CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()

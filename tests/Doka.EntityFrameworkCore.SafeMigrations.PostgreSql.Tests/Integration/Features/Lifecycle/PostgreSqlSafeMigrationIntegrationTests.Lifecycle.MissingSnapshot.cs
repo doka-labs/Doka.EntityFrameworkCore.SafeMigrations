@@ -3,8 +3,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests;
 /// <summary>Runs the LifecycleMissingSnapshot PostgreSQL feature cases independently.</summary>
 public sealed class PostgreSqlLifecycleMissingSnapshotIntegrationTests : PostgreSqlSafeMigrationIntegrationTests
 {
-    private const string SnapshotFreeCatalogCountSql =
-        """
+    private const string SnapshotFreeCatalogCountSql = """
         SELECT COUNT(*) FROM information_schema.tables
         WHERE table_schema = current_schema()
         AND table_name IN ('snapshotless_items', '__EFMigrationsHistory');
@@ -135,14 +134,12 @@ public sealed class PostgreSqlLifecycleMissingSnapshotIntegrationTests : Postgre
         var connectionTransitions = 0;
 
         // The final closed state alone would miss an unintended open-and-close cycle.
-        connection.StateChange += (_,
-            _) => connectionTransitions++;
+        connection.StateChange += (_, _) => connectionTransitions++;
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            mode == SafeMigrationReportMode.Preflight
-                ? runner.AnalyzeAsync(context, builder.Operations, options, CancellationToken.None)
-                : runner.VerifyAsync(context, builder.Operations, options, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => mode == SafeMigrationReportMode.Preflight
+            ? runner.AnalyzeAsync(context, builder.Operations, options, CancellationToken.None)
+            : runner.VerifyAsync(context, builder.Operations, options, CancellationToken.None));
 
         // Assert
         Assert.Null(
@@ -170,7 +167,9 @@ public sealed class PostgreSqlLifecycleMissingSnapshotIntegrationTests : Postgre
     )
     {
         var options = new DbContextOptionsBuilder<SnapshotFreeContext>()
-            .UseNpgsql(connectionString)
+
+            // WHY: Even the snapshot-free path must retain the oldest matrix engine's SQL dialect.
+            .UseNpgsql(connectionString, provider => provider.SetPostgresVersion(14, 0))
             .UsePostgreSqlSafeMigrations()
             .Options;
 

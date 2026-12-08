@@ -277,7 +277,8 @@ public sealed class SqlServerCatalogCleanupOwnershipTests
         [
             new("N'missing'", "0", SafeMigrationRepairCapability.None, "0")
             {
-                AnalysisParameters = [new SqlServerCatalogParameterValue("@source", "@source", "value", mapping, 5)],
+                AnalysisParameters =
+                    [new SqlServerCatalogParameterValue("@source", "@source", "value", mapping, 5)],
             },
         ];
 

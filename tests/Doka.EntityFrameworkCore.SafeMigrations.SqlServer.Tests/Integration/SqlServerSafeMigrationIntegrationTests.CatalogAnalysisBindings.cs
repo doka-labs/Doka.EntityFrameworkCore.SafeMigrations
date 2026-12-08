@@ -1,8 +1,8 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 
 /// <summary>Verifies catalog analysis bindings SQL Server contracts against isolated databases.</summary>
-public sealed class SqlServerSafeMigrationCatalogAnalysisBindingsIntegrationTests
-    : SqlServerSafeMigrationIntegrationTests
+public sealed class
+    SqlServerSafeMigrationCatalogAnalysisBindingsIntegrationTests : SqlServerSafeMigrationIntegrationTests
 {
     /// <summary>Creates the feature suite with the assembly-owned SQL Server fixture.</summary>
     /// <param name="fixture">The shared fixture providing a database per test.</param>
@@ -18,8 +18,7 @@ public sealed class SqlServerSafeMigrationCatalogAnalysisBindingsIntegrationTest
         var connectionString = await CreateDatabaseAsync(cancellationToken: CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE dbo.inventory_items (Id int NULL); "
-            + "CREATE USER inventory_limited WITHOUT LOGIN;",
+            "CREATE TABLE dbo.inventory_items (Id int NULL); " + "CREATE USER inventory_limited WITHOUT LOGIN;",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -329,10 +328,7 @@ public sealed class SqlServerSafeMigrationCatalogAnalysisBindingsIntegrationTest
 
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE dbo.narrow_binding_values "
-            + "(Id int NOT NULL PRIMARY KEY, Value "
-            + storeType
-            + " NULL);",
+            "CREATE TABLE dbo.narrow_binding_values " + "(Id int NOT NULL PRIMARY KEY, Value " + storeType + " NULL);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -402,10 +398,7 @@ public sealed class SqlServerSafeMigrationCatalogAnalysisBindingsIntegrationTest
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, operations, cancellationToken: CancellationToken.None);
 
         // Assert
         Assert.Equal(
@@ -519,18 +512,13 @@ public sealed class SqlServerSafeMigrationCatalogAnalysisBindingsIntegrationTest
                 ]);
 
         var operation = new SafeMigrationOperation(
-            new EnsureTableIntent(
-                definition,
-                SafeMigrationTableMode.StrictDefinition),
+            new EnsureTableIntent(definition, SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         var tables = await ScalarIntAsync(
             connectionString,

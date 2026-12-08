@@ -11,8 +11,8 @@ public sealed class SafeMigrationAuthoredErrorDiagnosticsTests
         var builder = new SafeMigrationOptionsBuilder();
 
         // Act
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            builder.UseScaffoldingMode((SafeMigrationScaffoldingMode)int.MaxValue));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(()
+            => builder.UseScaffoldingMode((SafeMigrationScaffoldingMode)int.MaxValue));
 
         // Assert
         Assert.Equal("mode", exception.ParamName);
@@ -29,8 +29,8 @@ public sealed class SafeMigrationAuthoredErrorDiagnosticsTests
         var builder = new SafeMigrationOptionsBuilder();
 
         // Act
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            builder.UseLegacyConvergencePolicy(SafeMigrationPolicy.ExistenceOnly));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(()
+            => builder.UseLegacyConvergencePolicy(SafeMigrationPolicy.ExistenceOnly));
 
         // Assert
         Assert.Equal("policy", exception.ParamName);
@@ -48,8 +48,8 @@ public sealed class SafeMigrationAuthoredErrorDiagnosticsTests
         SafeMigrationCanonicalContextConfiguration.Register(services, typeof(FirstProvider), typeof(FirstContext));
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SafeMigrationCanonicalContextConfiguration.Register(
+        var exception = Assert.Throws<InvalidOperationException>(()
+            => SafeMigrationCanonicalContextConfiguration.Register(
                 services,
                 typeof(SecondProvider),
                 typeof(FirstContext)));
@@ -105,8 +105,8 @@ public sealed class SafeMigrationAuthoredErrorDiagnosticsTests
         var fingerprint = $"safe-relational-model:v1:test:sha256:{new string('a', 64)}";
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationModelFingerprint.ValidateExpected(fingerprint, fingerprint));
+        var exception =
+            Record.Exception(() => SafeMigrationModelFingerprint.ValidateExpected(fingerprint, fingerprint));
 
         // Assert
         Assert.Null(exception);
@@ -121,8 +121,8 @@ public sealed class SafeMigrationAuthoredErrorDiagnosticsTests
         var actual = $"safe-relational-model:v1:test:sha256:{new string('b', 64)}";
 
         // Act
-        var exception = Assert.Throws<SafeMigrationModelMismatchException>(() =>
-            SafeMigrationModelFingerprint.ValidateExpected(actual, expected, typeof(FirstContext)));
+        var exception = Assert.Throws<SafeMigrationModelMismatchException>(()
+            => SafeMigrationModelFingerprint.ValidateExpected(actual, expected, typeof(FirstContext)));
 
         // Assert
         Assert.Contains(nameof(FirstContext), exception.Message, StringComparison.Ordinal);
@@ -140,8 +140,8 @@ public sealed class SafeMigrationAuthoredErrorDiagnosticsTests
         const string fingerprint = "sensitive-input\r\nforged-log";
 
         // Act
-        var exception = Assert.Throws<ArgumentException>(() =>
-            SafeMigrationModelFingerprint.ValidateExpected(fingerprint, expectedFingerprint: null));
+        var exception = Assert.Throws<ArgumentException>(()
+            => SafeMigrationModelFingerprint.ValidateExpected(fingerprint, expectedFingerprint: null));
 
         // Assert
         Assert.Equal("actualFingerprint", exception.ParamName);
@@ -158,8 +158,8 @@ public sealed class SafeMigrationAuthoredErrorDiagnosticsTests
         string fingerprint = null!;
 
         // Act
-        var exception = Assert.Throws<ArgumentNullException>(() =>
-            SafeMigrationModelFingerprint.ValidateExpected(fingerprint, expectedFingerprint: null));
+        var exception = Assert.Throws<ArgumentNullException>(()
+            => SafeMigrationModelFingerprint.ValidateExpected(fingerprint, expectedFingerprint: null));
 
         // Assert
         Assert.Equal("actualFingerprint", exception.ParamName);
@@ -241,9 +241,7 @@ public sealed class SafeMigrationAuthoredErrorDiagnosticsTests
 
         var differ = new SafeMigrationMigrationsModelDiffer(
             new MissingTableModelDiffer(operation),
-            new SafeMigrationScaffoldingConfiguration(
-                true,
-                SafeMigrationScaffoldingMode.Strict));
+            new SafeMigrationScaffoldingConfiguration(true, SafeMigrationScaffoldingMode.Strict));
 
         // Act
         var exception = Assert.Throws<InvalidOperationException>(() => differ.GetDifferences(null, null));
@@ -264,8 +262,8 @@ public sealed class SafeMigrationAuthoredErrorDiagnosticsTests
         var consumed = 0;
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SafeMigrationCatalogWorkOrder.ValidateResultOrdinal(7, [4], ref consumed));
+        var exception = Assert.Throws<InvalidOperationException>(()
+            => SafeMigrationCatalogWorkOrder.ValidateResultOrdinal(7, [4], ref consumed));
 
         // Assert
         Assert.Contains("out-of-order ordinal", exception.Message, StringComparison.Ordinal);
@@ -281,8 +279,9 @@ public sealed class SafeMigrationAuthoredErrorDiagnosticsTests
         int[] ordinals = [4, 7];
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SafeMigrationCatalogWorkOrder.ValidateCompletion(1, ordinals));
+        var exception =
+            Assert.Throws<InvalidOperationException>(()
+                => SafeMigrationCatalogWorkOrder.ValidateCompletion(1, ordinals));
 
         // Assert
         Assert.Contains("inconsistent submitted row count", exception.Message, StringComparison.Ordinal);
@@ -298,8 +297,8 @@ public sealed class SafeMigrationAuthoredErrorDiagnosticsTests
         const string source = "sensitive-source\r\ninvalid\n";
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SafeMigrationGeneratedSource.GetConsistentNewLine(source));
+        var exception =
+            Assert.Throws<InvalidOperationException>(() => SafeMigrationGeneratedSource.GetConsistentNewLine(source));
 
         // Assert
         Assert.Contains("generator", exception.Message, StringComparison.Ordinal);
@@ -315,8 +314,8 @@ public sealed class SafeMigrationAuthoredErrorDiagnosticsTests
         const string parameterName = "columns";
 
         // Act
-        var exception = Assert.Throws<ArgumentException>(() =>
-            SafeMigrationDefinitionValidator.Identifiers(["id", "id"], parameterName));
+        var exception = Assert.Throws<ArgumentException>(()
+            => SafeMigrationDefinitionValidator.Identifiers(["id", "id"], parameterName));
 
         // Assert
         Assert.Equal(parameterName, exception.ParamName);

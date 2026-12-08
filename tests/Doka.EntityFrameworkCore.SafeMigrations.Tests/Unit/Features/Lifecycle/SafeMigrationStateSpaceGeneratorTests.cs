@@ -67,8 +67,8 @@ public sealed class SafeMigrationStateSpaceGeneratorTests
             : [new SafeMigrationStateDimension("only", ["one"])];
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationStateSpaceGenerator.GeneratePairwise(dimensions, FixedSeed));
+        var exception =
+            Record.Exception(() => SafeMigrationStateSpaceGenerator.GeneratePairwise(dimensions, FixedSeed));
 
         // Assert
         Assert.IsType<ArgumentException>(exception);

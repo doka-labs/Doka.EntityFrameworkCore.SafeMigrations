@@ -407,10 +407,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         };
 
         KeyColumnObserveSources(projection, source, KeyColumnSource("question"), schema: "app");
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent(table, source, schema),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new EnsureColumnIntent(table, source, schema), SafeMigrationObservedState.Matching);
 
         ObserveAccepted(
             projection,
@@ -422,12 +419,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             new DropPrimaryKeyIntent("pk_items", "items", "app"),
             SafeMigrationObservedState.Matching);
 
-        var operation = KeyColumnOperation(
-            source,
-            KeyColumnSource("reference", nullable: true),
-            ensure,
-            table,
-            schema);
+        var operation = KeyColumnOperation(source, KeyColumnSource("reference", nullable: true), ensure, table, schema);
 
         var live = provider.Capture(operation.Intent, source);
 
@@ -475,10 +467,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             ObserveAccepted(
                 projection,
                 new EnsurePrimaryKeyIntent(
-                    new ExpectedPrimaryKeyDefinition(
-                        "pk_items",
-                        "items",
-                        ["reference", "question"])),
+                    new ExpectedPrimaryKeyDefinition("pk_items", "items", ["reference", "question"])),
                 SafeMigrationObservedState.Matching);
         }
         else
@@ -543,11 +532,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             projected.RepairCapability);
 
         var key = new SafeMigrationOperation(
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition(
-                    "pk_replacement",
-                    "items",
-                    ["question"])),
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_replacement", "items", ["question"])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -641,10 +626,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                     : SafeMigrationObservedState.Missing);
         }
 
-        ObserveAccepted(
-            projection,
-            new DropPrimaryKeyIntent("pk_items", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropPrimaryKeyIntent("pk_items", "items"), SafeMigrationObservedState.Matching);
     }
 
     /// <summary>Creates favorable native evidence without any key, row-domain or history certificate.</summary>
@@ -830,9 +812,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                     ObservedState: SafeMigrationObservedState.Different,
                     RepairCapability: SafeMigrationRepairCapability.Safe,
                 }
-                && SafeMigrationDefinitionEquivalence.Column(
-                    target,
-                    KeyColumnSource(source.Name, !source.IsNullable)));
+                && SafeMigrationDefinitionEquivalence.Column(target, KeyColumnSource(source.Name, !source.IsNullable)));
     }
 
     /// <summary>Leaves preservation hooks at their interface defaults and rejects unproven projected repairs.</summary>

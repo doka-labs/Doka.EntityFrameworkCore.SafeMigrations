@@ -17,8 +17,8 @@ public sealed class SafeMigrationModelManagedDataMigrationBoundaryTests
         string[] migrationIds = ["202610130001_Initial", "202610130002_Change"];
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationModelManagedDataContractValidator.Validate(operations, migrationIds));
+        var exception = Record.Exception(()
+            => SafeMigrationModelManagedDataContractValidator.Validate(operations, migrationIds));
 
         // Assert
         Assert.Null(exception);
@@ -44,8 +44,8 @@ public sealed class SafeMigrationModelManagedDataMigrationBoundaryTests
             : null;
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SafeMigrationModelManagedDataContractValidator.Validate(operations, migrationIds));
+        var exception = Assert.Throws<InvalidOperationException>(()
+            => SafeMigrationModelManagedDataContractValidator.Validate(operations, migrationIds));
 
         // Assert
         Assert.Contains("same typed model-managed key", exception.Message, StringComparison.Ordinal);
@@ -59,8 +59,9 @@ public sealed class SafeMigrationModelManagedDataMigrationBoundaryTests
         MigrationOperation[] operations = [Seed(), Update(reordered: true)];
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SafeMigrationModelManagedDataContractValidator.Validate(operations));
+        var exception =
+            Assert.Throws<InvalidOperationException>(()
+                => SafeMigrationModelManagedDataContractValidator.Validate(operations));
 
         // Assert
         Assert.Contains("same typed model-managed key", exception.Message, StringComparison.Ordinal);
@@ -88,8 +89,8 @@ public sealed class SafeMigrationModelManagedDataMigrationBoundaryTests
         string[] migrationIds = ["same_authored", "same_authored", "same_authored"];
 
         // Act
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-            SafeMigrationModelManagedDataContractValidator.Validate(operations, migrationIds));
+        var exception = Assert.Throws<InvalidOperationException>(()
+            => SafeMigrationModelManagedDataContractValidator.Validate(operations, migrationIds));
 
         // Assert
         Assert.Contains("same typed model-managed key", exception.Message, StringComparison.Ordinal);
@@ -114,8 +115,8 @@ public sealed class SafeMigrationModelManagedDataMigrationBoundaryTests
         string[] migrationIds = ["initial", "later", "later"];
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationModelManagedDataContractValidator.Validate(operations, migrationIds));
+        var exception = Record.Exception(()
+            => SafeMigrationModelManagedDataContractValidator.Validate(operations, migrationIds));
 
         // Assert
         Assert.Null(exception);
@@ -130,8 +131,8 @@ public sealed class SafeMigrationModelManagedDataMigrationBoundaryTests
         string[] migrationIds = ["same_authored", "same_authored"];
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationModelManagedDataContractValidator.Validate(operations, migrationIds));
+        var exception = Record.Exception(()
+            => SafeMigrationModelManagedDataContractValidator.Validate(operations, migrationIds));
 
         // Assert
         Assert.Null(exception);
@@ -153,8 +154,8 @@ public sealed class SafeMigrationModelManagedDataMigrationBoundaryTests
             : ["first"];
 
         // Act
-        var exception = Assert.Throws<ArgumentException>(() =>
-            SafeMigrationModelManagedDataContractValidator.Validate(operations, migrationIds));
+        var exception = Assert.Throws<ArgumentException>(()
+            => SafeMigrationModelManagedDataContractValidator.Validate(operations, migrationIds));
 
         // Assert
         Assert.Equal("migrationIds", exception.ParamName);

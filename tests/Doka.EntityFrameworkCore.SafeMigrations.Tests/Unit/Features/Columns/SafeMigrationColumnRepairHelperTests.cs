@@ -13,7 +13,9 @@ public sealed class SafeMigrationColumnRepairHelperTests
         { SafeMigrationDefaultValue.Sql(SafeMigrationSql.Literal(42)), false, true },
         { SafeMigrationDefaultValue.Sql("NULL"), false, true },
         { SafeMigrationDefaultValue.Sql(SafeMigrationSql.Function("NEWID")), false, true },
-        { SafeMigrationDefaultValue.Sql(SafeMigrationSql.Cast(SafeMigrationSql.Literal(null), "int")), false, true },
+        {
+            SafeMigrationDefaultValue.Sql(SafeMigrationSql.Cast(SafeMigrationSql.Literal(null), "int")), false, true
+        },
         { SafeMigrationDefaultValue.Literal(null), true, true },
         { SafeMigrationDefaultValue.None, false, false },
     };
@@ -38,7 +40,10 @@ public sealed class SafeMigrationColumnRepairHelperTests
                     SafeMigrationSql.Literal(0))),
             false
         },
-        { SafeMigrationDefaultValue.Sql(SafeMigrationSql.Cast(SafeMigrationSql.Literal("invalid"), "signed")), false },
+        {
+            SafeMigrationDefaultValue.Sql(SafeMigrationSql.Cast(SafeMigrationSql.Literal("invalid"), "signed")),
+            false
+        },
         {
             SafeMigrationDefaultValue.Sql(
                 SafeMigrationSql.Function(

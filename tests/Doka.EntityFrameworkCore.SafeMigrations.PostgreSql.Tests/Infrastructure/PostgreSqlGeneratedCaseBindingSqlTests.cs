@@ -178,7 +178,5 @@ public sealed class PostgreSqlGeneratedCaseBindingSqlTests
     /// <summary>Uses the same metadata renderer as preflight and runtime execution.</summary>
     private static PostgreSqlSafeMigrationCatalogSqlBuilder CreateCatalog(
         DbContext context
-    ) => new(
-        context.GetService<IRelationalTypeMappingSource>(),
-        context.GetService<ISqlGenerationHelper>());
+    ) => new(context.GetService<IRelationalTypeMappingSource>(), context.GetService<ISqlGenerationHelper>());
 }

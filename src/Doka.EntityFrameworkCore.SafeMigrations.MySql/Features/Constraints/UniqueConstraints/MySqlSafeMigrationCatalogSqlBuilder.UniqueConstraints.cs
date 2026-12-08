@@ -18,9 +18,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             requireExpectedName: false);
 
         var dataBlocked = UniqueConstraintDataBlocked(definition);
-        var physicallyAchievable = BuildUnprefixedKeyPhysicalShapeSupported(
-            definition.Table,
-            definition.Columns);
+        var physicallyAchievable = BuildUnprefixedKeyPhysicalShapeSupported(definition.Table, definition.Columns);
 
         var satisfied = $"({matching}) OR (NOT ({indexNameExists}) AND ({semanticAlias}))";
         var semanticCandidates = ConstraintColumnsMatchQuery(
@@ -49,10 +47,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                 """,
                 satisfied) with
             {
-                MatchedObjectNameExpression = ResolveMatchingObjectName(
-                    matching,
-                    Literal(definition.Name),
-                    semanticCandidates),
+                MatchedObjectNameExpression =
+                ResolveMatchingObjectName(matching, Literal(definition.Name), semanticCandidates),
                 UnsupportedCode = definition.Columns.Count > MySqlProjectedIndexPhysicalShape.MaximumKeyParts
                     ? "unique_constraint_too_many_columns"
                     : "unique_constraint_exceeds_physical_limit",

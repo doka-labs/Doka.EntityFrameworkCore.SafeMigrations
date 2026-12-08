@@ -1,7 +1,7 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer;
 
-internal sealed class SqlServerSafeMigrationsOptionsExtension
-    : IDbContextOptionsExtension, ISafeMigrationScaffoldingOptions
+internal sealed class SqlServerSafeMigrationsOptionsExtension : IDbContextOptionsExtension,
+    ISafeMigrationScaffoldingOptions
 {
     /// <summary>Gets the ordinary EF generator preserved beneath guarded SQL generation.</summary>
     private Type BaselineGeneratorType { get; init; } = typeof(SqlServerMigrationsSqlGenerator);

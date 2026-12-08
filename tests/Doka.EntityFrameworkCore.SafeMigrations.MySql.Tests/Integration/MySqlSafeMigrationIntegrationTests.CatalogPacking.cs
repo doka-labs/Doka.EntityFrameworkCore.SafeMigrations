@@ -55,10 +55,7 @@ public sealed class MySqlCatalogPackingIntegrationTests : MySqlSafeMigrationInte
         // Act
         var results = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                CancellationToken.None);
+            .AnalyzeAsync(context, operations, CancellationToken.None);
 
         // Assert
         Assert.False(connection.CanCreateBatch);
@@ -116,13 +113,9 @@ public sealed class MySqlCatalogPackingIntegrationTests : MySqlSafeMigrationInte
             .ToArray();
 
         // Act
-        var capturedException = await Record.ExceptionAsync(() =>
-            context
-                .GetService<ISafeMigrationProviderAnalyzer>()
-                .AnalyzeAsync(
-                    context,
-                    operations,
-                    CancellationToken.None));
+        var capturedException = await Record.ExceptionAsync(() => context
+            .GetService<ISafeMigrationProviderAnalyzer>()
+            .AnalyzeAsync(context, operations, CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(capturedException);

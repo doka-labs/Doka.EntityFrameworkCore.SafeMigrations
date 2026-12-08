@@ -45,8 +45,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         ArgumentNullException.ThrowIfNull(definition);
 
         return (definition.Comment?.Contains('\\', StringComparison.Ordinal) == true
-                || definition.Columns.Any(static column =>
-                    column.Comment?.Contains('\\', StringComparison.Ordinal) == true))
+                || definition.Columns.Any(static column
+                    => column.Comment?.Contains('\\', StringComparison.Ordinal) == true))
             && definition.Columns.Any(HasModeSensitiveEnumSetMembers);
     }
 

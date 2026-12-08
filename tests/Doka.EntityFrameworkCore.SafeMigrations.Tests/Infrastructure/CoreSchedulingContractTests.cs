@@ -78,10 +78,8 @@ public sealed class CoreSchedulingContractTests
             ],
             [typeof(SafeMigrationOperationIdentityAllocationTests)] =
             [
-                nameof(SafeMigrationOperationIdentityAllocationTests
-                    .SingleColumnProductionPreservesRetainedMetadata),
-                nameof(SafeMigrationOperationIdentityAllocationTests
-                    .OrdinaryColumnProductionPreservesRetainedMetadata),
+                nameof(SafeMigrationOperationIdentityAllocationTests.SingleColumnProductionPreservesRetainedMetadata),
+                nameof(SafeMigrationOperationIdentityAllocationTests.OrdinaryColumnProductionPreservesRetainedMetadata),
             ],
             [typeof(SafeMigrationRuntimeDiagnosticContextGarbageCollectionTests)] =
             [

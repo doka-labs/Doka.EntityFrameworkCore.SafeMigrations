@@ -127,8 +127,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             return matching;
         }
 
-        if (projected is
-                {
+        if (projected is {
                     ObservedState: SafeMigrationObservedState.Unsupported,
                     IsInvariantUnsupported: false,
                     Code: "generated_column_nullability",

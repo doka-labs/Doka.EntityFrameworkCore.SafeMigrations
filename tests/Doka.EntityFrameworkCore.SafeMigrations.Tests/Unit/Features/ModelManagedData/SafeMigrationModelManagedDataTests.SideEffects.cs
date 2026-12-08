@@ -599,12 +599,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
         var projection = new SafeMigrationPreflightProjection();
         var foreignKey = Operation(
             new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "fk_user_roles_roles",
-                    "user_roles",
-                    ["role_id"],
-                    "roles",
-                    ["id"])));
+                new ExpectedForeignKeyDefinition("fk_user_roles_roles", "user_roles", ["role_id"], "roles", ["id"])));
 
         SideEffectsObserveAcceptedForeignKey(projection, foreignKey, replayedForeignKey);
 

@@ -18,9 +18,7 @@ public partial class SqlServerColumnAttribution
         try
         {
             // WHY: Statistics and artifact I/O are diagnostic controls, never benchmark instrumentation.
-            ValidateAnalyses(
-                await Analyzer.AnalyzeAsync(Context, _operations, cancellationToken),
-                ScenarioDefinition);
+            ValidateAnalyses(await Analyzer.AnalyzeAsync(Context, _operations, cancellationToken), ScenarioDefinition);
 
             await ExecuteAsync(Connection, "SET STATISTICS IO ON; SET STATISTICS TIME ON;", cancellationToken);
             await ExecuteAsync(catalogConnection, "SET STATISTICS IO ON; SET STATISTICS TIME ON;", cancellationToken);
@@ -185,8 +183,8 @@ public partial class SqlServerColumnAttribution
             ServerPhysicalMemoryKilobytes = reader.GetInt64(3),
             ProductSha256 = Convert.ToHexString(
                 SHA256.HashData(await File.ReadAllBytesAsync(product, cancellationToken))),
-            ProviderSha256 = Convert.ToHexString(
-                SHA256.HashData(await File.ReadAllBytesAsync(provider, cancellationToken))),
+            ProviderSha256 =
+                Convert.ToHexString(SHA256.HashData(await File.ReadAllBytesAsync(provider, cancellationToken))),
             HarnessSha256 = Convert.ToHexString(
                 SHA256.HashData(await File.ReadAllBytesAsync(harness, cancellationToken))),
             Statistics = "Raw nested STATISTICS IO/TIME messages; do not sum overlapping scopes.",

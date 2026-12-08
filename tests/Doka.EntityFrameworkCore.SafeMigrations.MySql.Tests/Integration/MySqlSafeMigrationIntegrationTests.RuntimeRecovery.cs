@@ -218,8 +218,7 @@ public sealed partial class MySqlRuntimeRecoveryIntegrationTests : MySqlSafeMigr
                 ? "SELECT * FROM `runtime_missing_sync_probe`;"
                 : "SELECT `Id` FROM `runtime_setup_lock` WHERE `Id` = 1 FOR UPDATE;";
 
-            observer.InjectFirstCompactedPrepareGroup(
-                probe + " SET @runtime_sync_sentinel = 1;");
+            observer.InjectFirstCompactedPrepareGroup(probe + " SET @runtime_sync_sentinel = 1;");
         }
 
         await using var context = CreateRuntimeContext(connectionString, observer);
@@ -496,10 +495,8 @@ public sealed partial class MySqlRuntimeRecoveryIntegrationTests
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
-            context,
-            operations,
-            cancellationToken));
+        var exception =
+            await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, operations, cancellationToken));
 
         // WHY: The attempted operation may have canceled its token. Recovery observations and retry
         // remain independent so cancellation cannot hide failed cleanup or poison the same-session retry.
@@ -539,9 +536,7 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
         )
         {
             if (!Injected
-                && command.CommandText.StartsWith(
-                    "PREPARE doka_sm_statement FROM 'DO 0'",
-                    StringComparison.Ordinal))
+                && command.CommandText.StartsWith("PREPARE doka_sm_statement FROM 'DO 0'", StringComparison.Ordinal))
             {
                 // WHY: Fail an actual owned cleanup scope, not a custom handler that bypasses setup compaction.
                 command.CommandText += " SELECT * FROM `runtime_missing_cleanup_probe`;";

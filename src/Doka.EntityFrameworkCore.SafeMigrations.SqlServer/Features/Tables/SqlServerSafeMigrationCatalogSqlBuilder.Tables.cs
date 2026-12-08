@@ -31,11 +31,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         // and null bitmap above 8,060 bytes. Variable payloads and offsets can
         // yield a maximum-row warning without preventing CREATE, so this is
         // deliberately not a claim that every future row value will fit.
-        var minimumRowBytes = fixedBytes
-            + (bitColumns + 7) / 8
-            + 4
-            + 2
-            + (definition.Columns.Count + 7) / 8;
+        var minimumRowBytes = fixedBytes + (bitColumns + 7) / 8 + 4 + 2 + (definition.Columns.Count + 7) / 8;
 
         return minimumRowBytes <= 8060;
     }
@@ -113,17 +109,11 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
 
         var computedSupport = computed is null
             ? "1 = 1"
-            : string.Join(
-                " AND ",
-                computed.Select(column
-                    => ComputedVariable(column, "support") + " = 1"));
+            : string.Join(" AND ", computed.Select(column => ComputedVariable(column, "support") + " = 1"));
 
         var computedIdentityFailure = computed is null
             ? "1 = 0"
-            : string.Join(
-                " OR ",
-                computed.Select(column
-                    => ComputedVariable(column, "support") + " = -1"));
+            : string.Join(" OR ", computed.Select(column => ComputedVariable(column, "support") + " = -1"));
 
         var computedKeys = computed is null
             ? null
@@ -144,8 +134,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             ? "1 = 1"
             : string.Join(
                 " AND ",
-                definition.ForeignKeys.Select(foreignKey =>
-                    "(" + BuildInlineForeignKeyPrerequisite(definition, foreignKey) + ")"));
+                definition.ForeignKeys.Select(foreignKey
+                    => "(" + BuildInlineForeignKeyPrerequisite(definition, foreignKey) + ")"));
 
         return Plan(
                 $"""
@@ -169,9 +159,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                 // WHY: Only the occupancy-certified ordinary missing fast path has
                 // no definition/default/collation/inline-constraint compiler work.
                 // Its inexpensive 32-way UNION need not inherit the complex budget.
-                IsSimpleAbsentTableClassifier = simpleAbsentClassifier
-                && preamble is null
-                && computedPreamble is null,
+                IsSimpleAbsentTableClassifier = simpleAbsentClassifier && preamble is null && computedPreamble is null,
                 ExecutionPostcondition = Bit(execution),
                 CatalogPreambleSql = computedPreamble switch
                 {
@@ -221,10 +209,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
 
         return predicates.Count == 0
             ? null
-            : string.Join(" AND ", predicates)
-            + " AND ("
-            + ComputedIndexSessionPredicate
-            + ")";
+            : string.Join(" AND ", predicates) + " AND (" + ComputedIndexSessionPredicate + ")";
 
         void Add(
             IReadOnlyList<string> names,
@@ -371,26 +356,19 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                 ? []
                 : [definition.PrimaryKey]);
 
-        var primaryMayBeAbsent = expectedTableConstraints?.PrimaryKeyMayBeAbsent
-            ?? definition.PrimaryKey is null;
+        var primaryMayBeAbsent = expectedTableConstraints?.PrimaryKeyMayBeAbsent ?? definition.PrimaryKey is null;
 
-        var allowedUnique = expectedTableConstraints?.AllowedUniqueConstraints
-            ?? definition.UniqueConstraints;
+        var allowedUnique = expectedTableConstraints?.AllowedUniqueConstraints ?? definition.UniqueConstraints;
 
-        var requiredUnique = expectedTableConstraints?.RequiredUniqueConstraints
-            ?? definition.UniqueConstraints;
+        var requiredUnique = expectedTableConstraints?.RequiredUniqueConstraints ?? definition.UniqueConstraints;
 
-        var allowedChecks = expectedTableConstraints?.AllowedCheckConstraints
-            ?? definition.CheckConstraints;
+        var allowedChecks = expectedTableConstraints?.AllowedCheckConstraints ?? definition.CheckConstraints;
 
-        var requiredChecks = expectedTableConstraints?.RequiredCheckConstraints
-            ?? definition.CheckConstraints;
+        var requiredChecks = expectedTableConstraints?.RequiredCheckConstraints ?? definition.CheckConstraints;
 
-        var allowedForeignKeys = expectedTableConstraints?.AllowedForeignKeys
-            ?? definition.ForeignKeys;
+        var allowedForeignKeys = expectedTableConstraints?.AllowedForeignKeys ?? definition.ForeignKeys;
 
-        var requiredForeignKeys = expectedTableConstraints?.RequiredForeignKeys
-            ?? definition.ForeignKeys;
+        var requiredForeignKeys = expectedTableConstraints?.RequiredForeignKeys ?? definition.ForeignKeys;
 
         List<string> conditions =
         [
@@ -431,12 +409,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         {
             var primaryKey = allowedPrimaryKeys[primaryIndex];
 
-            var matching = KeyMatches(
-                definition.Table,
-                definition.Schema,
-                primaryKey.Name,
-                primaryKey.Columns,
-                "PK");
+            var matching = KeyMatches(definition.Table, definition.Schema, primaryKey.Name, primaryKey.Columns, "PK");
 
             conditions.Add(
                 primaryMayBeAbsent

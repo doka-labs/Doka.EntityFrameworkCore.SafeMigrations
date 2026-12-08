@@ -127,8 +127,8 @@ public class SqlServerLiveCatalogBenchmarks : IAsyncDisposable
     {
         try
         {
-            _lastReport = await (_runner ?? throw new InvalidOperationException("Setup has not completed."))
-                .AnalyzeAsync(
+            _lastReport =
+                await (_runner ?? throw new InvalidOperationException("Setup has not completed.")).AnalyzeAsync(
                     _context ?? throw new InvalidOperationException("Setup has not completed."),
                     _operations,
                     _options,
@@ -385,7 +385,13 @@ public class SqlServerLiveCatalogBenchmarks : IAsyncDisposable
             DbContextOptionsBuilder optionsBuilder
         )
         {
-            optionsBuilder.UseSqlServer(_connectionString, provider => provider.CommandTimeout(CommandTimeoutSeconds));
+            // WHY: Catalog workloads retain the declared SQL Server 2019 compatibility cell.
+            optionsBuilder.UseSqlServer(
+                _connectionString,
+                provider => provider
+                    .UseCompatibilityLevel(150)
+                    .CommandTimeout(CommandTimeoutSeconds));
+
             optionsBuilder.UseSqlServerSafeMigrations<CatalogContext>();
         }
     }

@@ -18,8 +18,7 @@ public sealed partial class SqlServerSafeMigrationsSqlGenerator : IMigrationsSql
     private const string GuardScopePrefix = "EXEC sys.sp_executesql N'";
     private const string GuardScopeSuffix = "';\n";
 
-    private const string MetadataVisibilityExpression =
-        "HAS_PERMS_BY_NAME(DB_NAME(), N'DATABASE', N'VIEW DEFINITION')";
+    private const string MetadataVisibilityExpression = "HAS_PERMS_BY_NAME(DB_NAME(), N'DATABASE', N'VIEW DEFINITION')";
 
     private static readonly SafeMigrationObservedState[] s_observedStates =
         Enum.GetValues<SafeMigrationObservedState>();
@@ -68,8 +67,9 @@ public sealed partial class SqlServerSafeMigrationsSqlGenerator : IMigrationsSql
     {
         ArgumentNullException.ThrowIfNull(operations);
 
-        var analyzer = _dependencies.CurrentContext.Context.GetService<ISafeMigrationProviderAnalyzer>()
-                as SqlServerSafeMigrationProviderAnalyzer
+        var analyzer =
+            _dependencies.CurrentContext.Context.GetService<ISafeMigrationProviderAnalyzer>() as
+                SqlServerSafeMigrationProviderAnalyzer
             ?? throw new InvalidOperationException("SQL Server SafeMigrations requires its scoped provider analyzer.");
 
         // WHY: Even an ordinary-only retry through this enabled generator
@@ -106,9 +106,7 @@ public sealed partial class SqlServerSafeMigrationsSqlGenerator : IMigrationsSql
                 ? tableConstraints.GetValueOrDefault((table.Definition.Schema, table.Definition.Table))
                 : null;
 
-            var plan = _catalogSqlBuilder.Build(
-                safeOperation,
-                expected);
+            var plan = _catalogSqlBuilder.Build(safeOperation, expected);
 
             // WHY: Returning an ordinary command before a known unsupported
             // intent would let script clients execute a partial migration.
@@ -379,11 +377,7 @@ public sealed partial class SqlServerSafeMigrationsSqlGenerator : IMigrationsSql
         for (var index = 0; index < source.Count; index++)
         {
             destination.Add(
-                new SqlServerSafeMigrationGuardedCommand(
-                    source[index],
-                    dependencies,
-                    analyzer,
-                    metadataCommand));
+                new SqlServerSafeMigrationGuardedCommand(source[index], dependencies, analyzer, metadataCommand));
         }
     }
 

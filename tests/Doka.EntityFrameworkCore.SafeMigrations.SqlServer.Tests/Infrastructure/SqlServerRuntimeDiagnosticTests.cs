@@ -54,8 +54,10 @@ public sealed class SqlServerRuntimeDiagnosticTests
         var leakedMessage = message + "; leaked_state=" + CallerStateSentinel;
 
         // Act
-        var failure = Record.Exception(() =>
-            Assert.DoesNotContain(CallerStateSentinel, leakedMessage, StringComparison.Ordinal));
+        var failure = Record.Exception(() => Assert.DoesNotContain(
+            CallerStateSentinel,
+            leakedMessage,
+            StringComparison.Ordinal));
 
         // Assert
         Assert.IsType<DoesNotContainException>(failure);
@@ -140,9 +142,7 @@ public sealed class SqlServerRuntimeDiagnosticTests
     public void AdversarialIdentityIsEscapedAndBounded()
     {
         // Arrange
-        var operation = ColumnOperation(
-            "owner'%; THROW 51099, N'outside', 1; --\n\u20AC",
-            new string('x', 3000));
+        var operation = ColumnOperation("owner'%; THROW 51099, N'outside', 1; --\n\u20AC", new string('x', 3000));
 
         // Act
         var sql = SqlServerGuardedSqlTestContract.DecodeScope(
@@ -442,8 +442,7 @@ public sealed class SqlServerRuntimeDiagnosticTests
 
         var guard = Assert.Single(
             commands,
-            static command =>
-                command.CommandText.Contains("@doka_state", StringComparison.Ordinal));
+            static command => command.CommandText.Contains("@doka_state", StringComparison.Ordinal));
 
         var message = ReadMessage(
             SqlServerGuardedSqlTestContract.DecodeScope(guard.CommandText),
@@ -465,9 +464,7 @@ public sealed class SqlServerRuntimeDiagnosticTests
 
         // Act
         var sql = Assert.Single(
-            SqlServerIdentifierContract.BuildCollisionGuardCommands(
-                identifiers,
-                throwOnCollision: true));
+            SqlServerIdentifierContract.BuildCollisionGuardCommands(identifiers, throwOnCollision: true));
 
         var message = ReadMessage(sql, "doka_sm_unsupported", 51002);
 
@@ -639,9 +636,7 @@ public sealed class SqlServerRuntimeDiagnosticTests
         string table,
         string column
     ) => new(
-        new EnsureColumnIntent(
-            table,
-            new ExpectedColumnDefinition(column, typeof(bool), false, "bit")),
+        new EnsureColumnIntent(table, new ExpectedColumnDefinition(column, typeof(bool), false, "bit")),
         SafeMigrationPolicy.ThrowIfDifferent);
 
     /// <summary>Creates valid-width composite identifiers that maximize native percent-format expansion.</summary>

@@ -90,14 +90,14 @@ public sealed class SafeMigrationOperationIdentityAllocationTests
     {
         var (kind, schema, table, name, newName) = operation switch
         {
-            AddColumnOperation value =>
-                (SafeMigrationOperationKind.EnsureColumn, value.Schema, value.Table, value.Name, null),
-            AlterColumnOperation value =>
-                (SafeMigrationOperationKind.AlterColumn, value.Schema, value.Table, value.Name, null),
-            DropColumnOperation value =>
-                (SafeMigrationOperationKind.DropColumn, value.Schema, value.Table, value.Name, (string?)null),
-            RenameColumnOperation value =>
-                (SafeMigrationOperationKind.RenameColumn, value.Schema, value.Table, value.Name, value.NewName),
+            AddColumnOperation value => (SafeMigrationOperationKind.EnsureColumn, value.Schema, value.Table, value.Name,
+                null),
+            AlterColumnOperation value => (SafeMigrationOperationKind.AlterColumn, value.Schema, value.Table,
+                value.Name, null),
+            DropColumnOperation value => (SafeMigrationOperationKind.DropColumn, value.Schema, value.Table, value.Name,
+                (string?)null),
+            RenameColumnOperation value => (SafeMigrationOperationKind.RenameColumn, value.Schema, value.Table,
+                value.Name, value.NewName),
             _ => throw new ArgumentException("An ordinary column operation is required.", nameof(operation)),
         };
 

@@ -19,10 +19,7 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
             {
                 BinaryDefaultProofs =
                 [
-                    new MySqlSafeMigrationBinaryDefaultProof(
-                        "__DOKA_SM_BINARY_DEFAULT_0__",
-                        "TRUE",
-                        "SELECT TRUE"),
+                    new MySqlSafeMigrationBinaryDefaultProof("__DOKA_SM_BINARY_DEFAULT_0__", "TRUE", "SELECT TRUE"),
                 ],
             },
             "identifier_proof" => plan with

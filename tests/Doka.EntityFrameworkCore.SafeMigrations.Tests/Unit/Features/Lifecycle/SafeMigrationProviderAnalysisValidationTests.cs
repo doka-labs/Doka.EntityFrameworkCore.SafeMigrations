@@ -9,8 +9,8 @@ public sealed class SafeMigrationProviderAnalysisValidationTests
     public static TheoryData<SafeMigrationObservedState, SafeMigrationRepairCapability, SafeMigrationOperationalImpact>
         DeclaredInputs()
     {
-        var inputs = new TheoryData<SafeMigrationObservedState, SafeMigrationRepairCapability,
-            SafeMigrationOperationalImpact>();
+        var inputs =
+            new TheoryData<SafeMigrationObservedState, SafeMigrationRepairCapability, SafeMigrationOperationalImpact>();
 
         foreach (var state in Enum.GetValues<SafeMigrationObservedState>())
         {
@@ -92,8 +92,8 @@ public sealed class SafeMigrationProviderAnalysisValidationTests
         CollectMetadata();
 
         // Act
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            new SafeMigrationProviderAnalysis(state, repair, true, "validated", impact, differences: null));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(()
+            => new SafeMigrationProviderAnalysis(state, repair, true, "validated", impact, differences: null));
 
         // Assert
         Assert.Equal(axis, exception.ParamName);

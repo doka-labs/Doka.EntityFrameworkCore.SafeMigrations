@@ -163,11 +163,7 @@ public sealed class SqlServerModelManagedDataLiteralContracts : SqlServerIntegra
 
         await ExecuteSqlAsync(
             administrativeConnection,
-            "ALTER DATABASE ["
-            + database.Replace("]", "]]", StringComparison.Ordinal)
-            + "] COLLATE "
-            + collation
-            + ";",
+            "ALTER DATABASE [" + database.Replace("]", "]]", StringComparison.Ordinal) + "] COLLATE " + collation + ";",
             cancellationToken: CancellationToken.None);
 
         await ExecuteSqlAsync(

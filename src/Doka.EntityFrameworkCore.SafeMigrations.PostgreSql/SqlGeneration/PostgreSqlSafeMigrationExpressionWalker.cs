@@ -102,8 +102,8 @@ internal ref struct PostgreSqlSafeMigrationExpressionWalker
             SafeMigrationSqlCaseExpression value when index / 2 < value.WhenClauses.Count => index % 2 == 0
                 ? value.WhenClauses[index / 2].Condition
                 : value.WhenClauses[index / 2].Result,
-            SafeMigrationSqlCaseExpression value when index / 2 == value.WhenClauses.Count && index % 2 == 0
-                => value.ElseResult,
+            SafeMigrationSqlCaseExpression value when index / 2 == value.WhenClauses.Count && index % 2 == 0 => value
+                .ElseResult,
             _ => null,
         };
 

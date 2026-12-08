@@ -89,8 +89,7 @@ public sealed partial class SqlServerModelManagedDataCancellationTests : SqlServ
 
         var seedCommand = Assert.Single(
             commands,
-            static command =>
-                command.CommandText.Contains("DECLARE @doka_identity_insert", StringComparison.Ordinal));
+            static command => command.CommandText.Contains("DECLARE @doka_identity_insert", StringComparison.Ordinal));
 
         var connection = context.GetService<IRelationalConnection>();
 

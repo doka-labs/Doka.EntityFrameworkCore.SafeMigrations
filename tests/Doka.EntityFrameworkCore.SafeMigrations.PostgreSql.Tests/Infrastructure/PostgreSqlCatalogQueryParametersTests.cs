@@ -217,8 +217,7 @@ public sealed class PostgreSqlCatalogQueryParametersTests
             .ToArray();
 
         var originalShapes = originalParameters
-            .Select(parameter =>
-                (parameter.ParameterName, parameter.Value, parameter.DbType, parameter.NpgsqlDbType))
+            .Select(parameter => (parameter.ParameterName, parameter.Value, parameter.DbType, parameter.NpgsqlDbType))
             .ToArray();
 
         string? lastDiscarded = null;
@@ -337,8 +336,8 @@ public sealed class PostgreSqlCatalogQueryParametersTests
         using var parameters = new PostgreSqlCatalogQueryParameters(command);
 
         // Act
-        Assert.Throws<ArgumentOutOfRangeException>(() =>
-            parameters.Rollback(new PostgreSqlCatalogQueryParameters.Checkpoint(count, payload)));
+        Assert.Throws<ArgumentOutOfRangeException>(()
+            => parameters.Rollback(new PostgreSqlCatalogQueryParameters.Checkpoint(count, payload)));
 
         // Assert
         Assert.Equal(0, parameters.Count);

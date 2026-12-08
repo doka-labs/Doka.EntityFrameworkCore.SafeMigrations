@@ -3,8 +3,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests;
 /// <summary>Preserves captured native SQL while validating its bounded structured contract.</summary>
 public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestBase
 {
-    private const string ComputedSql =
-        "CASE WHEN typeof(-9223372036854775808) = 'integer' THEN \"source\" ELSE 0 END";
+    private const string ComputedSql = "CASE WHEN typeof(-9223372036854775808) = 'integer' THEN \"source\" ELSE 0 END";
 
     /// <summary>Executes the captured source without normalizing away SQLite's integer-token semantics.</summary>
     /// <param name="addColumn">Whether the generated column is added to an existing populated table.</param>
@@ -188,11 +187,10 @@ public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestB
                 new SafeMigrationRunOptions("sqlite-captured-check-drift"),
                 cancellationToken: CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteSqlAsync(
-                connection,
-                "INSERT INTO source_nodes VALUES (1);",
-                cancellationToken: CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteSqlAsync(
+            connection,
+            "INSERT INTO source_nodes VALUES (1);",
+            cancellationToken: CancellationToken.None));
 
         // Assert
         Assert.Equal(
@@ -309,17 +307,9 @@ public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestB
         // Arrange
         await using var connection = await OpenConnectionAsync(cancellationToken: CancellationToken.None);
         var handle = connection.Handle ?? throw new InvalidOperationException("The fixture connection must be open.");
-        var ddlCode = raw.sqlite3_db_config(
-            handle,
-            raw.SQLITE_DBCONFIG_DQS_DDL,
-            1,
-            out var ddlEnabled);
+        var ddlCode = raw.sqlite3_db_config(handle, raw.SQLITE_DBCONFIG_DQS_DDL, 1, out var ddlEnabled);
 
-        var dmlCode = raw.sqlite3_db_config(
-            handle,
-            raw.SQLITE_DBCONFIG_DQS_DML,
-            1,
-            out var dmlEnabled);
+        var dmlCode = raw.sqlite3_db_config(handle, raw.SQLITE_DBCONFIG_DQS_DML, 1, out var dmlEnabled);
 
         var expression = missing
             ? "\"absent\""
@@ -621,8 +611,7 @@ public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestB
     public async Task CapturedRenamePreservesQuotedIdentifiersAndLiteralBytes()
     {
         // Arrange
-        const string expression =
-            "CASE WHEN \"source\" > 0 AND 'source' = 'source' THEN \"source\" ELSE 0 END";
+        const string expression = "CASE WHEN \"source\" > 0 AND 'source' = 'source' THEN \"source\" ELSE 0 END";
 
         const string renamedExpression =
             "CASE WHEN \"renamed\" > 0 AND 'source' = 'source' THEN \"renamed\" ELSE 0 END";
@@ -701,8 +690,7 @@ public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestB
     public async Task StrictDeclaredTableRenameSupersedesPriorComputedSourceContract()
     {
         // Arrange
-        const string expression =
-            "CASE WHEN \"source\" > 0 AND 'source' = 'source' THEN \"source\" ELSE 0 END";
+        const string expression = "CASE WHEN \"source\" > 0 AND 'source' = 'source' THEN \"source\" ELSE 0 END";
 
         const string renamedExpression =
             "CASE WHEN \"renamed\" > 0 AND 'source' = 'source' THEN \"renamed\" ELSE 0 END";
@@ -821,8 +809,9 @@ public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestB
             cancellationToken: CancellationToken.None);
 
         // Act
-        var transition = new SqliteTableConstraintTransitions([builder.Operations[0], builder.Operations[1]])
-            .Find((SafeMigrationOperation)builder.Operations[0]);
+        var transition =
+            new SqliteTableConstraintTransitions([builder.Operations[0], builder.Operations[1]]).Find(
+                (SafeMigrationOperation)builder.Operations[0]);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
@@ -1044,8 +1033,7 @@ public sealed class SqliteCapturedExpressionSourceTests : SqliteIntegrationTestB
     }
 
     /// <summary>Introduces one observable unrelated mutation after the accepted native rename.</summary>
-    private sealed class MutatingRenameBaseline
-        : ISqliteSafeMigrationsBaselineGenerator
+    private sealed class MutatingRenameBaseline : ISqliteSafeMigrationsBaselineGenerator
     {
         private readonly ISqliteSafeMigrationsBaselineGenerator _inner;
 

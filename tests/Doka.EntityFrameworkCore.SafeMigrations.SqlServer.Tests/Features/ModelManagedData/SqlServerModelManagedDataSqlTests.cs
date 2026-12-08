@@ -62,25 +62,16 @@ public sealed class SqlServerModelManagedDataSqlTests
 
         // Assert
         Assert.True(plan.RequiresDelayedBinding);
-        Assert.Contains(
-            "compatibility_level",
-            plan.StateEvaluationGuardExpression,
-            StringComparison.Ordinal);
+        Assert.Contains("compatibility_level", plan.StateEvaluationGuardExpression, StringComparison.Ordinal);
 
-        Assert.Contains(
-            "N'unsupported'",
-            plan.StateEvaluationGuardFailureExpression,
-            StringComparison.Ordinal);
+        Assert.Contains("N'unsupported'", plan.StateEvaluationGuardFailureExpression, StringComparison.Ordinal);
 
         Assert.Contains(
             "CONVERT(varbinary(max), doka_actual.[Caption])",
             plan.StateExpression,
             StringComparison.Ordinal);
 
-        Assert.Contains(
-            "DATALENGTH(doka_actual.[Caption])",
-            plan.StateExpression,
-            StringComparison.Ordinal);
+        Assert.Contains("DATALENGTH(doka_actual.[Caption])", plan.StateExpression, StringComparison.Ordinal);
 
         Assert.Contains("CAST(", plan.StateExpression, StringComparison.Ordinal);
         Assert.Contains("INSERT INTO [dbo].[roles]", mutation, StringComparison.Ordinal);
@@ -188,10 +179,7 @@ public sealed class SqlServerModelManagedDataSqlTests
         Assert.Contains("sys.foreign_keys", plan.StateExpression, StringComparison.Ordinal);
         Assert.Contains("N'unsupported'", plan.StateExpression, StringComparison.Ordinal);
         Assert.Contains("N'data_blocked'", plan.StateExpression, StringComparison.Ordinal);
-        Assert.Contains(
-            "COUNT_BIG(*)",
-            plan.ModelManagedDependencyCountsExpression,
-            StringComparison.Ordinal);
+        Assert.Contains("COUNT_BIG(*)", plan.ModelManagedDependencyCountsExpression, StringComparison.Ordinal);
 
         Assert.Contains("DELETE doka_actual", mutation, StringComparison.Ordinal);
         Assert.Contains("doka_expected.[o1]", mutation, StringComparison.Ordinal);
@@ -212,11 +200,10 @@ public sealed class SqlServerModelManagedDataSqlTests
         using var context = new SafeMigrationDbContext(ConnectionString);
         var foreignKeys = Enumerable
             .Range(0, count)
-            .Select(index =>
-                new ExpectedModelManagedDataForeignKeyDefinition(
-                    "dependent_" + index.ToString(CultureInfo.InvariantCulture),
-                    ["RoleId"],
-                    ["Id"]))
+            .Select(index => new ExpectedModelManagedDataForeignKeyDefinition(
+                "dependent_" + index.ToString(CultureInfo.InvariantCulture),
+                ["RoleId"],
+                ["Id"]))
             .ToArray();
 
         var intent = new DeleteModelManagedDataIntent(
@@ -284,15 +271,9 @@ public sealed class SqlServerModelManagedDataSqlTests
         var plan = catalog.Build(new SafeMigrationOperation(intent, SafeMigrationPolicy.ThrowIfDifferent));
 
         // Assert
-        Assert.Contains(
-            "doka_expected.[r] < doka_other.[r]",
-            plan.StateExpression,
-            StringComparison.Ordinal);
+        Assert.Contains("doka_expected.[r] < doka_other.[r]", plan.StateExpression, StringComparison.Ordinal);
 
-        Assert.Contains(
-            "doka_expected.[k0] = doka_other.[k0]",
-            plan.StateExpression,
-            StringComparison.Ordinal);
+        Assert.Contains("doka_expected.[k0] = doka_other.[k0]", plan.StateExpression, StringComparison.Ordinal);
 
         Assert.Contains("N'data_blocked'", plan.StateExpression, StringComparison.Ordinal);
     }
@@ -334,13 +315,7 @@ public sealed class SqlServerModelManagedDataSqlTests
         // Arrange
         using var context = new SafeMigrationDbContext(ConnectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureModelManagedDataFromModel(
-            "O'Brien",
-            ["Id"],
-            ["int"],
-            ["Id"],
-            ["int"],
-            new object?[,] { { 7 } });
+        builder.EnsureModelManagedDataFromModel("O'Brien", ["Id"], ["int"], ["Id"], ["int"], new object?[,] { { 7 } });
 
         // Act
         var commands = context
@@ -352,8 +327,7 @@ public sealed class SqlServerModelManagedDataSqlTests
             .ToArray();
 
         var guardedBodies = identityCommands
-            .Select(static command =>
-                SqlServerGuardedSqlTestContract.DecodeScope(command.CommandText))
+            .Select(static command => SqlServerGuardedSqlTestContract.DecodeScope(command.CommandText))
             .ToArray();
 
         // Assert
@@ -557,7 +531,5 @@ public sealed class SqlServerModelManagedDataSqlTests
 
     private static SqlServerSafeMigrationCatalogSqlBuilder CreateCatalog(
         DbContext context
-    ) => new(
-        context.GetService<IRelationalTypeMappingSource>(),
-        context.GetService<ISqlGenerationHelper>());
+    ) => new(context.GetService<IRelationalTypeMappingSource>(), context.GetService<ISqlGenerationHelper>());
 }

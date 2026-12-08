@@ -54,11 +54,11 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                 {
                     SafeMigrationSqlLiteralExpression value => GetUnsupportedLiteralFeature(value),
                     SafeMigrationSqlCastExpression { UsesSqlServerConvert: true } => "structured_convert_dialect",
-                    SafeMigrationSqlCastExpression value when !TryFindCanonicalStoreType(value.StoreType, out _)
-                        => "structured_cast_type",
-                    SafeMigrationSqlProviderFragmentExpression value
-                        when !StringComparer.Ordinal.Equals(value.ProviderId, ProviderId)
-                        => "provider_fragment_mismatch",
+                    SafeMigrationSqlCastExpression value when !TryFindCanonicalStoreType(value.StoreType, out _) =>
+                        "structured_cast_type",
+                    SafeMigrationSqlProviderFragmentExpression value when !StringComparer.Ordinal.Equals(
+                        value.ProviderId,
+                        ProviderId) => "provider_fragment_mismatch",
                     SafeMigrationSqlIdentifierExpression
                         or SafeMigrationSqlUnaryExpression
                         or SafeMigrationSqlBinaryExpression
@@ -427,8 +427,7 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
         SafeMigrationSqlBinaryOperator operation
     ) => operand is SafeMigrationSqlIdentifierExpression column
         && other is SafeMigrationSqlLiteralExpression { BorrowedValue: string }
-        && operation is >= SafeMigrationSqlBinaryOperator.Equal
-            and <= SafeMigrationSqlBinaryOperator.GreaterThanOrEqual
+        && operation is >= SafeMigrationSqlBinaryOperator.Equal and <= SafeMigrationSqlBinaryOperator.GreaterThanOrEqual
         && writer.TryAppendNativeTextColumn(column, other as SafeMigrationSqlIdentifierExpression);
 
     /// <summary>
@@ -494,8 +493,8 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                     {
                         BorrowedValue: DateOnly or TimeOnly or DateTime or DateTimeOffset or TimeSpan,
                     } => true,
-                    SafeMigrationSqlLiteralExpression { StoreType: { } type, BorrowedValue: not null }
-                        => TryGetIntegerLiteralSource(type, out var source) && source.Length > 0,
+                    SafeMigrationSqlLiteralExpression { StoreType: { } type, BorrowedValue: not null } =>
+                        TryGetIntegerLiteralSource(type, out var source) && source.Length > 0,
                     SafeMigrationSqlUnaryExpression { Operator: SafeMigrationSqlUnaryOperator.Negate } => true,
                     SafeMigrationSqlBinaryExpression value => HasFlattenedBooleanOperands(value),
                     SafeMigrationSqlFunctionExpression value => IsNativeSpecialForm(value.Name),
@@ -627,8 +626,9 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
         var text = raw switch
         {
             string value => value,
-            byte or sbyte or short or ushort or int or uint or long or ulong
-                => Convert.ToString(raw, CultureInfo.InvariantCulture)!,
+            byte or sbyte or short or ushort or int or uint or long or ulong => Convert.ToString(
+                raw,
+                CultureInfo.InvariantCulture)!,
             _ => null,
         };
 
@@ -757,9 +757,7 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
         if (expression.StoreType is not null
             && expression.BorrowedValue is DateOnly or TimeOnly or DateTime or DateTimeOffset or TimeSpan
             && (directMapping is null
-                || PostgreSqlTemporalLiteral.IsUncertifiedScalarArrayMapping(
-                    directMapping,
-                    expression.BorrowedValue)))
+                || PostgreSqlTemporalLiteral.IsUncertifiedScalarArrayMapping(directMapping, expression.BorrowedValue)))
         {
             // WHY: Literal(storeType) requests an actual provider mapping, not
             // an arbitrary SQL CAST. Preserve composed converters when supplied,
@@ -768,8 +766,7 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
             return "temporal_literal_mapping";
         }
 
-        var mapping = directMapping
-            ?? _typeMappingSource.FindMapping(expression.BorrowedValue.GetType());
+        var mapping = directMapping ?? _typeMappingSource.FindMapping(expression.BorrowedValue.GetType());
 
         return mapping is null
             ? "structured_literal_mapping"

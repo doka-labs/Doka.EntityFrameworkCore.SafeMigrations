@@ -61,8 +61,7 @@ internal static class SqlServerLiveQualificationEvidence
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
         if (value.Length > 128
-            || value.Any(static character => !char.IsAsciiLetterOrDigit(character)
-                && character != '-'))
+            || value.Any(static character => !char.IsAsciiLetterOrDigit(character) && character != '-'))
         {
             throw new ArgumentException(
                 "Qualification identifiers must contain only ASCII letters, digits or '-'.",
@@ -98,10 +97,9 @@ internal static class SqlServerLiveQualificationEvidence
             _listener = new ActivityListener
             {
                 ShouldListenTo = static source => source.Name == SafeMigrationDiagnostics.ActivitySourceName,
-                Sample = (ref options) =>
-                    options.Parent.TraceId == traceId
-                        ? ActivitySamplingResult.AllData
-                        : ActivitySamplingResult.None,
+                Sample = (ref options) => options.Parent.TraceId == traceId
+                    ? ActivitySamplingResult.AllData
+                    : ActivitySamplingResult.None,
                 ActivityStarted = activity => WriteActivity(activity, completed: false),
                 ActivityStopped = activity => WriteActivity(activity, completed: true),
             };

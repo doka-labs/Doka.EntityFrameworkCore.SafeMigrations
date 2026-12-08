@@ -80,8 +80,7 @@ public class SqlServerGuardGenerationBenchmarks
             " AND ",
             Enumerable
                 .Range(0, 64)
-                .Select(index =>
-                    $"""
+                .Select(index => $"""
                     EXISTS (SELECT 1 FROM sys.columns
                     WHERE object_id = OBJECT_ID(N'[dbo].[attribution_items]')
                     AND name = N'value_{index.ToString(CultureInfo.InvariantCulture)}'

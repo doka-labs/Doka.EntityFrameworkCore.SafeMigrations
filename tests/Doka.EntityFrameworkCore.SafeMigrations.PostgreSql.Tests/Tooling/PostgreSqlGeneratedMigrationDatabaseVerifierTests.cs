@@ -8,8 +8,7 @@ public sealed class PostgreSqlGeneratedMigrationDatabaseVerifierTests : PostgreS
     private const string Nodes = "scaffolding_generated_nodes";
     private const string IndexColumns = """("HasDescendants", "LeftBound", "RightBound")""";
 
-    private const string CompleteDatabase =
-        $"""
+    private const string CompleteDatabase = $"""
         CREATE TABLE "__EFMigrationsHistory" (
             "MigrationId" varchar(150) NOT NULL PRIMARY KEY, "ProductVersion" varchar(32) NOT NULL);
         INSERT INTO "__EFMigrationsHistory" VALUES ('{MigrationId}', '10.0.0');

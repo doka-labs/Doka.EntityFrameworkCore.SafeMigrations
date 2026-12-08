@@ -52,9 +52,7 @@ public sealed partial class PostgreSqlSafeMigrationSqlExpressionRendererTests
     ) => caseId switch
     {
         "unmapped-literal" => SafeMigrationSql.Literal(new object()),
-        "unsafe-cast-literal" => SafeMigrationSql.Cast(
-            SafeMigrationSql.Literal(1),
-            "integer); DROP TABLE items; --"),
+        "unsafe-cast-literal" => SafeMigrationSql.Cast(SafeMigrationSql.Literal(1), "integer); DROP TABLE items; --"),
         "unsafe-cast-identifier" => SafeMigrationSql.Cast(
             SafeMigrationSql.Identifier("value"),
             "integer); DROP TABLE items; --"),

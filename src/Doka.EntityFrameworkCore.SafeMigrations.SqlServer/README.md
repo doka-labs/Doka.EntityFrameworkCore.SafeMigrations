@@ -16,18 +16,21 @@ This package runs the safe, idempotent migration operations of [Doka.EntityFrame
 
 | Package | .NET | EF Core | Microsoft.EntityFrameworkCore.SqlServer | Databases |
 | --- | --- | --- | --- | --- |
+| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.0 | `[11.0.0,11.1.0)` | SQL Server 2019, 2022 and 2025 |
 | `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 | `[10.0.15,10.1.0)` | SQL Server 2019, 2022 and 2025 |
 
-`Microsoft.Data.SqlClient` is required from 6.1.8. Azure SQL Database, Azure SQL Managed Instance and Synapse are not part of the declared support contract.
+`Microsoft.Data.SqlClient` is required from 7.1.2 in 11.x and from 6.1.8 in 10.x. From SqlClient 7 on, Azure and Entra authentication needs the separate package `Microsoft.Data.SqlClient.Extensions.Azure`, which the application selects. Azure SQL Database, Azure SQL Managed Instance and Synapse are not part of the declared support contract.
+
+EF Core 11 assumes compatibility level 160 (SQL Server 2022). An 11.x application on SQL Server 2019 selects level 150 with `UseSqlServer(..., o => o.UseCompatibilityLevel(150))`.
 
 ## Installation
 
 Prerequisites:
 
-- A project that targets `net10.0` and configures its `DbContext` with `UseSqlServer(...)` from `Microsoft.EntityFrameworkCore.SqlServer`.
+- A project that targets `net11.0` (`net10.0` for a 10.x version) and configures its `DbContext` with `UseSqlServer(...)` from `Microsoft.EntityFrameworkCore.SqlServer`.
 - A SQL Server instance in one of the versions of the Compatibility table.
 - The core package [Doka.EntityFrameworkCore.SafeMigrations](https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations) is installed transitively in the matching version; keep all SafeMigrations packages of an application on the same version.
-- For `dotnet ef migrations add`: a direct reference to `Microsoft.EntityFrameworkCore.Design`, or to `Microsoft.EntityFrameworkCore.Tools` for the Package Manager Console. A project without one of them builds and migrates, but cannot scaffold.
+- For `dotnet ef migrations add`: a direct reference to `Microsoft.EntityFrameworkCore.Design`. The Package Manager Console also needs `Microsoft.EntityFrameworkCore.Tools`, which no longer brings the Design package from EF Core 11 on. A project without the Design package builds and migrates, but cannot scaffold.
 - A client that executes a generated SQL script must recover the same session or discard it after an attention or timeout, because SQL Server `TRY/CATCH` does not catch those client interruptions and `IDENTITY_INSERT` is session-scoped.
 - With an enabled DDL trigger or insufficient metadata visibility, later operations are validated at runtime instead of in the preflight.
 

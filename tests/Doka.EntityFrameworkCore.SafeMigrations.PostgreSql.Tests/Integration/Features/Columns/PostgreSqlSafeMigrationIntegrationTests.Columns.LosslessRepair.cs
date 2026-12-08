@@ -278,8 +278,8 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
             + $"{assessment.ObservedState}/{assessment.Action}: "
             + string.Join(
                 ", ",
-                assessment.Differences.Select(static difference =>
-                    $"{difference.Facet}={difference.Actual}->{difference.Expected}")));
+                assessment.Differences.Select(static difference
+                    => $"{difference.Facet}={difference.Actual}->{difference.Expected}")));
 
         Assert.Equal(SafeMigrationObservedState.Different, assessment.ObservedState);
         Assert.Equal(SafeMigrationAction.Repair, assessment.Action);
@@ -455,9 +455,7 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        var builder = BuildVarcharNarrowingOperation(
-            context.Database.ProviderName!,
-            "varchar_unbounded_repair");
+        var builder = BuildVarcharNarrowingOperation(context.Database.ProviderName!, "varchar_unbounded_repair");
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -556,9 +554,7 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
-        var builder = BuildVarcharNarrowingOperation(
-            context.Database.ProviderName!,
-            "varchar_unbounded_blocked");
+        var builder = BuildVarcharNarrowingOperation(context.Database.ProviderName!, "varchar_unbounded_blocked");
 
         // Act
         var report = await context
@@ -710,8 +706,10 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
             $"INSERT INTO varchar_narrowing_race (id, value) VALUES (2, '{concurrentValue}');",
             cancellationToken: CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
@@ -779,8 +777,7 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
         await using (var insert = writer.CreateCommand())
         {
             insert.Transaction = transaction;
-            insert.CommandText = "INSERT INTO varchar_narrowing_locked_recheck (id, value) "
-                + "VALUES (2, @value);";
+            insert.CommandText = "INSERT INTO varchar_narrowing_locked_recheck (id, value) " + "VALUES (2, @value);";
 
             insert.Parameters.AddWithValue("value", concurrentValue);
 
@@ -822,8 +819,7 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
             1,
             await ScalarIntAsync(
                 connectionString,
-                "SELECT COUNT(*) FROM varchar_narrowing_locked_recheck "
-                + $"WHERE value = '{concurrentValue}';",
+                "SELECT COUNT(*) FROM varchar_narrowing_locked_recheck " + $"WHERE value = '{concurrentValue}';",
                 cancellationToken: testCancellation.Token));
     }
 
@@ -856,9 +852,7 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
 
         await using var context = CreateContext(connectionString);
         context.Database.SetCommandTimeout(1);
-        var builder = BuildVarcharNarrowingOperation(
-            context.Database.ProviderName!,
-            "varchar_narrowing_timeout");
+        var builder = BuildVarcharNarrowingOperation(context.Database.ProviderName!, "varchar_narrowing_timeout");
 
         // Act
         var failure = await Record.ExceptionAsync(() => context
@@ -914,9 +908,7 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
         }
 
         await using var context = CreateContext(connectionString);
-        var builder = BuildVarcharNarrowingOperation(
-            context.Database.ProviderName!,
-            "varchar_narrowing_cancellation");
+        var builder = BuildVarcharNarrowingOperation(context.Database.ProviderName!, "varchar_narrowing_cancellation");
 
         using var cancellation = new CancellationTokenSource();
 
@@ -970,11 +962,7 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureColumn(
             "boolean_transition",
-            new ExpectedColumnDefinition(
-                "value",
-                typeof(bool),
-                isNullable: true,
-                storeType: "boolean"),
+            new ExpectedColumnDefinition("value", typeof(bool), isNullable: true, storeType: "boolean"),
             SafeMigrationPolicy.RepairIfSafe);
 
         // Act
@@ -1020,8 +1008,7 @@ public sealed class PostgreSqlColumnsLosslessRepairIntegrationTests : PostgreSql
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        await using var countingConnection = new CountingDbConnection(
-            new NpgsqlConnection(connectionString));
+        await using var countingConnection = new CountingDbConnection(new NpgsqlConnection(connectionString));
 
         await using var context = CreateContext(connectionString);
         context.Database.SetDbConnection(countingConnection, contextOwnsConnection: false);

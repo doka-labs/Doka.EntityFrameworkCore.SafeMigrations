@@ -19,8 +19,8 @@ public sealed partial class MySqlCatalogSnapshotTests
         connection.DisposalFailure = _ => secondary;
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(()
+            => MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
 
         // Assert
         Assert.Same(primary, failure);
@@ -66,8 +66,7 @@ public sealed partial class MySqlCatalogSnapshotTests
         Assert.Empty(connection.Tables);
         Assert.Single(
             connection.Commands,
-            static command =>
-                command.Sql.StartsWith("DROP TEMPORARY TABLE", StringComparison.Ordinal));
+            static command => command.Sql.StartsWith("DROP TEMPORARY TABLE", StringComparison.Ordinal));
     }
 
     /// <summary>

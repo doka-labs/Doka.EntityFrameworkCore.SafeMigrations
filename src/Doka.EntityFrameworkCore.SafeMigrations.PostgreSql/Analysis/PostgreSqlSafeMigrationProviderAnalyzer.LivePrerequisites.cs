@@ -34,19 +34,13 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
             || !_liveForeignKeyPrerequisites.TryGetValue(intent.Definition, out var captured)
             || !captured.OwnersCompatible
             || _occupiedProjectedConstraintNames?.ContainsKey(
-                LiveForeignKeyName(
-                    intent.Definition.Table,
-                    intent.Definition.Schema,
-                    intent.Definition.Name))
+                LiveForeignKeyName(intent.Definition.Table, intent.Definition.Schema, intent.Definition.Name))
             == true
             || (!captured.DependentExists && !IsAcceptedNewForeignKeyOwner(intent.Definition, columns))
             || (captured.CollisionKind is not null
                 && !IsAcceptedNewForeignKeyOwner(intent.Definition, columns)
                 && _removedLiveConstraintNames?.Contains(
-                    LiveForeignKeyName(
-                        intent.Definition.Table,
-                        intent.Definition.Schema,
-                        intent.Definition.Name))
+                    LiveForeignKeyName(intent.Definition.Table, intent.Definition.Schema, intent.Definition.Name))
                 != true))
         {
             return null;
@@ -387,8 +381,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                     if (request is LiveForeignKeyRequest)
                     {
                         if ((!reader.IsDBNull(2) && reader.GetValue(2) is not (long and > 0))
-                            || (!reader.IsDBNull(3)
-                                && reader.GetValue(3) is not (long and > 0))
+                            || (!reader.IsDBNull(3) && reader.GetValue(3) is not (long and > 0))
                             || !reader.IsDBNull(8))
                         {
                             throw InvalidLivePrerequisiteEvidence();
@@ -593,10 +586,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                     // exact symbol so accepted prefix creations expire that proof.
                     (caseCandidates ??= []).Add(ordinal);
                     (requestedNames ??= []).Add(
-                        LiveForeignKeyName(
-                            check.Definition.Table,
-                            check.Definition.Schema,
-                            check.Definition.Name));
+                        LiveForeignKeyName(check.Definition.Table, check.Definition.Schema, check.Definition.Name));
 
                     break;
             }
@@ -707,10 +697,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                 {
                     var column = foreign.Definition.PrincipalColumns[columnIndex];
                     relevantColumns.Add(
-                        LiveColumnKey(
-                            foreign.Definition.PrincipalTable,
-                            foreign.Definition.PrincipalSchema,
-                            column));
+                        LiveColumnKey(foreign.Definition.PrincipalTable, foreign.Definition.PrincipalSchema, column));
                 }
             }
         }
@@ -728,8 +715,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
         for (var ordinal = operations.Count - 1; ordinal >= 0; ordinal--)
         {
             if (operations[ordinal].Intent is RenameColumnIntent rename
-                && relevantColumns.Contains(
-                    LiveColumnKey(rename.Table, rename.Schema, rename.NewName)))
+                && relevantColumns.Contains(LiveColumnKey(rename.Table, rename.Schema, rename.NewName)))
             {
                 // WHY: Keep only the requested member's prefix aliases. This
                 // captures type identities, not permission to accept the rename
@@ -809,10 +795,9 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                     RecordColumn(key, altered.Definition);
 
                     continue;
-                case RenameColumnIntent rename
-                    when priorColumns.TryGetValue(
-                        LiveColumnKey(rename.Table, rename.Schema, rename.Name),
-                        out var renamed):
+                case RenameColumnIntent rename when priorColumns.TryGetValue(
+                    LiveColumnKey(rename.Table, rename.Schema, rename.Name),
+                    out var renamed):
                     var renamedKey = LiveColumnKey(rename.Table, rename.Schema, rename.NewName);
                     RecordColumn(renamedKey, renamed);
                     if (priorTypes.TryGetValue(

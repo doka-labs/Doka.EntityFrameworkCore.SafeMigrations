@@ -250,8 +250,7 @@ public sealed class SqlServerModelManagedDataIntegrationTests : SqlServerIntegra
         var connectionString = await CreateDatabaseAsync(cancellationToken: CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE dbo.collated_keys (Code nvarchar(40) "
-            + "NOT NULL CONSTRAINT PK_collated_keys PRIMARY KEY);",
+            "CREATE TABLE dbo.collated_keys (Code nvarchar(40) " + "NOT NULL CONSTRAINT PK_collated_keys PRIMARY KEY);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -513,10 +512,7 @@ public sealed class SqlServerModelManagedDataIntegrationTests : SqlServerIntegra
             new object?[,] { { 1, "old" } },
             foreignKeys:
             [
-                new ExpectedModelManagedDataForeignKeyDefinition(
-                    "delete_children",
-                    ["PrincipalId"],
-                    ["Id"]),
+                new ExpectedModelManagedDataForeignKeyDefinition("delete_children", ["PrincipalId"], ["Id"]),
             ]);
 
         // Act
@@ -663,8 +659,7 @@ public sealed class SqlServerModelManagedDataIntegrationTests : SqlServerIntegra
         var connectionString = await CreateDatabaseAsync(cancellationToken: CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE dbo.triggered_roles (Id int NOT NULL "
-            + "CONSTRAINT PK_triggered_roles PRIMARY KEY);",
+            "CREATE TABLE dbo.triggered_roles (Id int NOT NULL " + "CONSTRAINT PK_triggered_roles PRIMARY KEY);",
             cancellationToken: CancellationToken.None);
 
         await ExecuteSqlAsync(

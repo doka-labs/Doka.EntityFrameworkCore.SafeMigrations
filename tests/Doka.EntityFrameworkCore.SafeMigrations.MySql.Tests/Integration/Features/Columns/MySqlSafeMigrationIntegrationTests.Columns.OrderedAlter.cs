@@ -350,11 +350,7 @@ public sealed class MySqlColumnsOrderedAlterIntegrationTests : MySqlSafeMigratio
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                new SafeMigrationRunOptions("ordered-fk-alter"),
-                CancellationToken.None);
+            .AnalyzeAsync(context, operations, new SafeMigrationRunOptions("ordered-fk-alter"), CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationAction.Apply, report.Assessments[0].Action);
@@ -398,11 +394,7 @@ public sealed class MySqlColumnsOrderedAlterIntegrationTests : MySqlSafeMigratio
         // Act
         var report = await context
             .GetService<ISafeMigrationRunner>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                new SafeMigrationRunOptions("ordered-empty-fk"),
-                CancellationToken.None);
+            .AnalyzeAsync(context, operations, new SafeMigrationRunOptions("ordered-empty-fk"), CancellationToken.None);
 
         // Assert
         Assert.Equal(SafeMigrationAction.Apply, report.Assessments[0].Action);
@@ -431,8 +423,7 @@ public sealed class MySqlColumnsOrderedAlterIntegrationTests : MySqlSafeMigratio
         // Assert
         Assert.All(
             report.Assessments.Skip(3),
-            static assessment =>
-                Assert.Equal(SafeMigrationAction.ValidateAtRuntime, assessment.Action));
+            static assessment => Assert.Equal(SafeMigrationAction.ValidateAtRuntime, assessment.Action));
     }
 
     /// <summary>A rejected alteration cannot supply the target width to an index.</summary>
@@ -508,7 +499,10 @@ public sealed class MySqlColumnsOrderedAlterIntegrationTests : MySqlSafeMigratio
                     new ExpectedIndexDefinition(
                         "ix_composite",
                         "composite_alter",
-                        [new ExpectedIndexKeyDefinition("left_value"), new ExpectedIndexKeyDefinition("right_value")])),
+                        [
+                            new ExpectedIndexKeyDefinition("left_value"),
+                            new ExpectedIndexKeyDefinition("right_value"),
+                        ])),
                 SafeMigrationPolicy.ThrowIfDifferent),
             new SafeMigrationOperation(
                 new AlterColumnIntent(

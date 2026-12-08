@@ -52,8 +52,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         var operations = CreateOperations(context);
 
         // Act
-        var actual = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            analyzer.AnalyzeAsync(context, operations, CancellationToken.None));
+        var actual = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => analyzer.AnalyzeAsync(context, operations, CancellationToken.None));
 
         // Assert
         Assert.Same(primary, actual);
@@ -79,8 +79,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         var operations = CreateOperations(context);
 
         // Act
-        var actual = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            analyzer.AnalyzeAsync(context, operations, CancellationToken.None));
+        var actual = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => analyzer.AnalyzeAsync(context, operations, CancellationToken.None));
 
         // Assert
         Assert.Same(primary, actual);
@@ -101,8 +101,8 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         var operations = CreateOperations(context);
 
         // Act
-        var actual = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            analyzer.AnalyzeAsync(context, operations, CancellationToken.None));
+        var actual = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => analyzer.AnalyzeAsync(context, operations, CancellationToken.None));
 
         // Assert
         Assert.Same(closeFailure, actual);

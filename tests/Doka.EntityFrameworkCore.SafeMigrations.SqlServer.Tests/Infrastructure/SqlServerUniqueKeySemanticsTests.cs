@@ -5,8 +5,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// </summary>
 public sealed class SqlServerUniqueKeySemanticsTests
 {
-    private const string ConnectionString =
-        "Server=127.0.0.1,1433;Database=unique_key_semantics;"
+    private const string ConnectionString = "Server=127.0.0.1,1433;Database=unique_key_semantics;"
         + "User ID=sa;Password=unused;TrustServerCertificate=True";
 
     /// <summary>

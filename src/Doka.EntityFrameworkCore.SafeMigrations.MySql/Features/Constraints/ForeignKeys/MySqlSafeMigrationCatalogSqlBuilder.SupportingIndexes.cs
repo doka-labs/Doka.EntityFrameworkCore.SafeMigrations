@@ -131,10 +131,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         }
 
         return "EXISTS ("
-            + BuildMultiValuedIndexBoundForeignKeysQuery(
-                Literal(intent.Table),
-                Literal(intent.Name),
-                isMariaDb)
+            + BuildMultiValuedIndexBoundForeignKeysQuery(Literal(intent.Table), Literal(intent.Name), isMariaDb)
             + ")";
     }
 

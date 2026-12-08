@@ -6,8 +6,7 @@ public sealed class MySqlGeneratedMigrationDatabaseVerifierTests : MySqlIntegrat
     private const string MigrationId = "20990101000000_Initial";
     private const string IndexName = "IX_scaffolding_generated_nodes_HasDescendants_LeftBound_RightBo~";
 
-    private const string CompleteDatabase =
-        $"""
+    private const string CompleteDatabase = $"""
         CREATE TABLE `__EFMigrationsHistory` (
             `MigrationId` varchar(150) NOT NULL PRIMARY KEY, `ProductVersion` varchar(32) NOT NULL);
         INSERT INTO `__EFMigrationsHistory` VALUES ('{MigrationId}', '10.0.0');

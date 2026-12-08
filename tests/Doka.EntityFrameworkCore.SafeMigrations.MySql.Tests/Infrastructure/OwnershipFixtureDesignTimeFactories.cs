@@ -2,8 +2,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests;
 
 /// <summary>Creates the Core ownership fixture for real EF tooling qualification.</summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class CoreOwnershipDesignTimeDbContextFactory
-    : IDesignTimeDbContextFactory<CoreOwnershipDbContext>
+public sealed class CoreOwnershipDesignTimeDbContextFactory : IDesignTimeDbContextFactory<CoreOwnershipDbContext>
 {
     /// <inheritdoc />
     public CoreOwnershipDbContext CreateDbContext(
@@ -26,8 +25,7 @@ public sealed class CoreOwnershipDesignTimeDbContextFactory
 
 /// <summary>Creates the custom ownership fixture for real EF tooling qualification.</summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class CustomOwnershipDesignTimeDbContextFactory
-    : IDesignTimeDbContextFactory<CustomOwnershipDbContext>
+public sealed class CustomOwnershipDesignTimeDbContextFactory : IDesignTimeDbContextFactory<CustomOwnershipDbContext>
 {
     /// <inheritdoc />
     public CustomOwnershipDbContext CreateDbContext(
@@ -42,8 +40,7 @@ public sealed class CustomOwnershipDesignTimeDbContextFactory
                 .MigrationsAssembly(typeof(CustomOwnershipDbContext).Assembly.FullName!)
                 .MigrationsHistoryTable("__SafeMigrationsCustomHistory"));
 
-        options.UseMySqlSafeMigrations(safeMigrations =>
-            safeMigrations.ExcludeModelManagedDataForExcludedTables());
+        options.UseMySqlSafeMigrations(safeMigrations => safeMigrations.ExcludeModelManagedDataForExcludedTables());
 
         return new CustomOwnershipDbContext(options.Options);
     }

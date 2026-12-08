@@ -57,8 +57,7 @@ public sealed class MySqlEngineContainerFixture : IAsyncDisposable, IDisposable
             // WHY: MySQL fixes this mode when its data directory is initialized.
             // A dedicated container avoids mutating or reusing the shared fixture.
             builder = builder.WithCommand(
-                "--lower-case-table-names="
-                + ownerMode.ToString(CultureInfo.InvariantCulture));
+                "--lower-case-table-names=" + ownerMode.ToString(CultureInfo.InvariantCulture));
         }
 
         if (_engine == "mariadb")

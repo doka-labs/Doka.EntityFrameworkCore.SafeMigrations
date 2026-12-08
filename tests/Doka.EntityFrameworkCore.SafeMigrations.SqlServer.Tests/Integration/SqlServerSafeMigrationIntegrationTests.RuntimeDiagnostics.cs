@@ -159,18 +159,14 @@ public sealed class SqlServerSafeMigrationRuntimeDiagnosticsIntegrationTests : S
             + "', @value = @caller_state;";
 
         setup.Parameters.Add("@caller_state", SqlDbType.NVarChar, 80)
-                .Value =
-            SqlServerRuntimeDiagnosticTests.CallerStateSentinel;
+            .Value = SqlServerRuntimeDiagnosticTests.CallerStateSentinel;
 
         await setup.ExecuteNonQueryAsync(CancellationToken.None);
         var operation = SqlServerRuntimeDiagnosticTests.ColumnOperation("identity_owner", "Id");
         await using var command = connection.CreateCommand();
         command.CommandText = SqlServerSafeMigrationIdentityInsertScope.BuildBootstrapSql(
             "0123456789ABCDEF0123456789ABCDEF",
-            SafeMigrationDiagnosticMessages.FormatRuntime(
-                operation,
-                "doka_sm_identity_scope_in_use",
-                3));
+            SafeMigrationDiagnosticMessages.FormatRuntime(operation, "doka_sm_identity_scope_in_use", 3));
 
         // Act
         var failure = await Record.ExceptionAsync(() => command.ExecuteNonQueryAsync(CancellationToken.None));
@@ -233,8 +229,7 @@ public sealed class SqlServerSafeMigrationRuntimeDiagnosticsIntegrationTests : S
         var connectionString = await CreateDatabaseAsync(cancellationToken: CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE dbo.diagnostic_tags (Id int PRIMARY KEY); "
-            + "INSERT INTO dbo.diagnostic_tags VALUES (1);",
+            "CREATE TABLE dbo.diagnostic_tags (Id int PRIMARY KEY); " + "INSERT INTO dbo.diagnostic_tags VALUES (1);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);

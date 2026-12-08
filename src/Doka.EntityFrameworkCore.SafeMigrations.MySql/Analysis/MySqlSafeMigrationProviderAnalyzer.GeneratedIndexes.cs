@@ -100,9 +100,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
                     var target = (EnsureColumnIntent)source.Intent;
                     (_generatedIndexDroppedMembers ??=
                             new Dictionary<(string? Schema, string Table, string Column), bool>(PhysicalMemberComparer))
-                        .TryAdd(
-                            (NormalizeProofSchema(target.Schema), target.Table, target.Definition.Name),
-                            false);
+                        .TryAdd((NormalizeProofSchema(target.Schema), target.Table, target.Definition.Name), false);
                 }
             }
         }
@@ -392,8 +390,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
         {
             (_generatedIndexNamespaceUnknownOwners ??=
                     new HashSet<(string? Schema, string Table)>(PhysicalOwnerComparer))
-                .Add(
-                    (NormalizeProofSchema(owner.Schema), owner.Table));
+                .Add((NormalizeProofSchema(owner.Schema), owner.Table));
         }
     }
 

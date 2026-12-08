@@ -60,15 +60,13 @@ public sealed class SqliteSampleExecutionTests : IDisposable
 
         Assert.Equal(
             initialKinds,
-            scenario.InitialOperations.Select(operation =>
-                Assert.IsType<SafeMigrationOperation>(operation)
-                    .Intent.Kind));
+            scenario.InitialOperations.Select(operation => Assert.IsType<SafeMigrationOperation>(operation)
+                .Intent.Kind));
 
         Assert.Equal(
             maintenanceKinds,
-            scenario.MaintenanceOperations.Select(operation =>
-                Assert.IsType<SafeMigrationOperation>(operation)
-                    .Intent.Kind));
+            scenario.MaintenanceOperations.Select(operation => Assert.IsType<SafeMigrationOperation>(operation)
+                .Intent.Kind));
 
         Assert.Equal(
             [
@@ -176,7 +174,7 @@ public sealed class SqliteSampleExecutionTests : IDisposable
             CancellationToken.None);
 
         // Act
-        var exception = await Record.ExceptionAsync(() => context.Database.ExecuteSqlInterpolatedAsync(
+        var exception = await Record.ExceptionAsync(() => context.Database.ExecuteSqlAsync(
             $"INSERT INTO orders (id, user_id, total) VALUES ('rejected-order', {user}, {total});",
             CancellationToken.None));
 
@@ -207,8 +205,10 @@ public sealed class SqliteSampleExecutionTests : IDisposable
         var before = await ReadSchemaAsync(connection, CancellationToken.None);
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteAsync(context, scenario.InitialOperations, CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteAsync(
+            context,
+            scenario.InitialOperations,
+            CancellationToken.None));
 
         var after = await ReadSchemaAsync(connection, CancellationToken.None);
         var retainedRows = await CountAsync(connection, "SELECT COUNT(*) FROM users;", CancellationToken.None);

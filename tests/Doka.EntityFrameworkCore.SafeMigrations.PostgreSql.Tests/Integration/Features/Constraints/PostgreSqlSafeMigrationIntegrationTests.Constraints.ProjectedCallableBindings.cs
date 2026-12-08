@@ -43,9 +43,7 @@ public sealed class
                 "mixed_columns",
                 SqlBinary(
                     SqlBinary(
-                        SafeMigrationSql.Function(
-                            "LOWER",
-                            SafeMigrationSql.Identifier("id")),
+                        SafeMigrationSql.Function("LOWER", SafeMigrationSql.Identifier("id")),
                         SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
                         SafeMigrationSql.Literal(string.Empty)),
                     SafeMigrationSqlBinaryOperator.And,
@@ -61,8 +59,8 @@ public sealed class
                 new SafeMigrationRunOptions("native-lower-overload-boundary"),
                 CancellationToken.None);
 
-        var exception = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<PostgresException>(()
+            => ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
@@ -122,9 +120,7 @@ public sealed class
                 "ck_callable_binding",
                 "mixed_columns",
                 SqlBinary(
-                    SafeMigrationSql.Function(
-                        "metadata_ambiguous",
-                        SafeMigrationSql.Identifier("id")),
+                    SafeMigrationSql.Function("metadata_ambiguous", SafeMigrationSql.Identifier("id")),
                     SafeMigrationSqlBinaryOperator.And,
                     SqlColumnAndInt("added", SafeMigrationSqlBinaryOperator.GreaterThanOrEqual, 0))),
             SafeMigrationPolicy.ThrowIfDifferent);

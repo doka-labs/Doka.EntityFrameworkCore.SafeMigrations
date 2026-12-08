@@ -4,8 +4,8 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer;
 /// Projects SQL Server included-index columns into the provider-neutral
 /// SafeMigrations index definition used by generated migration source.
 /// </summary>
-internal sealed class SqlServerSafeMigrationCreateIndexScaffoldingProjector
-    : ISafeMigrationCreateIndexScaffoldingProjector
+internal sealed class
+    SqlServerSafeMigrationCreateIndexScaffoldingProjector : ISafeMigrationCreateIndexScaffoldingProjector
 {
     private const string IncludeAnnotation = "SqlServer:Include";
 
@@ -39,14 +39,7 @@ internal sealed class SqlServerSafeMigrationCreateIndexScaffoldingProjector
         // WHY: Design-time scaffolding cannot prove the target database's
         // identifier collation. Reject case-only collisions so a CI database
         // cannot turn two projected columns into one physical identifier.
-        var identifiers = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        // WHY: Iterate the authored array directly rather than adding a LINQ iterator for ignored Add results.
-        // ReSharper disable once LoopCanBeConvertedToQuery
-        foreach (var keyColumn in operation.Columns)
-        {
-            identifiers.Add(keyColumn);
-        }
+        HashSet<string> identifiers = [with(StringComparer.OrdinalIgnoreCase), .. operation.Columns];
 
         // WHY: Validation must stop at the first invalid member and update the shared identity set in order.
         // ReSharper disable once LoopCanBeConvertedToQuery

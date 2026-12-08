@@ -170,8 +170,7 @@ public sealed class SqlServerProjectedIndexFilterProofTests
         false,
         "missing");
 
-    private sealed class Source
-        : ISafeMigrationProjectedColumnSource, ISafeMigrationProjectedTableSource
+    private sealed class Source : ISafeMigrationProjectedColumnSource, ISafeMigrationProjectedTableSource
     {
         private readonly ExpectedColumnDefinition _column;
 

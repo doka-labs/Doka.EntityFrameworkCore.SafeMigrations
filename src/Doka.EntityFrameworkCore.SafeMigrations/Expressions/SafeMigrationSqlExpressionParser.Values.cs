@@ -227,8 +227,7 @@ internal static partial class SafeMigrationSqlExpressionParser
                 value = string.Create(
                     value.Length,
                     value,
-                    static (destination,
-                        original) =>
+                    static (destination, original) =>
                     {
                         // WHY: Write each folded ASCII code unit to the same destination offset without changing quoted
                         // roles.

@@ -135,8 +135,7 @@ public sealed class SqlServerEfToolingScaffoldingTests
         // Act
         var operationCounts = SqlServerEfToolingRun
             .Modes
-            .Select(mode => ScaffoldedMigrationAssembly
-                .ReadUpOperations(
+            .Select(mode => ScaffoldedMigrationAssembly.ReadUpOperations(
                     assembly,
                     run.Generated[mode].MigrationName,
                     "Microsoft.EntityFrameworkCore.SqlServer")

@@ -1,0 +1,27 @@
+<Project>
+
+  <!-- WHY: Only the authored benchmark projects import these items. BenchmarkDotNet 0.16 generates its native host
+       projects below the benchmark project, where they inherit Directory.Build.props; they must not compile the
+       shared workloads again or record their own path as the benchmark project. -->
+  <ItemGroup Label="Benchmark tooling">
+    <PackageReference Include="BenchmarkDotNet" />
+
+    <!-- WHY: The source-bound toolchain builds the benchmark project it was started from, so each benchmark
+         assembly records the path of its own project file. -->
+    <AssemblyMetadata Include="BenchmarkProjectPath" Value="$(MSBuildProjectFullPath)" />
+  </ItemGroup>
+
+  <ItemGroup Label="IDE annotations">
+    <!-- WHY: The attributes are conditionally compiled; the package is a build-only reference. -->
+    <PackageReference Include="JetBrains.Annotations" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup Label="Shared benchmark infrastructure">
+    <Compile Include="$(MSBuildThisFileDirectory)**/*.cs" LinkBase="Infrastructure" />
+    <Compile Include="$(MSBuildThisFileDirectory)../../tests/Shared/DatabaseImageCatalog.cs"
+             Link="Infrastructure/DatabaseImageCatalog.cs" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)../../docker/compose.yml"
+                      LogicalName="Doka.SafeMigrations.DatabaseImages" />
+  </ItemGroup>
+
+</Project>

@@ -595,13 +595,16 @@ internal static class MySqlGeneratedExpressionDisplay
                 SafeMigrationSql.Unary(SafeMigrationSqlUnaryOperator.Not, value.Right)),
         SafeMigrationSqlBinaryExpression
         {
-            Operator: >= SafeMigrationSqlBinaryOperator.Equal
-            and <= SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
+            Operator: >= SafeMigrationSqlBinaryOperator.Equal and <= SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
         } value => SafeMigrationSql.Binary(value.Left, NegatedComparison(value.Operator), value.Right),
-        SafeMigrationSqlNullTestExpression value =>
-            new SafeMigrationSqlNullTestExpression(value.Operand, !value.Negated),
-        SafeMigrationSqlBetweenExpression value =>
-            SafeMigrationSql.Between(value.Operand, value.Lower, value.Upper, !value.Negated),
+        SafeMigrationSqlNullTestExpression value => new SafeMigrationSqlNullTestExpression(
+            value.Operand,
+            !value.Negated),
+        SafeMigrationSqlBetweenExpression value => SafeMigrationSql.Between(
+            value.Operand,
+            value.Lower,
+            value.Upper,
+            !value.Negated),
         SafeMigrationSqlInExpression value => SafeMigrationSql.In(value.Operand, value.Values, !value.Negated),
         _ => isMariaDb
             ? SafeMigrationSql.Binary(expression, SafeMigrationSqlBinaryOperator.Equal, SafeMigrationSql.Literal(0))

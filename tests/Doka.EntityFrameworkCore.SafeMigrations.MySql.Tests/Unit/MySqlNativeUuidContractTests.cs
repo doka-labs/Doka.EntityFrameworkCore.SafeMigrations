@@ -150,10 +150,7 @@ public sealed class MySqlNativeUuidContractTests : IDisposable
 
         Assert.Contains(inferredColumn, nativeSql, StringComparison.Ordinal);
         Assert.Contains(Convert.ToHexString(Encoding.UTF8.GetBytes(inferredColumn)), safeSql, StringComparison.Ordinal);
-        Assert.DoesNotContain(
-            Convert.ToHexString("`native_id` uuid"u8),
-            safeSql,
-            StringComparison.Ordinal);
+        Assert.DoesNotContain(Convert.ToHexString("`native_id` uuid"u8), safeSql, StringComparison.Ordinal);
     }
 
     /// <summary>The native mapping uses canonical text transport, not the connector's binary GUID reader.</summary>
@@ -167,11 +164,10 @@ public sealed class MySqlNativeUuidContractTests : IDisposable
     {
         // Arrange
         using var context = new NativeGuidContext(CreateOptions<NativeGuidContext>());
-        var property = context.Model.FindEntityType(typeof(NativeGuidRecord))!
-            .FindProperty(
-                nullable
-                    ? nameof(NativeGuidRecord.OptionalId)
-                    : nameof(NativeGuidRecord.Id))!;
+        var property = context.Model.FindEntityType(typeof(NativeGuidRecord))!.FindProperty(
+            nullable
+                ? nameof(NativeGuidRecord.OptionalId)
+                : nameof(NativeGuidRecord.Id))!;
 
         using var command = new MySqlCommand();
         var mapping = property.GetRelationalTypeMapping();
@@ -274,8 +270,9 @@ public sealed class MySqlNativeUuidContractTests : IDisposable
         using var context = new ConvertedGuidContext(CreateOptions<ConvertedGuidContext>(defaultFormat));
 
         // Act
-        var property = context.Model.FindEntityType(typeof(ConvertedGuidRecord))!
-            .FindProperty(nameof(ConvertedGuidRecord.ConvertedId))!;
+        var property =
+            context.Model.FindEntityType(typeof(ConvertedGuidRecord))!.FindProperty(
+                nameof(ConvertedGuidRecord.ConvertedId))!;
 
         // Assert
         Assert.Equal(typeof(byte[]), property.GetProviderClrType());
@@ -376,8 +373,7 @@ public sealed class MySqlNativeUuidContractTests : IDisposable
         var exception = Record.Exception(() =>
         {
             using DbContext context = globalDefault
-                ? new DefaultGuidContext(
-                    CreateOptions<DefaultGuidContext>(DokaMySqlGuidFormat.Uuid, version))
+                ? new DefaultGuidContext(CreateOptions<DefaultGuidContext>(DokaMySqlGuidFormat.Uuid, version))
                 : new NativeGuidContext(CreateOptions<NativeGuidContext>(serverVersion: version));
 
             _ = context.Model;

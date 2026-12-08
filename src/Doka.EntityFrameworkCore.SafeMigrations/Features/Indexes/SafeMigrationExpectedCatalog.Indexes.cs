@@ -47,9 +47,7 @@ internal static partial class SafeMigrationExpectedCatalog
 
         if (table?.IndexDefinitions.Remove(intent.Name, out var definition) == true)
         {
-            table.IndexDefinitions[intent.NewName] = Copy(
-                definition,
-                name: intent.NewName);
+            table.IndexDefinitions[intent.NewName] = Copy(definition, name: intent.NewName);
         }
     }
 

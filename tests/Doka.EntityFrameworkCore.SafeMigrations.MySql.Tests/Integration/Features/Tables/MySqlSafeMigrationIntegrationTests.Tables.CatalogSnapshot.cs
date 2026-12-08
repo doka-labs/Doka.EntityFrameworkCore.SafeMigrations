@@ -73,9 +73,7 @@ public sealed partial class MySqlTablesCatalogSnapshotIntegrationTests : MySqlSa
             - before;
 
         Assert.Equal(tables, analysis.Count);
-        Assert.All(
-            analysis,
-            entry => Assert.Equal(SafeMigrationObservedState.Matching, entry.ObservedState));
+        Assert.All(analysis, entry => Assert.Equal(SafeMigrationObservedState.Matching, entry.ObservedState));
 
         if (Fixture.IsMariaDb)
         {

@@ -69,8 +69,8 @@ public sealed class SafeMigrationExecutionExceptionTests
         var nativeFailure = new InvalidOperationException("native rejection");
 
         // Act
-        var exception = Record.Exception(() =>
-            new SafeMigrationExecutionException(operation, guardCode, 0, nativeFailure));
+        var exception =
+            Record.Exception(() => new SafeMigrationExecutionException(operation, guardCode, 0, nativeFailure));
 
         // Assert
         Assert.Equal(
@@ -88,8 +88,8 @@ public sealed class SafeMigrationExecutionExceptionTests
         var nativeFailure = new InvalidOperationException("native rejection");
 
         // Act
-        var exception = Record.Exception(() =>
-            new SafeMigrationExecutionException(operation, "doka_sm_data_blocked", -1, nativeFailure));
+        var exception = Record.Exception(()
+            => new SafeMigrationExecutionException(operation, "doka_sm_data_blocked", -1, nativeFailure));
 
         // Assert
         Assert.Equal(
@@ -106,8 +106,8 @@ public sealed class SafeMigrationExecutionExceptionTests
         var operation = CreateOperation();
 
         // Act
-        var exception = Record.Exception(() =>
-            new SafeMigrationExecutionException(operation, "doka_sm_data_blocked", 0, null!));
+        var exception = Record.Exception(()
+            => new SafeMigrationExecutionException(operation, "doka_sm_data_blocked", 0, null!));
 
         // Assert
         Assert.Equal(
@@ -154,12 +154,11 @@ public sealed class SafeMigrationExecutionExceptionTests
         var nativeFailure = new InvalidOperationException("native rejection");
 
         // Act
-        var exception = Record.Exception(() =>
-            new SafeMigrationExecutionException(
-                default(SafeMigrationRuntimeDiagnosticContext),
-                "doka_sm_data_blocked",
-                0,
-                nativeFailure));
+        var exception = Record.Exception(() => new SafeMigrationExecutionException(
+            default(SafeMigrationRuntimeDiagnosticContext),
+            "doka_sm_data_blocked",
+            0,
+            nativeFailure));
 
         // Assert
         Assert.Equal(

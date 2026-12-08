@@ -89,11 +89,7 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
             foreach (var typed in new[] { false, true })
             {
                 if (!typed
-                    && kind is "endpoint"
-                        or "interval_precision"
-                        or "clock_precision"
-                        or "timestamp_plain"
-                        or "timetz")
+                    && kind is "endpoint" or "interval_precision" or "clock_precision" or "timestamp_plain" or "timetz")
                 {
                     continue;
                 }
@@ -136,8 +132,10 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
 
         // Act
         var report = await Analyze(context, builder, CancellationToken.None);
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var rows = await ScalarIntAsync(
             connectionString,
@@ -333,8 +331,10 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
 
         // Act
         var report = await Analyze(context, builder, CancellationToken.None);
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var rows = await ScalarIntAsync(
             connectionString,
@@ -444,8 +444,10 @@ public sealed class PostgreSqlTemporalExpressionIdentityIntegrationTests : Postg
 
         // Act
         var report = await Analyze(context, builder, CancellationToken.None);
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var rows = await ScalarIntAsync(
             connectionString,

@@ -147,8 +147,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
                     case "missing": table.Rows.RemoveAt(1); break;
                     case "duplicate-column":
                         table.Rows.InsertAt(table.NewRow(), 1);
-                        table.Rows[1].ItemArray =
-                            table.Rows[0].ItemArray;
+                        table.Rows[1].ItemArray = table.Rows[0].ItemArray;
 
                         break;
                     case "duplicate-key": table.Rows.Add(table.Rows[^1].ItemArray); break;
@@ -418,8 +417,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
         Assert.Empty(empty);
         Assert.False(analyzer.HasLiveColumn("live_parent", null, "id"));
         Assert.False(
-            analyzer.RequiresLiveForeignKeyQualification(
-                Assert.IsType<EnsureForeignKeyIntent>(operations[1].Intent)));
+            analyzer.RequiresLiveForeignKeyQualification(Assert.IsType<EnsureForeignKeyIntent>(operations[1].Intent)));
     }
 
     /// <summary>Only an accepted exact owned FK removal can discharge a captured foreign-key name collision.</summary>
@@ -584,8 +582,7 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
             Assert.True(analyzer.HasLiveColumn("live_parent", null, "id"));
             var submission = Assert.Single(
                 connection.Submissions,
-                static item =>
-                    item.Sql.Contains("WITH RECURSIVE domain_types", StringComparison.Ordinal));
+                static item => item.Sql.Contains("WITH RECURSIVE domain_types", StringComparison.Ordinal));
 
             Assert.Equal(
                 2,
@@ -955,12 +952,9 @@ public sealed class PostgreSqlLivePrerequisiteEvidenceTests
             }
 
             var absent = selection.Contains("a.attname =", StringComparison.Ordinal)
-                && Regex.Match(
-                    selection.ToString(),
-                    @"a\.attname = (@doka_sm_p\d+)") is { Success: true } column
+                && Regex.Match(selection.ToString(), @"a\.attname = (@doka_sm_p\d+)") is { Success: true } column
                 && parameters.Single(parameter => parameter.ParameterName == column.Groups[1].Value)
-                        .Value
-                    is "parent_id";
+                    .Value is "parent_id";
 
             table.Rows.Add(
                 ordinal,

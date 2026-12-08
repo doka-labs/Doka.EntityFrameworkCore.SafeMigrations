@@ -166,8 +166,8 @@ public sealed class MySqlGeneratedColumnModelCandidatesTests
         IModel?[] targets = [];
 
         // Act
-        var failure = Record.Exception(() =>
-            MySqlGeneratedColumnModelCandidates.CaptureTargets(operations, targets, null));
+        var failure = Record.Exception(()
+            => MySqlGeneratedColumnModelCandidates.CaptureTargets(operations, targets, null));
 
         // Assert
         Assert.IsType<ArgumentException>(failure);
@@ -247,10 +247,9 @@ public sealed class MySqlGeneratedColumnModelCandidatesTests
         /// <inheritdoc />
         protected override void OnConfiguring(
             DbContextOptionsBuilder optionsBuilder
-        ) => optionsBuilder
-            .UseMySql(
-                "Server=127.0.0.1;Port=1;User ID=test;Password=test;Database=test",
-                MySqlServerVersion.MySql(new Version(8, 4, 11)));
+        ) => optionsBuilder.UseMySql(
+            "Server=127.0.0.1;Port=1;User ID=test;Password=test;Database=test",
+            MySqlServerVersion.MySql(new Version(8, 4, 11)));
 
         /// <inheritdoc />
         protected override void OnModelCreating(

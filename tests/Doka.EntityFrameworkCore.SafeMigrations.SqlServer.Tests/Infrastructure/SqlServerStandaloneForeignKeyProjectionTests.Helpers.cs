@@ -81,10 +81,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         checkConstraints: kind == "C"
             ?
             [
-                new ExpectedCheckConstraintDefinition(
-                    "FK_child",
-                    table,
-                    "[ParentId] > 0"),
+                new ExpectedCheckConstraintDefinition("FK_child", table, "[ParentId] > 0"),
             ]
             : []);
 
@@ -150,14 +147,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         "parent-replace-column" =>
         [
             Operation(new DropColumnIntent("Id", "parent")),
-            Operation(
-                new EnsureColumnIntent(
-                    "parent",
-                    new ExpectedColumnDefinition(
-                        "Id",
-                        typeof(int),
-                        false,
-                        "int"))),
+            Operation(new EnsureColumnIntent("parent", new ExpectedColumnDefinition("Id", typeof(int), false, "int"))),
         ],
         "parent-alter-column" =>
         [
@@ -174,11 +164,7 @@ public sealed partial class SqlServerStandaloneForeignKeyProjectionTests
         [
             Operation(new DropPrimaryKeyIntent("PK_parent", "parent")),
             Operation(
-                new EnsurePrimaryKeyIntent(
-                    new ExpectedPrimaryKeyDefinition(
-                        "PK_replacement",
-                        "parent",
-                        ["OtherId"]))),
+                new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("PK_replacement", "parent", ["OtherId"]))),
         ],
         "managed-data" =>
         [

@@ -55,8 +55,7 @@ public sealed class MySqlIdentifierReferenceProofTests
         const string marker = Marker;
 
         // Act
-        var exception = Record.Exception(() =>
-            new MySqlSafeMigrationIdentifierReferenceProof(marker, head, Scope));
+        var exception = Record.Exception(() => new MySqlSafeMigrationIdentifierReferenceProof(marker, head, Scope));
 
         // Assert
         Assert.Equal(
@@ -84,8 +83,7 @@ public sealed class MySqlIdentifierReferenceProofTests
         var marker = MySqlSafeMigrationIdentifierReferenceProof.MarkerPrefix + suffix;
 
         // Act
-        var exception = Record.Exception(() =>
-            new MySqlSafeMigrationIdentifierReferenceProof(marker, "id", Scope));
+        var exception = Record.Exception(() => new MySqlSafeMigrationIdentifierReferenceProof(marker, "id", Scope));
 
         // Assert
         Assert.Equal(
@@ -111,8 +109,7 @@ public sealed class MySqlIdentifierReferenceProofTests
         const string marker = Marker;
 
         // Act
-        var exception = Record.Exception(() =>
-            new MySqlSafeMigrationIdentifierReferenceProof(marker, "id", scope));
+        var exception = Record.Exception(() => new MySqlSafeMigrationIdentifierReferenceProof(marker, "id", scope));
 
         // Assert
         Assert.Equal(

@@ -355,9 +355,7 @@ internal sealed class MySqlSafeMigrationRuntimeDiagnostic
         {
             return StringComparer.Ordinal.Equals(
                 message,
-                "Check constraint '"
-                + RequiredAddGuardName
-                + "' is violated.");
+                "Check constraint '" + RequiredAddGuardName + "' is violated.");
         }
 
         var prefix = "CONSTRAINT `" + RequiredAddGuardName + "` failed for `";

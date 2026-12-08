@@ -135,8 +135,8 @@ public sealed class MySqlLazyStateGuardDiagnosticsTests
         var plan = Plan() with { ClassificationCodeExpression = $"CASE WHEN {marker} THEN 'unproven' ELSE NULL END" };
 
         // Act
-        var code = plan.RenderStateEvaluationGuardClassificationCodeExpression(static _ =>
-            throw new InvalidOperationException("No diagnostic parameter was required."));
+        var code = plan.RenderStateEvaluationGuardClassificationCodeExpression(static _
+            => throw new InvalidOperationException("No diagnostic parameter was required."));
 
         // Assert
         Assert.Equal("NULL", code);
@@ -183,8 +183,8 @@ public sealed class MySqlLazyStateGuardDiagnosticsTests
         var plan = Plan() with { ClassificationCodeExpression = expression };
 
         // Act
-        var code = plan.RenderStateEvaluationGuardClassificationCodeExpression(static _ =>
-            throw new InvalidOperationException("Quoted markers cannot need a parameter."));
+        var code = plan.RenderStateEvaluationGuardClassificationCodeExpression(static _
+            => throw new InvalidOperationException("Quoted markers cannot need a parameter."));
 
         // Assert
         Assert.Equal(expression, code);
@@ -203,8 +203,8 @@ public sealed class MySqlLazyStateGuardDiagnosticsTests
         const string status = MySqlSafeMigrationRuntimePlan.RequiredColumnAddStatusPlaceholder;
         var plan = Plan() with
         {
-            ClassificationCodeExpression = $"CASE WHEN {status} = 'unavailable' "
-            + "THEN 'column_atomic_add_unavailable' ELSE NULL END",
+            ClassificationCodeExpression =
+            $"CASE WHEN {status} = 'unavailable' " + "THEN 'column_atomic_add_unavailable' ELSE NULL END",
             RequiredColumnAddPlan = new MySqlSafeMigrationRequiredColumnAddPlan("guard", "unsafe_status_query", false)
             {
                 StatusBinding = bound
@@ -214,14 +214,13 @@ public sealed class MySqlLazyStateGuardDiagnosticsTests
         };
 
         // Act
-        var code = plan.RenderStateEvaluationGuardClassificationCodeExpression(static _ =>
-            throw new InvalidOperationException("Status was already bound."));
+        var code = plan.RenderStateEvaluationGuardClassificationCodeExpression(static _
+            => throw new InvalidOperationException("Status was already bound."));
 
         // Assert
         Assert.Equal(
             bound
-                ? "CASE WHEN 'unavailable' = 'unavailable' "
-                + "THEN 'column_atomic_add_unavailable' ELSE NULL END"
+                ? "CASE WHEN 'unavailable' = 'unavailable' " + "THEN 'column_atomic_add_unavailable' ELSE NULL END"
                 : "NULL",
             code);
 
@@ -255,8 +254,8 @@ public sealed class MySqlLazyStateGuardDiagnosticsTests
         MySqlSafeMigrationProviderAnalyzer.MySqlShortCircuitState?[] states = [null];
 
         // Act
-        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            analyzer.FindStateEvaluationGuardStatesAsync(
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => analyzer.FindStateEvaluationGuardStatesAsync(
                 connection,
                 [Plan()],
                 states,
@@ -291,8 +290,8 @@ public sealed class MySqlLazyStateGuardDiagnosticsTests
         MySqlSafeMigrationProviderAnalyzer.MySqlShortCircuitState?[] states = [null];
 
         // Act
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            analyzer.FindStateEvaluationGuardStatesAsync(
+        await Assert.ThrowsAsync<InvalidOperationException>(()
+            => analyzer.FindStateEvaluationGuardStatesAsync(
                 connection,
                 [plan],
                 states,
@@ -306,15 +305,12 @@ public sealed class MySqlLazyStateGuardDiagnosticsTests
         Assert.Null(states[0]);
     }
 
-    private static MySqlSafeMigrationRuntimePlan Plan() => new(
-        "'unsupported'",
-        "FALSE",
-        SafeMigrationRepairCapability.None,
-        "FALSE")
-    {
-        StateEvaluationGuardExpression = "FALSE",
-        StateEvaluationGuardFailureExpression = "'unsupported'",
-    };
+    private static MySqlSafeMigrationRuntimePlan Plan()
+        => new("'unsupported'", "FALSE", SafeMigrationRepairCapability.None, "FALSE")
+        {
+            StateEvaluationGuardExpression = "FALSE",
+            StateEvaluationGuardFailureExpression = "'unsupported'",
+        };
 
     private static DbContext CreateContext() => new(
         new DbContextOptionsBuilder<DbContext>()
@@ -334,8 +330,7 @@ public sealed class MySqlLazyStateGuardDiagnosticsTests
         result.Columns.Add("ordinal", typeof(int));
         result.Columns.Add("state", typeof(string));
         result.Columns.Add("code", typeof(string));
-        foreach (Match match in
-            Regex.Matches(sql, "SELECT ([0-9]+), CASE"))
+        foreach (Match match in Regex.Matches(sql, "SELECT ([0-9]+), CASE"))
         {
             result.Rows.Add(
                 int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture),

@@ -162,9 +162,7 @@ public sealed class SafeMigrationIndexDropColumnProofTests
         var projection = new SafeMigrationPreflightProjection(projectedColumnAnalyzer: new IndexDropColumnProbe());
         Observe(
             projection,
-            new SafeMigrationOperation(
-                new DropIndexIntent("IX_values", "items"),
-                SafeMigrationPolicy.ThrowIfDifferent),
+            new SafeMigrationOperation(new DropIndexIntent("IX_values", "items"), SafeMigrationPolicy.ThrowIfDifferent),
             Matching());
 
         var live = new SafeMigrationProviderAnalysis(

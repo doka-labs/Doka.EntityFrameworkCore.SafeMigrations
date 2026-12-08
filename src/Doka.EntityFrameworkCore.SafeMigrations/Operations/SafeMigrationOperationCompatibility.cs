@@ -113,92 +113,75 @@ internal static class SafeMigrationOperationCompatibility
     {
         safeOperation = operation switch
         {
-            EnsureSchemaOperation value when HasNoAnnotations(value) =>
-                Create(new EnsureSchemaIntent(value.Name), SafeMigrationPolicy.ThrowIfDifferent),
-            DropSchemaOperation value when HasNoAnnotations(value) =>
-                Create(new DropSchemaIntent(value.Name), SafeMigrationPolicy.ThrowIfDifferent),
-            CreateTableOperation value when HasCompleteGenericTableContract(value) =>
-                Create(
-                    new EnsureTableIntent(
-                        SafeMigrationExpectedDefinitionFactory.From(value),
-                        SafeMigrationTableMode.StrictDefinition),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            DropTableOperation value when HasNoAnnotations(value) =>
-                Create(new DropTableIntent(value.Name, value.Schema), SafeMigrationPolicy.ThrowIfDifferent),
-            RenameTableOperation value when HasNoAnnotations(value) =>
-                Create(
-                    new RenameTableIntent(value.Name, value.NewName, value.Schema, value.NewSchema),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            AddColumnOperation value =>
-                Create(
-                    new EnsureColumnIntent(
-                        value.Table,
-                        SafeMigrationExpectedDefinitionFactory.From(value),
-                        value.Schema),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            AlterColumnOperation value =>
-                Create(
-                    new AlterColumnIntent(
-                        value.Table,
-                        SafeMigrationExpectedDefinitionFactory.From(value),
-                        SafeMigrationExpectedDefinitionFactory.From(value.OldColumn, value.Name),
-                        value.Schema),
+            EnsureSchemaOperation value when HasNoAnnotations(value) => Create(
+                new EnsureSchemaIntent(value.Name),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            DropSchemaOperation value when HasNoAnnotations(value) => Create(
+                new DropSchemaIntent(value.Name),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            CreateTableOperation value when HasCompleteGenericTableContract(value) => Create(
+                new EnsureTableIntent(
+                    SafeMigrationExpectedDefinitionFactory.From(value),
+                    SafeMigrationTableMode.StrictDefinition),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            DropTableOperation value when HasNoAnnotations(value) => Create(
+                new DropTableIntent(value.Name, value.Schema),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            RenameTableOperation value when HasNoAnnotations(value) => Create(
+                new RenameTableIntent(value.Name, value.NewName, value.Schema, value.NewSchema),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            AddColumnOperation value => Create(
+                new EnsureColumnIntent(value.Table, SafeMigrationExpectedDefinitionFactory.From(value), value.Schema),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            AlterColumnOperation value => Create(
+                new AlterColumnIntent(
+                    value.Table,
+                    SafeMigrationExpectedDefinitionFactory.From(value),
+                    SafeMigrationExpectedDefinitionFactory.From(value.OldColumn, value.Name),
+                    value.Schema),
 
-                    // WHY: This design-time classification must agree with the
-                    // policy emitted by the generated alter-column source.
-                    SafeMigrationPolicy.RepairIfSafe),
-            DropColumnOperation value when HasNoAnnotations(value) =>
-                Create(
-                    new DropColumnIntent(value.Name, value.Table, value.Schema),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            RenameColumnOperation value when HasNoAnnotations(value) =>
-                Create(
-                    new RenameColumnIntent(value.Name, value.Table, value.NewName, value.Schema),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            CreateIndexOperation value when HasNoAnnotations(value) =>
-                Create(
-                    new EnsureIndexIntent(SafeMigrationExpectedDefinitionFactory.From(value)),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            DropIndexOperation { Table: not null } value when HasNoAnnotations(value) =>
-                Create(
-                    new DropIndexIntent(value.Name, value.Table, value.Schema),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            RenameIndexOperation { Table: not null } value when HasNoAnnotations(value) =>
-                Create(
-                    new RenameIndexIntent(value.Name, value.Table, value.NewName, value.Schema),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            AddPrimaryKeyOperation value when HasNoAnnotations(value) =>
-                Create(
-                    new EnsurePrimaryKeyIntent(SafeMigrationExpectedDefinitionFactory.From(value)),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            DropPrimaryKeyOperation value when HasNoAnnotations(value) =>
-                Create(
-                    new DropPrimaryKeyIntent(value.Name, value.Table, value.Schema),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            AddUniqueConstraintOperation value when HasNoAnnotations(value) =>
-                Create(
-                    new EnsureUniqueConstraintIntent(SafeMigrationExpectedDefinitionFactory.From(value)),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            DropUniqueConstraintOperation value when HasNoAnnotations(value) =>
-                Create(
-                    new DropUniqueConstraintIntent(value.Name, value.Table, value.Schema),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            AddCheckConstraintOperation value when HasNoAnnotations(value) =>
-                Create(
-                    new EnsureCheckConstraintIntent(SafeMigrationExpectedDefinitionFactory.From(value)),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            DropCheckConstraintOperation value when HasNoAnnotations(value) =>
-                Create(
-                    new DropCheckConstraintIntent(value.Name, value.Table, value.Schema),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            AddForeignKeyOperation value when HasNoAnnotations(value) =>
-                Create(
-                    new EnsureForeignKeyIntent(SafeMigrationExpectedDefinitionFactory.From(value)),
-                    SafeMigrationPolicy.ThrowIfDifferent),
-            DropForeignKeyOperation value when HasNoAnnotations(value) =>
-                Create(
-                    new DropForeignKeyIntent(value.Name, value.Table, value.Schema),
-                    SafeMigrationPolicy.ThrowIfDifferent),
+                // WHY: This design-time classification must agree with the
+                // policy emitted by the generated alter-column source.
+                SafeMigrationPolicy.RepairIfSafe),
+            DropColumnOperation value when HasNoAnnotations(value) => Create(
+                new DropColumnIntent(value.Name, value.Table, value.Schema),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            RenameColumnOperation value when HasNoAnnotations(value) => Create(
+                new RenameColumnIntent(value.Name, value.Table, value.NewName, value.Schema),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            CreateIndexOperation value when HasNoAnnotations(value) => Create(
+                new EnsureIndexIntent(SafeMigrationExpectedDefinitionFactory.From(value)),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            DropIndexOperation { Table: not null } value when HasNoAnnotations(value) => Create(
+                new DropIndexIntent(value.Name, value.Table, value.Schema),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            RenameIndexOperation { Table: not null } value when HasNoAnnotations(value) => Create(
+                new RenameIndexIntent(value.Name, value.Table, value.NewName, value.Schema),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            AddPrimaryKeyOperation value when HasNoAnnotations(value) => Create(
+                new EnsurePrimaryKeyIntent(SafeMigrationExpectedDefinitionFactory.From(value)),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            DropPrimaryKeyOperation value when HasNoAnnotations(value) => Create(
+                new DropPrimaryKeyIntent(value.Name, value.Table, value.Schema),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            AddUniqueConstraintOperation value when HasNoAnnotations(value) => Create(
+                new EnsureUniqueConstraintIntent(SafeMigrationExpectedDefinitionFactory.From(value)),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            DropUniqueConstraintOperation value when HasNoAnnotations(value) => Create(
+                new DropUniqueConstraintIntent(value.Name, value.Table, value.Schema),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            AddCheckConstraintOperation value when HasNoAnnotations(value) => Create(
+                new EnsureCheckConstraintIntent(SafeMigrationExpectedDefinitionFactory.From(value)),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            DropCheckConstraintOperation value when HasNoAnnotations(value) => Create(
+                new DropCheckConstraintIntent(value.Name, value.Table, value.Schema),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            AddForeignKeyOperation value when HasNoAnnotations(value) => Create(
+                new EnsureForeignKeyIntent(SafeMigrationExpectedDefinitionFactory.From(value)),
+                SafeMigrationPolicy.ThrowIfDifferent),
+            DropForeignKeyOperation value when HasNoAnnotations(value) => Create(
+                new DropForeignKeyIntent(value.Name, value.Table, value.Schema),
+                SafeMigrationPolicy.ThrowIfDifferent),
             _ => null,
         };
 

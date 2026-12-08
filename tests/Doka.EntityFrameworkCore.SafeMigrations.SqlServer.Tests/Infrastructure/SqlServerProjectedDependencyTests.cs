@@ -89,12 +89,7 @@ public sealed class SqlServerProjectedDependencyTests
             [new ExpectedColumnDefinition("ParentId", typeof(int), false, "int")],
             foreignKeys:
             [
-                new ExpectedForeignKeyDefinition(
-                    "FK_child_parent",
-                    "child",
-                    ["ParentId"],
-                    "parent",
-                    ["Id"]),
+                new ExpectedForeignKeyDefinition("FK_child_parent", "child", ["ParentId"], "parent", ["Id"]),
             ]);
 
         Accept(graph, new EnsureTableIntent(child, SafeMigrationTableMode.StrictDefinition));
@@ -118,12 +113,7 @@ public sealed class SqlServerProjectedDependencyTests
         Accept(
             graph,
             new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "FK_child_parent",
-                    "child",
-                    ["ParentId"],
-                    "parent",
-                    ["Id"])));
+                new ExpectedForeignKeyDefinition("FK_child_parent", "child", ["ParentId"], "parent", ["Id"])));
 
         Accept(graph, new DropTableIntent("child"), SafeMigrationObservedState.Matching);
         var drop = new SafeMigrationOperation(new DropTableIntent("parent"), SafeMigrationPolicy.ThrowIfDifferent);
@@ -150,12 +140,7 @@ public sealed class SqlServerProjectedDependencyTests
         Accept(
             graph,
             new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "FK_child_parent",
-                    "child",
-                    ["ParentId"],
-                    "parent",
-                    ["Id"])));
+                new ExpectedForeignKeyDefinition("FK_child_parent", "child", ["ParentId"], "parent", ["Id"])));
 
         Accept(graph, new DropTableIntent("child"), SafeMigrationObservedState.Matching);
         var drop = new SafeMigrationOperation(new DropTableIntent("parent"), SafeMigrationPolicy.ThrowIfDifferent);
@@ -182,12 +167,7 @@ public sealed class SqlServerProjectedDependencyTests
         Accept(
             graph,
             new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "FK_child_parent",
-                    "child",
-                    ["ParentId"],
-                    "parent",
-                    ["Id"])));
+                new ExpectedForeignKeyDefinition("FK_child_parent", "child", ["ParentId"], "parent", ["Id"])));
 
         var drop = new SafeMigrationOperation(new DropTableIntent("parent"), SafeMigrationPolicy.ThrowIfDifferent);
         var live = new SafeMigrationProviderAnalysis(
@@ -232,12 +212,7 @@ public sealed class SqlServerProjectedDependencyTests
             [new ExpectedColumnDefinition("ParentId", typeof(int), false, "int")],
             foreignKeys:
             [
-                new ExpectedForeignKeyDefinition(
-                    "FK_child_parent",
-                    "child",
-                    ["ParentId"],
-                    "parent",
-                    ["Id"]),
+                new ExpectedForeignKeyDefinition("FK_child_parent", "child", ["ParentId"], "parent", ["Id"]),
             ]);
 
         var ensure = new SafeMigrationOperation(
@@ -270,12 +245,7 @@ public sealed class SqlServerProjectedDependencyTests
             [new ExpectedColumnDefinition("ParentId", typeof(int), false, "int")],
             foreignKeys:
             [
-                new ExpectedForeignKeyDefinition(
-                    "FK_child_parent",
-                    "child",
-                    ["ParentId"],
-                    "parent",
-                    ["Id"]),
+                new ExpectedForeignKeyDefinition("FK_child_parent", "child", ["ParentId"], "parent", ["Id"]),
             ]);
 
         var ensure = new SafeMigrationOperation(
@@ -300,12 +270,7 @@ public sealed class SqlServerProjectedDependencyTests
         Accept(
             graph,
             new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "FK_child_parent",
-                    "child",
-                    ["ParentId"],
-                    "parent",
-                    ["Id"])));
+                new ExpectedForeignKeyDefinition("FK_child_parent", "child", ["ParentId"], "parent", ["Id"])));
 
         Accept(graph, new RenameTableIntent("parent", "renamed_parent"), SafeMigrationObservedState.Matching);
         var drop = new SafeMigrationOperation(
@@ -435,12 +400,7 @@ public sealed class SqlServerProjectedDependencyTests
             [new ExpectedColumnDefinition("ParentId", typeof(int), false, "int")],
             foreignKeys:
             [
-                new ExpectedForeignKeyDefinition(
-                    "FK_child_parent",
-                    "child",
-                    ["ParentId"],
-                    "parent",
-                    ["Id"]),
+                new ExpectedForeignKeyDefinition("FK_child_parent", "child", ["ParentId"], "parent", ["Id"]),
             ]);
 
         var ensure = new SafeMigrationOperation(
@@ -535,10 +495,7 @@ public sealed class SqlServerProjectedDependencyTests
             operation,
             analysis,
             analysis,
-            SafeMigrationDecisionPlanner.Plan(
-                intent.Kind,
-                state,
-                operation.Policy));
+            SafeMigrationDecisionPlanner.Plan(intent.Kind, state, operation.Policy));
     }
 
     private static SafeMigrationProviderAnalysis Live(

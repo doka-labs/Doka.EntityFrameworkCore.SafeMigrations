@@ -503,11 +503,9 @@ internal sealed partial class MySqlProjectedAlterPhysicalSnapshot
         var compact = StringComparer.OrdinalIgnoreCase.Equals(environment.StorageRowFormat, "Compact")
             || StringComparer.OrdinalIgnoreCase.Equals(environment.StorageRowFormat, "Redundant");
 
-        if ((!dynamic
-                && !compact)
+        if ((!dynamic && !compact)
             || environment.StoragePageSize is not (4096 or 8192 or 16384 or 32768 or 65536)
-            || (primaryKey
-                && shape.IndexShape.FullWidthBytes is null))
+            || (primaryKey && shape.IndexShape.FullWidthBytes is null))
         {
             bytes = 0;
 
@@ -641,8 +639,7 @@ internal sealed partial class MySqlProjectedAlterPhysicalSnapshot
         {
             if (key.Unique
                 && key.Keys.Any(part => StringComparer.OrdinalIgnoreCase.Equals(part.Column, name))
-                && key.Keys.All(part => part.Column is not null
-                    && IsRequired(part.Column)))
+                && key.Keys.All(part => part.Column is not null && IsRequired(part.Column)))
             {
                 return true;
             }
@@ -678,8 +675,7 @@ internal sealed partial class MySqlProjectedAlterPhysicalSnapshot
         {
             if (!shape.IndexShape.SupportsPrefix
                 || units <= 0
-                || (shape.IndexShape.MaximumPrefixUnits is { } maximum
-                    && units > maximum))
+                || (shape.IndexShape.MaximumPrefixUnits is { } maximum && units > maximum))
             {
                 return false;
             }
@@ -740,8 +736,7 @@ internal sealed partial class MySqlProjectedAlterPhysicalSnapshot
     }
 
     /// <summary>Exposes no fabricated key or newly added-column authority for a narrow index-only lifetime.</summary>
-    private sealed class IndexDropColumnView
-        : ISafeMigrationProjectedAlterTable
+    private sealed class IndexDropColumnView : ISafeMigrationProjectedAlterTable
     {
         private readonly ISafeMigrationProjectedColumnSource _source;
 

@@ -229,8 +229,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
         }
 
         HashSet<(string? Schema, string Table, string Column)>? targets = null;
-        Dictionary<(string? Schema, string Table, string Column),
-            (SafeMigrationOperation Operation, int FindingIndex)>? candidates = null;
+        Dictionary<(string? Schema, string Table, string Column), (SafeMigrationOperation Operation, int FindingIndex)>?
+            candidates = null;
 
         // WHY: Index this stable list while preserving its order and ownership.
         // ReSharper disable once ForCanBeConvertedToForeach
@@ -266,8 +266,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             var columnKey = (schema, table, ensure.Definition.Name);
             if (!(targets ??=
                     new HashSet<(string? Schema, string Table, string Column)>(
-                        PhysicalForeignKeyMemberComparer.Instance))
-                .Add(columnKey))
+                        PhysicalForeignKeyMemberComparer.Instance)).Add(columnKey))
             {
                 // WHY: Even an unsupported or differently cased later intent
                 // makes this physical target ambiguous. Never choose whichever
@@ -290,10 +289,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
                 && findingIndex >= 0)
             {
                 (candidates ??=
-                        new Dictionary<(string? Schema, string Table, string Column), (SafeMigrationOperation Operation,
-                            int
-                            FindingIndex)>(PhysicalForeignKeyMemberComparer.Instance))
-                    .Add(columnKey, (safe, findingIndex));
+                    new Dictionary<(string? Schema, string Table, string Column), (SafeMigrationOperation Operation, int
+                        FindingIndex)>(PhysicalForeignKeyMemberComparer.Instance)).Add(columnKey, (safe, findingIndex));
             }
         }
 

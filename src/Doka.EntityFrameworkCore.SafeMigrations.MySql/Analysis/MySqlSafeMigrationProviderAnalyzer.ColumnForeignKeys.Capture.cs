@@ -106,9 +106,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             {
                 var parameters = new MySqlCatalogQueryParameterizer(command);
                 var sources = new List<string>(
-                    Math.Min(
-                        SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement,
-                        requests.Count - offset));
+                    Math.Min(SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement, requests.Count - offset));
 
                 var sourceBytes = 0;
                 while (offset + sources.Count < requests.Count
@@ -405,8 +403,9 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
     }
 
     /// <summary>Preserves raw table identity and case-insensitive members during dependency deduplication.</summary>
-    private sealed class ColumnDependencyIdentityComparer
-        : IEqualityComparer<(string? Schema, string Table, string Column, bool Nullable)>
+    private sealed class
+        ColumnDependencyIdentityComparer : IEqualityComparer<(string? Schema, string Table, string Column, bool Nullable
+        )>
     {
         /// <summary>Gets the shared stateless comparer.</summary>
         public static ColumnDependencyIdentityComparer Instance { get; } = new();

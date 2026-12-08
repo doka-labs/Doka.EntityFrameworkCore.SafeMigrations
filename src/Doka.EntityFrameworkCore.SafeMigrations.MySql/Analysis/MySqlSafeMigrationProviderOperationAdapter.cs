@@ -26,35 +26,35 @@ internal sealed class MySqlSafeMigrationProviderOperationAdapter : ISafeMigratio
 
         safeOperation = operation switch
         {
-            CreateTableOperation table when MySqlSafeMigrationTableMetadata.CanNormalize(table) =>
-                new SafeMigrationOperation(
+            CreateTableOperation table when MySqlSafeMigrationTableMetadata.CanNormalize(table) => new
+                SafeMigrationOperation(
                     new EnsureTableIntent(
                         SafeMigrationExpectedDefinitionFactory.From(table),
                         SafeMigrationTableMode.StrictDefinition),
                     SafeMigrationPolicy.ThrowIfDifferent),
-            DropTableOperation table when MySqlSafeMigrationTableMetadata.CanNormalizeIdentity(table) =>
-                new SafeMigrationOperation(
+            DropTableOperation table when MySqlSafeMigrationTableMetadata.CanNormalizeIdentity(table) => new
+                SafeMigrationOperation(
                     new DropTableIntent(table.Name, table.Schema),
                     SafeMigrationPolicy.ThrowIfDifferent),
-            RenameTableOperation table when MySqlSafeMigrationTableMetadata.CanNormalizeIdentity(table) =>
-                new SafeMigrationOperation(
+            RenameTableOperation table when MySqlSafeMigrationTableMetadata.CanNormalizeIdentity(table) => new
+                SafeMigrationOperation(
                     new RenameTableIntent(table.Name, table.NewName, table.Schema, table.NewSchema),
                     SafeMigrationPolicy.ThrowIfDifferent),
-            DropPrimaryKeyOperation key when MySqlSafeMigrationTableMetadata.CanNormalizeIdentity(key) =>
-                new SafeMigrationOperation(
+            DropPrimaryKeyOperation key when MySqlSafeMigrationTableMetadata.CanNormalizeIdentity(key) => new
+                SafeMigrationOperation(
                     new DropPrimaryKeyIntent(key.Name, key.Table, key.Schema),
                     SafeMigrationPolicy.ThrowIfDifferent),
-            DropUniqueConstraintOperation key when MySqlSafeMigrationTableMetadata.CanNormalizeIdentity(key) =>
-                new SafeMigrationOperation(
+            DropUniqueConstraintOperation key when MySqlSafeMigrationTableMetadata.CanNormalizeIdentity(key) => new
+                SafeMigrationOperation(
                     new DropUniqueConstraintIntent(key.Name, key.Table, key.Schema),
                     SafeMigrationPolicy.ThrowIfDifferent),
             CreateIndexOperation index => NormalizeIndex(index),
-            DropColumnOperation column when HasOnlyRecognizedColumnIdentityAnnotations(column) =>
-                new SafeMigrationOperation(
+            DropColumnOperation column when HasOnlyRecognizedColumnIdentityAnnotations(column) => new
+                SafeMigrationOperation(
                     new DropColumnIntent(column.Name, column.Table, column.Schema),
                     SafeMigrationPolicy.ThrowIfDifferent),
-            RenameColumnOperation column when HasOnlyRecognizedColumnIdentityAnnotations(column) =>
-                new SafeMigrationOperation(
+            RenameColumnOperation column when HasOnlyRecognizedColumnIdentityAnnotations(column) => new
+                SafeMigrationOperation(
                     new RenameColumnIntent(column.Name, column.Table, column.NewName, column.Schema),
                     SafeMigrationPolicy.ThrowIfDifferent),
             _ => null,
@@ -129,9 +129,7 @@ internal sealed class MySqlSafeMigrationProviderOperationAdapter : ISafeMigratio
             operation.IsUnique,
             operation.Filter);
 
-        return new SafeMigrationOperation(
-            new EnsureIndexIntent(definition),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        return new SafeMigrationOperation(new EnsureIndexIntent(definition), SafeMigrationPolicy.ThrowIfDifferent);
     }
 
     private static bool HasOnlyRecognizedColumnIdentityAnnotations(
@@ -149,8 +147,8 @@ internal sealed class MySqlSafeMigrationProviderOperationAdapter : ISafeMigratio
                 { Name: CharacterSetAnnotation, Value: string value } => !string.IsNullOrWhiteSpace(value),
                 { Name: CollationAnnotation, Value: string value } => !string.IsNullOrWhiteSpace(value),
                 { Name: GuidFormatAnnotation, Value: DokaMySqlGuidFormat format } => Enum.IsDefined(format),
-                { Name: ValueGenerationStrategyAnnotation, Value: MySqlValueGenerationStrategy strategy } =>
-                    Enum.IsDefined(strategy),
+                { Name: ValueGenerationStrategyAnnotation, Value: MySqlValueGenerationStrategy strategy } => Enum
+                    .IsDefined(strategy),
                 _ => false,
             };
 

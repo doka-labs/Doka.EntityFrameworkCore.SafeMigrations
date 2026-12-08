@@ -79,15 +79,11 @@ public sealed class SqlServerComputedDropCaptureAllocationTests
                     SafeMigrationPolicy.ThrowIfDifferent));
 
             operations.Add(
-                new SafeMigrationOperation(
-                    new DropColumnIntent("L", table),
-                    SafeMigrationPolicy.ThrowIfDifferent));
+                new SafeMigrationOperation(new DropColumnIntent("L", table), SafeMigrationPolicy.ThrowIfDifferent));
         }
 
         operations.Add(
-            new SafeMigrationOperation(
-                new DropColumnIntent("R", "owner_0"),
-                SafeMigrationPolicy.ThrowIfDifferent));
+            new SafeMigrationOperation(new DropColumnIntent("R", "owner_0"), SafeMigrationPolicy.ThrowIfDifferent));
 
         var method = typeof(SqlServerSafeMigrationProviderAnalyzer).GetMethod(
                 "PrepareColumnDropConstraintCandidates",
@@ -116,9 +112,7 @@ public sealed class SqlServerComputedDropCaptureAllocationTests
 
             var ordinals = snapshot
                     .GetType()
-                    .GetProperty(
-                        "Ordinals",
-                        BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetProperty("Ordinals", BindingFlags.Instance | BindingFlags.NonPublic)
                 ?? throw new InvalidOperationException("The immutable ordinal storage is missing.");
 
             Assert.Equal(owner * 2, Assert.Single(Assert.IsType<int[]>(ordinals.GetValue(snapshot))));
@@ -147,9 +141,7 @@ public sealed class SqlServerComputedDropCaptureAllocationTests
                     SafeMigrationPolicy.ThrowIfDifferent));
 
             operations.Add(
-                new SafeMigrationOperation(
-                    new DropColumnIntent("L", parent),
-                    SafeMigrationPolicy.ThrowIfDifferent));
+                new SafeMigrationOperation(new DropColumnIntent("L", parent), SafeMigrationPolicy.ThrowIfDifferent));
         }
 
         var graphField = typeof(SqlServerSafeMigrationProviderAnalyzer).GetField(
@@ -184,9 +176,7 @@ public sealed class SqlServerComputedDropCaptureAllocationTests
 
             var ordinals = snapshot
                     .GetType()
-                    .GetProperty(
-                        "Ordinals",
-                        BindingFlags.Instance | BindingFlags.NonPublic)
+                    .GetProperty("Ordinals", BindingFlags.Instance | BindingFlags.NonPublic)
                 ?? throw new InvalidOperationException("The exact routed predecessor is missing.");
 
             Assert.Equal(owner * 2, Assert.Single(Assert.IsType<int[]>(ordinals.GetValue(snapshot))));
@@ -235,8 +225,7 @@ public sealed class SqlServerComputedDropCaptureAllocationTests
             ?? throw new InvalidOperationException("The native FK physical key is unavailable."),
             identity);
 
-        var edges = (Dictionary<int, SqlServerProjectedDependencyGraph.ForeignKeyEdge>)(
-            type
+        var edges = (Dictionary<int, SqlServerProjectedDependencyGraph.ForeignKeyEdge>)(type
                 .GetField("_foreignKeys", flags)
                 ?.GetValue(graph)
             ?? throw new InvalidOperationException("The native FK endpoints are unavailable."));

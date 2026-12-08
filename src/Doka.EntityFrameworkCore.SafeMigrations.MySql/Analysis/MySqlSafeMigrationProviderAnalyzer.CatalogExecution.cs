@@ -753,8 +753,9 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
                     var code = reader.IsDBNull(4) switch
                     {
                         false => reader.GetString(4),
-                        _ when state == SafeMigrationObservedState.Unsupported =>
-                            plans[ordinal - operationOffset].UnsupportedCode ?? "classified_unsupported",
+                        _ when state == SafeMigrationObservedState.Unsupported => plans[ordinal - operationOffset]
+                                .UnsupportedCode
+                            ?? "classified_unsupported",
                         _ => $"classified_{StateCode(state)}",
                     };
 
@@ -815,8 +816,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
                         && (state == SafeMigrationObservedState.DataBlocked
                             || (state == SafeMigrationObservedState.Different
                                 && repairCapability == SafeMigrationRepairCapability.Safe))
-                        && differences.Any(static difference =>
-                            StringComparer.Ordinal.Equals(difference.Facet, "column_nullability"));
+                        && differences.Any(static difference
+                            => StringComparer.Ordinal.Equals(difference.Facet, "column_nullability"));
 
                     var analysis =
                         new SafeMigrationProviderAnalysis(
@@ -830,10 +831,9 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
                             IndexPhysicalEnvironment = plan.IndexPhysicalEnvironment,
                             IsInvariantUnsupported =
                                 state == SafeMigrationObservedState.Unsupported && plan.IsStaticallyUnsupported,
-                            MatchedObjectName =
-                                state == SafeMigrationObservedState.Matching && !reader.IsDBNull(8)
-                                    ? reader.GetString(8)
-                                    : null,
+                            MatchedObjectName = state == SafeMigrationObservedState.Matching && !reader.IsDBNull(8)
+                                ? reader.GetString(8)
+                                : null,
                             ModelManagedDataEvidence = evidence,
                             DropLeavesNoGeneratedColumns =
                                 state == SafeMigrationObservedState.Matching

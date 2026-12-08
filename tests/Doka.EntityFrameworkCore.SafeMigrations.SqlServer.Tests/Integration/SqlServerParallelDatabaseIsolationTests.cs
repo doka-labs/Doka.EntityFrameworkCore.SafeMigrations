@@ -25,10 +25,7 @@ public sealed class SqlServerParallelDatabaseIsolationTests : SqlServerIntegrati
         // WHY: The barrier proves two distinct connections are open together;
         // a failed owner faults the barrier so its peer is released and both operations are drained.
         var rows = await Task.WhenAll(
-            ApplyAndReadAsync(
-                firstConnectionString,
-                17,
-                cancellationToken: CancellationToken.None),
+            ApplyAndReadAsync(firstConnectionString, 17, cancellationToken: CancellationToken.None),
             ApplyAndReadAsync(secondConnectionString, 29, cancellationToken: CancellationToken.None));
 
         await Fixture.ReleaseDatabaseAsync(firstConnectionString, cancellationToken: CancellationToken.None);
@@ -77,7 +74,7 @@ public sealed class SqlServerParallelDatabaseIsolationTests : SqlServerIntegrati
 
                 await ExecuteOperationsAsync(context, builder.Operations, cancellationToken: cancellationToken);
                 await ExecuteOperationsAsync(context, builder.Operations, cancellationToken: cancellationToken);
-                await context.Database.ExecuteSqlInterpolatedAsync(
+                await context.Database.ExecuteSqlAsync(
                     $"INSERT dbo.parallel_isolation (Id) VALUES ({id});",
                     cancellationToken);
 

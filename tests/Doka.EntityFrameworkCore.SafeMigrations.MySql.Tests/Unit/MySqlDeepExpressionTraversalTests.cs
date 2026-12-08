@@ -263,10 +263,7 @@ public sealed class MySqlDeepExpressionTraversalTests
                     SafeMigrationSql.In(
                         SafeMigrationSql.Identifier("operand"),
                         [SafeMigrationSql.Identifier("first"), shared]),
-                    SafeMigrationSql.Function(
-                        "COALESCE",
-                        shared,
-                        SafeMigrationSql.Identifier("second"))),
+                    SafeMigrationSql.Function("COALESCE", shared, SafeMigrationSql.Identifier("second"))),
             ],
             SafeMigrationSql.Identifier("else"));
 
@@ -564,9 +561,7 @@ public sealed class MySqlDeepExpressionTraversalTests
     /// <summary>Uses the real native literal mappings without a database connection.</summary>
     private static MySqlSafeMigrationSqlExpressionRenderer Renderer(
         DbContext context
-    ) => new(
-        context.GetService<IRelationalTypeMappingSource>(),
-        context.GetService<ISqlGenerationHelper>());
+    ) => new(context.GetService<IRelationalTypeMappingSource>(), context.GetService<ISqlGenerationHelper>());
 
     /// <summary>Creates a managed-only renderer scope.</summary>
     private static DbContext CreateContext() => new(

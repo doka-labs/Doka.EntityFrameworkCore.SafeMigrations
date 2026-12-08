@@ -137,18 +137,11 @@ public sealed class MySqlConstraintsPhysicalKeysIntegrationTests : MySqlSafeMigr
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddUniqueConstraintIfNotExists(
-            "uq_cross_kind_constraint_code_alias",
-            table,
-            ["code"]);
+        builder.AddUniqueConstraintIfNotExists("uq_cross_kind_constraint_code_alias", table, ["code"]);
 
         builder.DropUniqueConstraintIfExists(physicalName, table);
         builder.InsertData(table, ["id", "code"], new object[,] { { 2, 7 } });
-        builder.CreateIndexIfNotExists(
-            "ux_cross_kind_constraint_code_alias",
-            table,
-            ["code"],
-            unique: true);
+        builder.CreateIndexIfNotExists("ux_cross_kind_constraint_code_alias", table, ["code"], unique: true);
 
         // Act
         var report = await context
@@ -201,18 +194,11 @@ public sealed class MySqlConstraintsPhysicalKeysIntegrationTests : MySqlSafeMigr
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateIndexIfNotExists(
-            "ux_cross_kind_index_code_alias",
-            table,
-            ["code"],
-            unique: true);
+        builder.CreateIndexIfNotExists("ux_cross_kind_index_code_alias", table, ["code"], unique: true);
 
         builder.DropIndexIfExists(physicalName, table);
         builder.InsertData(table, ["id", "code"], new object[,] { { 2, 7 } });
-        builder.AddUniqueConstraintIfNotExists(
-            "uq_cross_kind_index_code_alias",
-            table,
-            ["code"]);
+        builder.AddUniqueConstraintIfNotExists("uq_cross_kind_index_code_alias", table, ["code"]);
 
         // Act
         var report = await context
@@ -672,9 +658,7 @@ public sealed class MySqlConstraintsPhysicalKeysIntegrationTests : MySqlSafeMigr
             // ReSharper disable once UseCollectionExpression
             .ToArray();
 
-        var columnDefinitions = string.Join(
-            ", ",
-            columns.Select(static column => $"`{column}` int NOT NULL"));
+        var columnDefinitions = string.Join(", ", columns.Select(static column => $"`{column}` int NOT NULL"));
 
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
 
@@ -740,9 +724,7 @@ public sealed class MySqlConstraintsPhysicalKeysIntegrationTests : MySqlSafeMigr
             // ReSharper disable once UseCollectionExpression
             .ToArray();
 
-        var columnDefinitions = string.Join(
-            ", ",
-            columns.Select(static column => $"`{column}` int NOT NULL"));
+        var columnDefinitions = string.Join(", ", columns.Select(static column => $"`{column}` int NOT NULL"));
 
         var keyColumns = string.Join(", ", columns.Select(static column => $"`{column}`"));
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);

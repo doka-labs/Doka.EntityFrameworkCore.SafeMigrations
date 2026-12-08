@@ -57,25 +57,23 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
         // Act
         var providerAnalysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var inlineState = await ExecuteInlineNullProofSentinelAsync(
             context,
             plan,
             cancellationToken: CancellationToken.None);
 
-        var runtimeException = await Record.ExceptionAsync(() =>
-            ExecuteRuntimeNullProofSentinelAsync(context, operation, plan, cancellationToken: CancellationToken.None));
+        var runtimeException = await Record.ExceptionAsync(()
+            => ExecuteRuntimeNullProofSentinelAsync(
+                context,
+                operation,
+                plan,
+                cancellationToken: CancellationToken.None));
 
         var replay = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var preservedRows = await ScalarIntAsync(
             connectionString,
@@ -149,18 +147,19 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
         // Act
         var providerAnalysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var inlineException = await Record.ExceptionAsync(() => ExecuteInlineNullProofSentinelAsync(
             context,
             plan,
             cancellationToken: CancellationToken.None));
 
-        var sentinelException = await Record.ExceptionAsync(() =>
-            ExecuteRuntimeNullProofSentinelAsync(context, operation, plan, cancellationToken: CancellationToken.None));
+        var sentinelException = await Record.ExceptionAsync(()
+            => ExecuteRuntimeNullProofSentinelAsync(
+                context,
+                operation,
+                plan,
+                cancellationToken: CancellationToken.None));
 
         var runtimeException = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -169,10 +168,7 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
 
         var replay = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var preservedRows = await ScalarIntAsync(
             connectionString,
@@ -270,18 +266,19 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
 
         var providerAnalysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var inlineException = await Record.ExceptionAsync(() => ExecuteInlineNullProofSentinelAsync(
             context,
             plan,
             cancellationToken: CancellationToken.None));
 
-        var sentinelException = await Record.ExceptionAsync(() =>
-            ExecuteRuntimeNullProofSentinelAsync(context, operation, plan, cancellationToken: CancellationToken.None));
+        var sentinelException = await Record.ExceptionAsync(()
+            => ExecuteRuntimeNullProofSentinelAsync(
+                context,
+                operation,
+                plan,
+                cancellationToken: CancellationToken.None));
 
         var runtimeException = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -290,10 +287,7 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
 
         var replay = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var constraintValidated = Fixture.ServerVersion.Major >= 18
             ? await ScalarIntAsync(
@@ -394,18 +388,19 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
         // Act
         var providerAnalysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var inlineException = await Record.ExceptionAsync(() => ExecuteInlineNullProofSentinelAsync(
             context,
             plan,
             cancellationToken: CancellationToken.None));
 
-        var sentinelException = await Record.ExceptionAsync(() =>
-            ExecuteRuntimeNullProofSentinelAsync(context, operation, plan, cancellationToken: CancellationToken.None));
+        var sentinelException = await Record.ExceptionAsync(()
+            => ExecuteRuntimeNullProofSentinelAsync(
+                context,
+                operation,
+                plan,
+                cancellationToken: CancellationToken.None));
 
         var runtimeException = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -509,10 +504,7 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
         // Act
         var liveResults = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var live = liveResults.Single();
         projection.ObserveProviderPostcondition(
@@ -548,10 +540,7 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
 
         var repeatedResults = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         // Assert
         Assert.Single(liveResults);
@@ -610,10 +599,7 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
         // Act
         var preflight = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         await ExecuteSqlAsync(
             connectionString,
@@ -627,10 +613,7 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
 
         var repeatedAnalysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var insertedNullRows = await ScalarIntAsync(
             connectionString,
@@ -704,10 +687,7 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
 
         var analysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellation.Token);
+            .AnalyzeAsync(context, [operation], cancellation.Token);
 
         var nullableColumns = await ScalarIntAsync(
             connectionString,
@@ -765,13 +745,14 @@ public sealed class PostgreSqlColumnsNullProofEligibilityIntegrationTests : Post
         // Act
         var analysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
-        var runtimeException = await Record.ExceptionAsync(() =>
-            ExecuteRuntimeNullProofSentinelAsync(context, operation, plan, cancellationToken: CancellationToken.None));
+        var runtimeException = await Record.ExceptionAsync(()
+            => ExecuteRuntimeNullProofSentinelAsync(
+                context,
+                operation,
+                plan,
+                cancellationToken: CancellationToken.None));
 
         // Assert
         Assert.Equal(

@@ -126,8 +126,8 @@ public sealed class MySqlConcurrentOperationCleanupTests
             : Task.FromException(expected);
 
         using var cancellation = new CancellationTokenSource();
-        await using var registration = cancellation.Token.Register(static () =>
-            throw new InvalidOperationException("Completed work must not request cancellation."));
+        await using var registration = cancellation.Token.Register(static ()
+            => throw new InvalidOperationException("Completed work must not request cancellation."));
 
         var method = typeof(MySqlSafeMigrationIntegrationTests).GetMethod(
             "FinishAtomicAddConcurrentAttemptAsync",
@@ -160,9 +160,7 @@ public sealed class MySqlConcurrentOperationCleanupTests
             BindingFlags.NonPublic | BindingFlags.Static);
 
         // Act
-        var cleanup = (Task)method!.Invoke(
-            null,
-            [primaryFailure, execution.Task, cancellation, null, true])!;
+        var cleanup = (Task)method!.Invoke(null, [primaryFailure, execution.Task, cancellation, null, true])!;
 
         await cancellationObserved.Task;
         var exitedBeforeNativeCompletion = cleanup.IsCompleted;

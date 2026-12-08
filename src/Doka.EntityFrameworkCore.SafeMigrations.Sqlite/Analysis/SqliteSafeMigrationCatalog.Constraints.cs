@@ -82,10 +82,7 @@ internal static partial class SqliteSafeMigrationCatalog
 
             // WHY: Native UNIQUE declarations may be table-level or column-level.
             // Both positions use the same quoted-name grammar, including adjacent tokens.
-            result.Add(
-                new ParsedUniqueConstraint(
-                    ReadLastDeclaredConstraintName(clause[..uniqueStart]),
-                    columns));
+            result.Add(new ParsedUniqueConstraint(ReadLastDeclaredConstraintName(clause[..uniqueStart]), columns));
         }
 
         return result.AsReadOnly();

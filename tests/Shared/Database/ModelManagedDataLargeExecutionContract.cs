@@ -34,9 +34,7 @@ internal static class ModelManagedDataLargeExecutionContract
 
         AssertBoundedOperations(builder.Operations);
 
-        return new ModelManagedDataLargeExecutionExpectation(
-            builder.Operations.Count,
-            EnsureRowCount + UpdateRowCount);
+        return new ModelManagedDataLargeExecutionExpectation(builder.Operations.Count, EnsureRowCount + UpdateRowCount);
     }
 
     public static IEnumerable<ModelManagedDataInitialRow> InitialRows()
@@ -167,12 +165,11 @@ internal static class ModelManagedDataLargeExecutionContract
             var intent = Assert.IsType<ModelManagedDataIntent>(operation.Intent, exactMatch: false);
             var cellCount = intent switch
             {
-                EnsureModelManagedDataIntent ensure =>
-                    Cells(ensure.KeyValues) + Cells(ensure.Values),
-                UpdateModelManagedDataIntent update =>
-                    Cells(update.KeyValues) + Cells(update.OldValues) + Cells(update.NewValues),
-                DeleteModelManagedDataIntent deletion =>
-                    Cells(deletion.KeyValues) + Cells(deletion.OldValues),
+                EnsureModelManagedDataIntent ensure => Cells(ensure.KeyValues) + Cells(ensure.Values),
+                UpdateModelManagedDataIntent update => Cells(update.KeyValues)
+                    + Cells(update.OldValues)
+                    + Cells(update.NewValues),
+                DeleteModelManagedDataIntent deletion => Cells(deletion.KeyValues) + Cells(deletion.OldValues),
                 _ => throw new ArgumentOutOfRangeException(nameof(operations)),
             };
 
@@ -232,10 +229,7 @@ internal sealed class ModelManagedDataLargeExecutionExpectation
 
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
         Assert.Equal(OperationCount, report.Assessments.Count);
-        Assert.All(
-            report.Assessments,
-            static assessment =>
-                Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
+        Assert.All(report.Assessments, static assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
 
         Assert.Contains(
             report.Assessments,
@@ -290,9 +284,7 @@ internal static class ModelManagedDataLargeExecutionEvidence
 
         var allocated = GC.GetTotalAllocatedBytes(precise: true) - allocatedBefore;
 
-        return new ModelManagedDataMeasuredResult<T>(
-            result,
-            new ModelManagedDataPhaseMeasurement(elapsed, allocated));
+        return new ModelManagedDataMeasuredResult<T>(result, new ModelManagedDataPhaseMeasurement(elapsed, allocated));
     }
 
     /// <summary>Measures one asynchronous operation without making its duration a correctness gate.</summary>

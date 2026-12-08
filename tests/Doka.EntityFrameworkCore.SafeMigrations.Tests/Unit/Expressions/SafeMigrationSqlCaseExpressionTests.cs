@@ -244,9 +244,7 @@ public sealed class SafeMigrationSqlCaseExpressionTests
     {
         // Arrange
         var sql = string.Concat(
-                Enumerable.Repeat(
-                    "CASE WHEN TRUE THEN ",
-                    SafeMigrationSqlExpressionParser.MaximumDepth + 1))
+                Enumerable.Repeat("CASE WHEN TRUE THEN ", SafeMigrationSqlExpressionParser.MaximumDepth + 1))
             + "1"
             + string.Concat(Enumerable.Repeat(" END", SafeMigrationSqlExpressionParser.MaximumDepth + 1));
 

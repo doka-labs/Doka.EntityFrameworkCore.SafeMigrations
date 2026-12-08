@@ -85,10 +85,7 @@ public static class MySqlSafeMigrationOptionsBuilderExtensions
     {
         ArgumentNullException.ThrowIfNull(optionsBuilder);
 
-        AddOptionsExtension(
-            optionsBuilder,
-            typeof(TCanonicalMigrationContext),
-            SafeMigrationScaffoldingMode.Strict);
+        AddOptionsExtension(optionsBuilder, typeof(TCanonicalMigrationContext), SafeMigrationScaffoldingMode.Strict);
 
         return optionsBuilder;
     }
@@ -195,10 +192,7 @@ public static class MySqlSafeMigrationOptionsBuilderExtensions
     {
         ArgumentNullException.ThrowIfNull(optionsBuilder);
 
-        AddOptionsExtension(
-            optionsBuilder,
-            typeof(TCanonicalMigrationContext),
-            SafeMigrationScaffoldingMode.Strict);
+        AddOptionsExtension(optionsBuilder, typeof(TCanonicalMigrationContext), SafeMigrationScaffoldingMode.Strict);
 
         return optionsBuilder;
     }

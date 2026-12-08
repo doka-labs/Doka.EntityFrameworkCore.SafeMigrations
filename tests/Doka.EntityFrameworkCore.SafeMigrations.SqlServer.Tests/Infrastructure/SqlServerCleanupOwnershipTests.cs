@@ -132,8 +132,8 @@ public sealed class SqlServerCleanupOwnershipTests
             : null;
 
         // Act
-        var observed = await Record.ExceptionAsync(() =>
-            analyzer.CleanupTemporaryScopeAsync(connection, null, TemporaryTable, null, original));
+        var observed = await Record.ExceptionAsync(()
+            => analyzer.CleanupTemporaryScopeAsync(connection, null, TemporaryTable, null, original));
 
         // WHY: Record.Exception completes this callback before the using scope of context ends.
         // ReSharper disable once AccessToDisposedClosure
@@ -193,11 +193,11 @@ public sealed class SqlServerCleanupOwnershipTests
         var analyzer = CreateAnalyzer(context);
 
         // Act
-        var observed = await Record.ExceptionAsync(() =>
-            analyzer.AcquireAnalysisScopeAsync(context, CancellationToken.None));
+        var observed =
+            await Record.ExceptionAsync(() => analyzer.AcquireAnalysisScopeAsync(context, CancellationToken.None));
 
-        var reuseFailure = await Record.ExceptionAsync(() =>
-            analyzer.AnalyzeAsync(context, [], CancellationToken.None));
+        var reuseFailure =
+            await Record.ExceptionAsync(() => analyzer.AnalyzeAsync(context, [], CancellationToken.None));
 
         // Assert
         Assert.Same(original, observed);
@@ -230,11 +230,11 @@ public sealed class SqlServerCleanupOwnershipTests
         var analyzer = CreateAnalyzer(context);
 
         // Act
-        var observed = await Record.ExceptionAsync(() =>
-            analyzer.AcquireAnalysisScopeAsync(context, CancellationToken.None));
+        var observed =
+            await Record.ExceptionAsync(() => analyzer.AcquireAnalysisScopeAsync(context, CancellationToken.None));
 
-        var reuseFailure = await Record.ExceptionAsync(() =>
-            analyzer.AnalyzeAsync(context, [], CancellationToken.None));
+        var reuseFailure =
+            await Record.ExceptionAsync(() => analyzer.AnalyzeAsync(context, [], CancellationToken.None));
 
         // Assert
         Assert.Same(original, observed);

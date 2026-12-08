@@ -4,6 +4,87 @@ Each section states what an application must review when it moves to that
 version. Read every section between the installed and the new version; the
 [changelog](../../CHANGELOG.md) lists all changes.
 
+## Upgrade to 11.0.0
+
+Upgrade the application SDK/runtime and complete EF/provider graph together.
+All five SafeMigrations packages target `net11.0`; do not load them into an
+EF Core 10 process. Keep the own-package versions identical at 11.0.0 because
+adapters consume Core's private ABI. Local `11.0.0-dev` builds likewise require
+exactly matching own-package versions. Applications staying on .NET/EF Core 10
+remain on the compatible 10.x line.
+
+The repository selects SDK 11.0.100, EF Core and dotnet-ef 11.0.0, Doka
+`[11.0.1,11.1.0)` and Npgsql EF `[11.0.0,12.0.0)`. Restore a coherent
+application graph rather than suppressing downgrade or compatibility warnings.
+The MySQL, PostgreSQL and SQLite adapters no longer reference
+`Microsoft.Extensions.DependencyInjection.Abstractions`: on `net11.0` the SDK
+provides it, and NuGet reports a direct reference as
+[NU1510](https://learn.microsoft.com/nuget/reference/errors-and-warnings/nu1510). Doka 11 is consumed directly
+from NuGet; no local Doka build or temporary opt-in framework property is needed.
+
+SQL Server now requires SqlClient at least 7.1.2 and PKCS at least 11.0.0.
+Its exact SNI.runtime 7.1.2 development/testing license exception replaces the
+historical 6.0.3 exception; the unused NativeInterop exception is removed.
+See [secure development](../security/secure-development.md#static-analysis-and-dependency-review).
+SqlClient 7 moved its built-in Azure/Entra authentication implementations to
+`Microsoft.Data.SqlClient.Extensions.Azure`. Applications using those modes must
+select and configure that optional package themselves. SQL-password, Windows
+integrated authentication and application-supplied access tokens do not require
+it. SafeMigrations does not add an Azure dependency to every SQL Server consumer.
+See Microsoft's [SqlClient release notes](https://learn.microsoft.com/en-us/sql/connect/ado-net/microsoft-data-sql-client-release-notes)
+and [authentication guidance](https://learn.microsoft.com/en-us/sql/connect/ado-net/sql/azure-active-directory-authentication).
+
+EF11 defaults to SQL Server compatibility level 160, and Npgsql 11 defaults to
+PostgreSQL 16. Applications targeting SQL Server 2019 or PostgreSQL 14/15 must
+explicitly select the appropriate provider compatibility level. The existing
+qualification cells remain; changing a provider default does not silently remove
+an older engine cell. EF11 also rejects migration execution without migrations,
+and its Tools package no longer supplies Design transitively. Reference Design
+explicitly in design-time/tooling projects, retaining its private assets.
+
+The existing MySqlConnector minimum remains 2.6.2; explicit 3.0.0 selection is
+also allowed. Doka's `DefaultCharSet`/`DefaultCollation` APIs remain application
+choices, not implicit model rewrites or safety bypasses. Ordinary model changes
+still need reviewed migrations and matching snapshots. Additional EF11 migration
+assemblies preserve canonical context ownership and duplicate-ID rejection;
+the latest registered assembly supplies its snapshot, including an absent one.
+
+No new public SafeMigrations overload is required for this framework migration.
+Existing migration policies, report schemas, fingerprint formats, runtime guards,
+history and recovery contracts remain. Updating dependencies does not grant a
+schema change, rewrite historical migration source or waive fingerprint checks.
+Public framework-facing implementations now follow EF11's own signatures.
+
+For canonical timestamp-prefixed EF11 migration IDs, enabled SafeMigrations
+scaffolding uses `Migration{timestamp}{name}` for both generated partial class
+names. This retains timestamp uniqueness without the native leading underscore;
+filenames, `MigrationAttribute` and snapshot `LastMigrationId` retain the original
+full migration ID. Disabled scaffolding remains provider-owned.
+
+The model-fingerprint v1 serialization and schema/facet ordering remain unchanged,
+but EF11's `InversePropertyAttributeConvention:InverseNavigations` annotation can
+contain a closed generic `Type.FullName` whose framework assembly identity changes
+from `10.0.0.0` to `11.0.0.0`, changing the resulting hash without a schema change.
+Cross-major hash identity is therefore not guaranteed: review and recompute any
+persisted `ExpectedModelFingerprint` against the intended EF11 baseline rather
+than disabling validation or blindly reusing the EF10 digest.
+Runtime-versus-snapshot comparisons continue normally when both models use the
+reviewed EF11 graph.
+
+BenchmarkDotNet 0.16.0-preview.2 is a nonshipping dependency required for its
+.NET 11 runtime support. Benchmark execution remains explicitly opted in, with
+timing/allocation values informational. A successful restore/build or upstream
+package publication is not native, package, CLI/script/bundle or release evidence.
+The complete hosted matrix, including native x64 SQL Server, remains blocking.
+See the [local verification levels](../support-and-qualification.md#local-verification-levels).
+
+Primary contracts checked on 2026-11-21 and 2026-12-08:
+
+- [EF11 breaking changes](https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-11.0/breaking-changes).
+- [Npgsql 11 release notes](https://www.npgsql.org/efcore/release-notes/11.0.html).
+- [Doka 11.0.1 metadata](https://api.nuget.org/v3-flatcontainer/doka.entityframeworkcore.mysql/11.0.1/doka.entityframeworkcore.mysql.nuspec).
+- [SQL Server EF11 metadata](https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.sqlserver/11.0.0/microsoft.entityframeworkcore.sqlserver.nuspec).
+
 ## Upgrade to 10.7.4
 
 Keep every installed SafeMigrations package on version 10.7.4; each adapter

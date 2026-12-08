@@ -35,9 +35,7 @@ public sealed class SqlServerCheckDropRoleTests
                 ExpectedCheckConstraintDefinition.FromCapturedExpression("CK_roles", "nodes", expression, sql, null)),
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        var drop = new SafeMigrationOperation(
-            new DropColumnIntent("L", "nodes"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var drop = new SafeMigrationOperation(new DropColumnIntent("L", "nodes"), SafeMigrationPolicy.ThrowIfDifferent);
 
         CaptureRoles(analyzer, sourceIdentity);
         var capture = typeof(SqlServerSafeMigrationProviderAnalyzer).GetMethod(
@@ -45,8 +43,9 @@ public sealed class SqlServerCheckDropRoleTests
                 BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("The accepted CHECK dependency capture is unavailable.");
 
-        var read = capture.CreateDelegate<Func<DbConnection, DbTransaction?,
-            IReadOnlyList<MigrationOperation>, int?, CancellationToken, Task>>(analyzer);
+        var read = capture
+            .CreateDelegate<Func<DbConnection, DbTransaction?, IReadOnlyList<MigrationOperation>, int?,
+                CancellationToken, Task>>(analyzer);
 
         // Act
         await read(context.Database.GetDbConnection(), null, [check, drop], null, CancellationToken.None);

@@ -35,11 +35,10 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
             && rebuildBlocker.ObservedState is SafeMigrationObservedState.Unsupported
                 or SafeMigrationObservedState.DataBlocked
             && (SafeMigrationDecisionPlanner.PlanAction(
-                        operation.Intent.Kind,
-                        projectedAnalysis.ObservedState,
-                        operation.Policy,
-                        projectedAnalysis.RepairCapability)
-                    is SafeMigrationAction.Apply or SafeMigrationAction.Repair
+                    operation.Intent.Kind,
+                    projectedAnalysis.ObservedState,
+                    operation.Policy,
+                    projectedAnalysis.RepairCapability) is SafeMigrationAction.Apply or SafeMigrationAction.Repair
                 || (rebuildBlocker.ObservedState == SafeMigrationObservedState.DataBlocked
                     && projectedAnalysis.ObservedState == SafeMigrationObservedState.DataBlocked
                     && _rebuildRowMutationOrdinal is not null))
@@ -93,8 +92,8 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
         // retain their original physical identities through every such rebuild.
         var unchanged = operation.Intent switch
         {
-            EnsureColumnIntent value when captured.ObservedState == SafeMigrationObservedState.Matching
-                => HasRetainedColumnSource(table, dropped, value.Definition.Name, null),
+            EnsureColumnIntent value when captured.ObservedState == SafeMigrationObservedState.Matching =>
+                HasRetainedColumnSource(table, dropped, value.Definition.Name, null),
             EnsureIndexIntent value when captured.ObservedState == SafeMigrationObservedState.Missing
                 && IsSimpleIndex(value.Definition) => HasRetainedIndexSources(table, dropped, value.Definition),
             _ => false,
@@ -234,8 +233,7 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
         ISafeMigrationProjectedColumnSource columns
     )
     {
-        if (projectedAnalysis is
-            {
+        if (projectedAnalysis is {
                 ObservedState: SafeMigrationObservedState.Unsupported,
                 Code: not ("generated_column_drop_dependency" or "generated_column_drop_unproven"),
             }

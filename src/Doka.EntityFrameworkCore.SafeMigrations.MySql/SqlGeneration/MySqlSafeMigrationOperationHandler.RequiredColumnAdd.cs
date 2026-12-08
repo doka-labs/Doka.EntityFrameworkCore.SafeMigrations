@@ -54,9 +54,7 @@ internal sealed partial class MySqlSafeMigrationOperationHandler
             || !apply
                 .Commands[0]
                 .CleanupCommands
-                .SequenceEqual(
-                    finish.Commands[0].CleanupCommands,
-                    StringComparer.Ordinal))
+                .SequenceEqual(finish.Commands[0].CleanupCommands, StringComparer.Ordinal))
         {
             throw new InvalidOperationException("Atomic required-column stages require one equivalent native scope.");
         }
@@ -253,8 +251,7 @@ internal sealed partial class MySqlSafeMigrationOperationHandler
                 || (token == ',' && depth == 0)
                 || token == '#'
                 || (index + 1 < body.Length
-                    && ((token == '-' && body[index + 1] == '-')
-                        || (token == '/' && body[index + 1] == '*'))))
+                    && ((token == '-' && body[index + 1] == '-') || (token == '/' && body[index + 1] == '*'))))
             {
                 throw new InvalidOperationException("Atomic required-column stages require one native ALTER clause.");
             }

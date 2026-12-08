@@ -19,18 +19,15 @@ internal sealed class MySqlCatalogSnapshot : IAsyncDisposable
     private static readonly (string View, string? Predicate, string Keys)[] s_views =
     [
         ("INFORMATION_SCHEMA.COLUMNS", "TABLE_SCHEMA = DATABASE()",
-            "KEY `by_ordinal` (`TABLE_NAME`, `ORDINAL_POSITION`),"
-            + " KEY `by_name` (`TABLE_NAME`, `COLUMN_NAME`)"),
-        ("INFORMATION_SCHEMA.TABLES", "TABLE_SCHEMA = DATABASE()",
-            "KEY `by_name` (`TABLE_NAME`)"),
+            "KEY `by_ordinal` (`TABLE_NAME`, `ORDINAL_POSITION`)," + " KEY `by_name` (`TABLE_NAME`, `COLUMN_NAME`)"),
+        ("INFORMATION_SCHEMA.TABLES", "TABLE_SCHEMA = DATABASE()", "KEY `by_name` (`TABLE_NAME`)"),
         ("INFORMATION_SCHEMA.STATISTICS", "TABLE_SCHEMA = DATABASE()",
             "KEY `by_index` (`TABLE_NAME`, `INDEX_NAME`, `SEQ_IN_INDEX`)"),
         ("INFORMATION_SCHEMA.TABLE_CONSTRAINTS", "CONSTRAINT_SCHEMA = DATABASE()",
             "KEY `by_name` (`TABLE_NAME`, `CONSTRAINT_NAME`)"),
         ("INFORMATION_SCHEMA.REFERENTIAL_CONSTRAINTS", "CONSTRAINT_SCHEMA = DATABASE()",
             "KEY `by_name` (`TABLE_NAME`, `CONSTRAINT_NAME`)"),
-        ("INFORMATION_SCHEMA.CHECK_CONSTRAINTS", "CONSTRAINT_SCHEMA = DATABASE()",
-            "KEY `by_name` (`CONSTRAINT_NAME`)"),
+        ("INFORMATION_SCHEMA.CHECK_CONSTRAINTS", "CONSTRAINT_SCHEMA = DATABASE()", "KEY `by_name` (`CONSTRAINT_NAME`)"),
 
         // WHY: Incoming foreign keys belong to the dependent database, not necessarily the database
         // being analysed. Excluding them would incorrectly certify model-managed parent deletes.

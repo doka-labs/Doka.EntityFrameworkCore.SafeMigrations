@@ -8,19 +8,14 @@ public sealed partial class SafeMigrationModelManagedDataTests
     {
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
-        var table = Operation(
-            new EnsureTableIntent(
-                RoleTable(),
-                SafeMigrationTableMode.StrictDefinition));
+        var table = Operation(new EnsureTableIntent(RoleTable(), SafeMigrationTableMode.StrictDefinition));
 
         Accept(projection, table, SafeMigrationObservedState.Missing);
 
         var ensure = RoleEnsure();
 
         // Act
-        var projected = projection.Project(
-            ensure,
-            Live(SafeMigrationObservedState.PrerequisiteMissing));
+        var projected = projection.Project(ensure, Live(SafeMigrationObservedState.PrerequisiteMissing));
 
         var decision = SafeMigrationDecisionPlanner.Plan(
             ensure.Intent.Kind,
@@ -45,9 +40,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
         projection.ObserveProviderPostcondition(createTable);
 
         // Act
-        var projected = projection.Project(
-            RoleEnsure(),
-            Live(SafeMigrationObservedState.PrerequisiteMissing));
+        var projected = projection.Project(RoleEnsure(), Live(SafeMigrationObservedState.PrerequisiteMissing));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, projected.ObservedState);
@@ -118,9 +111,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
         var ensure = RoleEnsureWithDisplayName();
 
         // Act
-        var projected = projection.Project(
-            ensure,
-            Live(SafeMigrationObservedState.PrerequisiteMissing));
+        var projected = projection.Project(ensure, Live(SafeMigrationObservedState.PrerequisiteMissing));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, projected.ObservedState);
@@ -140,9 +131,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
         var ensure = RoleEnsureWithDisplayName();
 
         // Act
-        var projected = projection.Project(
-            ensure,
-            Live(SafeMigrationObservedState.PrerequisiteMissing));
+        var projected = projection.Project(ensure, Live(SafeMigrationObservedState.PrerequisiteMissing));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, projected.ObservedState);
@@ -167,9 +156,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
         projection.ObserveProviderPostcondition(ProviderRoleTable());
 
         // Act
-        var projected = projection.Project(
-            RoleEnsure(),
-            Live(SafeMigrationObservedState.PrerequisiteMissing));
+        var projected = projection.Project(RoleEnsure(), Live(SafeMigrationObservedState.PrerequisiteMissing));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, projected.ObservedState);
@@ -250,10 +237,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
     {
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
-        var table = Operation(
-            new EnsureTableIntent(
-                RoleTable(),
-                SafeMigrationTableMode.ConvergenceContainer));
+        var table = Operation(new EnsureTableIntent(RoleTable(), SafeMigrationTableMode.ConvergenceContainer));
 
         Accept(projection, table, SafeMigrationObservedState.Matching);
 
@@ -381,9 +365,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
             administrator,
             Live(SafeMigrationObservedState.PrerequisiteMissing));
 
-        var projectedMember = projection.Project(
-            member,
-            Live(SafeMigrationObservedState.PrerequisiteMissing));
+        var projectedMember = projection.Project(member, Live(SafeMigrationObservedState.PrerequisiteMissing));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Matching, projectedAdministrator.ObservedState);
@@ -485,19 +467,13 @@ public sealed partial class SafeMigrationModelManagedDataTests
                 schema: null,
                 foreignKeys:
                 [
-                    new ExpectedModelManagedDataForeignKeyDefinition(
-                        "user_roles",
-                        ["role_id"],
-                        ["id"]),
+                    new ExpectedModelManagedDataForeignKeyDefinition("user_roles", ["role_id"], ["id"]),
                 ]));
 
         // Act
         var projected = projection.Project(
             parentDelete,
-            EvidenceAnalysis(
-                SafeMigrationObservedState.DataBlocked,
-                [SafeMigrationModelManagedRowState.Source],
-                [1]));
+            EvidenceAnalysis(SafeMigrationObservedState.DataBlocked, [SafeMigrationModelManagedRowState.Source], [1]));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing, projected.ObservedState);
@@ -560,15 +536,9 @@ public sealed partial class SafeMigrationModelManagedDataTests
     {
         // Arrange
         var projection = ProjectionWithNewRoleTable();
-        var administrator = RoleEnsure(
-            1,
-            "administrator",
-            includeNameUniqueKey: true);
+        var administrator = RoleEnsure(1, "administrator", includeNameUniqueKey: true);
 
-        var member = RoleEnsure(
-            2,
-            "member",
-            includeNameUniqueKey: true);
+        var member = RoleEnsure(2, "member", includeNameUniqueKey: true);
 
         Accept(projection, administrator, SafeMigrationObservedState.PrerequisiteMissing);
         Accept(projection, member, SafeMigrationObservedState.PrerequisiteMissing);
@@ -582,9 +552,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
                     unique: true)));
 
         // Act
-        var projected = projection.Project(
-            index,
-            Live(SafeMigrationObservedState.PrerequisiteMissing));
+        var projected = projection.Project(index, Live(SafeMigrationObservedState.PrerequisiteMissing));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, projected.ObservedState);
@@ -597,15 +565,9 @@ public sealed partial class SafeMigrationModelManagedDataTests
     {
         // Arrange
         var projection = ProjectionWithNewRoleTable();
-        var administrator = RoleEnsure(
-            1,
-            "administrator",
-            includeNameUniqueKey: true);
+        var administrator = RoleEnsure(1, "administrator", includeNameUniqueKey: true);
 
-        var member = RoleEnsure(
-            2,
-            "member",
-            includeNameUniqueKey: true);
+        var member = RoleEnsure(2, "member", includeNameUniqueKey: true);
 
         Accept(projection, administrator, SafeMigrationObservedState.PrerequisiteMissing);
         Accept(projection, member, SafeMigrationObservedState.PrerequisiteMissing);
@@ -623,9 +585,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
                     unique: true)));
 
         // Act
-        var projected = projection.Project(
-            index,
-            Live(SafeMigrationObservedState.PrerequisiteMissing));
+        var projected = projection.Project(index, Live(SafeMigrationObservedState.PrerequisiteMissing));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.Missing, projected.ObservedState);
@@ -638,15 +598,9 @@ public sealed partial class SafeMigrationModelManagedDataTests
     {
         // Arrange
         var projection = ProjectionWithNewRoleTable();
-        var administrator = RoleEnsure(
-            1,
-            "administrator",
-            includeNameUniqueKey: true);
+        var administrator = RoleEnsure(1, "administrator", includeNameUniqueKey: true);
 
-        var member = RoleEnsure(
-            2,
-            "member",
-            includeNameUniqueKey: false);
+        var member = RoleEnsure(2, "member", includeNameUniqueKey: false);
 
         Accept(projection, administrator, SafeMigrationObservedState.PrerequisiteMissing);
         Accept(projection, member, SafeMigrationObservedState.PrerequisiteMissing);
@@ -675,10 +629,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
     {
         // Arrange
         var projection = ProjectionWithNewRoleTable();
-        var administrator = RoleEnsure(
-            1,
-            "administrator",
-            includeNameUniqueKey: true);
+        var administrator = RoleEnsure(1, "administrator", includeNameUniqueKey: true);
 
         Accept(projection, administrator, SafeMigrationObservedState.PrerequisiteMissing);
 
@@ -692,9 +643,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
                     nullsDistinct: false)));
 
         // Act
-        var projected = projection.Project(
-            index,
-            Live(SafeMigrationObservedState.PrerequisiteMissing));
+        var projected = projection.Project(index, Live(SafeMigrationObservedState.PrerequisiteMissing));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing, projected.ObservedState);
@@ -723,10 +672,7 @@ public sealed partial class SafeMigrationModelManagedDataTests
     private static SafeMigrationPreflightProjection ProjectionWithNewRoleTable()
     {
         var projection = new SafeMigrationPreflightProjection();
-        var table = Operation(
-            new EnsureTableIntent(
-                RoleTable(),
-                SafeMigrationTableMode.StrictDefinition));
+        var table = Operation(new EnsureTableIntent(RoleTable(), SafeMigrationTableMode.StrictDefinition));
 
         Accept(projection, table, SafeMigrationObservedState.Missing);
 

@@ -25,7 +25,8 @@ public abstract class SafeMigrationScaffoldingDbContext : DbContext
         DbContextOptionsBuilder optionsBuilder
     )
     {
-        optionsBuilder.UseNpgsql(_connectionString);
+        // WHY: Scaffolded SQL must also execute on the oldest declared PostgreSQL matrix cell.
+        optionsBuilder.UseNpgsql(_connectionString, provider => provider.SetPostgresVersion(14, 0));
         optionsBuilder.UsePostgreSqlSafeMigrations(options =>
         {
             options.UseScaffoldingMode(_mode);
@@ -49,8 +50,9 @@ public abstract class SafeMigrationScaffoldingDbContext : DbContext
             {
                 entity.ToTable(
                     "scaffolding_generated_nodes",
-                    table =>
-                        table.HasCheckConstraint("ck_scaffolding_generated_bounds", "\"RightBound\" > \"LeftBound\""));
+                    table => table.HasCheckConstraint(
+                        "ck_scaffolding_generated_bounds",
+                        "\"RightBound\" > \"LeftBound\""));
 
                 entity
                     .Property<int>("Id")
@@ -150,8 +152,7 @@ public abstract class SafeMigrationScaffoldingDbContext : DbContext
             entity
                 .Property<SafeMigrationAttributedWorkItemKind>("AttributedDiscriminator")
                 .HasConversion<SafeMigrationAttributedEnumValueConverter<SafeMigrationAttributedWorkItemKind>>()
-                .HasMaxLength(
-                    SafeMigrationAttributedEnumName.MaximumLength<SafeMigrationAttributedWorkItemKind>());
+                .HasMaxLength(SafeMigrationAttributedEnumName.MaximumLength<SafeMigrationAttributedWorkItemKind>());
 
             entity
                 .HasDiscriminator<SafeMigrationAttributedWorkItemKind>("AttributedDiscriminator")
@@ -334,8 +335,9 @@ public enum SafeMigrationAttributedWorkItemKind
 /// Verifies Strict SafeMigrations Scaffolding Db Context Factory contracts in independently owned test state.
 /// </summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class StrictSafeMigrationScaffoldingDbContextFactory
-    : IDesignTimeDbContextFactory<StrictSafeMigrationScaffoldingDbContext>
+public sealed class
+    StrictSafeMigrationScaffoldingDbContextFactory : IDesignTimeDbContextFactory<
+    StrictSafeMigrationScaffoldingDbContext>
 {
     /// <summary>Create Db Context.</summary>
     public StrictSafeMigrationScaffoldingDbContext CreateDbContext(
@@ -344,8 +346,7 @@ public sealed class StrictSafeMigrationScaffoldingDbContextFactory
     {
         ArgumentNullException.ThrowIfNull(args);
 
-        return new StrictSafeMigrationScaffoldingDbContext(
-            PostgreSqlDesignTimeContextConfiguration.ConnectionString());
+        return new StrictSafeMigrationScaffoldingDbContext(PostgreSqlDesignTimeContextConfiguration.ConnectionString());
     }
 }
 
@@ -353,8 +354,9 @@ public sealed class StrictSafeMigrationScaffoldingDbContextFactory
 /// Verifies Legacy SafeMigrations Scaffolding Db Context Factory contracts in independently owned test state.
 /// </summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class LegacySafeMigrationScaffoldingDbContextFactory
-    : IDesignTimeDbContextFactory<LegacySafeMigrationScaffoldingDbContext>
+public sealed class
+    LegacySafeMigrationScaffoldingDbContextFactory : IDesignTimeDbContextFactory<
+    LegacySafeMigrationScaffoldingDbContext>
 {
     /// <summary>Create Db Context.</summary>
     public LegacySafeMigrationScaffoldingDbContext CreateDbContext(
@@ -363,8 +365,7 @@ public sealed class LegacySafeMigrationScaffoldingDbContextFactory
     {
         ArgumentNullException.ThrowIfNull(args);
 
-        return new LegacySafeMigrationScaffoldingDbContext(
-            PostgreSqlDesignTimeContextConfiguration.ConnectionString());
+        return new LegacySafeMigrationScaffoldingDbContext(PostgreSqlDesignTimeContextConfiguration.ConnectionString());
     }
 }
 
@@ -395,7 +396,8 @@ public abstract class SafeMigrationDataTransitionScaffoldingDbContext : DbContex
         DbContextOptionsBuilder optionsBuilder
     )
     {
-        optionsBuilder.UseNpgsql(_connectionString);
+        // WHY: Scaffolded SQL must also execute on the oldest declared PostgreSQL matrix cell.
+        optionsBuilder.UseNpgsql(_connectionString, provider => provider.SetPostgresVersion(14, 0));
         optionsBuilder.UsePostgreSqlSafeMigrations(options =>
         {
             options.UseScaffoldingMode(_mode);
@@ -526,8 +528,8 @@ public abstract class SafeMigrationDataTransitionScaffoldingDbContext : DbContex
 /// Verifies Strict SafeMigrations Data Transition Scaffolding Db Context contracts in independently owned test
 /// state.
 /// </summary>
-public sealed class StrictSafeMigrationDataTransitionScaffoldingDbContext
-    : SafeMigrationDataTransitionScaffoldingDbContext
+public sealed class
+    StrictSafeMigrationDataTransitionScaffoldingDbContext : SafeMigrationDataTransitionScaffoldingDbContext
 {
     /// <summary>Initializes the fixture with its configured dependencies and ownership boundary.</summary>
     public StrictSafeMigrationDataTransitionScaffoldingDbContext(
@@ -539,8 +541,8 @@ public sealed class StrictSafeMigrationDataTransitionScaffoldingDbContext
 /// Verifies Legacy SafeMigrations Data Transition Scaffolding Db Context contracts in independently owned test
 /// state.
 /// </summary>
-public sealed class LegacySafeMigrationDataTransitionScaffoldingDbContext
-    : SafeMigrationDataTransitionScaffoldingDbContext
+public sealed class
+    LegacySafeMigrationDataTransitionScaffoldingDbContext : SafeMigrationDataTransitionScaffoldingDbContext
 {
     /// <summary>Initializes the fixture with its configured dependencies and ownership boundary.</summary>
     public LegacySafeMigrationDataTransitionScaffoldingDbContext(
@@ -590,8 +592,9 @@ internal sealed class SafeMigrationDataTransitionAuxiliary
 /// test state.
 /// </summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class StrictSafeMigrationDataTransitionScaffoldingDbContextFactory
-    : IDesignTimeDbContextFactory<StrictSafeMigrationDataTransitionScaffoldingDbContext>
+public sealed class
+    StrictSafeMigrationDataTransitionScaffoldingDbContextFactory : IDesignTimeDbContextFactory<
+    StrictSafeMigrationDataTransitionScaffoldingDbContext>
 {
     /// <summary>Create Db Context.</summary>
     public StrictSafeMigrationDataTransitionScaffoldingDbContext CreateDbContext(
@@ -610,8 +613,9 @@ public sealed class StrictSafeMigrationDataTransitionScaffoldingDbContextFactory
 /// test state.
 /// </summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class LegacySafeMigrationDataTransitionScaffoldingDbContextFactory
-    : IDesignTimeDbContextFactory<LegacySafeMigrationDataTransitionScaffoldingDbContext>
+public sealed class
+    LegacySafeMigrationDataTransitionScaffoldingDbContextFactory : IDesignTimeDbContextFactory<
+    LegacySafeMigrationDataTransitionScaffoldingDbContext>
 {
     /// <summary>Create Db Context.</summary>
     public LegacySafeMigrationDataTransitionScaffoldingDbContext CreateDbContext(

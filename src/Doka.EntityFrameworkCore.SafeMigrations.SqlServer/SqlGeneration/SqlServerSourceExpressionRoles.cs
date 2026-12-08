@@ -30,8 +30,9 @@ internal static class SqlServerSourceExpressionRoles
             // portable Boolean literal represented by these parsed nodes.
             SafeMigrationSqlLiteralExpression literal => literal.BorrowedValue is not bool,
             SafeMigrationSqlIdentifierExpression or SafeMigrationSqlCurrentValueExpression => true,
-            SafeMigrationSqlUnaryExpression { Operator: SafeMigrationSqlUnaryOperator.Negate } unary =>
-                IsScalar(unary.Operand, depth + 1),
+            SafeMigrationSqlUnaryExpression { Operator: SafeMigrationSqlUnaryOperator.Negate } unary => IsScalar(
+                unary.Operand,
+                depth + 1),
             SafeMigrationSqlBinaryExpression
             {
                 Operator: >= SafeMigrationSqlBinaryOperator.Add and <= SafeMigrationSqlBinaryOperator.Modulo,
@@ -57,8 +58,9 @@ internal static class SqlServerSourceExpressionRoles
 
         return expression switch
         {
-            SafeMigrationSqlUnaryExpression { Operator: SafeMigrationSqlUnaryOperator.Not } unary =>
-                IsPredicate(unary.Operand, depth + 1),
+            SafeMigrationSqlUnaryExpression { Operator: SafeMigrationSqlUnaryOperator.Not } unary => IsPredicate(
+                unary.Operand,
+                depth + 1),
             SafeMigrationSqlBinaryExpression
             {
                 Operator: SafeMigrationSqlBinaryOperator.And or SafeMigrationSqlBinaryOperator.Or,

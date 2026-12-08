@@ -68,9 +68,8 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
     /// <summary>
     /// Retains original-operation dependency and capability refusals without another catalog inventory.
     /// </summary>
-    private static (
-        HashSet<SafeMigrationOperation>? Dependencies,
-        HashSet<SafeMigrationOperation>? CapabilityRefusals) CaptureNativeGeneratedDropEvidence(
+    private static ( HashSet<SafeMigrationOperation>? Dependencies, HashSet<SafeMigrationOperation>? CapabilityRefusals)
+        CaptureNativeGeneratedDropEvidence(
             IReadOnlyList<SafeMigrationOperation> operations,
             IReadOnlyList<SafeMigrationProviderAnalysis> results
         )
@@ -86,14 +85,14 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
             switch (operations[ordinal].Intent)
             {
                 case DropColumnIntent when results[ordinal].Code == "generated_column_drop_dependency":
-                    (captured ??= new HashSet<SafeMigrationOperation>(ReferenceEqualityComparer.Instance))
-                        .Add(operations[ordinal]);
+                    (captured ??= new HashSet<SafeMigrationOperation>(ReferenceEqualityComparer.Instance)).Add(
+                        operations[ordinal]);
 
                     break;
                 case DropColumnIntent when results[ordinal].ObservedState == SafeMigrationObservedState.Unsupported
                     && results[ordinal].Code == "generated_column_drop_unproven":
-                    (capabilities ??= new HashSet<SafeMigrationOperation>(ReferenceEqualityComparer.Instance))
-                        .Add(operations[ordinal]);
+                    (capabilities ??= new HashSet<SafeMigrationOperation>(ReferenceEqualityComparer.Instance)).Add(
+                        operations[ordinal]);
 
                     break;
             }

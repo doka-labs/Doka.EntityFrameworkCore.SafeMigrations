@@ -341,11 +341,7 @@ public sealed class MySqlRuntimeDiagnosticsTests
         for (var index = 0; index < commands.Count; index++)
         {
             var command = commands[index];
-            Assert.True(
-                MySqlSafeMigrationRuntimeDiagnostic.TryReadMarker(
-                    command.CommandText,
-                    out var ordinal,
-                    out _));
+            Assert.True(MySqlSafeMigrationRuntimeDiagnostic.TryReadMarker(command.CommandText, out var ordinal, out _));
 
             Assert.Equal(index, ordinal);
             Assert.Equal(!script, command is MySqlSafeMigrationDiagnosticCommand);
@@ -530,11 +526,7 @@ public sealed class MySqlRuntimeDiagnosticsTests
         Assert.All(
             names,
             name => Assert.Contains(
-                "CONSTRAINT `doka_sm_"
-                + name
-                + "` UNIQUE (`"
-                + name
-                + "_code`)",
+                "CONSTRAINT `doka_sm_" + name + "` UNIQUE (`" + name + "_code`)",
                 sql,
                 StringComparison.Ordinal));
     }
@@ -596,8 +588,8 @@ public sealed class MySqlRuntimeDiagnosticsTests
         )
         {
             var commands = _inner.Generate(operations, model, options);
-            RegisteredCount = commands.Count(command =>
-                _capture.FindRuntimeDiagnostic(command.CommandText) is not null);
+            RegisteredCount =
+                commands.Count(command => _capture.FindRuntimeDiagnostic(command.CommandText) is not null);
 
             return commands;
         }

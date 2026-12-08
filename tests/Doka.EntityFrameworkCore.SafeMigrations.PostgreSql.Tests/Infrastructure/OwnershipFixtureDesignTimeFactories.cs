@@ -2,8 +2,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests;
 
 /// <summary>Creates the Core ownership fixture for real EF tooling qualification.</summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class CoreOwnershipDesignTimeDbContextFactory
-    : IDesignTimeDbContextFactory<CoreOwnershipDbContext>
+public sealed class CoreOwnershipDesignTimeDbContextFactory : IDesignTimeDbContextFactory<CoreOwnershipDbContext>
 {
     /// <inheritdoc />
     public CoreOwnershipDbContext CreateDbContext(
@@ -14,6 +13,9 @@ public sealed class CoreOwnershipDesignTimeDbContextFactory
         options.UseNpgsql(
             PostgreSqlDesignTimeContextConfiguration.ConnectionString(),
             provider => provider
+
+                // WHY: Source and derived ownership histories must remain usable on the PostgreSQL14 matrix cell.
+                .SetPostgresVersion(14, 0)
                 .MigrationsAssembly(typeof(CoreOwnershipDbContext).Assembly.FullName!)
                 .MigrationsHistoryTable("__SafeMigrationsCoreHistory"));
 
@@ -25,8 +27,7 @@ public sealed class CoreOwnershipDesignTimeDbContextFactory
 
 /// <summary>Creates the custom ownership fixture for real EF tooling qualification.</summary>
 [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
-public sealed class CustomOwnershipDesignTimeDbContextFactory
-    : IDesignTimeDbContextFactory<CustomOwnershipDbContext>
+public sealed class CustomOwnershipDesignTimeDbContextFactory : IDesignTimeDbContextFactory<CustomOwnershipDbContext>
 {
     /// <inheritdoc />
     public CustomOwnershipDbContext CreateDbContext(
@@ -37,11 +38,14 @@ public sealed class CustomOwnershipDesignTimeDbContextFactory
         options.UseNpgsql(
             PostgreSqlDesignTimeContextConfiguration.ConnectionString(),
             provider => provider
+
+                // WHY: Source and derived ownership histories must remain usable on the PostgreSQL14 matrix cell.
+                .SetPostgresVersion(14, 0)
                 .MigrationsAssembly(typeof(CustomOwnershipDbContext).Assembly.FullName!)
                 .MigrationsHistoryTable("__SafeMigrationsCustomHistory"));
 
-        options.UsePostgreSqlSafeMigrations(safeMigrations =>
-            safeMigrations.ExcludeModelManagedDataForExcludedTables());
+        options.UsePostgreSqlSafeMigrations(safeMigrations
+            => safeMigrations.ExcludeModelManagedDataForExcludedTables());
 
         return new CustomOwnershipDbContext(options.Options);
     }

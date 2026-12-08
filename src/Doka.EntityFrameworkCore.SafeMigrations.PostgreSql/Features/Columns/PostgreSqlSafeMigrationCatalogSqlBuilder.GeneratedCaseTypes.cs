@@ -7,8 +7,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         SafeMigrationIntent intent
     ) => (intent is EnsureColumnIntent { Definition.ComputedExpression: { } expression } column
             && (ContainsGeneratedCase(expression) || RequiresCapturedOperandBinding(column.Definition)))
-        || (intent is EnsureCheckConstraintIntent { Definition.Expression: { } check }
-            && ContainsGeneratedCase(check));
+        || (intent is EnsureCheckConstraintIntent { Definition.Expression: { } check } && ContainsGeneratedCase(check));
 
     /// <summary>Rechecks accepted prefix types instead of retaining an earlier live source certificate.</summary>
     internal bool? ValidateProjectedGeneratedCaseBinding(
@@ -154,7 +153,8 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             if (declared is not null
                 && RequiresCapturedOperandBinding(definition)
                 && CapturedOperandAssignmentType(definition) != 16
-                && declared.Any(source => SafeMigrationSqlExpressionInspector.ReferencesColumnIdentifier(
+                && declared.Any(source
+                    => SafeMigrationSqlExpressionInspector.ReferencesColumnIdentifier(
                         expression,
                         source.Name,
                         StringComparer.Ordinal)
@@ -577,9 +577,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
                     }
 
                     return column is not null
-                        && GeneratedCaseCategoryMatches(
-                            GeneratedCaseColumnCategory(column),
-                            expected);
+                        && GeneratedCaseCategoryMatches(GeneratedCaseColumnCategory(column), expected);
                 }
 
                 inputs.Columns.Add((name, expected));
@@ -689,8 +687,9 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
                 return GeneratedCaseCategoryMatches(castCategory, expected)
                     && source is GeneratedCaseCategory.Integer or GeneratedCaseCategory.Number
                     && castCategory is GeneratedCaseCategory.Integer or GeneratedCaseCategory.Number;
-            case SafeMigrationSqlFunctionExpression function
-                when function.Name.Equals("COALESCE", StringComparison.OrdinalIgnoreCase):
+            case SafeMigrationSqlFunctionExpression function when function.Name.Equals(
+                "COALESCE",
+                StringComparison.OrdinalIgnoreCase):
                 return function.Arguments.Count != 0;
             case SafeMigrationSqlBetweenExpression between:
                 var betweenCategory = InferGeneratedCaseCategory(between.Operand, declared);
@@ -766,17 +765,16 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             {
                 var category = expression switch
                 {
-                    SafeMigrationSqlIdentifierExpression identifier when declared is not null
-                        => declared.FirstOrDefault(item => item.Name == identifier.Parts[^1]) is { } column
+                    SafeMigrationSqlIdentifierExpression identifier when declared is not null =>
+                        declared.FirstOrDefault(item => item.Name == identifier.Parts[^1]) is { } column
                             ? GeneratedCaseColumnCategory(column)
                             : GeneratedCaseCategory.Unknown,
                     SafeMigrationSqlLiteralExpression { StoreType: { } type } => GeneratedCaseStoreCategory(type),
                     SafeMigrationSqlLiteralExpression { BorrowedValue: bool } => GeneratedCaseCategory.Boolean,
                     SafeMigrationSqlLiteralExpression
-                        {
-                            BorrowedValue: byte or sbyte or short or ushort or int or uint or long or ulong,
-                        }
-                        => GeneratedCaseCategory.Integer,
+                    {
+                        BorrowedValue: byte or sbyte or short or ushort or int or uint or long or ulong,
+                    } => GeneratedCaseCategory.Integer,
                     SafeMigrationSqlLiteralExpression { BorrowedValue: decimal or float or double }
                         => GeneratedCaseCategory.Number,
                     SafeMigrationSqlLiteralExpression { BorrowedValue: string } => GeneratedCaseCategory.Text,
@@ -785,10 +783,9 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
                     SafeMigrationSqlUnaryExpression { Operator: SafeMigrationSqlUnaryOperator.Not }
                         => GeneratedCaseCategory.Boolean,
                     SafeMigrationSqlBinaryExpression
-                        {
-                            Operator: <= SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
-                        }
-                        => GeneratedCaseCategory.Boolean,
+                    {
+                        Operator: <= SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
+                    } => GeneratedCaseCategory.Boolean,
                     SafeMigrationSqlCastExpression cast => GeneratedCaseStoreCategory(cast.StoreType),
                     _ => GeneratedCaseCategory.Unknown,
                 };

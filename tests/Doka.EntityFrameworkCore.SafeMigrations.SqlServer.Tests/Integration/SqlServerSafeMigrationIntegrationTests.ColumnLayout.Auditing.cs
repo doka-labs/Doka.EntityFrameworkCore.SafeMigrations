@@ -39,8 +39,7 @@ public sealed class SqlServerSafeMigrationColumnLayoutAuditingIntegrationTests :
 
         var triggerDisabled = await ScalarIntAsync(
             connectionString,
-            "SELECT CONVERT(int,is_disabled) FROM sys.triggers "
-            + "WHERE parent_class=0 AND name=N'layout_ddl_audit';",
+            "SELECT CONVERT(int,is_disabled) FROM sys.triggers " + "WHERE parent_class=0 AND name=N'layout_ddl_audit';",
             cancellationToken: CancellationToken.None);
 
         var events = await ScalarIntAsync(

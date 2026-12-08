@@ -48,10 +48,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         SafeMigrationIntent intent = kind switch
         {
             "index" => new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "ix",
-                    "items",
-                    [new ExpectedIndexKeyDefinition("value")])),
+                new ExpectedIndexDefinition("ix", "items", [new ExpectedIndexKeyDefinition("value")])),
             "primary" => new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk", "items", ["value"])),
             _ => new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("uq", "items", ["value"])),
         };

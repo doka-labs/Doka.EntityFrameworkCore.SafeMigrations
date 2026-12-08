@@ -29,9 +29,7 @@ public sealed class SqlServerSafeMigrationTableAdmissionIntegrationTests : SqlSe
             ]);
 
         var operation = new SafeMigrationOperation(
-            new EnsureTableIntent(
-                definition,
-                SafeMigrationTableMode.StrictDefinition),
+            new EnsureTableIntent(definition, SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var analyzer = context.GetService<ISafeMigrationProviderAnalyzer>();
@@ -108,26 +106,20 @@ public sealed class SqlServerSafeMigrationTableAdmissionIntegrationTests : SqlSe
                     : "char("
                     + (width == 4054 && index == 0
                         ? 4000
-                        : width)
-                    .ToString(CultureInfo.InvariantCulture)
+                        : width).ToString(CultureInfo.InvariantCulture)
                     + ")"))
             .ToArray();
 
         var operation = new SafeMigrationOperation(
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "layout_items",
-                    columns),
+                new ExpectedTableDefinition("layout_items", columns),
                 SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -182,16 +174,13 @@ public sealed class SqlServerSafeMigrationTableAdmissionIntegrationTests : SqlSe
                     + "("
                     + (width == 4053 && index == 0
                         ? 4000
-                        : width)
-                    .ToString(CultureInfo.InvariantCulture)
+                        : width).ToString(CultureInfo.InvariantCulture)
                     + ")"))
             .ToArray();
 
         var operation = new SafeMigrationOperation(
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "layout_items",
-                    columns),
+                new ExpectedTableDefinition("layout_items", columns),
                 SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 

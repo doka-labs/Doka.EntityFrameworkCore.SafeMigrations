@@ -269,18 +269,13 @@ public sealed class SqlServerGeneratedColumnSqlTests
 
         // Act
         var plan = catalog.Build(
-            new SafeMigrationOperation(
-                new EnsureIndexIntent(definition),
-                SafeMigrationPolicy.ThrowIfDifferent));
+            new SafeMigrationOperation(new EnsureIndexIntent(definition), SafeMigrationPolicy.ThrowIfDifferent));
 
         // Assert
         Assert.Contains("IsDeterministic", plan.StateEvaluationGuardExpression, StringComparison.Ordinal);
         Assert.Contains("IsPrecise", plan.StateEvaluationGuardExpression, StringComparison.Ordinal);
         Assert.Contains("IsIndexable", plan.StateEvaluationGuardExpression, StringComparison.Ordinal);
-        Assert.DoesNotContain(
-            "MAX(CONVERT(int, c.is_computed)) = 0",
-            plan.StateExpression,
-            StringComparison.Ordinal);
+        Assert.DoesNotContain("MAX(CONVERT(int, c.is_computed)) = 0", plan.StateExpression, StringComparison.Ordinal);
     }
 
     /// <summary>Defers unresolved operand spellings to native identifier binding without throwing.</summary>
@@ -463,8 +458,7 @@ public sealed class SqlServerGeneratedColumnSqlTests
         typeof(bool),
         false,
         "bit",
-        computedColumnSql:
-        "CONVERT(bit, CASE WHEN [R] > CASE WHEN [L] = 9223372036854775807 "
+        computedColumnSql: "CONVERT(bit, CASE WHEN [R] > CASE WHEN [L] = 9223372036854775807 "
         + "THEN [L] ELSE [L] + 1 END THEN 1 ELSE 0 END)",
         isStored: stored);
 }

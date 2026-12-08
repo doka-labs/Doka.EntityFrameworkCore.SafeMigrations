@@ -121,8 +121,7 @@ public sealed class SqlServerProjectedFilterReplacementTests
             analysis.ObservedState);
     }
 
-    private sealed class Source
-        : ISafeMigrationProjectedColumnSource, ISafeMigrationProjectedTableSource
+    private sealed class Source : ISafeMigrationProjectedColumnSource, ISafeMigrationProjectedTableSource
     {
         private readonly ExpectedColumnDefinition? _changed;
         private readonly ExpectedColumnDefinition[] _unchanged;

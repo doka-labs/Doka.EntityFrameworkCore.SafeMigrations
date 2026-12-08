@@ -284,8 +284,8 @@ public sealed class MySqlBinaryDefaultProofTests : IDisposable
         };
 
         // Act
-        var exception = Record.Exception(() =>
-            plan.RenderStateExpression(static _ => throw new InvalidOperationException()));
+        var exception = Record.Exception(()
+            => plan.RenderStateExpression(static _ => throw new InvalidOperationException()));
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
@@ -731,11 +731,12 @@ public sealed class MySqlBinaryDefaultProofTests : IDisposable
             "opaque" => (typeof(byte[]), "varbinary(8)", SafeMigrationDefaultValue.Sql("X'000A'")),
             "typed" => (typeof(byte[]), "varbinary(8)",
                 SafeMigrationDefaultValue.Sql(SafeMigrationSql.Literal(value, "binary(8)"))),
-            "nested" => (typeof(byte[]), "varbinary(8)", SafeMigrationDefaultValue.Sql(
-                SafeMigrationSql.Function(
-                    "COALESCE",
-                    SafeMigrationSql.Literal(value),
-                    SafeMigrationSql.Literal(null)))),
+            "nested" => (typeof(byte[]), "varbinary(8)",
+                SafeMigrationDefaultValue.Sql(
+                    SafeMigrationSql.Function(
+                        "COALESCE",
+                        SafeMigrationSql.Literal(value),
+                        SafeMigrationSql.Literal(null)))),
             "mariadb" => (typeof(byte[]), "varbinary(8)", SafeMigrationDefaultValue.Literal(value)),
             _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown excluded proof contract."),
         };

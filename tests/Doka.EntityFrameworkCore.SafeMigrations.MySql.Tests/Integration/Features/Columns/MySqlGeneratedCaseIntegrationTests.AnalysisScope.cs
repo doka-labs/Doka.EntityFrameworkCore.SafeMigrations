@@ -54,9 +54,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
                 CancellationToken.None);
 
         var rows = failure is null
-            ? await CountExpectedCaseRowsAsync(
-                connectionString,
-                cancellationToken: CancellationToken.None)
+            ? await CountExpectedCaseRowsAsync(connectionString, cancellationToken: CancellationToken.None)
             : -1;
 
         var indexes = await ScalarIntAsync(
@@ -149,8 +147,8 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         Assert.Equal(SafeMigrationReportStatus.Blocked, preflight.Status);
         Assert.Equal(SafeMigrationAction.RejectUnsupported, preflight.Assessments[1].Action);
         Assert.True(
-            preflight.Assessments[1].AnalysisCode
-                is "generated_column_drop_dependency" or "generated_column_drop_unproven");
+            preflight.Assessments[1].AnalysisCode is "generated_column_drop_dependency"
+                or "generated_column_drop_unproven");
 
         Assert.Equal(
             "doka_sm_unsupported",

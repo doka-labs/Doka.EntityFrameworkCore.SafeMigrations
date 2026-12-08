@@ -25,9 +25,7 @@ public sealed class MySqlTablesIntegrationTests : MySqlSafeMigrationIntegrationT
             {
                 amount = table.Column<int>(type: "int", nullable: false),
             },
-            constraints: table => table.CheckConstraint(
-                "ck_generated_check_orders_amount",
-                "`amount` >= 0"));
+            constraints: table => table.CheckConstraint("ck_generated_check_orders_amount", "`amount` >= 0"));
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -521,8 +519,7 @@ public sealed class MySqlTablesIntegrationTests : MySqlSafeMigrationIntegrationT
             cancellationToken: CancellationToken.None);
 
         var runtimeException = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         var drift = await runner.AnalyzeAsync(
@@ -536,25 +533,19 @@ public sealed class MySqlTablesIntegrationTests : MySqlSafeMigrationIntegrationT
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
         Assert.All(
             preflight.Assessments,
-            static assessment =>
-                Assert.Equal(SafeMigrationObservedState.Matching, assessment.ObservedState));
+            static assessment => Assert.Equal(SafeMigrationObservedState.Matching, assessment.ObservedState));
 
         Assert.Empty(preflight.UnexpectedObjects);
         Assert.Empty(postflight.UnexpectedObjects);
 
         Assert.Equal(SafeMigrationReportStatus.Ready, alias.Status);
-        Assert.All(
-            alias.Assessments,
-            static assessment =>
-                Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
+        Assert.All(alias.Assessments, static assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
 
         Assert.Empty(alias.UnexpectedObjects);
 
         Assert.Contains("doka_sm_different", runtimeException.Message, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(SafeMigrationReportStatus.Blocked, drift.Status);
-        Assert.Equal(
-            SafeMigrationObservedState.Different,
-            drift.Assessments[0].ObservedState);
+        Assert.Equal(SafeMigrationObservedState.Different, drift.Assessments[0].ObservedState);
 
         Assert.Contains(
             drift.UnexpectedObjects,
@@ -591,10 +582,7 @@ public sealed class MySqlTablesIntegrationTests : MySqlSafeMigrationIntegrationT
             primaryKey: new ExpectedPrimaryKeyDefinition("PRIMARY", "strict_unique_substitution", ["id"]));
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureTable(
-            definition,
-            SafeMigrationTableMode.StrictDefinition,
-            SafeMigrationPolicy.ThrowIfDifferent);
+        builder.EnsureTable(definition, SafeMigrationTableMode.StrictDefinition, SafeMigrationPolicy.ThrowIfDifferent);
 
         builder.EnsureIndex(
             new ExpectedIndexDefinition(
@@ -659,10 +647,7 @@ public sealed class MySqlTablesIntegrationTests : MySqlSafeMigrationIntegrationT
             primaryKey: new ExpectedPrimaryKeyDefinition("PRIMARY", "transition_children", ["id"]));
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.EnsureTable(
-            definition,
-            SafeMigrationTableMode.StrictDefinition,
-            SafeMigrationPolicy.ThrowIfDifferent);
+        builder.EnsureTable(definition, SafeMigrationTableMode.StrictDefinition, SafeMigrationPolicy.ThrowIfDifferent);
 
         builder.AddForeignKeyIfNotExists(
             "fk_transition_children_parent",

@@ -34,8 +34,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         // on every catalog plan without omitting any physical-engine guard.
         var single = intent switch
         {
-            EnsureTableIntent { Definition.ForeignKeys.Count: 0 } value
-                => (value.Definition.Table, value.Definition.Schema),
+            EnsureTableIntent { Definition.ForeignKeys.Count: 0 } value => (value.Definition.Table,
+                value.Definition.Schema),
             DropTableIntent value => (value.Table, value.Schema),
             EnsureColumnIntent value => (value.Table, value.Schema),
             DropColumnIntent value => (value.Table, value.Schema),
@@ -72,8 +72,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             EnsureTableIntent value =>
             [
                 (value.Definition.Table, value.Definition.Schema),
-                .. value.Definition.ForeignKeys.Select(static foreignKey =>
-                    (foreignKey.PrincipalTable, foreignKey.PrincipalSchema)),
+                .. value.Definition.ForeignKeys.Select(static foreignKey
+                    => (foreignKey.PrincipalTable, foreignKey.PrincipalSchema)),
             ],
             DropTableIntent value => [(value.Table, value.Schema)],
             RenameTableIntent value =>
@@ -111,8 +111,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
 
         var predicates = identities
             .Distinct()
-            .Select(tableIdentity =>
-                $"({BuildPhysicalTableSupportExpression(tableIdentity.Table, tableIdentity.Schema)}) = 1")
+            .Select(tableIdentity
+                => $"({BuildPhysicalTableSupportExpression(tableIdentity.Table, tableIdentity.Schema)}) = 1")
 
             // WHY: Retain this explicit fluent snapshot instead of a collection-spread rewrite.
             // ReSharper disable once UseCollectionExpression

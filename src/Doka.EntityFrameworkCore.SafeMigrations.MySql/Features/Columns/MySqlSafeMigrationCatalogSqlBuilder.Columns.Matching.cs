@@ -123,8 +123,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         return string.Create(
             length,
             new ColumnMatchComposition(tableLiteral, nameLiteral, conditions),
-            static (destination,
-                state) =>
+            static (destination, state) =>
             {
                 var offset = 0;
                 AppendColumnMatchPiece(ColumnMatchPrefix, destination, ref offset);
@@ -218,8 +217,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         // leave the arms when no column expects a collation of its own, because the shared clause
         // applies to every row the count sees.
         var sharedCollation = facets.Count > 0
-            && facets.TrueForAll(static facet =>
-                facet.Collation.ExpectationKind == CollationExpectationKind.InheritedTableDefault)
+            && facets.TrueForAll(static facet
+                => facet.Collation.ExpectationKind == CollationExpectationKind.InheritedTableDefault)
                 ? facets[0].Collation.MatchExpression
                 : null;
 

@@ -34,8 +34,8 @@ public sealed class MySqlGeneratedIdentityQualificationTests
 
         // Act
         var plan = Capture(context, intent);
-        var guard = plan.RenderStateEvaluationGuardExpression(value =>
-            (mappings.FindMapping(value.Value?.GetType() ?? typeof(string))
+        var guard = plan.RenderStateEvaluationGuardExpression(value
+            => (mappings.FindMapping(value.Value?.GetType() ?? typeof(string))
                 ?? throw new InvalidOperationException("The guard fixture requires a native literal mapping."))
             .GenerateSqlLiteral(value.Value));
 
@@ -43,9 +43,7 @@ public sealed class MySqlGeneratedIdentityQualificationTests
         Assert.False(plan.IsStaticallyUnsupported);
         Assert.Equal(
             !mariaDb,
-            plan.StateEvaluationGuardExpression.Contains(
-                "identity_source.TABLE_NAME",
-                StringComparison.Ordinal));
+            plan.StateEvaluationGuardExpression.Contains("identity_source.TABLE_NAME", StringComparison.Ordinal));
 
         Assert.Equal(
             !mariaDb,

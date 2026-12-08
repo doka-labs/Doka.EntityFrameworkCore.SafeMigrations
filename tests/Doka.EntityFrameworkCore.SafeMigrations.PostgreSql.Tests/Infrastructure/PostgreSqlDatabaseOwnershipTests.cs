@@ -61,8 +61,9 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         }
 
         // Act
-        var observed = await Record.ExceptionAsync(() =>
-            fixture.ReleaseDatabaseAsync(foreign.ConnectionString, CancellationToken.None));
+        var observed = await Record.ExceptionAsync(() => fixture.ReleaseDatabaseAsync(
+            foreign.ConnectionString,
+            CancellationToken.None));
 
         var droppedBeforeFinalCleanup = dropped.ToArray();
 
@@ -100,8 +101,7 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         var owned = await fixture.CreateDatabaseAsync(CancellationToken.None);
 
         // Act
-        var observed = await Record.ExceptionAsync(() =>
-            fixture.ReleaseDatabaseAsync(owned, CancellationToken.None));
+        var observed = await Record.ExceptionAsync(() => fixture.ReleaseDatabaseAsync(owned, CancellationToken.None));
 
         // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
         // ReSharper disable once DisposeOnUsingVariable
@@ -209,8 +209,7 @@ public sealed class PostgreSqlDatabaseOwnershipTests
             });
 
         // Act
-        var observed = await Record.ExceptionAsync(() =>
-            fixture.CreateDatabaseAsync(CancellationToken.None));
+        var observed = await Record.ExceptionAsync(() => fixture.CreateDatabaseAsync(CancellationToken.None));
 
         // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
         // ReSharper disable once DisposeOnUsingVariable
@@ -342,10 +341,8 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         // ReSharper disable once UseAwaitUsing
         using var secondOwner = new DatabaseOwner(fixture);
         var databases = await Task.WhenAll(
-            firstOwner.CreateAsync(
-                cancellationToken: CancellationToken.None),
-            secondOwner.CreateAsync(
-                cancellationToken: CancellationToken.None));
+            firstOwner.CreateAsync(cancellationToken: CancellationToken.None),
+            secondOwner.CreateAsync(cancellationToken: CancellationToken.None));
 
         // Act
         // WHY: This asynchronous release is the tested act; the using scope separately disposes the semaphore.
@@ -525,8 +522,7 @@ public sealed class PostgreSqlDatabaseOwnershipTests
         await owner.DisposeAsync();
 
         // Act
-        var observed = await Record.ExceptionAsync(() => owner.CreateAsync(
-            CancellationToken.None));
+        var observed = await Record.ExceptionAsync(() => owner.CreateAsync(CancellationToken.None));
 
         // WHY: This asynchronous teardown is the tested act; the using scope only releases the synchronizer.
         // ReSharper disable once DisposeOnUsingVariable

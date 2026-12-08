@@ -95,8 +95,10 @@ internal static class MySqlGeneratedColumnModelCandidates
     )
     {
         if (model is null or RuntimeModel
-            || operations.All(static operation =>
-                operation is not SafeMigrationOperation { Intent: DropColumnIntent or RenameColumnIntent }))
+            || operations.All(static operation => operation is not SafeMigrationOperation
+            {
+                Intent: DropColumnIntent or RenameColumnIntent,
+            }))
         {
             return [];
         }

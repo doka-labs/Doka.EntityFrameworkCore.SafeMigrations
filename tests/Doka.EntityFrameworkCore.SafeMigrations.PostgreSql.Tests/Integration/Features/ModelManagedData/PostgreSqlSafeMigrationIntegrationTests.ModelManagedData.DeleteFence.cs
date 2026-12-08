@@ -73,10 +73,7 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
         Exception? knownFailure = null;
 
         // Act
-        var deletionTask = ExecuteOperationsAsync(
-            context,
-            deletion.Operations,
-            cancellation.Token);
+        var deletionTask = ExecuteOperationsAsync(context, deletion.Operations, cancellation.Token);
 
         try
         {
@@ -591,10 +588,7 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
         Exception? knownFailure = null;
 
         // Act
-        var deletionTask = ExecuteOperationsAsync(
-            context,
-            deletion.Operations,
-            cancellation.Token);
+        var deletionTask = ExecuteOperationsAsync(context, deletion.Operations, cancellation.Token);
 
         try
         {
@@ -686,10 +680,7 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
         Exception? knownFailure = null;
 
         // Act
-        var deletionTask = ExecuteOperationsAsync(
-            context,
-            deletion.Operations,
-            cancellation.Token);
+        var deletionTask = ExecuteOperationsAsync(context, deletion.Operations, cancellation.Token);
 
         try
         {
@@ -881,10 +872,7 @@ public sealed class PostgreSqlModelManagedDataDeleteFenceIntegrationTests : Post
         Exception? knownFailure = null;
 
         // Act
-        var deletionTask = ExecuteOperationsAsync(
-            context,
-            deletion.Operations,
-            cancellation.Token);
+        var deletionTask = ExecuteOperationsAsync(context, deletion.Operations, cancellation.Token);
 
         try
         {

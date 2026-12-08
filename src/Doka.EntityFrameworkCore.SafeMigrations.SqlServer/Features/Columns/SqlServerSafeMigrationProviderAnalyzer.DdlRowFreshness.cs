@@ -246,10 +246,10 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             {
                 true when rowDependent => "projected_dml_trigger_data_unknown",
                 true => "projected_dml_trigger_structure_unknown",
-                false when _ddlRowEffectRisk == SqlServerDdlRowEffectRisk.EnabledTrigger && rowDependent
-                    => "projected_ddl_trigger_data_unknown",
-                false when _ddlRowEffectRisk == SqlServerDdlRowEffectRisk.EnabledTrigger
-                    => "projected_ddl_trigger_structure_unknown",
+                false when _ddlRowEffectRisk == SqlServerDdlRowEffectRisk.EnabledTrigger && rowDependent =>
+                    "projected_ddl_trigger_data_unknown",
+                false when _ddlRowEffectRisk == SqlServerDdlRowEffectRisk.EnabledTrigger =>
+                    "projected_ddl_trigger_structure_unknown",
                 false when rowDependent => "projected_ddl_visibility_data_unknown",
                 false => "projected_ddl_visibility_structure_unknown",
             })

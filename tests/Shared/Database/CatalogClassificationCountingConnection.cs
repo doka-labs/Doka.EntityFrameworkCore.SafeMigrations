@@ -450,9 +450,7 @@ internal sealed class CatalogClassificationCountingConnection : DbConnection
                 _owner.PrerequisiteStatementCount++;
             }
             else if (reader.FieldCount == 3
-                && CommandText.Contains(
-                    "ELSE NULL END, CASE WHEN NOT COALESCE(",
-                    StringComparison.Ordinal)
+                && CommandText.Contains("ELSE NULL END, CASE WHEN NOT COALESCE(", StringComparison.Ordinal)
                 && CommandText.EndsWith("ORDER BY 1;", StringComparison.Ordinal))
             {
                 // WHY: Lazy diagnostics and narrowing eligibility both return
@@ -467,13 +465,9 @@ internal sealed class CatalogClassificationCountingConnection : DbConnection
                             || CommandText.Contains("),\nFALSE), COALESCE((", StringComparison.Ordinal)))
                     || (CommandText
                             .AsSpan(CommandText.IndexOf(',') + 1)
-                            .StartsWith(
-                                "\nCOALESCE((",
-                                StringComparison.Ordinal)
+                            .StartsWith("\nCOALESCE((", StringComparison.Ordinal)
                         && CommandText.Contains("),\nFALSE), COALESCE((", StringComparison.Ordinal)))
-                && CommandText.Contains(
-                    "narrowing_column.CHARACTER_MAXIMUM_LENGTH",
-                    StringComparison.OrdinalIgnoreCase)
+                && CommandText.Contains("narrowing_column.CHARACTER_MAXIMUM_LENGTH", StringComparison.OrdinalIgnoreCase)
                 && CommandText.EndsWith("ORDER BY 1;", StringComparison.Ordinal))
             {
                 _owner.NarrowingEligibilityStatementCount++;
@@ -491,8 +485,7 @@ internal sealed class CatalogClassificationCountingConnection : DbConnection
 
         private bool IsPrerequisite(
             DbDataReader reader
-        ) => reader.FieldCount == 2
-            && CommandText.Contains("THEN 'prerequisite_missing'", StringComparison.Ordinal);
+        ) => reader.FieldCount == 2 && CommandText.Contains("THEN 'prerequisite_missing'", StringComparison.Ordinal);
 
         /// <inheritdoc />
         protected override void Dispose(

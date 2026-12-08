@@ -21,8 +21,8 @@ public sealed class PackageAnnotationMetadataTests
         var assemblyPath = fixture.Create(kind);
 
         // Act
-        var failure = Record.Exception(() =>
-            GeneratedExpressionConsumerContract.VerifyNoBuildOnlyAnnotations(assemblyPath));
+        var failure = Record.Exception(()
+            => GeneratedExpressionConsumerContract.VerifyNoBuildOnlyAnnotations(assemblyPath));
 
         // Assert
         if (expectedMessage is null)
@@ -46,8 +46,8 @@ public sealed class PackageAnnotationMetadataTests
         File.WriteAllText(assemblyPath, "not a portable executable");
 
         // Act
-        var failure = Record.Exception(() =>
-            GeneratedExpressionConsumerContract.VerifyNoBuildOnlyAnnotations(assemblyPath));
+        var failure = Record.Exception(()
+            => GeneratedExpressionConsumerContract.VerifyNoBuildOnlyAnnotations(assemblyPath));
 
         // Assert
         Assert.IsType<BadImageFormatException>(failure);

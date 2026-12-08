@@ -5,8 +5,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// </summary>
 public sealed class SqlServerTemporaryScopeCleanupTests
 {
-    private const string CleanupConnectionString =
-        "Server=127.0.0.1,1433;Database=cleanup;"
+    private const string CleanupConnectionString = "Server=127.0.0.1,1433;Database=cleanup;"
         + "User ID=sa;Password=unused;TrustServerCertificate=True";
 
     private const string RecoveryStatusKey = "Doka.SafeMigrations.SqlServer.RecoveryStatus";
@@ -215,8 +214,8 @@ public sealed class SqlServerTemporaryScopeCleanupTests
         await using var connection = new CleanupConnection();
 
         // Act
-        var observed = await Record.ExceptionAsync(() =>
-            analyzer.CleanupTemporaryScopeAsync(connection, null, temporaryTable, null, null));
+        var observed = await Record.ExceptionAsync(()
+            => analyzer.CleanupTemporaryScopeAsync(connection, null, temporaryTable, null, null));
 
         // WHY: Record.Exception completes this callback before the using scope of context ends.
         // ReSharper disable once AccessToDisposedClosure
@@ -406,8 +405,7 @@ public sealed class SqlServerTemporaryScopeCleanupTests
         private ConnectionState _state = ConnectionState.Closed;
 
         [AllowNull]
-        public override string ConnectionString { get; set; } =
-            CleanupConnectionString;
+        public override string ConnectionString { get; set; } = CleanupConnectionString;
 
         public override string Database => "cleanup";
         public override string DataSource => "cleanup-fake";

@@ -500,8 +500,7 @@ public sealed partial class SqlServerSafeMigrationsSqlGenerator
                     int apostropheOffset;
                     while ((apostropheOffset = statement.IndexOf('\'')) >= 0)
                     {
-                        statement
-                                [..apostropheOffset]
+                        statement[..apostropheOffset]
                             .CopyTo(destination[offset..]);
 
                         offset += apostropheOffset;

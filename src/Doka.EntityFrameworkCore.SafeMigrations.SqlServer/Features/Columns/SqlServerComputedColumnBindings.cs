@@ -55,8 +55,7 @@ internal static class SqlServerComputedColumnBindings
             }
 
             var name = definition?.Name ?? new string(nameSpan);
-            if ((!result.TryAdd(name, definition)
-                    && !ReferenceEquals(result[name], definition))
+            if ((!result.TryAdd(name, definition) && !ReferenceEquals(result[name], definition))
                 || ++count > expectedReferences)
             {
                 throw InvalidBindings();

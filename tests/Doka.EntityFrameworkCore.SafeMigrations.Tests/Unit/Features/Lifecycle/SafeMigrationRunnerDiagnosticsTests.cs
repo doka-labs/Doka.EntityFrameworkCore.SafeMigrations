@@ -177,10 +177,7 @@ public sealed class SafeMigrationRunnerDiagnosticsTests
             new SqlOperation { Sql = "SELECT 'private-payload';" },
             new SafeMigrationOperation(
                 new EnsureIndexIntent(
-                    new ExpectedIndexDefinition(
-                        "ix_items",
-                        "items",
-                        [new ExpectedIndexKeyDefinition(column: "Id")])),
+                    new ExpectedIndexDefinition("ix_items", "items", [new ExpectedIndexKeyDefinition(column: "Id")])),
                 SafeMigrationPolicy.ThrowIfDifferent),
         ];
 
@@ -287,12 +284,7 @@ public sealed class SafeMigrationRunnerDiagnosticsTests
         SafeMigrationIntent intent = analysisCode == "required_column_has_rows"
             ? new EnsureColumnIntent("items", new ExpectedColumnDefinition("Id", typeof(int), false, "int"))
             : new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "fk_children_parents",
-                    "children",
-                    ["OwnerId"],
-                    "parents",
-                    ["Id"]));
+                new ExpectedForeignKeyDefinition("fk_children_parents", "children", ["OwnerId"], "parents", ["Id"]));
 
         MigrationOperation[] operations = [new SafeMigrationOperation(intent, SafeMigrationPolicy.ThrowIfDifferent)];
         var providerAnalysis = new SafeMigrationProviderAnalysis(
@@ -473,8 +465,7 @@ public sealed class SafeMigrationRunnerDiagnosticsTests
             CancellationToken cancellationToken
         ) => Task.FromResult<IReadOnlyList<SafeMigrationProviderAnalysis>>(
             operations
-                .Select(_ =>
-                    _capturedAnalysis
+                .Select(_ => _capturedAnalysis
                     ?? new SafeMigrationProviderAnalysis(
                         SafeMigrationObservedState.Matching,
                         SafeMigrationRepairCapability.None,

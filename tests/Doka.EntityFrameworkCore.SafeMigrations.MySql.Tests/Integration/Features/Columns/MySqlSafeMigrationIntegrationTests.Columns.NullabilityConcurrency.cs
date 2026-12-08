@@ -38,8 +38,10 @@ public sealed class MySqlColumnsNullabilityConcurrencyIntegrationTests : MySqlSa
         var operation = NullabilityConcurrencyOperation(ensure);
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var nullable = await ScalarIntAsync(
             connectionString,

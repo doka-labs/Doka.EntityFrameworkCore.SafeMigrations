@@ -18,18 +18,21 @@ This package runs the safe, idempotent migration operations of [Doka.EntityFrame
 
 | Package | .NET | EF Core | Npgsql.EntityFrameworkCore.PostgreSQL | Databases |
 | --- | --- | --- | --- | --- |
+| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.0 | `[11.0.0,12.0.0)` | PostgreSQL 14, 15, 16, 17 and 18 |
 | `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 | `[10.0.4,11.0.0)` | PostgreSQL 14, 15, 16, 17 and 18 |
 
 PostgreSQL 14 is retained as compatibility coverage after its upstream end of life. PostgreSQL 14 rejects `NULLS NOT DISTINCT` indexes, which PostgreSQL introduced in version 15.
+
+Npgsql 11 assumes PostgreSQL 16 by default. An 11.x application on PostgreSQL 14 or 15 selects its version with `UseNpgsql(..., o => o.SetPostgresVersion(14, 0))` or `SetPostgresVersion(15, 0)`.
 
 ## Installation
 
 Prerequisites:
 
-- A project that targets `net10.0` and configures its `DbContext` with `UseNpgsql(...)` from `Npgsql.EntityFrameworkCore.PostgreSQL`.
+- A project that targets `net11.0` (`net10.0` for a 10.x version) and configures its `DbContext` with `UseNpgsql(...)` from `Npgsql.EntityFrameworkCore.PostgreSQL`.
 - A PostgreSQL server in one of the versions of the Compatibility table.
 - The core package [Doka.EntityFrameworkCore.SafeMigrations](https://www.nuget.org/packages/Doka.EntityFrameworkCore.SafeMigrations) is installed transitively in the matching version; keep all SafeMigrations packages of an application on the same version.
-- For `dotnet ef migrations add`: a direct reference to `Microsoft.EntityFrameworkCore.Design`, or to `Microsoft.EntityFrameworkCore.Tools` for the Package Manager Console. A project without one of them builds and migrates, but cannot scaffold.
+- For `dotnet ef migrations add`: a direct reference to `Microsoft.EntityFrameworkCore.Design`. The Package Manager Console also needs `Microsoft.EntityFrameworkCore.Tools`, which no longer brings the Design package from EF Core 11 on. A project without the Design package builds and migrates, but cannot scaffold.
 - Analysis opens one read-only `RepeatableRead` transaction with a transaction-scoped advisory lock. A transaction that the caller already owns must be read-only and use `RepeatableRead` or `Serializable`.
 - A SQL generator that emits a transaction-suppressed command for a guarded operation is rejected before that operation executes.
 

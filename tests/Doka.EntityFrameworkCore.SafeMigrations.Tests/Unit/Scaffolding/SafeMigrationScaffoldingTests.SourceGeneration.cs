@@ -38,10 +38,7 @@ public sealed partial class SafeMigrationScaffoldingTests
 
         // Assert
         Assert.Contains("namespace Company.Product.Migrations;", source, StringComparison.Ordinal);
-        Assert.DoesNotContain(
-            $"namespace Company.Product.Migrations{newline}{{",
-            source,
-            StringComparison.Ordinal);
+        Assert.DoesNotContain($"namespace Company.Product.Migrations{newline}{{", source, StringComparison.Ordinal);
 
         Assert.Contains("public partial class CreateUsers : Migration", source, StringComparison.Ordinal);
         Assert.Equal(newline, actualNewline);
@@ -67,11 +64,9 @@ public sealed partial class SafeMigrationScaffoldingTests
             newline);
 
         // Act
-        var withImport = SafeMigrationCSharpMigrationsGenerator
-            .EnsureSafeMigrationsUsingDirective(source);
+        var withImport = SafeMigrationCSharpMigrationsGenerator.EnsureSafeMigrationsUsingDirective(source);
 
-        var repeated = SafeMigrationCSharpMigrationsGenerator
-            .EnsureSafeMigrationsUsingDirective(withImport);
+        var repeated = SafeMigrationCSharpMigrationsGenerator.EnsureSafeMigrationsUsingDirective(withImport);
 
         var actualNewline = SafeMigrationGeneratedSource.GetConsistentNewLine(repeated);
 
@@ -92,10 +87,7 @@ public sealed partial class SafeMigrationScaffoldingTests
         var directiveIndex = repeated.IndexOf(directive, StringComparison.Ordinal);
 
         Assert.True(directiveIndex >= 0);
-        Assert.DoesNotContain(
-            directive,
-            repeated[(directiveIndex + directive.Length)..],
-            StringComparison.Ordinal);
+        Assert.DoesNotContain(directive, repeated[(directiveIndex + directive.Length)..], StringComparison.Ordinal);
 
         Assert.Equal(newline, actualNewline);
     }
@@ -112,8 +104,7 @@ public sealed partial class SafeMigrationScaffoldingTests
         // Arrange: This contract supplies its fixed rejection input.
 
         // Act
-        var failure = Record.Exception(() =>
-            SafeMigrationGeneratedSource.GetConsistentNewLine(source));
+        var failure = Record.Exception(() => SafeMigrationGeneratedSource.GetConsistentNewLine(source));
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(failure);
@@ -127,9 +118,8 @@ public sealed partial class SafeMigrationScaffoldingTests
         // Arrange: This contract supplies its fixed rejection input.
 
         // Act
-        var failure = Record.Exception(() =>
-            SafeMigrationCSharpMigrationsGenerator.EnsureSafeMigrationsUsingDirective(
-                "#nullable disable"));
+        var failure = Record.Exception(()
+            => SafeMigrationCSharpMigrationsGenerator.EnsureSafeMigrationsUsingDirective("#nullable disable"));
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(failure);
@@ -151,8 +141,8 @@ public sealed partial class SafeMigrationScaffoldingTests
             string.Empty);
 
         // Act
-        var failure = Record.Exception(() =>
-            SafeMigrationCSharpMigrationsGenerator.EnsureSafeMigrationsUsingDirective(source));
+        var failure = Record.Exception(()
+            => SafeMigrationCSharpMigrationsGenerator.EnsureSafeMigrationsUsingDirective(source));
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(failure);
@@ -176,8 +166,7 @@ public sealed partial class SafeMigrationScaffoldingTests
             string.Empty);
 
         // Act
-        var result = SafeMigrationCSharpMigrationsGenerator
-            .EnsureSafeMigrationsUsingDirective(source);
+        var result = SafeMigrationCSharpMigrationsGenerator.EnsureSafeMigrationsUsingDirective(source);
 
         // Assert
         Assert.StartsWith(
@@ -196,8 +185,8 @@ public sealed partial class SafeMigrationScaffoldingTests
         // Arrange: This contract supplies its fixed rejection input.
 
         // Act
-        var failure = Record.Exception(() =>
-            SafeMigrationCSharpMigrationsGenerator.UseFileScopedNamespace(
+        var failure = Record.Exception(()
+            => SafeMigrationCSharpMigrationsGenerator.UseFileScopedNamespace(
                 "namespace Unexpected;",
                 "Company.Product.Migrations"));
 

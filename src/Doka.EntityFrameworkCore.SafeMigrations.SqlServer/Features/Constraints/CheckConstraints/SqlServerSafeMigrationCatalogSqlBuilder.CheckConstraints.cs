@@ -13,9 +13,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         }
 
         var expression = definition.Expression
-            ?? (SafeMigrationSqlExpressionParser.TryParseCapturedSource(
-                source,
-                out var parsed)
+            ?? (SafeMigrationSqlExpressionParser.TryParseCapturedSource(source, out var parsed)
                 ? parsed
                 : null);
 
@@ -121,8 +119,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                         : $"({canRead}) AND ({matching} OR ({occupied}) OR ({support}))"),
                 StateEvaluationGuardFailureExpression = "N'unsupported'",
                 ClassificationCodeExpression = classificationCode,
-                PrerequisiteFailureCodeExpression = $"CASE WHEN NOT {table} THEN N'check_prerequisite_missing' "
-                + $"ELSE ({classificationCode}) END",
+                PrerequisiteFailureCodeExpression =
+                $"CASE WHEN NOT {table} THEN N'check_prerequisite_missing' " + $"ELSE ({classificationCode}) END",
                 PostApplySql = BuildCheckStampSql(definition),
                 MatchedObjectNameExpression = $"CASE WHEN {matching} THEN {Literal(definition.Name)} ELSE NULL END",
             };

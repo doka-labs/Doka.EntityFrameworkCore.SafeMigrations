@@ -3,8 +3,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// <summary>Verifies a shared physical-engine boundary before classifier probes and runtime DDL.</summary>
 public sealed class SqlServerPhysicalTableSqlTests
 {
-    private const string ConnectionString =
-        "Server=127.0.0.1,1433;Database=physical_tables;"
+    private const string ConnectionString = "Server=127.0.0.1,1433;Database=physical_tables;"
         + "User ID=sa;Password=unused;TrustServerCertificate=True";
 
     /// <summary>Gates every table-scoped intent with the exact same catalog predicate at runtime.</summary>
@@ -193,10 +192,7 @@ public sealed class SqlServerPhysicalTableSqlTests
 
         // Act
         var gates = intents
-            .Select(intent => catalog.Build(
-                    new SafeMigrationOperation(
-                        intent,
-                        SafeMigrationPolicy.ThrowIfDifferent))
+            .Select(intent => catalog.Build(new SafeMigrationOperation(intent, SafeMigrationPolicy.ThrowIfDifferent))
                 .PhysicalTableSupportExpression!)
             .ToArray();
 
@@ -314,47 +310,28 @@ public sealed class SqlServerPhysicalTableSqlTests
         SafeMigrationOperationKind.RenameColumn => new RenameColumnIntent("Value", "physical_items", "NewValue"),
 
         // WHY: EF omits identical old/new alterations, so widen nullability to exercise real DDL.
-        SafeMigrationOperationKind.AlterColumn =>
-            new AlterColumnIntent(
-                "physical_items",
-                Column(),
-                oldDefinition: new ExpectedColumnDefinition("Value", typeof(int), false, "int")),
+        SafeMigrationOperationKind.AlterColumn => new AlterColumnIntent(
+            "physical_items",
+            Column(),
+            oldDefinition: new ExpectedColumnDefinition("Value", typeof(int), false, "int")),
         SafeMigrationOperationKind.EnsureIndex => new EnsureIndexIntent(
-            new ExpectedIndexDefinition(
-                "IX_physical",
-                "physical_items",
-                [new ExpectedIndexKeyDefinition("Id")])),
+            new ExpectedIndexDefinition("IX_physical", "physical_items", [new ExpectedIndexKeyDefinition("Id")])),
         SafeMigrationOperationKind.DropIndex => new DropIndexIntent("IX_physical", "physical_items"),
         SafeMigrationOperationKind.RenameIndex => new RenameIndexIntent("IX_physical", "physical_items", "IX_renamed"),
         SafeMigrationOperationKind.EnsurePrimaryKey => new EnsurePrimaryKeyIntent(
-            new ExpectedPrimaryKeyDefinition(
-                "PK_physical",
-                "physical_items",
-                ["Id"])),
+            new ExpectedPrimaryKeyDefinition("PK_physical", "physical_items", ["Id"])),
         SafeMigrationOperationKind.DropPrimaryKey => new DropPrimaryKeyIntent("PK_physical", "physical_items"),
-        SafeMigrationOperationKind.EnsureUniqueConstraint =>
-            new EnsureUniqueConstraintIntent(
-                new ExpectedUniqueConstraintDefinition(
-                    "UQ_physical",
-                    "physical_items",
-                    ["Id"])),
-        SafeMigrationOperationKind.DropUniqueConstraint =>
-            new DropUniqueConstraintIntent("UQ_physical", "physical_items"),
-        SafeMigrationOperationKind.EnsureCheckConstraint =>
-            new EnsureCheckConstraintIntent(
-                new ExpectedCheckConstraintDefinition(
-                    "CK_physical",
-                    "physical_items",
-                    "[Id] > 0")),
+        SafeMigrationOperationKind.EnsureUniqueConstraint => new EnsureUniqueConstraintIntent(
+            new ExpectedUniqueConstraintDefinition("UQ_physical", "physical_items", ["Id"])),
+        SafeMigrationOperationKind.DropUniqueConstraint => new DropUniqueConstraintIntent(
+            "UQ_physical",
+            "physical_items"),
+        SafeMigrationOperationKind.EnsureCheckConstraint => new EnsureCheckConstraintIntent(
+            new ExpectedCheckConstraintDefinition("CK_physical", "physical_items", "[Id] > 0")),
         SafeMigrationOperationKind.DropCheckConstraint =>
             new DropCheckConstraintIntent("CK_physical", "physical_items"),
         SafeMigrationOperationKind.EnsureForeignKey => new EnsureForeignKeyIntent(
-            new ExpectedForeignKeyDefinition(
-                "FK_physical",
-                "physical_items",
-                ["Id"],
-                "physical_parent",
-                ["Id"])),
+            new ExpectedForeignKeyDefinition("FK_physical", "physical_items", ["Id"], "physical_parent", ["Id"])),
         SafeMigrationOperationKind.DropForeignKey => new DropForeignKeyIntent("FK_physical", "physical_items"),
         SafeMigrationOperationKind.EnsureModelManagedData => new EnsureModelManagedDataIntent(
             "physical_items",

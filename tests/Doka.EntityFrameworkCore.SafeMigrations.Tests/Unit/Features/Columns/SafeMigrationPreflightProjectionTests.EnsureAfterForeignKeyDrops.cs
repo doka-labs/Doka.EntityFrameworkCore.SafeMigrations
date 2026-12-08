@@ -124,10 +124,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var siblingSource = new ExpectedColumnDefinition("sibling", typeof(int), false, "int");
         var siblingTarget = new ExpectedColumnDefinition("sibling", typeof(int), true, "int");
         var index = new EnsureIndexIntent(
-            new ExpectedIndexDefinition(
-                "ix_reference",
-                "items",
-                [new ExpectedIndexKeyDefinition("reference")]));
+            new ExpectedIndexDefinition("ix_reference", "items", [new ExpectedIndexKeyDefinition("reference")]));
 
         ObserveAccepted(projection, new EnsureColumnIntent("items", source), SafeMigrationObservedState.Matching);
         ObserveAccepted(
@@ -188,15 +185,9 @@ public sealed partial class SafeMigrationPreflightProjectionTests
     {
         // Arrange
         var projection = new SafeMigrationPreflightProjection();
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent("items", Column("id")),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new EnsureColumnIntent("items", Column("id")), SafeMigrationObservedState.Matching);
 
-        ObserveAccepted(
-            projection,
-            new DropPrimaryKeyIntent("pk_items", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropPrimaryKeyIntent("pk_items", "items"), SafeMigrationObservedState.Matching);
 
         var addition = new SafeMigrationOperation(
             new EnsureColumnIntent("items", Column("replacement_id")),

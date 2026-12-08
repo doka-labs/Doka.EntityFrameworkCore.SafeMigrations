@@ -77,8 +77,8 @@ public sealed class MySqlUnexpectedInventoryOwnerTests
         };
 
         // Act
-        var exception = Record.Exception(() =>
-            MySqlSafeMigrationProviderAnalyzer.BindUnexpectedInventoryOwners(expected, bindings));
+        var exception = Record.Exception(()
+            => MySqlSafeMigrationProviderAnalyzer.BindUnexpectedInventoryOwners(expected, bindings));
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
@@ -126,8 +126,8 @@ public sealed class MySqlUnexpectedInventoryOwnerTests
         var bindings = FrozenDictionary<string, string?>.Empty;
 
         // Act
-        var exception = Record.Exception(() =>
-            MySqlSafeMigrationProviderAnalyzer.BindUnexpectedInventoryOwners(expected, bindings));
+        var exception = Record.Exception(()
+            => MySqlSafeMigrationProviderAnalyzer.BindUnexpectedInventoryOwners(expected, bindings));
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);

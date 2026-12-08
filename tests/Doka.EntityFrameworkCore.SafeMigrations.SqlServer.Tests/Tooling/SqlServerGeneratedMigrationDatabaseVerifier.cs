@@ -13,15 +13,11 @@ internal static class SqlServerGeneratedMigrationDatabaseVerifier
 
     private static readonly (string Name, string Condition)[] s_facts =
     [
-        (
-            "seed_row",
-            """
+        ("seed_row", """
             (SELECT COUNT_BIG(*) FROM dbo.scaffolding_users
                 WHERE Id = 1 AND Email = N'administrator@example.test' AND DisplayName = N'Administrator') = 1
             """),
-        (
-            "included_index",
-            """
+        ("included_index", """
             (SELECT COUNT_BIG(*)
                 FROM sys.indexes AS i
                 JOIN sys.index_columns AS ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id
@@ -30,9 +26,7 @@ internal static class SqlServerGeneratedMigrationDatabaseVerifier
                     AND i.name = N'IX_scaffolding_users_Email' AND c.name = N'DisplayName'
                     AND ic.is_included_column = 1 AND i.is_unique = 1 AND i.is_disabled = 0) = 1
             """),
-        (
-            "generated_columns",
-            $"""
+        ("generated_columns", $"""
             {Nodes} IS NOT NULL
             AND (SELECT COUNT_BIG(*) FROM sys.columns WHERE object_id = {Nodes}) = 4
             AND (SELECT COUNT_BIG(*) FROM sys.columns WHERE object_id = {Nodes}
@@ -46,9 +40,7 @@ internal static class SqlServerGeneratedMigrationDatabaseVerifier
                 AND is_persisted = 0 AND CHARINDEX(N'CASE', UPPER(definition)) > 0
                 AND COLUMNPROPERTY(object_id, name, N'IsDeterministic') = 1) = 1
             """),
-        (
-            "computed_index",
-            $"""
+        ("computed_index", $"""
             (SELECT COUNT_BIG(*) FROM sys.indexes AS i
                 WHERE i.object_id = {Nodes}
                     AND i.name = N'IX_scaffolding_generated_nodes_HasDescendants_LeftBound_RightBound'
@@ -68,9 +60,7 @@ internal static class SqlServerGeneratedMigrationDatabaseVerifier
                         WHERE k.object_id = i.object_id AND k.index_id = i.index_id
                             AND k.key_ordinal = 3 AND k.is_descending_key = 0 AND c.name = N'RightBound')) = 1
             """),
-        (
-            "check_constraint",
-            $"""
+        ("check_constraint", $"""
             (SELECT COUNT_BIG(*) FROM sys.check_constraints
                 WHERE parent_object_id = {Nodes} AND name = N'ck_scaffolding_generated_bounds'
                     AND is_disabled = 0 AND is_not_trusted = 0) = 1
@@ -164,12 +154,11 @@ internal static class SqlServerGeneratedMigrationDatabaseVerifier
         await using var transaction = (SqlTransaction)await connection.BeginTransactionAsync(cancellationToken);
         await using var insert = connection.CreateCommand();
         insert.Transaction = transaction;
-        insert.CommandText =
-            """
-            INSERT INTO dbo.scaffolding_generated_nodes (Id, LeftBound, RightBound)
-            VALUES (-2147483001, 10, 11), (-2147483002, 20, 24),
-                (-2147483003, 9223372036854775806, 9223372036854775807);
-            """;
+        insert.CommandText = """
+        INSERT INTO dbo.scaffolding_generated_nodes (Id, LeftBound, RightBound)
+        VALUES (-2147483001, 10, 11), (-2147483002, 20, 24),
+            (-2147483003, 9223372036854775806, 9223372036854775807);
+        """;
 
         try
         {
@@ -218,8 +207,7 @@ internal static class SqlServerGeneratedMigrationDatabaseVerifier
         {
             // WHY: Error 547 is a constraint conflict. Only that error naming this constraint shows that the
             // constraint rejected the row; any other failure would also keep the row out.
-            return exception.Number == 547
-                && exception.Message.Contains(CheckConstraint, StringComparison.Ordinal);
+            return exception.Number == 547 && exception.Message.Contains(CheckConstraint, StringComparison.Ordinal);
         }
         finally
         {

@@ -325,18 +325,16 @@ public sealed class MySqlRuntimeDiagnosticsAllocationTests
             ?? throw new InvalidOperationException("The native profile is unavailable.");
 
         var featureConstructor = Assert.Single(
-            typeof(MySqlMigrationFeatureSet)
-                .GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic));
+            typeof(MySqlMigrationFeatureSet).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic));
 
         var features = Assert.IsType<MySqlMigrationFeatureSet>(featureConstructor.Invoke([profile]));
         var constructor = Assert.Single(
-            typeof(MySqlMigrationOperationContext)
-                .GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic));
+            typeof(MySqlMigrationOperationContext).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic));
 
         // WHY: The reflective constructor call below needs this typed delegate instance, not a method group.
         // ReSharper disable once ConvertToLocalFunction
-        Func<MigrationOperation, IReadOnlyList<MySqlMigrationCommandSpec>> renderer = static _ =>
-            [MySqlMigrationCommandSpec.Create("DO 0;", transactionSuppressed: true)];
+        Func<MigrationOperation, IReadOnlyList<MySqlMigrationCommandSpec>> renderer = static _
+            => [MySqlMigrationCommandSpec.Create("DO 0;", transactionSuppressed: true)];
 
         return Assert.IsType<MySqlMigrationOperationContext>(
             constructor.Invoke(

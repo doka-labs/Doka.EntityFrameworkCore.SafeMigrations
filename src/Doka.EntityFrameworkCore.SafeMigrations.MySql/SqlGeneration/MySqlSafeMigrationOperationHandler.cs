@@ -17,8 +17,7 @@ internal sealed partial class MySqlSafeMigrationOperationHandler : IMySqlMigrati
     private const string PreparedApplySqlPrefix =
         "SET @doka_sm_sql = CASE WHEN @doka_sm_action = 'apply' THEN CONVERT(0x";
 
-    private const string PreparedRepairSqlPrefix =
-        " USING utf8mb4) WHEN @doka_sm_action = 'repair' THEN CONVERT(0x";
+    private const string PreparedRepairSqlPrefix = " USING utf8mb4) WHEN @doka_sm_action = 'repair' THEN CONVERT(0x";
 
     private const string PreparedSqlAssignmentSuffix = " USING utf8mb4) ELSE 'DO 0' END;";
 
@@ -45,8 +44,7 @@ internal sealed partial class MySqlSafeMigrationOperationHandler : IMySqlMigrati
     private const string MatchingStatePrefix =
         "SET @doka_sm_state = CASE WHEN @doka_sm_state IS NULL THEN CASE WHEN COALESCE((";
 
-    private const string MatchingStateSuffix =
-        "), FALSE) THEN 'matching' ELSE NULL END ELSE @doka_sm_state END;";
+    private const string MatchingStateSuffix = "), FALSE) THEN 'matching' ELSE NULL END ELSE @doka_sm_state END;";
 
     private static readonly IReadOnlyList<ExpectedIndexDefinition> s_emptyUniqueIndexes = [];
 
@@ -270,10 +268,7 @@ internal sealed partial class MySqlSafeMigrationOperationHandler : IMySqlMigrati
             if (runtimePlan.BinaryDefaultProofs.Count > 0)
             {
                 setupCommands.Add(
-                    BuildBinaryDefaultProofEvaluation(
-                        runtimePlan,
-                        renderedParameterValues,
-                        "@doka_sm_state IS NULL"));
+                    BuildBinaryDefaultProofEvaluation(runtimePlan, renderedParameterValues, "@doka_sm_state IS NULL"));
             }
 
             // WHY: An exact match needs no repair proof. Its classification belongs to the first
@@ -288,10 +283,7 @@ internal sealed partial class MySqlSafeMigrationOperationHandler : IMySqlMigrati
             if (runtimePlan.DataProbe is not null)
             {
                 setupCommands.Add(
-                    BuildTransitionEligibilityAssignment(
-                        runtimePlan,
-                        renderedParameterValues,
-                        matchingPrecondition));
+                    BuildTransitionEligibilityAssignment(runtimePlan, renderedParameterValues, matchingPrecondition));
 
                 matchingPrecondition = null;
                 setupCommands.Add(BuildDataProbeRequiredAssignment(runtimePlan, renderedParameterValues));
@@ -312,10 +304,7 @@ internal sealed partial class MySqlSafeMigrationOperationHandler : IMySqlMigrati
             }
 
             setupCommands.Add(
-                BuildStateEvaluationAssignment(
-                    runtimePlan,
-                    renderedParameterValues,
-                    matchingPrecondition));
+                BuildStateEvaluationAssignment(runtimePlan, renderedParameterValues, matchingPrecondition));
 
             fusedSetupFragmentCount += 3;
         }
@@ -485,11 +474,7 @@ internal sealed partial class MySqlSafeMigrationOperationHandler : IMySqlMigrati
         // coupled to the provider-neutral decision table.
         foreach (var state in states)
         {
-            var action = SafeMigrationDecisionPlanner.PlanAction(
-                kind,
-                state,
-                policy,
-                repairCapability);
+            var action = SafeMigrationDecisionPlanner.PlanAction(kind, state, policy, repairCapability);
 
             builder
                 .Append("WHEN '")
@@ -615,10 +600,7 @@ internal sealed partial class MySqlSafeMigrationOperationHandler : IMySqlMigrati
             return Literal((string)parameter.Value!);
         }
 
-        var mapping = MySqlCatalogTypeMapping.Resolve(
-            _typeMappingSource,
-            parameter.Value,
-            parameter.StoreType);
+        var mapping = MySqlCatalogTypeMapping.Resolve(_typeMappingSource, parameter.Value, parameter.StoreType);
 
         return mapping.GenerateSqlLiteral(parameter.Value);
     }

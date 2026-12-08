@@ -1,8 +1,8 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 
 /// <summary>Verifies model managed data side effects SQL Server contracts against isolated databases.</summary>
-public sealed class SqlServerSafeMigrationModelManagedDataSideEffectsIntegrationTests
-    : SqlServerSafeMigrationIntegrationTests
+public sealed class
+    SqlServerSafeMigrationModelManagedDataSideEffectsIntegrationTests : SqlServerSafeMigrationIntegrationTests
 {
     /// <summary>Creates the feature suite with the assembly-owned SQL Server fixture.</summary>
     /// <param name="fixture">The shared fixture providing a database per test.</param>
@@ -591,9 +591,6 @@ public sealed class SqlServerSafeMigrationModelManagedDataSideEffectsIntegration
         new object?[,] { { 1 } },
         foreignKeys:
         [
-            new ExpectedModelManagedDataForeignKeyDefinition(
-                "side_effect_children",
-                ["parent_id"],
-                ["id"]),
+            new ExpectedModelManagedDataForeignKeyDefinition("side_effect_children", ["parent_id"], ["id"]),
         ]);
 }

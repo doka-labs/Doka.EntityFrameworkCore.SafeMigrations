@@ -28,8 +28,7 @@ public sealed class SafeMigrationCatalogBatchIntegrationTests : PostgreSqlIntegr
 
         // Act
         await batch.ForEachResultSetAsync(
-            async (reader,
-                cancellationToken) =>
+            async (reader, cancellationToken) =>
             {
                 while (await reader.ReadAsync(cancellationToken))
                 {

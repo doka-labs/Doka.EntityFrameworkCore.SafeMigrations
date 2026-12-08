@@ -375,8 +375,11 @@ public sealed class PostgreSqlIndexPrerequisiteInterningTests
             });
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            ReadPrerequisitesAsync(context, connection, operations, cancellation.Token));
+        var exception = await Record.ExceptionAsync(() => ReadPrerequisitesAsync(
+            context,
+            connection,
+            operations,
+            cancellation.Token));
 
         // Assert
         if (fault == "cancel")

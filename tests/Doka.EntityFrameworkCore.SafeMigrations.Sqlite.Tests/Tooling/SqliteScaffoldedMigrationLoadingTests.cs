@@ -42,8 +42,8 @@ public sealed class SqliteScaffoldedMigrationLoadingTests
         var assembly = ScaffoldedMigrationAssembly.PathOf(run.WorkspaceRoot, ProjectName);
 
         // Act
-        var exception = Record.Exception(() =>
-            ScaffoldedMigrationAssembly.ReadUpOperations(assembly, "MissingProbe", Provider));
+        var exception = Record.Exception(()
+            => ScaffoldedMigrationAssembly.ReadUpOperations(assembly, "MissingProbe", Provider));
 
         // Assert
         var failure = Assert.IsType<InvalidOperationException>(exception);

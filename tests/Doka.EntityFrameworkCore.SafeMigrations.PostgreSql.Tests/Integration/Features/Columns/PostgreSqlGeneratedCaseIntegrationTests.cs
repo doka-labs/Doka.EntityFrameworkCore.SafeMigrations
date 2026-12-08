@@ -35,8 +35,7 @@ public sealed class PostgreSqlGeneratedCaseIntegrationTests : PostgreSqlIntegrat
         await ExecuteSqlAsync(connectionString, settings + script, cancellationToken: CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "INSERT INTO scripted_generated_nodes (id, left_bound, right_bound) "
-            + "VALUES (1, 1, 4), (2, 1, 2);",
+            "INSERT INTO scripted_generated_nodes (id, left_bound, right_bound) " + "VALUES (1, 1, 4), (2, 1, 2);",
             cancellationToken: CancellationToken.None);
 
         if ((options & MigrationsSqlGenerationOptions.Idempotent) != 0)
@@ -344,16 +343,10 @@ public sealed class PostgreSqlGeneratedCaseIntegrationTests : PostgreSqlIntegrat
         Assert.Equal(SafeMigrationReportStatus.Ready, preflight.Status);
         Assert.All(
             preflight.Assessments,
-            static assessment => Assert.Equal(
-                SafeMigrationAction.Apply,
-                assessment.Action));
+            static assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
 
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
-        Assert.All(
-            replay.Assessments,
-            static assessment => Assert.Equal(
-                SafeMigrationAction.NoOp,
-                assessment.Action));
+        Assert.All(replay.Assessments, static assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
         Assert.Equal(
@@ -422,8 +415,8 @@ public sealed class PostgreSqlGeneratedCaseIntegrationTests : PostgreSqlIntegrat
                 new SafeMigrationRunOptions("generated-case-drift"),
                 CancellationToken.None);
 
-        var exception = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<PostgresException>(()
+            => ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
@@ -985,8 +978,8 @@ public sealed class PostgreSqlGeneratedCaseIntegrationTests : PostgreSqlIntegrat
                 new SafeMigrationRunOptions("generated-case-unsupported"),
                 CancellationToken.None);
 
-        var exception = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<PostgresException>(()
+            => ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
@@ -1062,8 +1055,8 @@ public sealed class PostgreSqlGeneratedCaseIntegrationTests : PostgreSqlIntegrat
                 new SafeMigrationRunOptions("generated-case-invalid-condition"),
                 CancellationToken.None);
 
-        var exception = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<PostgresException>(()
+            => ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
@@ -1293,7 +1286,11 @@ public sealed class PostgreSqlGeneratedCaseIntegrationTests : PostgreSqlIntegrat
         ) => optionsBuilder
             .UseNpgsql(
                 _connectionString,
-                options => options.MigrationsHistoryTable("__GeneratedScriptHistory"))
+
+                // WHY: This generated-column history also executes on the PostgreSQL14 qualification cell.
+                options => options
+                    .SetPostgresVersion(14, 0)
+                    .MigrationsHistoryTable("__GeneratedScriptHistory"))
             .UsePostgreSqlSafeMigrations<GeneratedScriptDbContext>();
     }
 
@@ -1327,11 +1324,8 @@ public sealed class PostgreSqlGeneratedCaseIntegrationTests : PostgreSqlIntegrat
                 id = table.Column<int>("integer", nullable: false),
                 left_bound = table.Column<long>("bigint", nullable: false),
                 right_bound = table.Column<long>("bigint", nullable: false),
-                has_descendants = table.Column<bool>(
-                    "boolean",
-                    nullable: false,
-                    computedColumnSql: Expression,
-                    stored: true),
+                has_descendants =
+                    table.Column<bool>("boolean", nullable: false, computedColumnSql: Expression, stored: true),
                 payload = table.Column<string>("text", nullable: false, defaultValue: Payload),
             },
             constraints: table =>

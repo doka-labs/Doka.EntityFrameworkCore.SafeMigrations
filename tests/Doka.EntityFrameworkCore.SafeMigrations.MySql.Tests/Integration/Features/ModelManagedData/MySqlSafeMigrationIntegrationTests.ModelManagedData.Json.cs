@@ -104,11 +104,7 @@ public sealed class MySqlModelManagedDataJsonIntegrationTests : MySqlSafeMigrati
             table => new
             {
                 id = table
-                    .Column<Guid>(
-                        type: storeType,
-                        maxLength: maximumLength,
-                        fixedLength: true,
-                        nullable: false)
+                    .Column<Guid>(type: storeType, maxLength: maximumLength, fixedLength: true, nullable: false)
                     .Annotation("Doka:MySql:GuidFormat", guidFormat),
                 json_text = table.Column<string>(type: "json", nullable: false),
                 json_element = table.Column<string>(type: "json", nullable: false),

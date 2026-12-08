@@ -796,7 +796,7 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
             var pending = new SafeMigrationWorkStack<ResultTypeFrame>();
             try
             {
-                while (true)
+            NextExpression: while (true)
                 {
                     string? result;
                     switch (expression)
@@ -877,7 +877,7 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                                     });
 
                                 expression = binary.Right;
-                                goto NextExpression;
+                                continue NextExpression;
                             }
 
                             result = NumericBinaryResultType(frame.Left, result);
@@ -894,11 +894,11 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                                     when next < conditional.WhenClauses.Count:
                                     pending.Push(frame with { Index = next });
                                     expression = conditional.WhenClauses[next].Result;
-                                    goto NextExpression;
+                                    continue NextExpression;
                                 case SafeMigrationSqlFunctionExpression function when next < function.Arguments.Count:
                                     pending.Push(frame with { Index = next });
                                     expression = function.Arguments[next];
-                                    goto NextExpression;
+                                    continue NextExpression;
                             }
 
                             result = CommonResultType(frame.Types);
@@ -913,7 +913,6 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                     }
 
                     return result;
-                NextExpression: ;
                 }
             }
             finally
@@ -932,8 +931,9 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                 {
                     "integer" => "23", "bigint" => "20", _ => "1700",
                 },
-            SafeMigrationSqlLiteralExpression { StoreType: { } storeType } =>
-                "pg_catalog.to_regtype(" + _literal(storeType) + ")::pg_catalog.oid",
+            SafeMigrationSqlLiteralExpression { StoreType: { } storeType } => "pg_catalog.to_regtype("
+                + _literal(storeType)
+                + ")::pg_catalog.oid",
             SafeMigrationSqlLiteralExpression { BorrowedValue: null or string } => "705",
             SafeMigrationSqlLiteralExpression { BorrowedValue: bool } => "16",
             SafeMigrationSqlLiteralExpression { BorrowedValue: sbyte or byte or short or ushort or int } => "23",
@@ -941,8 +941,7 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
             SafeMigrationSqlLiteralExpression { BorrowedValue: decimal or ulong } => "1700",
             SafeMigrationSqlLiteralExpression { BorrowedValue: float } => "700",
             SafeMigrationSqlLiteralExpression { BorrowedValue: double } => "701",
-            SafeMigrationSqlIdentifierExpression column when _relationOid is not null =>
-                $"""
+            SafeMigrationSqlIdentifierExpression column when _relationOid is not null => $"""
                 (SELECT a.atttypid FROM pg_catalog.pg_attribute a WHERE a.attrelid OPERATOR(pg_catalog.=) {_relationOid}
                 AND a.attname OPERATOR(pg_catalog.=) {_literal(column.Parts[^1])}
                 AND a.attnum OPERATOR(pg_catalog.>) 0 AND NOT a.attisdropped{(_capturedSourceRoles
@@ -1024,12 +1023,8 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
 
             var rows = string.Join(
                 ", ",
-                types.Select((type,
-                        index) => "("
-                    + index.ToString(CultureInfo.InvariantCulture)
-                    + ", ("
-                    + type
-                    + ")::pg_catalog.oid)"));
+                types.Select((type, index)
+                    => "(" + index.ToString(CultureInfo.InvariantCulture) + ", (" + type + ")::pg_catalog.oid)"));
 
             // WHY: UNKNOWN literals do not select a type. Numeric builtins
             // widen in the native implicit-cast order; other families retain

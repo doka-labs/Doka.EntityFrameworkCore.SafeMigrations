@@ -138,10 +138,7 @@ internal static partial class SafeMigrationModelManagedDataPairer
             // table. Only in that exact lifecycle may the target model supply
             // the source-frozen primary key needed by the convergent insert.
             keyColumns = RequiredIdentifiers(metadata.PrimaryKeyColumns, "insert primary key");
-            keyColumnTypes = RequiredTypes(
-                metadata.PrimaryKeyColumnTypes,
-                keyColumns.Length,
-                "insert primary key");
+            keyColumnTypes = RequiredTypes(metadata.PrimaryKeyColumnTypes, keyColumns.Length, "insert primary key");
         }
 
         AddBatches(
@@ -184,10 +181,7 @@ internal static partial class SafeMigrationModelManagedDataPairer
         }
 
         var firstInverse = (UpdateDataOperation)matches[0].Operation;
-        var inverseColumnTypes = RequiredTypes(
-            firstInverse.ColumnTypes,
-            firstInverse.Columns.Length,
-            "inverse update");
+        var inverseColumnTypes = RequiredTypes(firstInverse.ColumnTypes, firstInverse.Columns.Length, "inverse update");
 
         var inverseOrdinals = ColumnOrdinals(firstInverse.Columns);
         var oldValues = new object?[matches.Length, operation.Columns.Length];
@@ -200,9 +194,7 @@ internal static partial class SafeMigrationModelManagedDataPairer
             var columnName = operation.Columns[column];
             if (inverseOrdinals.TryGetValue(columnName, out var inverseOrdinal))
             {
-                if (!StringComparer.OrdinalIgnoreCase.Equals(
-                    inverseColumnTypes[inverseOrdinal],
-                    columnTypes[column]))
+                if (!StringComparer.OrdinalIgnoreCase.Equals(inverseColumnTypes[inverseOrdinal], columnTypes[column]))
                 {
                     throw new InvalidOperationException(
                         $"Inverse update column '{SafeMigrationDiagnosticMessages.BoundForDisplay(columnName)}' "
@@ -224,10 +216,7 @@ internal static partial class SafeMigrationModelManagedDataPairer
             // EF omits a newly mapped column from the inverse data operation.
             // Only the preceding AddColumn operation can prove the value that
             // existing rows hold before the forward data update executes.
-            var initialValue = columnTransitions.AddedColumnInitialValue(
-                operation,
-                columnName,
-                columnTypes[column]);
+            var initialValue = columnTransitions.AddedColumnInitialValue(operation, columnName, columnTypes[column]);
 
             // WHY: Backfill the selected target column for every authored row at its original ordinal.
             // ReSharper disable once ForCanBeConvertedToForeach
@@ -311,8 +300,7 @@ internal static partial class SafeMigrationModelManagedDataPairer
                 || !RequiredTypes(insert.ColumnTypes, insert.Columns.Length, "inverse insert")
                     .SequenceEqual(columnTypes, StringComparer.OrdinalIgnoreCase))
             {
-                throw new InvalidOperationException(
-                    "Inverse insert rows use inconsistent columns or store types.");
+                throw new InvalidOperationException("Inverse insert rows use inconsistent columns or store types.");
             }
 
             match.Consumed = true;
@@ -350,8 +338,7 @@ internal static partial class SafeMigrationModelManagedDataPairer
         var cellBound = SafeMigrationModelManagedDataLimits.MaximumCellsPerOperation / cellsPerRow;
         if (cellBound == 0)
         {
-            throw new InvalidOperationException(
-                "One model-managed row exceeds the maximum safe value-cell count.");
+            throw new InvalidOperationException("One model-managed row exceeds the maximum safe value-cell count.");
         }
 
         var batchSize = Math.Min(SafeMigrationModelManagedDataLimits.MaximumRowsPerOperation, cellBound);
@@ -561,8 +548,7 @@ internal static partial class SafeMigrationModelManagedDataPairer
     {
         if (keys.GetLength(0) != values.GetLength(0))
         {
-            throw new InvalidOperationException(
-                $"The {context} key and value matrices contain different row counts.");
+            throw new InvalidOperationException($"The {context} key and value matrices contain different row counts.");
         }
     }
 
@@ -591,8 +577,7 @@ internal static partial class SafeMigrationModelManagedDataPairer
         string? leftSchema,
         string rightTable,
         string? rightSchema
-    ) => StringComparer.Ordinal.Equals(leftTable, rightTable)
-        && StringComparer.Ordinal.Equals(leftSchema, rightSchema);
+    ) => StringComparer.Ordinal.Equals(leftTable, rightTable) && StringComparer.Ordinal.Equals(leftSchema, rightSchema);
 
     private sealed class DataRow
     {

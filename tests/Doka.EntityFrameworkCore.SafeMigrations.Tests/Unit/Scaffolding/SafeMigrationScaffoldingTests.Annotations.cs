@@ -118,9 +118,7 @@ public sealed partial class SafeMigrationScaffoldingTests
         Assert.DoesNotContain("CreateTableIfNotExistsFromModel", source, StringComparison.Ordinal);
         Assert.Empty(tableOperation.GetAnnotations());
         Assert.True(
-            SafeMigrationDefinitionEquivalence.Table(
-                SafeMigrationExpectedDefinitionFactory.From(original),
-                expected));
+            SafeMigrationDefinitionEquivalence.Table(SafeMigrationExpectedDefinitionFactory.From(original), expected));
 
         Assert.Equal(comment, reconstructed.Comment);
         Assert.Equal(original["Test:TableMetadata"], reconstructed["Test:TableMetadata"]);
@@ -348,10 +346,7 @@ public sealed partial class SafeMigrationScaffoldingTests
 
         // Assert
         Assert.Equal(newline, SafeMigrationGeneratedSource.GetConsistentNewLine(moved));
-        Assert.Contains(
-            new string(' ', (outerIndent + 2) * 4) + "table" + newline,
-            moved,
-            StringComparison.Ordinal);
+        Assert.Contains(new string(' ', (outerIndent + 2) * 4) + "table" + newline, moved, StringComparison.Ordinal);
 
         Assert.Empty(safe.GetAnnotations());
         Assert.Equal(original["Test:TableMetadata"], captured["Test:TableMetadata"]);
@@ -480,8 +475,8 @@ public sealed partial class SafeMigrationScaffoldingTests
         };
 
         // Act
-        var exception = Assert.Throws<NotSupportedException>(() =>
-            SafeMigrationExpectedDefinitionFactory.From(operation));
+        var exception =
+            Assert.Throws<NotSupportedException>(() => SafeMigrationExpectedDefinitionFactory.From(operation));
 
         // Assert
         Assert.Contains("cannot be captured immutably", exception.Message, StringComparison.Ordinal);

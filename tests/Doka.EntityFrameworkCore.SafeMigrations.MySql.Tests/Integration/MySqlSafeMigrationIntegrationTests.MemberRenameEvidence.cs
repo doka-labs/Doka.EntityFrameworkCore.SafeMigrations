@@ -59,10 +59,7 @@ public sealed class MySqlMemberRenameEvidenceIntegrationTests : MySqlSafeMigrati
         if (index)
         {
             builder.EnsureIndex(
-                new ExpectedIndexDefinition(
-                    source,
-                    "member_rows",
-                    [new ExpectedIndexKeyDefinition("id")]),
+                new ExpectedIndexDefinition(source, "member_rows", [new ExpectedIndexKeyDefinition("id")]),
                 SafeMigrationPolicy.ThrowIfDifferent);
 
             builder.RenameIndexIfExists(source, "member_rows", target);
@@ -82,10 +79,7 @@ public sealed class MySqlMemberRenameEvidenceIntegrationTests : MySqlSafeMigrati
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [rename],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [rename], CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
@@ -238,10 +232,7 @@ public sealed class MySqlMemberRenameEvidenceIntegrationTests : MySqlSafeMigrati
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureIndex(
-            new ExpectedIndexDefinition(
-                "source_index",
-                "member_rows",
-                [new ExpectedIndexKeyDefinition("id")]),
+            new ExpectedIndexDefinition("source_index", "member_rows", [new ExpectedIndexKeyDefinition("id")]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         builder.RenameIndexIfExists("source_index", "member_rows", "target_index");
@@ -296,10 +287,7 @@ public sealed class MySqlMemberRenameEvidenceIntegrationTests : MySqlSafeMigrati
         if (index)
         {
             builder.EnsureIndex(
-                new ExpectedIndexDefinition(
-                    "source_index",
-                    "member_rows",
-                    [new ExpectedIndexKeyDefinition("id")]),
+                new ExpectedIndexDefinition("source_index", "member_rows", [new ExpectedIndexKeyDefinition("id")]),
                 SafeMigrationPolicy.ThrowIfDifferent);
 
             builder.RenameIndexIfExists("source_index", "member_rows", "target_index");
@@ -319,10 +307,7 @@ public sealed class MySqlMemberRenameEvidenceIntegrationTests : MySqlSafeMigrati
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [rename],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [rename], CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
@@ -375,10 +360,7 @@ public sealed class MySqlMemberRenameEvidenceIntegrationTests : MySqlSafeMigrati
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [rename],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [rename], CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
@@ -454,10 +436,7 @@ public sealed class MySqlMemberRenameEvidenceIntegrationTests : MySqlSafeMigrati
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureIndex(
-            new ExpectedIndexDefinition(
-                "source_index",
-                "member_rows",
-                [new ExpectedIndexKeyDefinition("id")]),
+            new ExpectedIndexDefinition("source_index", "member_rows", [new ExpectedIndexKeyDefinition("id")]),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         builder.RenameIndexIfExists("source_index", "member_rows", target);
@@ -466,10 +445,7 @@ public sealed class MySqlMemberRenameEvidenceIntegrationTests : MySqlSafeMigrati
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [rename],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [rename], CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
@@ -558,10 +534,7 @@ public sealed class MySqlMemberRenameEvidenceIntegrationTests : MySqlSafeMigrati
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [rename],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [rename], CancellationToken.None);
 
         var report = await context
             .GetService<ISafeMigrationRunner>()

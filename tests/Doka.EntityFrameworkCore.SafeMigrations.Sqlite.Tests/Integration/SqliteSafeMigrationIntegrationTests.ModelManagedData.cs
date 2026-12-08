@@ -92,17 +92,11 @@ public sealed class SqliteSafeMigrationModelManagedDataIntegrationTests : Sqlite
         Assert.Equal(SafeMigrationAction.ValidateAtRuntime, preflight.Assessments[1].Action);
         Assert.Equal(SafeMigrationAction.ValidateAtRuntime, preflight.Assessments[2].Action);
         Assert.All(replay.Assessments, assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
-        Assert.Equal(
-            2,
-            observedScalar1);
+        Assert.Equal(2, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
 
-        Assert.Equal(
-            0,
-            observedScalar3);
+        Assert.Equal(0, observedScalar3);
     }
 
     /// <summary>
@@ -152,9 +146,7 @@ public sealed class SqliteSafeMigrationModelManagedDataIntegrationTests : Sqlite
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.Different, assessment.ObservedState);
         Assert.Equal(SafeMigrationAction.RejectDifferent, assessment.Action);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>
@@ -225,9 +217,7 @@ public sealed class SqliteSafeMigrationModelManagedDataIntegrationTests : Sqlite
         Assert.All(replay.Assessments, assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
         Assert.All(postflight.Assessments, assessment => Assert.True(assessment.PostconditionSatisfied));
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>An inserted row cannot reuse an existing unique value or mutate either table.</summary>
@@ -271,13 +261,9 @@ public sealed class SqliteSafeMigrationModelManagedDataIntegrationTests : Sqlite
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.DataBlocked, assessment.ObservedState);
         Assert.Equal("model_managed_unique_collision", assessment.AnalysisCode);
-        Assert.Equal(
-            2,
-            observedScalar1);
+        Assert.Equal(2, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>Deleting a referenced row requires modeled dependency evidence and leaves all rows intact.</summary>
@@ -321,13 +307,9 @@ public sealed class SqliteSafeMigrationModelManagedDataIntegrationTests : Sqlite
         var assessment = Assert.Single(report.Assessments);
         Assert.Equal(SafeMigrationObservedState.Unsupported, assessment.ObservedState);
         Assert.Equal("model_managed_unmodeled_dependency", assessment.AnalysisCode);
-        Assert.Equal(
-            2,
-            observedScalar1);
+        Assert.Equal(2, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>Creates the original small dependency fixture independently for each rejection contract.</summary>
@@ -393,10 +375,7 @@ public sealed class SqliteSafeMigrationModelManagedDataIntegrationTests : Sqlite
             new object?[,] { { 1, "administrator" } },
             foreignKeys:
             [
-                new ExpectedModelManagedDataForeignKeyDefinition(
-                    "managed_assignments",
-                    ["RoleId"],
-                    ["Id"]),
+                new ExpectedModelManagedDataForeignKeyDefinition("managed_assignments", ["RoleId"], ["Id"]),
             ]);
 
         var runner = context.GetService<ISafeMigrationRunner>();
@@ -433,13 +412,9 @@ public sealed class SqliteSafeMigrationModelManagedDataIntegrationTests : Sqlite
         Assert.Equal("projected_model_managed_data_state_unknown", preflight.Assessments[1].AnalysisCode);
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
         Assert.All(replay.Assessments, assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            0,
-            observedScalar2);
+        Assert.Equal(0, observedScalar2);
     }
 
     /// <summary>
@@ -474,10 +449,7 @@ public sealed class SqliteSafeMigrationModelManagedDataIntegrationTests : Sqlite
             new object?[,] { { 1, "administrator" } },
             foreignKeys:
             [
-                new ExpectedModelManagedDataForeignKeyDefinition(
-                    "managed_assignments",
-                    ["RoleId"],
-                    ["Id"]),
+                new ExpectedModelManagedDataForeignKeyDefinition("managed_assignments", ["RoleId"], ["Id"]),
             ]);
 
         // Act
@@ -504,12 +476,8 @@ public sealed class SqliteSafeMigrationModelManagedDataIntegrationTests : Sqlite
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationObservedState.DataBlocked, assessment.ObservedState);
         Assert.Equal("model_managed_dependency", assessment.AnalysisCode);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 }

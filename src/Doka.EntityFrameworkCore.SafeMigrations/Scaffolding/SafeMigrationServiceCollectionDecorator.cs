@@ -8,8 +8,8 @@ internal static class SafeMigrationServiceCollectionDecorator
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        var descriptor = services.LastOrDefault(static candidate =>
-            candidate.ServiceType == typeof(IMigrationsModelDiffer));
+        var descriptor =
+            services.LastOrDefault(static candidate => candidate.ServiceType == typeof(IMigrationsModelDiffer));
 
         if (descriptor is null
             || descriptor.ImplementationType == typeof(SafeMigrationMigrationsModelDiffer)
@@ -21,11 +21,7 @@ internal static class SafeMigrationServiceCollectionDecorator
         var factory = new SafeMigrationMigrationsModelDifferFactory(descriptor);
 
         services.Remove(descriptor);
-        services.Add(
-            ServiceDescriptor.Describe(
-                typeof(IMigrationsModelDiffer),
-                factory.Create,
-                descriptor.Lifetime));
+        services.Add(ServiceDescriptor.Describe(typeof(IMigrationsModelDiffer), factory.Create, descriptor.Lifetime));
     }
 
     private static SafeMigrationScaffoldingConfiguration ResolveConfiguration(
@@ -71,8 +67,6 @@ internal static class SafeMigrationServiceCollectionDecorator
 
         public SafeMigrationMigrationsModelDiffer Create(
             IServiceProvider provider
-        ) => new(
-            CreateProviderDiffer(provider, _providerDescriptor),
-            ResolveConfiguration(provider));
+        ) => new(CreateProviderDiffer(provider, _providerDescriptor), ResolveConfiguration(provider));
     }
 }

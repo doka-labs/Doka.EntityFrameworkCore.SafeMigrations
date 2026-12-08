@@ -34,8 +34,12 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 SafeMigrationPolicy.ThrowIfDifferent),
             Live(SafeMigrationObservedState.Matching));
 
-        var hasColumn = ((ISafeMigrationProjectedColumnSource)projection)
-            .TryGetProjectedColumn("items", null, "value", out var column);
+        var hasColumn =
+            ((ISafeMigrationProjectedColumnSource)projection).TryGetProjectedColumn(
+                "items",
+                null,
+                "value",
+                out var column);
 
         // Assert
         Assert.Same(drop, observer.Observed);
@@ -127,10 +131,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             Apply(
                 projection,
                 new EnsureTableIntent(
-                    new ExpectedTableDefinition(
-                        table,
-                        [Column("value")],
-                        checkConstraints: [check]),
+                    new ExpectedTableDefinition(table, [Column("value")], checkConstraints: [check]),
                     SafeMigrationTableMode.StrictDefinition));
         }
 

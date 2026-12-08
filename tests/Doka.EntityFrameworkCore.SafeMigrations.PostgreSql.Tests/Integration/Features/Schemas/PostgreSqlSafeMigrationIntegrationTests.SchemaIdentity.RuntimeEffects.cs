@@ -57,8 +57,7 @@ public sealed class PostgreSqlSchemaIdentityRuntimeEffectsIntegrationTests : Pos
 
         var currentSchema = await context
             .Database
-            .SqlQueryRaw<string>(
-                "SELECT current_schema()::text AS \"Value\"")
+            .SqlQueryRaw<string>("SELECT current_schema()::text AS \"Value\"")
             .SingleAsync(cancellationToken: TestContext.Current.CancellationToken);
 
         var temporaryShadows = await context
@@ -144,8 +143,8 @@ public sealed class PostgreSqlSchemaIdentityRuntimeEffectsIntegrationTests : Pos
                 new SafeMigrationRunOptions("temporary-index-owner-shadow"),
                 CancellationToken.None);
 
-        var failure = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Assert.ThrowsAsync<PostgresException>(()
+            => ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
         var temporaryIndexes = await context
             .Database
@@ -290,8 +289,8 @@ public sealed class PostgreSqlSchemaIdentityRuntimeEffectsIntegrationTests : Pos
                 new SafeMigrationRunOptions("same-name-inline-principal"),
                 CancellationToken.None);
 
-        var failure = await Assert.ThrowsAsync<PostgresException>(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Assert.ThrowsAsync<PostgresException>(()
+            => ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
 
         // Assert
         Assert.Equal("schema_search_path_mismatch", report.Assessments[0].AnalysisCode);

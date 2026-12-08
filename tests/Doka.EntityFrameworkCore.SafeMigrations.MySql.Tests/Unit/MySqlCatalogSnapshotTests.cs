@@ -84,8 +84,7 @@ public sealed partial class MySqlCatalogSnapshotTests
         // Assert
         var command = Assert.Single(
             connection.Commands,
-            command =>
-                command.Sql.Contains("FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE", StringComparison.Ordinal));
+            command => command.Sql.Contains("FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE", StringComparison.Ordinal));
 
         Assert.Contains("CONSTRAINT_SCHEMA = DATABASE() OR REFERENCED_TABLE_SCHEMA = DATABASE()", command.Sql);
         Assert.Contains("KEY `by_principal` (`REFERENCED_TABLE_SCHEMA`, `REFERENCED_TABLE_NAME`", command.Sql);
@@ -109,8 +108,7 @@ public sealed partial class MySqlCatalogSnapshotTests
         Assert.Equal(["caller_table"], connection.Tables);
         var cleanup = Assert.Single(
             connection.Commands,
-            command =>
-                command.Sql.StartsWith("DROP TEMPORARY TABLE", StringComparison.Ordinal));
+            command => command.Sql.StartsWith("DROP TEMPORARY TABLE", StringComparison.Ordinal));
 
         Assert.Equal(31, cleanup.Timeout);
         Assert.False(cleanup.Token.CanBeCanceled);
@@ -130,8 +128,8 @@ public sealed partial class MySqlCatalogSnapshotTests
             : null;
 
         // Act
-        var capturedException = await Record.ExceptionAsync(() =>
-            MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
+        var capturedException = await Record.ExceptionAsync(()
+            => MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
 
         // Assert
         var actual = Assert.IsType<InvalidOperationException>(capturedException);
@@ -161,8 +159,8 @@ public sealed partial class MySqlCatalogSnapshotTests
             : null;
 
         // Act
-        var capturedException = await Record.ExceptionAsync(() =>
-            MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
+        var capturedException = await Record.ExceptionAsync(()
+            => MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
 
         // Assert
         var actual = Assert.IsType<InvalidOperationException>(capturedException);
@@ -196,8 +194,8 @@ public sealed partial class MySqlCatalogSnapshotTests
         connection.DisposalFailure = _ => disposalFailure;
 
         // Act
-        var capturedException = await Record.ExceptionAsync(() =>
-            MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
+        var capturedException = await Record.ExceptionAsync(()
+            => MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
 
         // Assert
         var actual = Assert.IsType<Exception>(capturedException, exactMatch: false);
@@ -228,8 +226,8 @@ public sealed partial class MySqlCatalogSnapshotTests
         };
 
         // Act
-        var capturedException = await Record.ExceptionAsync(() =>
-            MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
+        var capturedException = await Record.ExceptionAsync(()
+            => MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<MySqlException>(capturedException);
@@ -296,8 +294,8 @@ public sealed partial class MySqlCatalogSnapshotTests
             : null;
 
         // Act
-        var capturedException = await Record.ExceptionAsync(() =>
-            MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
+        var capturedException = await Record.ExceptionAsync(()
+            => MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
 
         // Assert
         var actual = Assert.IsType<MySqlException>(capturedException);
@@ -324,8 +322,8 @@ public sealed partial class MySqlCatalogSnapshotTests
         };
 
         // Act
-        var capturedException = await Record.ExceptionAsync(() =>
-            MySqlCatalogSnapshot.TryCreateAsync(connection, null, cancellation.Token));
+        var capturedException = await Record.ExceptionAsync(()
+            => MySqlCatalogSnapshot.TryCreateAsync(connection, null, cancellation.Token));
 
         // Assert
         var exception = Assert.IsType<OperationCanceledException>(capturedException, exactMatch: false);
@@ -349,8 +347,8 @@ public sealed partial class MySqlCatalogSnapshotTests
         };
 
         // Act
-        var capturedException = await Record.ExceptionAsync(() =>
-            MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
+        var capturedException = await Record.ExceptionAsync(()
+            => MySqlCatalogSnapshot.TryCreateAsync(connection, null, CancellationToken.None));
 
         // Assert
         var actual = Assert.IsType<MySqlException>(capturedException);

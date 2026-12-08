@@ -31,8 +31,7 @@ public sealed class PostgreSqlIntegerWideningRoleIntegrationTests : PostgreSqlIn
             // WHY: The server parses this SQL-standard body as one CREATE command;
             // Npgsql's client-side semicolon splitter cannot parse BEGIN ATOMIC.
             // Compile-time chunks retain every byte of that indivisible nested source.
-            "sql-procedure" =>
-                "DO $create_procedure$ BEGIN EXECUTE 'CREATE PROCEDURE role_integer_write() "
+            "sql-procedure" => "DO $create_procedure$ BEGIN EXECUTE 'CREATE PROCEDURE role_integer_write() "
                 + "LANGUAGE SQL BEGIN ATOMIC UPDATE role_integer_rows SET value = value; END'; END $create_procedure$;",
             "trigger-when" or "trigger-update-of" => $"""
                 CREATE FUNCTION role_integer_trigger() RETURNS trigger LANGUAGE plpgsql

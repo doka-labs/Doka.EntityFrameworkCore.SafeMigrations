@@ -67,8 +67,7 @@ if (hasExpectedDesignTimeReference != expectsDesignTimeReference)
     Console.Error.WriteLine(
         expectsDesignTimeReference
             ? "The MySQL/MariaDB package consumer is missing the expected design-time service reference."
-            : "The runtime-only MySQL/MariaDB package consumer contains an unexpected design-time service reference."
-    );
+            : "The runtime-only MySQL/MariaDB package consumer contains an unexpected design-time service reference.");
 
     return 2;
 }

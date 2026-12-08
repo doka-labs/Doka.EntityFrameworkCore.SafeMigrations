@@ -33,8 +33,8 @@ internal sealed class SqliteTableRetirementContract
         IReadOnlyList<MigrationOperation> operations
     )
     {
-        if (operations.All(static operation =>
-            operation is not SafeMigrationOperation { Intent: DropForeignKeyIntent }))
+        if (operations.All(static operation
+            => operation is not SafeMigrationOperation { Intent: DropForeignKeyIntent }))
         {
             return s_empty;
         }
@@ -107,8 +107,7 @@ internal sealed class SqliteTableRetirementContract
             var operation = operations[index];
             var droppedOwner = operation switch
             {
-                SafeMigrationOperation { Intent: DropTableIntent drop } safe
-                    when IsMain(drop.Schema)
+                SafeMigrationOperation { Intent: DropTableIntent drop } safe when IsMain(drop.Schema)
                     && !safe
                         .GetAnnotations()
                         .Any() => drop.Table,
@@ -127,8 +126,8 @@ internal sealed class SqliteTableRetirementContract
 
             var renamedOwner = operation switch
             {
-                SafeMigrationOperation { Intent: RenameTableIntent rename } =>
-                    (Source: rename.Name, Target: rename.NewName ?? rename.Name),
+                SafeMigrationOperation { Intent: RenameTableIntent rename } => (Source: rename.Name,
+                    Target: rename.NewName ?? rename.Name),
                 RenameTableOperation rename => (Source: rename.Name, Target: rename.NewName ?? rename.Name),
                 _ => (Source: null, Target: null),
             };

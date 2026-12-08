@@ -94,12 +94,7 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                     writer.Append('(');
                 }
 
-                pending.Push(
-                    new RenderStep(
-                        RenderStepKind.DeparsedRight,
-                        writer,
-                        deparsed,
-                        Flag: step.Index == 0));
+                pending.Push(new RenderStep(RenderStepKind.DeparsedRight, writer, deparsed, Flag: step.Index == 0));
 
                 ScheduleDeparsedOperand(ref pending, writer, deparsed.Left, deparsed.Operator, false);
                 return;
@@ -183,11 +178,7 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
 
                 pending.Push(step with { Index = step.Index + 1 });
                 pending.Push(
-                    new RenderStep(
-                        RenderStepKind.Expression,
-                        writer,
-                        function.Arguments[step.Index],
-                        Flag: true));
+                    new RenderStep(RenderStepKind.Expression, writer, function.Arguments[step.Index], Flag: true));
 
                 return;
             case RenderStepKind.CaseClauses:
@@ -297,21 +288,12 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
                 {
                     pending.Push(TextStep(writer, ")"));
                     pending.Push(
-                        new RenderStep(
-                            RenderStepKind.NativeBoolean,
-                            writer,
-                            binary,
-                            Index: (int)binary.Operator));
+                        new RenderStep(RenderStepKind.NativeBoolean, writer, binary, Index: (int)binary.Operator));
                 }
                 else
                 {
                     pending.Push(new RenderStep(RenderStepKind.BinaryRight, writer, binary));
-                    ScheduleBinaryOperand(
-                        ref pending,
-                        writer,
-                        binary.Left,
-                        binary.Right,
-                        binary.Operator);
+                    ScheduleBinaryOperand(ref pending, writer, binary.Left, binary.Right, binary.Operator);
                 }
 
                 return;
@@ -637,11 +619,7 @@ internal sealed partial class PostgreSqlSafeMigrationSqlExpressionRenderer
         pending.Push(step with { Index = step.Index + 1 });
         pending.Push(new RenderStep(RenderStepKind.CaseResult, writer, conditional, Index: step.Index));
         pending.Push(TextStep(writer, " THEN "));
-        pending.Push(
-            new RenderStep(
-                RenderStepKind.Expression,
-                writer,
-                conditional.WhenClauses[step.Index].Condition));
+        pending.Push(new RenderStep(RenderStepKind.Expression, writer, conditional.WhenClauses[step.Index].Condition));
     }
 
     /// <summary>Appends one operator exactly where the recursive implementation visited it.</summary>

@@ -495,14 +495,8 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
 
         // Act
         var proofs = await Task.WhenAll(
-            ReadCompilerProofAsync(
-                first,
-                sql,
-                cancellationToken: CancellationToken.None),
-            ReadCompilerProofAsync(
-                second,
-                sql,
-                cancellationToken: CancellationToken.None));
+            ReadCompilerProofAsync(first, sql, cancellationToken: CancellationToken.None),
+            ReadCompilerProofAsync(second, sql, cancellationToken: CancellationToken.None));
 
         var firstScope = await CompilerScopeExistsAsync(first, sql, cancellationToken: CancellationToken.None);
         var secondScope = await CompilerScopeExistsAsync(second, sql, cancellationToken: CancellationToken.None);
@@ -2145,8 +2139,7 @@ public sealed class SqlServerSafeMigrationGeneratedColumnsIntegrationTests : Sql
             + "') IS NULL THEN 0 ELSE 1 END;";
 
         return Convert.ToInt32(
-                await command.ExecuteScalarAsync(
-                    cancellationToken: cancellationToken),
+                await command.ExecuteScalarAsync(cancellationToken: cancellationToken),
                 CultureInfo.InvariantCulture)
             == 1;
     }

@@ -145,9 +145,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                     DropPrimaryKeyIntent value => BuildDropPrimaryKey(value),
                     EnsureUniqueConstraintIntent value => BuildEnsureUniqueConstraint(value),
                     DropUniqueConstraintIntent value => BuildDropUniqueConstraint(value),
-                    EnsureCheckConstraintIntent value => BuildEnsureCheckConstraint(
-                        value,
-                        context.ServerVersion),
+                    EnsureCheckConstraintIntent value => BuildEnsureCheckConstraint(value, context.ServerVersion),
                     DropCheckConstraintIntent value => BuildDropCheckConstraint(value),
                     EnsureForeignKeyIntent value => BuildEnsureForeignKey(value, context.ServerVersion),
                     DropForeignKeyIntent value => BuildDropForeignKey(value),
@@ -176,9 +174,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                         || column.Definition.ComputedExpression is not null)
                         ? plan.PrerequisiteExpression
                         : BuildPrerequisiteExpression(operation.Intent),
-                    RequiresLazyStateEvaluation = RequiresLazyStateEvaluation(
-                        operation.Intent,
-                        plan.RepairCapability)
+                    RequiresLazyStateEvaluation = RequiresLazyStateEvaluation(operation.Intent, plan.RepairCapability)
                     || plan.RequiresDataProbe
                     || plan.NullabilityDataProbe is not null,
                 };
@@ -198,10 +194,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             // Identity qualification has precedence over feature and catalog
             // classification. A foreign database may never reach prerequisite,
             // data, or target SQL merely because another reason also rejects it.
-            plan = ApplyCurrentDatabaseQualification(
-                operation.Intent,
-                plan,
-                requiredDatabaseQualifiers);
+            plan = ApplyCurrentDatabaseQualification(operation.Intent, plan, requiredDatabaseQualifiers);
 
             return plan with
             {
@@ -239,8 +232,9 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
     {
         EnsureColumnIntent value => TableAndColumnsExist(value.Table, SafeMigrationPrerequisiteColumns.Local(value)),
         AlterColumnIntent value => TableAndColumnsExist(value.Table, SafeMigrationPrerequisiteColumns.Local(value)),
-        EnsureIndexIntent value =>
-            TableAndColumnsExist(value.Definition.Table, SafeMigrationPrerequisiteColumns.Local(value)),
+        EnsureIndexIntent value => TableAndColumnsExist(
+            value.Definition.Table,
+            SafeMigrationPrerequisiteColumns.Local(value)),
         EnsurePrimaryKeyIntent value => TableAndColumnsExist(
             value.Definition.Table,
             SafeMigrationPrerequisiteColumns.Local(value)),

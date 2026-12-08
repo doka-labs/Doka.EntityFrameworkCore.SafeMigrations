@@ -80,8 +80,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             ? "TRUE"
             : string.Join(
                 " AND ",
-                operators.Select(item =>
-                    $"""
+                operators.Select(item => $"""
                     NOT EXISTS (SELECT 1 FROM pg_catalog.pg_operator op
                     WHERE op.oprname OPERATOR(pg_catalog.=) {Literal(item.Name)}
                     AND op.oprleft OPERATOR(pg_catalog.{(item.Unary
@@ -152,8 +151,9 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
                         operators.Add(("<=", false));
                         break;
                     case SafeMigrationSqlInExpression:
-                    case SafeMigrationSqlFunctionExpression function
-                        when function.Name.Equals("NULLIF", StringComparison.OrdinalIgnoreCase):
+                    case SafeMigrationSqlFunctionExpression function when function.Name.Equals(
+                        "NULLIF",
+                        StringComparison.OrdinalIgnoreCase):
                         (operators ??= []).Add(("=", false));
                         break;
                 }

@@ -25,13 +25,9 @@ public sealed class MySqlIndexesIntegrationTests : MySqlSafeMigrationIntegration
         builder.CreateIndexIfNotExists("ix_events_filtered", "events", ["id"], filter: "id > 0");
 
         // Act
-        var exception =
-            await AssertOwnedGuardFailureAsync(
-                operationToken => ExecuteOperationsAsync(
-                    context,
-                    builder.Operations,
-                    operationToken),
-                cancellationToken: CancellationToken.None);
+        var exception = await AssertOwnedGuardFailureAsync(
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            cancellationToken: CancellationToken.None);
 
         // Assert
         Assert.Contains("doka_sm_unsupported", exception.Message, StringComparison.OrdinalIgnoreCase);

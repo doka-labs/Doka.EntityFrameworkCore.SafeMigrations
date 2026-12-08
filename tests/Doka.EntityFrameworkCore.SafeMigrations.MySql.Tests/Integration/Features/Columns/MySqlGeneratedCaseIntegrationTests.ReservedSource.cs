@@ -35,9 +35,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         if (createOwner)
         {
             builder.EnsureTable(
-                new ExpectedTableDefinition(
-                    Table,
-                    [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
+                new ExpectedTableDefinition(Table, [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
                 SafeMigrationTableMode.StrictDefinition,
                 SafeMigrationPolicy.ThrowIfDifferent);
         }
@@ -183,8 +181,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         await using var context = CreateContext(connectionString);
         await ExecuteSqlAsync(
             connectionString,
-            $"CREATE TABLE `{Table}` (`select` int NOT NULL); "
-            + $"INSERT INTO `{Table}` VALUES (1);",
+            $"CREATE TABLE `{Table}` (`select` int NOT NULL); " + $"INSERT INTO `{Table}` VALUES (1);",
             cancellationToken: CancellationToken.None);
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
@@ -227,8 +224,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         await using var context = CreateContext(connectionString);
         await ExecuteSqlAsync(
             connectionString,
-            $"CREATE TABLE `{Table}` (`select` int NOT NULL); "
-            + $"INSERT INTO `{Table}` VALUES (1);",
+            $"CREATE TABLE `{Table}` (`select` int NOT NULL); " + $"INSERT INTO `{Table}` VALUES (1);",
             cancellationToken: CancellationToken.None);
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
@@ -278,8 +274,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         await using var context = CreateContext(connectionString);
         await ExecuteSqlAsync(
             connectionString,
-            $"CREATE TABLE `{Table}` (`value` int NOT NULL); "
-            + $"INSERT INTO `{Table}` VALUES (1);",
+            $"CREATE TABLE `{Table}` (`value` int NOT NULL); " + $"INSERT INTO `{Table}` VALUES (1);",
             cancellationToken: CancellationToken.None);
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);

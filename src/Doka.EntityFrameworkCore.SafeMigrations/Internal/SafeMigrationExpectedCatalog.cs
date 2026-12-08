@@ -23,9 +23,7 @@ internal sealed class SafeMigrationExpectedTableInventory
         Columns = ColumnStoreTypes.Keys.ToHashSet(StringComparer.Ordinal);
         Indexes = indexes.ToHashSet(StringComparer.Ordinal);
         UniqueIndexes = uniqueIndexes.ToHashSet(StringComparer.Ordinal);
-        IndexDefinitions = indexDefinitions.ToDictionary(
-            static value => value.Name,
-            StringComparer.Ordinal);
+        IndexDefinitions = indexDefinitions.ToDictionary(static value => value.Name, StringComparer.Ordinal);
 
         Constraints = constraints.ToDictionary(
             static value => value.Key,
@@ -212,9 +210,7 @@ internal static partial class SafeMigrationExpectedCatalog
             TableKey left,
             TableKey right
         ) => _tableComparer.Equals(left.Table, right.Table)
-            && StringComparer.Ordinal.Equals(
-                _normalizeSchema(left.Schema),
-                _normalizeSchema(right.Schema));
+            && StringComparer.Ordinal.Equals(_normalizeSchema(left.Schema), _normalizeSchema(right.Schema));
 
         public int GetHashCode(
             TableKey value

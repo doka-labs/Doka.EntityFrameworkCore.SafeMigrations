@@ -78,11 +78,10 @@ public sealed class PostgreSqlColumnsIntegrationTests : PostgreSqlSafeMigrationI
         builder.AddColumnIfNotExists<int>("sequence", "orders", type: "integer", nullable: false);
 
         // Act
-        var failure =
-            await Record.ExceptionAsync(() => ExecuteOperationsAsync(
-                context,
-                builder.Operations,
-                CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<PostgresException>(failure);
@@ -353,8 +352,10 @@ public sealed class PostgreSqlColumnsIntegrationTests : PostgreSqlSafeMigrationI
                     .ToArray(),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<PostgresException>(failure);
@@ -428,8 +429,10 @@ public sealed class PostgreSqlColumnsIntegrationTests : PostgreSqlSafeMigrationI
                 new SafeMigrationRunOptions("legacy-type-drift"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<PostgresException>(failure);
@@ -844,8 +847,7 @@ public sealed class PostgreSqlColumnsIntegrationTests : PostgreSqlSafeMigrationI
                 typeof(Guid),
                 false,
                 "uuid",
-                defaultValue:
-                SafeMigrationDefaultValue.Literal(Guid.Parse("0198bfe2-5573-7000-8000-000000000001"))),
+                defaultValue: SafeMigrationDefaultValue.Literal(Guid.Parse("0198bfe2-5573-7000-8000-000000000001"))),
             new ExpectedColumnDefinition(
                 "date_value",
                 typeof(DateOnly),

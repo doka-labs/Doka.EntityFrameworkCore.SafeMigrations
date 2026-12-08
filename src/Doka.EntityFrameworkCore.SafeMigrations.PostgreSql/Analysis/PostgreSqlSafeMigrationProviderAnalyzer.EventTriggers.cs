@@ -282,8 +282,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
             || access > 127
             || (access & 15) is not (4 or 5 or 6 or 8 or 9 or 10))
         {
-            throw new InvalidOperationException(
-                "The PostgreSQL trigger visibility query returned invalid evidence.");
+            throw new InvalidOperationException("The PostgreSQL trigger visibility query returned invalid evidence.");
         }
 
         var eventAccess = access & 3;
@@ -360,8 +359,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
         if (await active.ExecuteScalarAsync(cancellationToken) is not int activation
             || activation is < 0 or > 3)
         {
-            throw new InvalidOperationException(
-                "The PostgreSQL trigger activation query returned invalid evidence.");
+            throw new InvalidOperationException("The PostgreSQL trigger activation query returned invalid evidence.");
         }
 
         if ((activation & 1) != 0)

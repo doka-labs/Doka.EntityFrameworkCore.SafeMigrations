@@ -189,10 +189,11 @@ internal sealed class MySqlSafeMigrationSqlExpressionRenderer
                         or SafeMigrationSqlOpaqueExpression => null,
                     SafeMigrationSqlLiteralExpression value => GetUnsupportedLiteralFeature(value),
                     SafeMigrationSqlCastExpression { UsesSqlServerConvert: true } => "structured_convert_dialect",
-                    SafeMigrationSqlCastExpression value =>
-                        MySqlSafeMigrationCastTypeRenderer.TryRender(value.StoreType, out _)
-                            ? null
-                            : "structured_cast_type",
+                    SafeMigrationSqlCastExpression value => MySqlSafeMigrationCastTypeRenderer.TryRender(
+                        value.StoreType,
+                        out _)
+                        ? null
+                        : "structured_cast_type",
                     SafeMigrationSqlCollateExpression { Schema: not null } => "schema_qualified_expression_collation",
                     SafeMigrationSqlCollateExpression => null,
                     SafeMigrationSqlProviderFragmentExpression value => StringComparer.Ordinal.Equals(

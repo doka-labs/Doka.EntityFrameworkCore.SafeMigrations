@@ -146,9 +146,7 @@ public sealed class MySqlLivePrerequisiteSqlTests
 
         Assert.Contains("s.SUB_PART IS NULL", command.CommandText, StringComparison.Ordinal);
         Assert.Contains(
-            MySqlSafeMigrationCatalogSqlBuilder.BuildNativeCaseInsensitiveIdentifierMatches(
-                "s.COLUMN_NAME",
-                "@live_3"),
+            MySqlSafeMigrationCatalogSqlBuilder.BuildNativeCaseInsensitiveIdentifierMatches("s.COLUMN_NAME", "@live_3"),
             command.CommandText,
             StringComparison.Ordinal);
 
@@ -170,9 +168,7 @@ public sealed class MySqlLivePrerequisiteSqlTests
                     "@live_2")
                 + " "
                 + "AND "
-                + MySqlSafeMigrationCatalogSqlBuilder.BuildRequiredColumnAddOwnerMatches(
-                    "rc.TABLE_NAME",
-                    "@live_1")
+                + MySqlSafeMigrationCatalogSqlBuilder.BuildRequiredColumnAddOwnerMatches("rc.TABLE_NAME", "@live_1")
                 + ") "
                 + "AS names_free",
                 StringComparison.Ordinal));
@@ -387,8 +383,8 @@ public sealed class MySqlLivePrerequisiteSqlTests
         await using var reader = table.CreateDataReader();
 
         // Act
-        var exception = await Record.ExceptionAsync(async () =>
-            await MySqlSafeMigrationProviderAnalyzer.ReadLiveCandidateKeyProofAsync(reader, CancellationToken.None));
+        var exception = await Record.ExceptionAsync(async ()
+            => await MySqlSafeMigrationProviderAnalyzer.ReadLiveCandidateKeyProofAsync(reader, CancellationToken.None));
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
@@ -419,9 +415,9 @@ public sealed class MySqlLivePrerequisiteSqlTests
         var command = batch.CreateCommand();
         var requests = Enumerable
             .Range(0, 32)
-            .Select(static index =>
-                ((string?)null, "t_" + index.ToString(CultureInfo.InvariantCulture) + new string('\u20AC', 58),
-                    "c_" + index.ToString(CultureInfo.InvariantCulture) + new string('\u20AC', 58)))
+            .Select(static index => ((string?)null,
+                "t_" + index.ToString(CultureInfo.InvariantCulture) + new string('\u20AC', 58),
+                "c_" + index.ToString(CultureInfo.InvariantCulture) + new string('\u20AC', 58)))
 
             // WHY: Retain this explicit materialization/copy path and its collection lowering.
             // ReSharper disable once UseCollectionExpression
@@ -442,9 +438,7 @@ public sealed class MySqlLivePrerequisiteSqlTests
         Assert.Equal(0, result.FirstOrdinal);
         Assert.True(Encoding.UTF8.GetByteCount(command.CommandText) + result.ParameterPayloadBytes <= maximumPayload);
         Assert.DoesNotContain(
-            "SELECT "
-            + result.OperationCount.ToString(CultureInfo.InvariantCulture)
-            + " AS ordinal",
+            "SELECT " + result.OperationCount.ToString(CultureInfo.InvariantCulture) + " AS ordinal",
             command.CommandText,
             StringComparison.Ordinal);
     }

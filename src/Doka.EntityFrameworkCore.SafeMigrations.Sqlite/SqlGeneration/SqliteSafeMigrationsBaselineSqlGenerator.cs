@@ -36,8 +36,8 @@ internal sealed class SqliteSafeMigrationsBaselineSqlGenerator : SqliteMigration
         var couldContainGenerated = CouldContainGeneratedColumns(operations, model);
         if (!couldContainGenerated
             && (snapshot is null
-                || operations.All(static operation =>
-                    !SqliteSafeMigrationOperationClassifier.RequiresTableRebuild(operation))))
+                || operations.All(static operation
+                    => !SqliteSafeMigrationOperationClassifier.RequiresTableRebuild(operation))))
         {
             return base.Generate(operations, model, options);
         }
@@ -158,8 +158,7 @@ internal sealed class SqliteSafeMigrationsBaselineSqlGenerator : SqliteMigration
         return model
                 ?.GetRelationalModel()
                 .Tables
-                .Any(static table =>
-                    table.Columns.Any(static column => column.ComputedColumnSql is not null))
+                .Any(static table => table.Columns.Any(static column => column.ComputedColumnSql is not null))
             == true;
     }
 

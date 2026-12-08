@@ -77,8 +77,8 @@ internal static class SafeMigrationCatalogProbeBatch
                             + "using redacted evidence.");
                     }
 
-                    var statementPayloadBytes = checked(
-                        Encoding.UTF8.GetByteCount(command.CommandText) + statement.ParameterPayloadBytes);
+                    var statementPayloadBytes = checked(Encoding.UTF8.GetByteCount(command.CommandText)
+                        + statement.ParameterPayloadBytes);
 
                     if (command.Parameters.Count > maximumParameters
                         || SafeMigrationCatalogQueryLimits.Exceeded(

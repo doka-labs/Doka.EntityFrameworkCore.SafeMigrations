@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "2026-12-07.2",
+  "revision": "2026-12-08.1",
   "repository": "doka-labs/Doka.EntityFrameworkCore.SafeMigrations",
   "authorityRef": "refs/heads/main",
   "release": {
@@ -64,7 +64,7 @@
     {
       "sourceRef": "refs/heads/main",
       "role": "main",
-      "packageMajor": 10,
+      "packageMajor": 11,
       "channel": "stable-and-prerelease",
       "upstreamStage": "ga",
       "state": "active"
@@ -75,7 +75,7 @@
       "packageMajor": 10,
       "channel": "stable-and-prerelease",
       "upstreamStage": "ga",
-      "state": "inactive"
+      "state": "active"
     }
   ],
   "workloads": [

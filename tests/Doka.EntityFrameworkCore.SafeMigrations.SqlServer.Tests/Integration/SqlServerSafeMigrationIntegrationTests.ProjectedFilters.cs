@@ -45,9 +45,7 @@ public sealed class SqlServerSafeMigrationProjectedFiltersIntegrationTests : Sql
                 SafeMigrationSql.Literal(value)));
 
         builder.Operations.Add(
-            new SafeMigrationOperation(
-                new EnsureIndexIntent(definition),
-                SafeMigrationPolicy.ThrowIfDifferent));
+            new SafeMigrationOperation(new EnsureIndexIntent(definition), SafeMigrationPolicy.ThrowIfDifferent));
 
         // Act
         var report = await context
@@ -99,9 +97,7 @@ public sealed class SqlServerSafeMigrationProjectedFiltersIntegrationTests : Sql
                 SafeMigrationSql.Literal(1)));
 
         builder.Operations.Add(
-            new SafeMigrationOperation(
-                new EnsureIndexIntent(definition),
-                SafeMigrationPolicy.ThrowIfDifferent));
+            new SafeMigrationOperation(new EnsureIndexIntent(definition), SafeMigrationPolicy.ThrowIfDifferent));
 
         // Act
         var report = await context
@@ -146,9 +142,7 @@ public sealed class SqlServerSafeMigrationProjectedFiltersIntegrationTests : Sql
                 SafeMigrationSql.Literal("1")));
 
         builder.Operations.Add(
-            new SafeMigrationOperation(
-                new EnsureIndexIntent(definition),
-                SafeMigrationPolicy.ThrowIfDifferent));
+            new SafeMigrationOperation(new EnsureIndexIntent(definition), SafeMigrationPolicy.ThrowIfDifferent));
 
         // Act
         await ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None);

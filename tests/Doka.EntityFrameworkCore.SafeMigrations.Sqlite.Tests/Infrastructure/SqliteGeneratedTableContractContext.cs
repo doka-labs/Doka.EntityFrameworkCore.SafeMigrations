@@ -43,8 +43,7 @@ internal sealed class SqliteGeneratedTableContractContext : DbContext
         {
             entity.ToTable(
                 "generated_nodes",
-                table =>
-                    table.HasCheckConstraint("ck_generated_nodes_bounds", "right_bound >= left_bound"));
+                table => table.HasCheckConstraint("ck_generated_nodes_bounds", "right_bound >= left_bound"));
 
             entity
                 .HasKey(value => value.Id)

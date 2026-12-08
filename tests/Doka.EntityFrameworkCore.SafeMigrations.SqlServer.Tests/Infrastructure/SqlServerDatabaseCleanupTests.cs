@@ -391,8 +391,8 @@ public sealed class SqlServerDatabaseCleanupTests
         }
 
         // Act
-        var observed = await Record.ExceptionAsync(() =>
-            SqlServerContainerFixture.DropOwnedDatabasesAsync(databases, DropAsync, CancellationToken.None));
+        var observed = await Record.ExceptionAsync(()
+            => SqlServerContainerFixture.DropOwnedDatabasesAsync(databases, DropAsync, CancellationToken.None));
 
         var ownershipAfterFailure = databases.ToArray();
         await SqlServerContainerFixture.DropOwnedDatabasesAsync(databases, DropAsync, CancellationToken.None);
@@ -439,8 +439,8 @@ public sealed class SqlServerDatabaseCleanupTests
         }
 
         // Act
-        var observed = await Record.ExceptionAsync(() =>
-            SqlServerContainerFixture.DropOwnedDatabasesAsync(databases, DropAsync, cancellation.Token));
+        var observed = await Record.ExceptionAsync(()
+            => SqlServerContainerFixture.DropOwnedDatabasesAsync(databases, DropAsync, cancellation.Token));
 
         var ownershipAfterCancellation = databases.ToArray();
         await SqlServerContainerFixture.DropOwnedDatabasesAsync(databases, DropAsync, CancellationToken.None);

@@ -195,10 +195,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
     ) => schemas.Count == 0
         ? "TRUE"
         : "("
-        + string.Join(
-            " AND ",
-            schemas.Select(schema =>
-                "current_schema() IS DISTINCT FROM " + Literal(schema)))
+        + string.Join(" AND ", schemas.Select(schema => "current_schema() IS DISTINCT FROM " + Literal(schema)))
         + ")";
 
     /// <summary>Requires a connected native owner proof only when this qualifier is the active schema.</summary>

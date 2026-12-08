@@ -3,7 +3,7 @@
 This guide explains the public inputs, outputs, and failure boundaries without
 requiring readers to study the implementation. The exact signatures, parameter
 documentation, and nullability annotations ship as XML documentation beside
-each `lib/net10.0` assembly. After installing the provider package, use IDE
+each `lib/net11.0` assembly. After installing the provider package, use IDE
 completion/Quick Documentation for the selected package version. The
 [Core](../src/Doka.EntityFrameworkCore.SafeMigrations/PublicAPI.Shipped.txt),
 [MySQL/MariaDB](../src/Doka.EntityFrameworkCore.SafeMigrations.MySql/PublicAPI.Shipped.txt),

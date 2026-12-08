@@ -96,8 +96,7 @@ internal static class SafeMigrationAttributedEnumName
 internal sealed class SafeMigrationAttributedEnumValueConverter<TEnum> : ValueConverter<TEnum, string>
     where TEnum : struct, Enum
 {
-    public SafeMigrationAttributedEnumValueConverter()
-        : base(
-            value => SafeMigrationAttributedEnumName.Format(value),
-            value => SafeMigrationAttributedEnumName.Parse<TEnum>(value)) { }
+    public SafeMigrationAttributedEnumValueConverter() : base(
+        value => SafeMigrationAttributedEnumName.Format(value),
+        value => SafeMigrationAttributedEnumName.Parse<TEnum>(value)) { }
 }

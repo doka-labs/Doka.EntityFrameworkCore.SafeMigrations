@@ -1,8 +1,8 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 
 /// <summary>Verifies default value representability SQL Server contracts against isolated databases.</summary>
-public sealed class SqlServerSafeMigrationDefaultValueRepresentabilityIntegrationTests
-    : SqlServerSafeMigrationIntegrationTests
+public sealed class
+    SqlServerSafeMigrationDefaultValueRepresentabilityIntegrationTests : SqlServerSafeMigrationIntegrationTests
 {
     /// <summary>Creates the feature suite with the assembly-owned SQL Server fixture.</summary>
     /// <param name="fixture">The shared fixture providing a database per test.</param>
@@ -308,10 +308,7 @@ public sealed class SqlServerSafeMigrationDefaultValueRepresentabilityIntegratio
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -510,10 +507,7 @@ public sealed class SqlServerSafeMigrationDefaultValueRepresentabilityIntegratio
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,

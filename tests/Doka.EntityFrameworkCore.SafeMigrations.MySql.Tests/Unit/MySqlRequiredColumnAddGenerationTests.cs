@@ -167,9 +167,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
         var first = Assert.Single(generator.Generate([operation], context.Model));
         var second = Assert.Single(generator.Generate([operation], context.Model));
         var alterations = Payloads(first.CommandText)
-            .Where(static sql => sql.StartsWith(
-                "ALTER TABLE ",
-                StringComparison.Ordinal))
+            .Where(static sql => sql.StartsWith("ALTER TABLE ", StringComparison.Ordinal))
 
             // WHY: Retain this explicit materialization/copy path and its collection lowering.
             // ReSharper disable once UseCollectionExpression
@@ -187,9 +185,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
         Assert.DoesNotContain(
             " NOT NULL",
             alterations[0][..alterations[0]
-                .IndexOf(
-                    ", ADD CONSTRAINT",
-                    StringComparison.Ordinal)],
+                .IndexOf(", ADD CONSTRAINT", StringComparison.Ordinal)],
             StringComparison.Ordinal);
 
         Assert.Contains(" MODIFY COLUMN `value` ", alterations[1], StringComparison.Ordinal);
@@ -213,9 +209,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
 
         Assert.DoesNotContain(
             Payloads(first.CommandText),
-            static sql => sql.StartsWith(
-                "UPDATE ",
-                StringComparison.Ordinal));
+            static sql => sql.StartsWith("UPDATE ", StringComparison.Ordinal));
 
         Assert.DoesNotContain("LOCK TABLES", first.CommandText, StringComparison.OrdinalIgnoreCase);
         Assert.Equal(
@@ -306,12 +300,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
         using var context = CreateContext(isMariaDb: false);
         var handler = CreateHandler(context);
         var operation = RequiredOperation(policy);
-        var operationContext = CreateOperationContext(
-            context,
-            handler,
-            operation,
-            isMariaDb: false,
-            NativeScopedBody);
+        var operationContext = CreateOperationContext(context, handler, operation, isMariaDb: false, NativeScopedBody);
 
         // Act
         var result = handler.Generate(operationContext);
@@ -455,9 +444,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
         var assertionOffset = sql.LastIndexOf("SELECT 4, 5, 6, 7, @doka_sm_diag", StringComparison.Ordinal);
         var state = Assert.Single(
             Payloads(sql),
-            static payload => payload.StartsWith(
-                    "SELECT (",
-                    StringComparison.Ordinal)
+            static payload => payload.StartsWith("SELECT (", StringComparison.Ordinal)
                 && payload.Contains("INTO @doka_sm_state", StringComparison.Ordinal));
 
         Assert.Equal(1, Count(sql, statusPrefix));
@@ -466,9 +453,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
         Assert.True(sql.IndexOf("WHEN NOT @doka_sm_prerequisite_ok", StringComparison.Ordinal) < statusOffset);
         Assert.True(completeOffset > statusOffset);
         Assert.True(
-            sql.IndexOf(
-                "SET @doka_sm_sql = CASE WHEN @doka_sm_state IS NULL THEN CONVERT(0x",
-                StringComparison.Ordinal)
+            sql.IndexOf("SET @doka_sm_sql = CASE WHEN @doka_sm_state IS NULL THEN CONVERT(0x", StringComparison.Ordinal)
             > completeOffset);
 
         Assert.Contains("@doka_sm_add_status", state, StringComparison.Ordinal);
@@ -558,9 +543,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
                 .Generate([operation], context.Model));
 
         var alterations = Payloads(command.CommandText)
-            .Where(static sql => sql.StartsWith(
-                "ALTER TABLE ",
-                StringComparison.Ordinal))
+            .Where(static sql => sql.StartsWith("ALTER TABLE ", StringComparison.Ordinal))
 
             // WHY: Retain this explicit materialization/copy path and its collection lowering.
             // ReSharper disable once UseCollectionExpression
@@ -570,10 +553,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
         Assert.Equal(2, alterations.Length);
         Assert.All(
             alterations,
-            static sql => Assert.StartsWith(
-                "ALTER TABLE `sc``ope`.`it``ems` ",
-                sql,
-                StringComparison.Ordinal));
+            static sql => Assert.StartsWith("ALTER TABLE `sc``ope`.`it``ems` ", sql, StringComparison.Ordinal));
 
         Assert.Contains("CHECK (`va``lue` IS NOT NULL)", alterations[0], StringComparison.Ordinal);
         Assert.All(alterations, static sql => Assert.Contains("ALTER TABLE fake;", sql, StringComparison.Ordinal));
@@ -598,9 +578,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
         };
 
         var operation = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "items",
-                SafeMigrationExpectedDefinitionFactory.From(authored)),
+            new EnsureColumnIntent("items", SafeMigrationExpectedDefinitionFactory.From(authored)),
             SafeMigrationPolicy.RepairIfSafe);
 
         List<MigrationOperation> rendered = [];
@@ -639,9 +617,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
         Assert.DoesNotContain("@doka_sm_required_add_resume", sql, StringComparison.Ordinal);
         Assert.DoesNotContain(
             Payloads(sql),
-            static payload => payload.Contains(
-                    "ADD CONSTRAINT",
-                    StringComparison.Ordinal)
+            static payload => payload.Contains("ADD CONSTRAINT", StringComparison.Ordinal)
                 || payload.Contains("DROP CHECK", StringComparison.Ordinal));
     }
 
@@ -665,9 +641,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
         };
 
         var operation = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "items",
-                SafeMigrationExpectedDefinitionFactory.From(authored)),
+            new EnsureColumnIntent("items", SafeMigrationExpectedDefinitionFactory.From(authored)),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         List<MigrationOperation> rendered = [];
@@ -733,9 +707,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
                 .Generate([operation], context.Model));
 
         var alterations = Payloads(command.CommandText)
-            .Where(static sql => sql.StartsWith(
-                "ALTER TABLE ",
-                StringComparison.Ordinal))
+            .Where(static sql => sql.StartsWith("ALTER TABLE ", StringComparison.Ordinal))
 
             // WHY: Retain this explicit materialization/copy path and its collection lowering.
             // ReSharper disable once UseCollectionExpression
@@ -846,9 +818,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
                 .Generate([operation], context.Model));
 
         var alterations = Payloads(command.CommandText)
-            .Where(static sql => sql.StartsWith(
-                "ALTER TABLE ",
-                StringComparison.Ordinal))
+            .Where(static sql => sql.StartsWith("ALTER TABLE ", StringComparison.Ordinal))
 
             // WHY: Retain this explicit materialization/copy path and its collection lowering.
             // ReSharper disable once UseCollectionExpression
@@ -858,10 +828,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
         Assert.Equal(2, alterations.Length);
         Assert.All(
             alterations,
-            static sql => Assert.StartsWith(
-                "ALTER TABLE `it'ems` ",
-                sql,
-                StringComparison.Ordinal));
+            static sql => Assert.StartsWith("ALTER TABLE `it'ems` ", sql, StringComparison.Ordinal));
 
         Assert.All(alterations, sql => Assert.Contains("`va\\l'``ue` " + storeType, sql, StringComparison.Ordinal));
         Assert.Contains("CHECK (`va\\l'``ue` IS NOT NULL)", alterations[0], StringComparison.Ordinal);
@@ -902,9 +869,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
         Assert.True(MySqlSafeMigrationCatalogSqlBuilder.RequiresUnsupportedMissingRequiredAdd(definition));
         var missingGuard = Assert.Single(
             payloads,
-            static sql => sql.EndsWith(
-                "\nELSE NULL END INTO @doka_sm_state",
-                StringComparison.Ordinal));
+            static sql => sql.EndsWith("\nELSE NULL END INTO @doka_sm_state", StringComparison.Ordinal));
 
         // WHY: Native mode qualification wraps the missing-only refusal but
         // must retain both matching precedence and its unconditional fallback.
@@ -1056,11 +1021,7 @@ public sealed class MySqlRequiredColumnAddGenerationTests
     ) => new(
         new EnsureColumnIntent(
             "items",
-            new ExpectedColumnDefinition(
-                "value",
-                typeof(int),
-                isNullable: false,
-                storeType: "int")),
+            new ExpectedColumnDefinition("value", typeof(int), isNullable: false, storeType: "int")),
         policy);
 
     /// <summary>Renders deterministic single-column native bodies with one opaque resource scope.</summary>
@@ -1102,13 +1063,11 @@ public sealed class MySqlRequiredColumnAddGenerationTests
             ?? throw new InvalidOperationException("The provider's canonical profile is missing.");
 
         var featureConstructor = Assert.Single(
-            typeof(MySqlMigrationFeatureSet)
-                .GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic));
+            typeof(MySqlMigrationFeatureSet).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic));
 
         var features = Assert.IsType<MySqlMigrationFeatureSet>(featureConstructor.Invoke([profile]));
         var constructor = Assert.Single(
-            typeof(MySqlMigrationOperationContext)
-                .GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic));
+            typeof(MySqlMigrationOperationContext).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic));
 
         return Assert.IsType<MySqlMigrationOperationContext>(
             constructor.Invoke(

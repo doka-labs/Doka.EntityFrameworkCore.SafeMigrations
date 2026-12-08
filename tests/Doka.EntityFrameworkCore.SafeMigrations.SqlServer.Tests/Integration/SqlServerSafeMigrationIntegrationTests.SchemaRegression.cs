@@ -130,8 +130,7 @@ public sealed class SqlServerSafeMigrationSchemaRegressionIntegrationTests : Sql
 
         var wrongSchemaCount = await ScalarIntAsync(
             connectionString,
-            "SELECT COUNT(*) FROM sys.tables WHERE name = N'orders' "
-            + "AND schema_id <> SCHEMA_ID(N'destination');",
+            "SELECT COUNT(*) FROM sys.tables WHERE name = N'orders' " + "AND schema_id <> SCHEMA_ID(N'destination');",
             cancellationToken: CancellationToken.None);
 
         // Assert

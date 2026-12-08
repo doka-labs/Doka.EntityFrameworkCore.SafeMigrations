@@ -97,8 +97,10 @@ public sealed class PostgreSqlColumnsScaffoldingIntegrationTests : PostgreSqlSaf
                 new SafeMigrationRunOptions("scaffolded-identity-drift"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<PostgresException>(failure);
@@ -146,8 +148,10 @@ public sealed class PostgreSqlColumnsScaffoldingIntegrationTests : PostgreSqlSaf
                 new SafeMigrationRunOptions("unsupported-operation-facet"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<PostgresException>(failure);
@@ -193,8 +197,10 @@ public sealed class PostgreSqlColumnsScaffoldingIntegrationTests : PostgreSqlSaf
                 new SafeMigrationRunOptions("unsupported-serial"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<PostgresException>(failure);
@@ -230,11 +236,8 @@ public sealed class PostgreSqlColumnsScaffoldingIntegrationTests : PostgreSqlSaf
             {
                 id = table
                     .Column<int>(type: "integer", nullable: false)
-                    .Annotation(
-                        "Npgsql:ValueGenerationStrategy",
-                        strategy),
-                display_name = table
-                    .Column<string>(type: "character varying(80)", maxLength: 80, nullable: true),
+                    .Annotation("Npgsql:ValueGenerationStrategy", strategy),
+                display_name = table.Column<string>(type: "character varying(80)", maxLength: 80, nullable: true),
             },
             constraints: table => table.PrimaryKey($"pk_{tableName}", value => value.id));
 

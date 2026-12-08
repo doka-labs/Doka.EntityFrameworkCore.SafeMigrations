@@ -122,11 +122,11 @@ internal sealed partial class SqlServerSafeMigrationProviderAnalyzer
             switch (operation.Intent)
             {
                 case EnsureTableIntent table:
-                    authored[(table.Definition.Schema ?? "dbo", table.Definition.Table)]
-                        = table.Definition.Columns.ToDictionary(static column => column.Name, StringComparer.Ordinal);
+                    authored[(table.Definition.Schema ?? "dbo", table.Definition.Table)] =
+                        table.Definition.Columns.ToDictionary(static column => column.Name, StringComparer.Ordinal);
 
-                    mutations[(table.Definition.Schema ?? "dbo", table.Definition.Table)]
-                        = new HashSet<string>(StringComparer.Ordinal);
+                    mutations[(table.Definition.Schema ?? "dbo", table.Definition.Table)] =
+                        new HashSet<string>(StringComparer.Ordinal);
 
                     break;
                 case EnsureColumnIntent column:

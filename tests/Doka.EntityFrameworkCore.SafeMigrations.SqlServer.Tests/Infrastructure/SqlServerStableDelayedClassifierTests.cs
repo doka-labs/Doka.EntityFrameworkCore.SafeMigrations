@@ -99,8 +99,8 @@ public sealed class SqlServerStableDelayedClassifierTests
         var results = new SafeMigrationProviderAnalysis[2];
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,
@@ -214,8 +214,8 @@ public sealed class SqlServerStableDelayedClassifierTests
         var results = new SafeMigrationProviderAnalysis[1];
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,
@@ -264,8 +264,8 @@ public sealed class SqlServerStableDelayedClassifierTests
         var results = new SafeMigrationProviderAnalysis[2];
 
         // Act
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,

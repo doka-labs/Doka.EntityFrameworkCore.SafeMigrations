@@ -32,8 +32,8 @@ internal sealed partial class SqlServerProjectedDependencyGraph : ISafeMigration
 
     private int _nextTableId = -1;
 
-    private Func<ExpectedColumnDefinition, ExpectedColumnDefinition, bool> _storageEquals = static (left,
-            right) => left.StoreType == right.StoreType
+    private Func<ExpectedColumnDefinition, ExpectedColumnDefinition, bool> _storageEquals = static (left, right)
+        => left.StoreType == right.StoreType
         && left.ClrType == right.ClrType
         && left.IsUnicode == right.IsUnicode
         && left.MaxLength == right.MaxLength

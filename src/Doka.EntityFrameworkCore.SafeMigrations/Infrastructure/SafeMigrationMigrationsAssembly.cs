@@ -7,6 +7,7 @@ internal sealed class SafeMigrationMigrationsAssembly : IMigrationsAssembly
     private readonly IMigrationsIdGenerator _idGenerator;
 
     private readonly Type _migrationContextType;
+    private List<(Assembly Assembly, TypeInfo[] Types)>? _additionalAssemblies;
 
     // WHY: Keep the invocation-owned lazy cache visibly separate from its public non-null discovery result.
     // ReSharper disable once ReplaceWithFieldKeyword
@@ -57,7 +58,7 @@ internal sealed class SafeMigrationMigrationsAssembly : IMigrationsAssembly
     }
 
     /// <inheritdoc />
-    public IReadOnlyDictionary<string, TypeInfo> Migrations => _migrations ??= _definedTypes
+    public IReadOnlyDictionary<string, TypeInfo> Migrations => _migrations ??= GetMigrationTypes()
         .Where(type => !type.IsAbstract && typeof(Migration).IsAssignableFrom(type))
         .Select(type => new
         {
@@ -80,7 +81,16 @@ internal sealed class SafeMigrationMigrationsAssembly : IMigrationsAssembly
                 return _modelSnapshot;
             }
 
-            var snapshots = _definedTypes
+            var snapshotTypes = _definedTypes;
+
+            // WHY: EF11 selects the latest added assembly for the snapshot, not the
+            // union of historical snapshots. Canonical ownership and ambiguity checks still apply.
+            if (_additionalAssemblies is { Count: > 0 })
+            {
+                snapshotTypes = _additionalAssemblies[^1].Types;
+            }
+
+            var snapshots = snapshotTypes
                 .Where(type => !type.IsAbstract && typeof(ModelSnapshot).IsAssignableFrom(type))
                 .Where(type => type.GetCustomAttribute<DbContextAttribute>()
                         ?.ContextType
@@ -118,16 +128,40 @@ internal sealed class SafeMigrationMigrationsAssembly : IMigrationsAssembly
     public Assembly Assembly { get; }
 
     /// <inheritdoc />
+    public void AddMigrations(
+        Assembly additionalMigrationsAssembly
+    )
+    {
+        ArgumentNullException.ThrowIfNull(additionalMigrationsAssembly);
+
+        // WHY: Validate loading before replacing either cached view. Repeated assembly
+        // registration keeps one migration inventory while selecting its snapshot last.
+        var types = GetDefinedTypes(additionalMigrationsAssembly);
+        _additionalAssemblies ??= [];
+        for (var index = _additionalAssemblies.Count - 1; index >= 0; index--)
+        {
+            if (_additionalAssemblies[index].Assembly == additionalMigrationsAssembly)
+            {
+                _additionalAssemblies.RemoveAt(index);
+            }
+        }
+
+        _additionalAssemblies.Add((additionalMigrationsAssembly, types));
+        _migrations = null;
+        _modelSnapshot = null;
+        _modelSnapshotInitialized = false;
+    }
+
+    /// <inheritdoc />
     public string? FindMigrationId(
         string nameOrId
     )
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(nameOrId);
 
-        return Migrations.Keys.FirstOrDefault(id =>
-            _idGenerator.IsValidId(nameOrId)
-                ? StringComparer.OrdinalIgnoreCase.Equals(id, nameOrId)
-                : StringComparer.OrdinalIgnoreCase.Equals(_idGenerator.GetName(id), nameOrId));
+        return Migrations.Keys.FirstOrDefault(id => _idGenerator.IsValidId(nameOrId)
+            ? StringComparer.OrdinalIgnoreCase.Equals(id, nameOrId)
+            : StringComparer.OrdinalIgnoreCase.Equals(_idGenerator.GetName(id), nameOrId));
     }
 
     /// <inheritdoc />
@@ -147,6 +181,20 @@ internal sealed class SafeMigrationMigrationsAssembly : IMigrationsAssembly
         migration.ActiveProvider = activeProvider;
 
         return migration;
+    }
+
+    /// <summary>Enumerates owned migration types while retaining duplicate-ID rejection.</summary>
+    private IEnumerable<TypeInfo> GetMigrationTypes()
+    {
+        if (_additionalAssemblies is { Count: > 0 })
+        {
+            // WHY: Adding the configured assembly must not duplicate its migration IDs.
+            return _additionalAssemblies.Any(value => value.Assembly == Assembly)
+                ? _additionalAssemblies.SelectMany(static value => value.Types)
+                : _definedTypes.Concat(_additionalAssemblies.SelectMany(static value => value.Types));
+        }
+
+        return _definedTypes;
     }
 
     /// <summary>Formats only bounded structural type metadata, never reflection loader payloads.</summary>

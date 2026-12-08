@@ -517,7 +517,9 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
             beforeConfirmation: true);
 
         var options = new DbContextOptionsBuilder()
-            .UseSqlServer(session)
+
+            // WHY: This independently configured live context also executes on SQL Server 2019.
+            .UseSqlServer(session, provider => provider.UseCompatibilityLevel(150))
             .UseSqlServerSafeMigrations()
             .AddInterceptors(pause)
             .Options;
@@ -577,7 +579,9 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
         SqlConnection session
     ) => new(
         new DbContextOptionsBuilder()
-            .UseSqlServer(session)
+
+            // WHY: Retained-session recovery is qualified on SQL Server 2019 as well as newer engines.
+            .UseSqlServer(session, provider => provider.UseCompatibilityLevel(150))
             .UseSqlServerSafeMigrations()
             .Options);
 
@@ -620,15 +624,13 @@ public sealed class SqlServerIdentityInsertOwnershipIntegrationTests : SqlServer
 
         var commands = context
             .GetService<IMigrationsSqlGenerator>()
-            .Generate(
-                builder.Operations,
-                context.Model,
-                MigrationsSqlGenerationOptions.Script);
+            .Generate(builder.Operations, context.Model, MigrationsSqlGenerationOptions.Script);
 
         return Assert.Single(
                 commands,
-                static command =>
-                    command.CommandText.Contains("DECLARE @doka_identity_insert", StringComparison.Ordinal))
+                static command => command.CommandText.Contains(
+                    "DECLARE @doka_identity_insert",
+                    StringComparison.Ordinal))
             .CommandText;
     }
 

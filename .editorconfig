@@ -43,6 +43,12 @@ ij_xml_attribute_wrap = off
 ij_xml_text_wrap = off
 ij_xml_keep_line_breaks = true
 ij_xml_keep_line_breaks_in_text = true
+# WHY: jb cleanupcode formats XML through the ReSharper engine, which reads resharper_xml_* and not the ij_xml_*
+# keys of the Rider frontend. With tag wrapping on, it broke the attributes of a long MSBuild property onto
+# separate lines and then moved the value onto its own line, so the evaluated value carried the line breaks and
+# the indentation.
+# https://www.jetbrains.com/help/resharper/EditorConfig_XML_XmlCodeStylePageSchema.html
+resharper_xml_wrap_tags_and_pi = false
 
 [*.{props,targets,csproj,fsproj,vbproj}]
 # WHY: Rider formats MSBuild files through its frontend XML formatter. Preserve
@@ -418,6 +424,8 @@ resharper_csharp_wrap_linq_expressions = chop_always
 resharper_csharp_wrap_before_linq_expression = false
 resharper_csharp_place_linq_into_on_new_line = false
 resharper_csharp_place_simple_initializer_on_single_line = true
+resharper_csharp_place_constructor_initializer_on_same_line = true
+resharper_csharp_keep_user_linebreaks = false
 resharper_csharp_align_multiline_array_and_object_initializer = false
 resharper_csharp_max_initializer_elements_on_line = 1
 resharper_csharp_max_array_initializer_elements_on_line = 4

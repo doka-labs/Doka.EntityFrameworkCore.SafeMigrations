@@ -62,8 +62,7 @@ internal static class SafeMigrationExpectedIndexTransitions
             }
         }
 
-        return definition.Filter is not null
-            || IndexExpressionMayReferenceColumn(definition.StructuredFilter, column);
+        return definition.Filter is not null || IndexExpressionMayReferenceColumn(definition.StructuredFilter, column);
     }
 
     private static void Apply(
@@ -219,8 +218,7 @@ internal static class SafeMigrationExpectedIndexTransitions
     )
     {
         var dependency = Find(tables, intent.Schema, intent.Table)
-            ?
-            .Values
+            ?.Values
             .FirstOrDefault(index => MayDependOnColumn(index, intent.Name));
 
         if (dependency is null)
@@ -237,9 +235,8 @@ internal static class SafeMigrationExpectedIndexTransitions
     private static bool HasExpressionDependency(
         ExpectedIndexDefinition definition,
         string column
-    ) => definition.Keys.Any(key =>
-            key.Expression is not null
-            || IndexExpressionMayReferenceColumn(key.StructuredExpression, column))
+    ) => definition.Keys.Any(key
+            => key.Expression is not null || IndexExpressionMayReferenceColumn(key.StructuredExpression, column))
         || definition.Filter is not null
         || IndexExpressionMayReferenceColumn(definition.StructuredFilter, column);
 
@@ -331,9 +328,7 @@ internal static class SafeMigrationExpectedIndexTransitions
             TableKey left,
             TableKey right
         ) => _tableComparer.Equals(left.Table, right.Table)
-            && StringComparer.Ordinal.Equals(
-                _normalizeSchema(left.Schema),
-                _normalizeSchema(right.Schema));
+            && StringComparer.Ordinal.Equals(_normalizeSchema(left.Schema), _normalizeSchema(right.Schema));
 
         public int GetHashCode(
             TableKey value

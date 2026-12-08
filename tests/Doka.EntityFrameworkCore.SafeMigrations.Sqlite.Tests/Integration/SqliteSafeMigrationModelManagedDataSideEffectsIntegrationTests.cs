@@ -1,8 +1,8 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests;
 
 /// <summary>Exercises model managed data side effects with independently owned SQLite state.</summary>
-public sealed partial class SqliteSafeMigrationModelManagedDataSideEffectsIntegrationTests
-    : SqliteSafeMigrationCatalogIntegrationTests
+public sealed partial class
+    SqliteSafeMigrationModelManagedDataSideEffectsIntegrationTests : SqliteSafeMigrationCatalogIntegrationTests
 {
     /// <summary>
     /// Requires runtime validation when a managed write can invalidate the immutable live row snapshot.
@@ -109,8 +109,7 @@ public sealed partial class SqliteSafeMigrationModelManagedDataSideEffectsIntegr
 
         await ExecuteSqlAsync(
             connection,
-            "CREATE TABLE side_effect_rows (id INTEGER NOT NULL PRIMARY KEY, "
-            + "managed_value TEXT NOT NULL);",
+            "CREATE TABLE side_effect_rows (id INTEGER NOT NULL PRIMARY KEY, " + "managed_value TEXT NOT NULL);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connection);
@@ -446,9 +445,6 @@ public sealed partial class SqliteSafeMigrationModelManagedDataSideEffectsIntegr
         new object?[,] { { 1 } },
         foreignKeys:
         [
-            new ExpectedModelManagedDataForeignKeyDefinition(
-                "side_effect_children",
-                ["parent_id"],
-                ["id"]),
+            new ExpectedModelManagedDataForeignKeyDefinition("side_effect_children", ["parent_id"], ["id"]),
         ]);
 }

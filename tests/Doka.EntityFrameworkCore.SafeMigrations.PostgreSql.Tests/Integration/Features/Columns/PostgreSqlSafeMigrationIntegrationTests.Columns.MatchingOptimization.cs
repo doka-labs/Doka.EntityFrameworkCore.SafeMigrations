@@ -77,17 +77,11 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
             CancellationToken.None));
 
         var replayFailure = failure
-            ?? await Record.ExceptionAsync(() => ExecuteOperationsAsync(
-                context,
-                [operation],
-                CancellationToken.None));
+            ?? await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, [operation], CancellationToken.None));
 
         var analysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var oidAfter = await ScalarIntAsync(
             connectionString,
@@ -201,10 +195,7 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
         // Act
         var analysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -288,19 +279,17 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
         var plan = BuildNullProofEligibilityPlan(context, operation);
 
         // Act
-        var first = await Record.ExceptionAsync(() =>
-            ExecuteRepairQualificationSentinelAsync(
-                context,
-                operation,
-                plan,
-                cancellationToken: CancellationToken.None));
+        var first = await Record.ExceptionAsync(() => ExecuteRepairQualificationSentinelAsync(
+            context,
+            operation,
+            plan,
+            cancellationToken: CancellationToken.None));
 
-        var replay = await Record.ExceptionAsync(() =>
-            ExecuteRepairQualificationSentinelAsync(
-                context,
-                operation,
-                plan,
-                cancellationToken: CancellationToken.None));
+        var replay = await Record.ExceptionAsync(() => ExecuteRepairQualificationSentinelAsync(
+            context,
+            operation,
+            plan,
+            cancellationToken: CancellationToken.None));
 
         var preserved = await ScalarIntAsync(
             connectionString,
@@ -344,8 +333,8 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
         var plan = BuildNullProofEligibilityPlan(context, operation);
 
         // Act
-        var sentinelFailure = await Record.ExceptionAsync(() =>
-            ExecuteRepairQualificationSentinelAsync(
+        var sentinelFailure = await Record.ExceptionAsync(()
+            => ExecuteRepairQualificationSentinelAsync(
                 context,
                 operation,
                 plan,
@@ -418,10 +407,7 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
         // Act
         var analysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         await context.Database.OpenConnectionAsync(CancellationToken.None);
         await using var inline = context
@@ -463,8 +449,7 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
                 : "data_blocked",
             inlineState);
 
-        if (Fixture.ServerVersion.Major >= 18
-            || containsNull)
+        if (Fixture.ServerVersion.Major >= 18 || containsNull)
         {
             Assert.Equal(
                 Fixture.ServerVersion.Major >= 18
@@ -528,10 +513,7 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
 
         var analysis = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                CancellationToken.None);
+            .AnalyzeAsync(context, [operation], CancellationToken.None);
 
         // Assert
         Assert.Equal(
@@ -571,7 +553,8 @@ public sealed class PostgreSqlColumnsMatchingOptimizationIntegrationTests : Post
                 : plan.NullabilityDataProbe with { RepairInvariantExpression = "null_proof_sentinel()" },
         };
 
-        var renderer = typeof(PostgreSqlSafeMigrationsSqlGenerator).GetMethod(
+        var renderer =
+            typeof(PostgreSqlSafeMigrationsSqlGenerator).GetMethod(
                 "BuildGuardedSql",
                 BindingFlags.NonPublic | BindingFlags.Static)
             ?? throw new InvalidOperationException("The PostgreSQL runtime guard renderer was not found.");

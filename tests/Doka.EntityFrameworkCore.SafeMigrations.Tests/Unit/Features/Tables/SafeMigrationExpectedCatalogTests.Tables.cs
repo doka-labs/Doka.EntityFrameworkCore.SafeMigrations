@@ -18,8 +18,7 @@ public sealed partial class SafeMigrationExpectedCatalogTests
         IReadOnlyList<MigrationOperation> operations =
         [
             Envelope(new EnsureTableIntent(table, SafeMigrationTableMode.ConvergenceContainer)),
-            Envelope(
-                new EnsureColumnIntent("items", new ExpectedColumnDefinition("old_name", typeof(string), true))),
+            Envelope(new EnsureColumnIntent("items", new ExpectedColumnDefinition("old_name", typeof(string), true))),
             Envelope(new RenameColumnIntent("old_name", "items", "name")),
             Envelope(
                 new EnsureIndexIntent(
@@ -96,12 +95,7 @@ public sealed partial class SafeMigrationExpectedCatalogTests
                         schema: "legacy",
                         unique: true))),
             Envelope(new RenameColumnIntent("legacy_code", "legacy_items", "code", "legacy")),
-            Envelope(
-                new RenameTableIntent(
-                    "legacy_items",
-                    newName: "items",
-                    schema: "legacy",
-                    newSchema: "app")),
+            Envelope(new RenameTableIntent("legacy_items", newName: "items", schema: "legacy", newSchema: "app")),
         ];
 
         // Act

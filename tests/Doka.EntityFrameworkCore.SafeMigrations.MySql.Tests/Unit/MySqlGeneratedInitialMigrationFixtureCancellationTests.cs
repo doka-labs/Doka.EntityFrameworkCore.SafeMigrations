@@ -136,8 +136,8 @@ public sealed class MySqlGeneratedInitialMigrationFixtureCancellationTests
         completion.SetException(failure);
         var observedCancellation = await Record.ExceptionAsync(() => observer);
         var peerFailure = await Record.ExceptionAsync(() => peer);
-        var replayFailure = await Record.ExceptionAsync(() =>
-            fixture.GetInitializedAsync(false, CancellationToken.None));
+        var replayFailure =
+            await Record.ExceptionAsync(() => fixture.GetInitializedAsync(false, CancellationToken.None));
 
         // Assert
         Assert.IsType<OperationCanceledException>(observedCancellation, exactMatch: false);
@@ -254,11 +254,7 @@ public sealed class MySqlGeneratedInitialMigrationFixtureCancellationTests
 
     /// <summary>Creates inert identity evidence without provider reports or a database context.</summary>
     /// <returns>A distinct immutable result whose identity can be asserted independently.</returns>
-    private static GeneratedInitialMigrationObservation CreateObservation() => new(
-        null!,
-        null!,
-        null!,
-        1);
+    private static GeneratedInitialMigrationObservation CreateObservation() => new(null!, null!, null!, 1);
 
     /// <summary>Routes one helper without a parseable connection or configured EF provider.</summary>
     /// <param name="operation">The independently tested helper kind.</param>

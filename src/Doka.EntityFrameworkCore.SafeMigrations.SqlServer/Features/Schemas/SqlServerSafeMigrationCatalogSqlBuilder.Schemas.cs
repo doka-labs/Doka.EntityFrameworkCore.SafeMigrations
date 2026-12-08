@@ -8,9 +8,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
     {
         var exists = SchemaExists(intent.Name);
 
-        return Plan(
-            $"CASE WHEN {exists} THEN N'matching' ELSE N'missing' END",
-            Bit(exists));
+        return Plan($"CASE WHEN {exists} THEN N'matching' ELSE N'missing' END", Bit(exists));
     }
 
     private SqlServerSafeMigrationRuntimePlan BuildDropSchema(

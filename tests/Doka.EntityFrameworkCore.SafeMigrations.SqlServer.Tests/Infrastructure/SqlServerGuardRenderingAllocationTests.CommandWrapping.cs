@@ -183,8 +183,8 @@ public sealed partial class SqlServerGuardRenderingAllocationTests
             int index
         ) => originalDestinations[index]
             .AddRange(
-                source.Select(command =>
-                    new SqlServerSafeMigrationGuardedCommand(command, dependencies, analyzer, metadata)));
+                source.Select(command
+                    => new SqlServerSafeMigrationGuardedCommand(command, dependencies, analyzer, metadata)));
 
         // Act
         for (var index = 0; index < renderCount; index++)

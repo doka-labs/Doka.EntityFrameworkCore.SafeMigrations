@@ -35,12 +35,7 @@ public sealed class SqlServerSafeMigrationForeignKeyWidthsIntegrationTests : Sql
         await using var context = CreateContext(connectionString);
         var operation = new SafeMigrationOperation(
             new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "FK_width",
-                    "width_child",
-                    ["Value"],
-                    "width_parent",
-                    ["Value"])),
+                new ExpectedForeignKeyDefinition("FK_width", "width_child", ["Value"], "width_parent", ["Value"])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var analyzer = context.GetService<ISafeMigrationProviderAnalyzer>();
@@ -72,10 +67,7 @@ public sealed class SqlServerSafeMigrationForeignKeyWidthsIntegrationTests : Sql
             cancellationToken: CancellationToken.None);
 
         var matching = supported
-            ? await analyzer.AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None)
+            ? await analyzer.AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None)
             : null;
 
         if (supported)
@@ -117,9 +109,7 @@ public sealed class SqlServerSafeMigrationForeignKeyWidthsIntegrationTests : Sql
         Assert.Equal(1, foreignKeys);
         Assert.Equal(
             SafeMigrationObservedState.Matching,
-            Assert.Single(
-                    Assert.IsType<
-                        IReadOnlyList<SafeMigrationProviderAnalysis>>(matching, exactMatch: false))
+            Assert.Single(Assert.IsType<IReadOnlyList<SafeMigrationProviderAnalysis>>(matching, exactMatch: false))
                 .ObservedState);
 
         Assert.Equal(ddlEvents, replayDdlEvents);
@@ -157,12 +147,7 @@ public sealed class SqlServerSafeMigrationForeignKeyWidthsIntegrationTests : Sql
         await using var context = CreateContext(connectionString);
         var operation = new SafeMigrationOperation(
             new EnsureForeignKeyIntent(
-                new ExpectedForeignKeyDefinition(
-                    "FK_arity",
-                    "width_child",
-                    names,
-                    "width_parent",
-                    names)),
+                new ExpectedForeignKeyDefinition("FK_arity", "width_child", names, "width_parent", names)),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var analyzer = context.GetService<ISafeMigrationProviderAnalyzer>();
@@ -180,10 +165,7 @@ public sealed class SqlServerSafeMigrationForeignKeyWidthsIntegrationTests : Sql
             cancellationToken: CancellationToken.None);
 
         var matching = supported
-            ? await analyzer.AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None)
+            ? await analyzer.AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None)
             : null;
 
         if (supported)
@@ -220,9 +202,7 @@ public sealed class SqlServerSafeMigrationForeignKeyWidthsIntegrationTests : Sql
         Assert.Equal(1, foreignKeys);
         Assert.Equal(
             SafeMigrationObservedState.Matching,
-            Assert.Single(
-                    Assert.IsType<
-                        IReadOnlyList<SafeMigrationProviderAnalysis>>(matching, exactMatch: false))
+            Assert.Single(Assert.IsType<IReadOnlyList<SafeMigrationProviderAnalysis>>(matching, exactMatch: false))
                 .ObservedState);
     }
 
@@ -288,10 +268,7 @@ public sealed class SqlServerSafeMigrationForeignKeyWidthsIntegrationTests : Sql
             cancellationToken: CancellationToken.None);
 
         var matching = supported
-            ? await analyzer.AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None)
+            ? await analyzer.AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None)
             : null;
 
         if (supported)
@@ -328,9 +305,7 @@ public sealed class SqlServerSafeMigrationForeignKeyWidthsIntegrationTests : Sql
         Assert.Equal(1, tables);
         Assert.Equal(
             SafeMigrationObservedState.Matching,
-            Assert.Single(
-                    Assert.IsType<
-                        IReadOnlyList<SafeMigrationProviderAnalysis>>(matching, exactMatch: false))
+            Assert.Single(Assert.IsType<IReadOnlyList<SafeMigrationProviderAnalysis>>(matching, exactMatch: false))
                 .ObservedState);
     }
 

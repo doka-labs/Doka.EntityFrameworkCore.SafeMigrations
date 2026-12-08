@@ -82,8 +82,10 @@ internal sealed class SqliteSafeMigrationCommand : MigrationCommand
 
         var affected = _operation.Intent switch
         {
-            ModelManagedDataIntent modelManagedData =>
-                ExecuteModelManagedData(connection.DbConnection, transaction, modelManagedData),
+            ModelManagedDataIntent modelManagedData => ExecuteModelManagedData(
+                connection.DbConnection,
+                transaction,
+                modelManagedData),
             RenameIndexIntent renameIndex => ExecuteRenameIndex(
                 connection.DbConnection,
                 transaction
@@ -110,10 +112,7 @@ internal sealed class SqliteSafeMigrationCommand : MigrationCommand
         if (!postcondition.PostconditionSatisfied)
         {
             throw new InvalidOperationException(
-                SafeMigrationDiagnosticMessages.FormatPostcondition(
-                    _operation,
-                    postcondition,
-                    _operationOrdinal));
+                SafeMigrationDiagnosticMessages.FormatPostcondition(_operation, postcondition, _operationOrdinal));
         }
 
         return affected;
@@ -178,8 +177,8 @@ internal sealed class SqliteSafeMigrationCommand : MigrationCommand
             throw new InvalidOperationException("The accepted SQLite index rename lost its table prerequisite.");
         }
 
-        var source = table.Indexes.FirstOrDefault(index =>
-            SqliteIdentifierComparer.Instance.Equals(index.Name, intent.Name));
+        var source =
+            table.Indexes.FirstOrDefault(index => SqliteIdentifierComparer.Instance.Equals(index.Name, intent.Name));
 
         if (source is null
             || source.Origin != "c")
@@ -324,8 +323,8 @@ internal sealed class SqliteSafeMigrationCommand : MigrationCommand
 
             var keyPredicate = string.Join(
                 " AND ",
-                intent.KeyColumns.Select((column,
-                        index) => $"stored.{Delimit(column)} IS incoming.{Delimit($"key_{index}")}"));
+                intent.KeyColumns.Select((column, index)
+                    => $"stored.{Delimit(column)} IS incoming.{Delimit($"key_{index}")}"));
 
             command.CommandText = $"""
                 WITH incoming ({string.Join(", ", cteColumns.Select(Delimit))}) AS (
@@ -430,8 +429,7 @@ internal sealed class SqliteSafeMigrationCommand : MigrationCommand
             }
 
             var matchPredicate = ModelManagedMatchPredicate(intent, "stored", "incoming", includeSource: true);
-            var assignments = intent.Columns.Select((column,
-                    index) => $"""
+            var assignments = intent.Columns.Select((column, index) => $"""
                 {Delimit(column)} = (
                     SELECT incoming.{Delimit($"target_{index}")}
                     FROM incoming
@@ -551,21 +549,22 @@ internal sealed class SqliteSafeMigrationCommand : MigrationCommand
         bool includeSource
     )
     {
-        var predicates = new List<string>(
-            intent.KeyColumns.Count
-            + (includeSource
-                ? intent.Columns.Count
-                : 0));
-
-        predicates.AddRange(
-            intent.KeyColumns.Select((column,
-                    index) => $"{storedAlias}.{Delimit(column)} IS {incomingAlias}.{Delimit($"key_{index}")}"));
+        List<string> predicates =
+        [
+            with(
+                intent.KeyColumns.Count
+                + (includeSource
+                    ? intent.Columns.Count
+                    : 0)),
+            .. intent.KeyColumns.Select((column, index)
+                => $"{storedAlias}.{Delimit(column)} IS {incomingAlias}.{Delimit($"key_{index}")}"),
+        ];
 
         if (includeSource)
         {
             predicates.AddRange(
-                intent.Columns.Select((column,
-                        index) => $"{storedAlias}.{Delimit(column)} IS {incomingAlias}.{Delimit($"source_{index}")}"));
+                intent.Columns.Select((column, index)
+                    => $"{storedAlias}.{Delimit(column)} IS {incomingAlias}.{Delimit($"source_{index}")}"));
         }
 
         return string.Join(" AND ", predicates);
@@ -590,6 +589,5 @@ internal sealed class SqliteSafeMigrationCommand : MigrationCommand
     private InvalidOperationException CreateBlockedException(
         SafeMigrationProviderAnalysis analysis,
         SafeMigrationDecision decision
-    ) => new(
-        SqliteSafeMigrationDiagnosticMessages.FormatBlocked(_operation, analysis, decision, _operationOrdinal));
+    ) => new(SqliteSafeMigrationDiagnosticMessages.FormatBlocked(_operation, analysis, decision, _operationOrdinal));
 }

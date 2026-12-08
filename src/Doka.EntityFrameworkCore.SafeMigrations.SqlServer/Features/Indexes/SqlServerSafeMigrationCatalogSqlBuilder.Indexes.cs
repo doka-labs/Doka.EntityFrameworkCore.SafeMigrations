@@ -141,8 +141,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
 
         var values = string.Join(
             ", ",
-            definition.Keys.Select((key, index) =>
-                $"({index + 1}, {Literal(key.Column!)}, "
+            definition.Keys.Select((key, index)
+                => $"({index + 1}, {Literal(key.Column!)}, "
                 + $"{(key.SortOrder == SafeMigrationIndexSortOrder.Descending ? 1 : 0)})"));
 
         var included = definition.IncludedColumns.Count == 0
@@ -194,10 +194,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         bool allowComputed = false
     )
     {
-        var values = string.Join(
-            ", ",
-            columns.Select((column, ordinal) =>
-                $"({ordinal + 1}, {Literal(column)})"));
+        var values = string.Join(", ", columns.Select((column, ordinal) => $"({ordinal + 1}, {Literal(column)})"));
 
         // WHY: Declared key width, rather than present row values, determines
         // whether a future insert could exceed the active physical key limit.

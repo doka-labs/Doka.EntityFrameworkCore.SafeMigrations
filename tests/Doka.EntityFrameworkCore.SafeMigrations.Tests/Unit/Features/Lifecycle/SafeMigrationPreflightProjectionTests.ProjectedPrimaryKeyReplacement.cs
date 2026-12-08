@@ -150,9 +150,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 : new UnknownPrimaryKeyReplacementOperation());
 
         // Act
-        var analysis = projection.Project(
-            PrimaryKeyReplacementOperation(),
-            Live(SafeMigrationObservedState.Different));
+        var analysis = projection.Project(PrimaryKeyReplacementOperation(), Live(SafeMigrationObservedState.Different));
 
         // Assert
         Assert.Equal(SafeMigrationObservedState.PrerequisiteMissing, analysis.ObservedState);
@@ -251,17 +249,13 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var projection = new SafeMigrationPreflightProjection(projectedKeyAnalyzer: validator);
 
         ObserveColumnsOnExistingTable(projection, "items", Column("id"), Column("external_id"));
-        ObserveAccepted(
-            projection,
-            new DropPrimaryKeyIntent("pk_items", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropPrimaryKeyIntent("pk_items", "items"), SafeMigrationObservedState.Matching);
 
         return projection;
     }
 
     private static SafeMigrationOperation PrimaryKeyReplacementOperation() => new(
-        new EnsurePrimaryKeyIntent(
-            new ExpectedPrimaryKeyDefinition("pk_items_replacement", "items", ["external_id"])),
+        new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_items_replacement", "items", ["external_id"])),
         SafeMigrationPolicy.ThrowIfDifferent);
 
     private sealed class UnknownPrimaryKeyReplacementOperation : MigrationOperation;

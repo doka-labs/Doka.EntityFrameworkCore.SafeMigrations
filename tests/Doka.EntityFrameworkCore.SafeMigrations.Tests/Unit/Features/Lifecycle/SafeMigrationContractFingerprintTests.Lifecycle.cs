@@ -110,8 +110,7 @@ public sealed partial class SafeMigrationContractFingerprintTests
         // Arrange
         (SafeMigrationIntent Original, SafeMigrationIntent Changed) pair = facet switch
         {
-            "primary_members" => (
-                new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk", "items", ["id"])),
+            "primary_members" => (new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk", "items", ["id"])),
                 new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk", "items", ["tenant_id", "id"]))),
             "unique_name" => (
                 new EnsureUniqueConstraintIntent(new ExpectedUniqueConstraintDefinition("uq", "items", ["value"])),
@@ -120,11 +119,9 @@ public sealed partial class SafeMigrationContractFingerprintTests
             "check_expression" => (
                 new EnsureCheckConstraintIntent(new ExpectedCheckConstraintDefinition("ck", "items", "value > 0")),
                 new EnsureCheckConstraintIntent(new ExpectedCheckConstraintDefinition("ck", "items", "value >= 0"))),
-            "foreign_delete" => (
-                ForeignKey(onDelete: ReferentialAction.NoAction),
+            "foreign_delete" => (ForeignKey(onDelete: ReferentialAction.NoAction),
                 ForeignKey(onDelete: ReferentialAction.Cascade)),
-            "foreign_update" => (
-                ForeignKey(onUpdate: ReferentialAction.NoAction),
+            "foreign_update" => (ForeignKey(onUpdate: ReferentialAction.NoAction),
                 ForeignKey(onUpdate: ReferentialAction.Cascade)),
             "foreign_owner" => (ForeignKey(principalTable: "parents"), ForeignKey(principalTable: "other_parents")),
             _ => throw new ArgumentOutOfRangeException(nameof(facet)),
@@ -163,13 +160,9 @@ public sealed partial class SafeMigrationContractFingerprintTests
     public void Fingerprint_BindsSafeOperationAnnotations()
     {
         // Arrange
-        var first = new SafeMigrationOperation(
-            new EnsureSchemaIntent("app"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var first = new SafeMigrationOperation(new EnsureSchemaIntent("app"), SafeMigrationPolicy.ThrowIfDifferent);
 
-        var second = new SafeMigrationOperation(
-            new EnsureSchemaIntent("app"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var second = new SafeMigrationOperation(new EnsureSchemaIntent("app"), SafeMigrationPolicy.ThrowIfDifferent);
 
         first["Test:Facet"] = "first";
         second["Test:Facet"] = "second";

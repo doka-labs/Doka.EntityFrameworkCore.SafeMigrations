@@ -39,8 +39,7 @@ public sealed class SqliteSafeMigrationIntegrationTests : SqliteIntegrationTestB
 
         var indexCount = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM pragma_index_list('mixed_records') "
-            + "WHERE name = 'ux_mixed_records_code';",
+            "SELECT COUNT(*) FROM pragma_index_list('mixed_records') " + "WHERE name = 'ux_mixed_records_code';",
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -86,8 +85,7 @@ public sealed class SqliteSafeMigrationIntegrationTests : SqliteIntegrationTestB
 
         var indexCount = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM pragma_index_list('mixed_records') "
-            + "WHERE name = 'ux_mixed_records_code';",
+            "SELECT COUNT(*) FROM pragma_index_list('mixed_records') " + "WHERE name = 'ux_mixed_records_code';",
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -118,16 +116,9 @@ public sealed class SqliteSafeMigrationIntegrationTests : SqliteIntegrationTestB
             mode: SafeMigrationTableMode.ConvergenceContainer,
             policy: SafeMigrationPolicy.ExistenceOnly);
 
-        builder.AddColumnIfNotExists<string>(
-            "display_name",
-            "module_state",
-            type: "TEXT",
-            nullable: true);
+        builder.AddColumnIfNotExists<string>("display_name", "module_state", type: "TEXT", nullable: true);
 
-        builder.CreateIndexIfNotExists(
-            "ix_module_state_display_name",
-            "module_state",
-            ["display_name"]);
+        builder.CreateIndexIfNotExists("ix_module_state_display_name", "module_state", ["display_name"]);
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -154,8 +145,7 @@ public sealed class SqliteSafeMigrationIntegrationTests : SqliteIntegrationTestB
 
         var observedScalar2 = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM pragma_index_list('module_state') "
-            + "WHERE name = 'ix_module_state_display_name';",
+            "SELECT COUNT(*) FROM pragma_index_list('module_state') " + "WHERE name = 'ix_module_state_display_name';",
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -163,13 +153,9 @@ public sealed class SqliteSafeMigrationIntegrationTests : SqliteIntegrationTestB
         Assert.All(preflight.Assessments, assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
         Assert.All(postflight.Assessments, assessment => Assert.True(assessment.PostconditionSatisfied));
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>
@@ -187,11 +173,7 @@ public sealed class SqliteSafeMigrationIntegrationTests : SqliteIntegrationTestB
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddColumnIfNotExists<int>(
-            "payload",
-            "drift_state",
-            type: "INTEGER",
-            nullable: false);
+        builder.AddColumnIfNotExists<int>("payload", "drift_state", type: "INTEGER", nullable: false);
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -237,11 +219,7 @@ public sealed class SqliteSafeMigrationIntegrationTests : SqliteIntegrationTestB
 
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddColumnIfNotExists<string>(
-            "required_value",
-            "populated_state",
-            type: "TEXT",
-            nullable: false);
+        builder.AddColumnIfNotExists<string>("required_value", "populated_state", type: "TEXT", nullable: false);
 
         // Act
         var report = await context

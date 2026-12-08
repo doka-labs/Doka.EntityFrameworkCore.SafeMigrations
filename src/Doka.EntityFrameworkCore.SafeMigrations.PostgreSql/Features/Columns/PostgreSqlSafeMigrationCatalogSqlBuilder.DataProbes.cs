@@ -75,10 +75,9 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
     private static SafeMigrationRepairCapability EnsureColumnRepairCapability(
         EnsureColumnIntent intent,
         bool repairRequested
-    ) => repairRequested
-        && PostgreSqlSafeMigrationColumnMetadata.CanSafelyConverge(intent.Definition)
-            ? SafeMigrationRepairCapability.Safe
-            : SafeMigrationRepairCapability.None;
+    ) => repairRequested && PostgreSqlSafeMigrationColumnMetadata.CanSafelyConverge(intent.Definition)
+        ? SafeMigrationRepairCapability.Safe
+        : SafeMigrationRepairCapability.None;
 
     /// <summary>Shares EnsureColumn transition selection without constructing unrelated plan SQL.</summary>
     private PostgreSqlColumnRepairTransition BuildEnsureColumnRepairTransition(

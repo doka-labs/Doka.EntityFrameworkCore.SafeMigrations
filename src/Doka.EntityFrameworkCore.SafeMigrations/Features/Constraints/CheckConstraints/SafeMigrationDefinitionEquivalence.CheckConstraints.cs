@@ -5,8 +5,7 @@ internal static partial class SafeMigrationDefinitionEquivalence
     public static bool CheckConstraint(
         ExpectedCheckConstraintDefinition left,
         ExpectedCheckConstraintDefinition right
-    ) => StringComparer.Ordinal.Equals(left.Name, right.Name)
-        && CheckConstraintSemantics(left, right);
+    ) => StringComparer.Ordinal.Equals(left.Name, right.Name) && CheckConstraintSemantics(left, right);
 
     public static bool CheckConstraintSemantics(
         ExpectedCheckConstraintDefinition left,

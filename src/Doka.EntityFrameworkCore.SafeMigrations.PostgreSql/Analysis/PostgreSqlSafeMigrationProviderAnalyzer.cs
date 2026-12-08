@@ -215,25 +215,11 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer : ISafeMig
         try
         {
             var commandTimeout = context.Database.GetCommandTimeout();
-            var results = await ClassifyOperationsAsync(
-                connection,
-                operations,
-                commandTimeout,
-                cancellationToken);
+            var results = await ClassifyOperationsAsync(connection, operations, commandTimeout, cancellationToken);
 
-            await PopulateColumnDiagnosticsAsync(
-                connection,
-                operations,
-                results,
-                commandTimeout,
-                cancellationToken);
+            await PopulateColumnDiagnosticsAsync(connection, operations, results, commandTimeout, cancellationToken);
 
-            await PopulateRenameTargetEvidenceAsync(
-                connection,
-                operations,
-                results,
-                commandTimeout,
-                cancellationToken);
+            await PopulateRenameTargetEvidenceAsync(connection, operations, results, commandTimeout, cancellationToken);
 
             await PopulateLivePrerequisiteEvidenceAsync(
                 connection,
@@ -242,12 +228,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer : ISafeMig
                 commandTimeout,
                 cancellationToken);
 
-            await PopulateIndexDataProofsAsync(
-                connection,
-                operations,
-                results,
-                commandTimeout,
-                cancellationToken);
+            await PopulateIndexDataProofsAsync(connection, operations, results, commandTimeout, cancellationToken);
 
             return Array.AsReadOnly(results);
         }
@@ -273,8 +254,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer : ISafeMig
     )
     {
         var dbTransaction = transaction.GetDbTransaction();
-        if (dbTransaction.IsolationLevel is not (IsolationLevel.RepeatableRead
-            or IsolationLevel.Serializable))
+        if (dbTransaction.IsolationLevel is not (IsolationLevel.RepeatableRead or IsolationLevel.Serializable))
         {
             throw new InvalidOperationException(
                 "PostgreSQL SafeMigrations analysis requires a caller-owned transaction "

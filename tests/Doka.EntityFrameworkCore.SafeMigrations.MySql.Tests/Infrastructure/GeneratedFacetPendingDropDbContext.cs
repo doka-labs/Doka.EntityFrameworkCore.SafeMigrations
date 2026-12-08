@@ -44,8 +44,7 @@ public sealed class GeneratedFacetPendingDropDbContext : DbContext
 
         optionsBuilder.UseMySqlSafeMigrations<GeneratedFacetPendingDropDbContext>();
         optionsBuilder.UseInternalServiceProvider(
-            _ownedServices
-            ?? throw new ObjectDisposedException(nameof(GeneratedFacetPendingDropDbContext)));
+            _ownedServices ?? throw new ObjectDisposedException(nameof(GeneratedFacetPendingDropDbContext)));
     }
 
     /// <inheritdoc />

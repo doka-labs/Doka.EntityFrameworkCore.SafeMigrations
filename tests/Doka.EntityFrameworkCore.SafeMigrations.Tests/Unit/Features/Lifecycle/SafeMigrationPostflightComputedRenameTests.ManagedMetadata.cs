@@ -166,12 +166,11 @@ public sealed partial class SafeMigrationPostflightComputedRenameTests
         operations,
         operations
             .OfType<SafeMigrationOperation>()
-            .Select(static _ =>
-                new SafeMigrationProviderAnalysis(
-                    SafeMigrationObservedState.Matching,
-                    SafeMigrationRepairCapability.None,
-                    true,
-                    "classified_matching"))
+            .Select(static _ => new SafeMigrationProviderAnalysis(
+                SafeMigrationObservedState.Matching,
+                SafeMigrationRepairCapability.None,
+                true,
+                "classified_matching"))
             .ToArray(),
         new FinalCatalogAnalyzer(Table("source")));
 }

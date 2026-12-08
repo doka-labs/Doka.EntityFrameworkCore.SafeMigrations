@@ -833,11 +833,10 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
         var schemaBefore = await ReadSchemaAsync(connection, cancellationToken: CancellationToken.None);
 
         // Act
-        var nativeException = await Record.ExceptionAsync(() =>
-            ExecuteSqlAsync(
-                connection,
-                "ALTER TABLE drop_nodes DROP COLUMN \"so\"\"urce\";",
-                cancellationToken: CancellationToken.None));
+        var nativeException = await Record.ExceptionAsync(() => ExecuteSqlAsync(
+            connection,
+            "ALTER TABLE drop_nodes DROP COLUMN \"so\"\"urce\";",
+            cancellationToken: CancellationToken.None));
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
@@ -974,11 +973,10 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
         var schemaBefore = await ReadSchemaAsync(connection, cancellationToken: CancellationToken.None);
 
         // Act
-        var nativeException = await Record.ExceptionAsync(() =>
-            ExecuteSqlAsync(
-                connection,
-                "ALTER TABLE drop_nodes DROP COLUMN \"\u00A0operand\";",
-                cancellationToken: CancellationToken.None));
+        var nativeException = await Record.ExceptionAsync(() => ExecuteSqlAsync(
+            connection,
+            "ALTER TABLE drop_nodes DROP COLUMN \"\u00A0operand\";",
+            cancellationToken: CancellationToken.None));
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
@@ -1177,11 +1175,10 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
         var schemaBefore = await ReadSchemaAsync(connection, cancellationToken: CancellationToken.None);
 
         // Act
-        var nativeException = await Record.ExceptionAsync(() =>
-            ExecuteSqlAsync(
-                connection,
-                "ALTER TABLE drop_nodes DROP COLUMN source;",
-                cancellationToken: CancellationToken.None));
+        var nativeException = await Record.ExceptionAsync(() => ExecuteSqlAsync(
+            connection,
+            "ALTER TABLE drop_nodes DROP COLUMN source;",
+            cancellationToken: CancellationToken.None));
 
         var report = await context
             .GetService<ISafeMigrationRunner>()
@@ -1839,8 +1836,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Models the real target after an unrelated member is removed.</summary>
-    private sealed class ExtraDropContext
-        : DropContext
+    private sealed class ExtraDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -1855,8 +1851,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Preserves the exact native opaque generated expression while removing an unrelated member.</summary>
-    private sealed class OpaqueExtraDropContext
-        : DropContext
+    private sealed class OpaqueExtraDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -1874,8 +1869,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Retains opaque native SQL whose string literal contains the dropped member's spelling.</summary>
-    private sealed class OpaqueLiteralDropContext
-        : DropContext
+    private sealed class OpaqueLiteralDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -1893,8 +1887,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Declares a different opaque expression that no independent DROP may silently substitute.</summary>
-    private sealed class OpaqueDifferentExtraDropContext
-        : DropContext
+    private sealed class OpaqueDifferentExtraDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -1912,8 +1905,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Preserves the exact opaque source while removing its escaped, keyword-adjacent operand.</summary>
-    private sealed class AdjacentQuotedSourceDropContext
-        : DropContext
+    private sealed class AdjacentQuotedSourceDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -1931,8 +1923,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Retains both true operands while removing a different native member.</summary>
-    private sealed class AdjacentQuotedUnrelatedDropContext
-        : DropContext
+    private sealed class AdjacentQuotedUnrelatedDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -1950,8 +1941,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Preserves exact native source with an unquoted high-byte operand that resembles whitespace.</summary>
-    private class UnicodeWhitespaceSourceDropContext
-        : DropContext
+    private class UnicodeWhitespaceSourceDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -2014,8 +2004,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Retains the high-byte source while removing a distinct native ordinary member.</summary>
-    private class UnicodeWhitespaceUnrelatedDropContext
-        : DropContext
+    private class UnicodeWhitespaceUnrelatedDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -2065,8 +2054,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Preserves a native BOM token before the operand the proposed target removes.</summary>
-    private sealed class BomSourceDropContext
-        : DropContext
+    private sealed class BomSourceDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -2084,8 +2072,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Preserves the native BOM token and its real operand while removing an independent member.</summary>
-    private sealed class BomUnrelatedDropContext
-        : DropContext
+    private sealed class BomUnrelatedDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -2103,8 +2090,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Models the real target after the generated member itself is removed.</summary>
-    private sealed class DerivedDropContext
-        : DropContext
+    private sealed class DerivedDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -2119,8 +2105,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Models the real target after explicit dependent-first source removal.</summary>
-    private sealed class DependentFirstDropContext
-        : DropContext
+    private sealed class DependentFirstDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -2135,8 +2120,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Retains a literal containing the dropped member's spelling.</summary>
-    private sealed class LiteralRoleDropContext
-        : DropContext
+    private sealed class LiteralRoleDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -2154,8 +2138,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Retains a CAST whose type spelling is also the dropped member's name.</summary>
-    private sealed class CastRoleDropContext
-        : DropContext
+    private sealed class CastRoleDropContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -2173,8 +2156,7 @@ public sealed class SqliteGeneratedColumnDropTests : SqliteIntegrationTestBase,
     }
 
     /// <summary>Models both operations in the direct DROP/index structural window.</summary>
-    private sealed class ExtraDropIndexContext
-        : DropContext
+    private sealed class ExtraDropIndexContext : DropContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>

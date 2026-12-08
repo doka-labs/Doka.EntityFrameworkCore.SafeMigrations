@@ -199,9 +199,7 @@ public sealed class SqlServerCatalogBatchingTests
 
         Assert.All(
             results.Take(captureStart),
-            analysis => Assert.Equal(
-                SafeMigrationObservedState.Unsupported,
-                analysis.ObservedState));
+            analysis => Assert.Equal(SafeMigrationObservedState.Unsupported, analysis.ObservedState));
 
         for (var index = 0; index < plans.Length; index++)
         {
@@ -280,10 +278,7 @@ public sealed class SqlServerCatalogBatchingTests
             results.Length / width / 2,
             captures * (perCapture / width + 2));
 
-        Assert.InRange(
-            connection.BatchExecutions,
-            connection.RecordedStatements.Count / perBatch,
-            captures * 3);
+        Assert.InRange(connection.BatchExecutions, connection.RecordedStatements.Count / perBatch, captures * 3);
 
         Assert.All(connection.BatchStatementCounts, count => Assert.InRange(count, 1, perBatch));
 
@@ -437,10 +432,7 @@ public sealed class SqlServerCatalogBatchingTests
         Assert.All(connection.BatchPayloadBytes, bytes => Assert.InRange(bytes, 1, 4 * 1024 * 1024));
         Assert.All(
             connection.RecordedStatements,
-            statement => Assert.InRange(
-                Encoding.UTF8.GetByteCount(statement),
-                1,
-                4 * 1024 * 1024));
+            statement => Assert.InRange(Encoding.UTF8.GetByteCount(statement), 1, 4 * 1024 * 1024));
 
         Assert.Equal(
             Enumerable
@@ -464,8 +456,8 @@ public sealed class SqlServerCatalogBatchingTests
         var results = new SafeMigrationProviderAnalysis[1];
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,
@@ -513,8 +505,8 @@ public sealed class SqlServerCatalogBatchingTests
         var results = new SafeMigrationProviderAnalysis[2];
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,
@@ -593,8 +585,8 @@ public sealed class SqlServerCatalogBatchingTests
         var results = new SafeMigrationProviderAnalysis[1];
 
         // Act
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,
@@ -622,8 +614,8 @@ public sealed class SqlServerCatalogBatchingTests
         var results = new SafeMigrationProviderAnalysis[1];
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,
@@ -661,8 +653,8 @@ public sealed class SqlServerCatalogBatchingTests
         var results = new SafeMigrationProviderAnalysis[1];
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,
@@ -698,8 +690,8 @@ public sealed class SqlServerCatalogBatchingTests
         var results = new SafeMigrationProviderAnalysis[resultCount];
 
         // Act
-        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,
@@ -738,8 +730,8 @@ public sealed class SqlServerCatalogBatchingTests
         var results = new SafeMigrationProviderAnalysis[1];
 
         // Act
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,
@@ -841,8 +833,8 @@ public sealed class SqlServerCatalogBatchingTests
         var results = new SafeMigrationProviderAnalysis[plans.Length];
 
         // Act
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,
@@ -888,8 +880,8 @@ public sealed class SqlServerCatalogBatchingTests
         var results = new SafeMigrationProviderAnalysis[plans.Length];
 
         // Act
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,
@@ -936,8 +928,8 @@ public sealed class SqlServerCatalogBatchingTests
         var results = new SafeMigrationProviderAnalysis[plans.Length];
 
         // Act
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 null,
@@ -1032,9 +1024,7 @@ public sealed class SqlServerCatalogBatchingTests
         Assert.Same(plan.DifferentDifference, Assert.Single(results[captureStart].Differences));
         Assert.All(
             results.Take(captureStart),
-            result => Assert.Equal(
-                SafeMigrationObservedState.Unsupported,
-                result.ObservedState));
+            result => Assert.Equal(SafeMigrationObservedState.Unsupported, result.ObservedState));
 
         for (var index = 0; index < plans.Length; index++)
         {
@@ -1148,9 +1138,7 @@ public sealed class SqlServerCatalogBatchingTests
 
         await using var connection = new SqlServerCatalogTestConnection();
         var ensure = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "items",
-                new ExpectedColumnDefinition("id", typeof(int), false, "int")),
+            new EnsureColumnIntent("items", new ExpectedColumnDefinition("id", typeof(int), false, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var alter = new SafeMigrationOperation(
@@ -1202,8 +1190,7 @@ public sealed class SqlServerCatalogBatchingTests
     {
         DifferentDifference = new SafeMigrationFacetDifference(
             "test_contract",
-            ordinal.ToString(
-                CultureInfo.InvariantCulture),
+            ordinal.ToString(CultureInfo.InvariantCulture),
             "actual"),
     };
 

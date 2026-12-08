@@ -139,8 +139,7 @@ public abstract partial class SqliteSafeMigrationCatalogIntegrationTests : Sqlit
         public SqliteUniqueConstraintShapeContext(
             DbConnection connection,
             IServiceProvider internalServices
-        )
-            : base(connection, internalServices) { }
+        ) : base(connection, internalServices) { }
 
         /// <inheritdoc />
         protected override void OnConfiguring(
@@ -162,8 +161,7 @@ public abstract partial class SqliteSafeMigrationCatalogIntegrationTests : Sqlit
         public SqliteCheckConstraintShapeContext(
             DbConnection connection,
             IServiceProvider internalServices
-        )
-            : base(connection, internalServices) { }
+        ) : base(connection, internalServices) { }
 
         /// <inheritdoc />
         protected override void OnConfiguring(
@@ -185,8 +183,7 @@ public abstract partial class SqliteSafeMigrationCatalogIntegrationTests : Sqlit
         public SqliteForeignKeyConstraintShapeContext(
             DbConnection connection,
             IServiceProvider internalServices
-        )
-            : base(connection, internalServices) { }
+        ) : base(connection, internalServices) { }
 
         /// <inheritdoc />
         protected override void OnConfiguring(

@@ -37,12 +37,7 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         builder.DropCheckConstraintIfExists("ck_records_old", "records");
         builder.AddCheckConstraintIfNotExists("ck_records_code", "records", "code > 0");
 
-        builder.AddForeignKeyIfNotExists(
-            "fk_records_old",
-            "records",
-            ["parent_id"],
-            "records",
-            ["id"]);
+        builder.AddForeignKeyIfNotExists("fk_records_old", "records", ["parent_id"], "records", ["id"]);
 
         builder.DropForeignKeyIfExists("fk_records_old", "records");
         builder.AddForeignKeyIfNotExists(
@@ -206,10 +201,7 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         builder.DropPrimaryKeyIfExists(primaryKey.Name, primaryKey.Table);
         builder.AddPrimaryKeyIfNotExists(primaryKey.Name, primaryKey.Table, primaryKey.Columns);
         builder.DropUniqueConstraintIfExists(uniqueConstraint.Name, uniqueConstraint.Table);
-        builder.AddUniqueConstraintIfNotExists(
-            uniqueConstraint.Name,
-            uniqueConstraint.Table,
-            uniqueConstraint.Columns);
+        builder.AddUniqueConstraintIfNotExists(uniqueConstraint.Name, uniqueConstraint.Table, uniqueConstraint.Columns);
 
         builder.DropCheckConstraintIfExists(checkConstraint.Name, checkConstraint.Table);
         builder.AddCheckConstraintIfNotExists(checkConstraint.Name, checkConstraint.Table, checkSql);
@@ -363,8 +355,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         builder.RenameColumnIfExists("value", "records", "score");
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
+        var exception =
+            Record.Exception(() => SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
 
         // Assert
         var invalidOperation = Assert.IsType<InvalidOperationException>(exception);
@@ -594,8 +586,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         builder.RenameColumnIfExists("value", "records", "score");
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
+        var exception =
+            Record.Exception(() => SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
 
         // Assert
         Assert.IsType<InvalidOperationException>(exception);
@@ -784,8 +776,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         builder.DropColumnIfExists("legacy_id", "records");
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
+        var exception =
+            Record.Exception(() => SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
 
         // Assert
         var invalidOperation = Assert.IsType<InvalidOperationException>(exception);
@@ -812,8 +804,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         builder.DropColumnIfExists("legacy_code", "records");
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
+        var exception =
+            Record.Exception(() => SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
 
         // Assert
         var invalidOperation = Assert.IsType<InvalidOperationException>(exception);
@@ -844,8 +836,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         builder.DropColumnIfExists("legacy_score", "records");
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
+        var exception =
+            Record.Exception(() => SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
 
         // Assert
         var invalidOperation = Assert.IsType<InvalidOperationException>(exception);
@@ -874,8 +866,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         builder.DropColumnIfExists("legacy", "records");
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
+        var exception =
+            Record.Exception(() => SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
 
         // Assert
         var invalidOperation = Assert.IsType<InvalidOperationException>(exception);
@@ -906,8 +898,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         builder.DropColumnIfExists("legacy_parent_id", "records");
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
+        var exception =
+            Record.Exception(() => SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
 
         // Assert
         var invalidOperation = Assert.IsType<InvalidOperationException>(exception);
@@ -945,8 +937,8 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
         builder.DropColumnIfExists("legacy_id", "parents");
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
+        var exception =
+            Record.Exception(() => SafeMigrationExpectedTableConstraints.FromOperations(builder.Operations));
 
         // Assert
         var invalidOperation = Assert.IsType<InvalidOperationException>(exception);
@@ -1115,10 +1107,7 @@ public sealed class SafeMigrationExpectedTableConstraintsTests
     )
     {
         var builder = new MigrationBuilder("Provider");
-        builder.EnsureTable(
-            definition,
-            SafeMigrationTableMode.StrictDefinition,
-            SafeMigrationPolicy.ThrowIfDifferent);
+        builder.EnsureTable(definition, SafeMigrationTableMode.StrictDefinition, SafeMigrationPolicy.ThrowIfDifferent);
 
         return builder;
     }

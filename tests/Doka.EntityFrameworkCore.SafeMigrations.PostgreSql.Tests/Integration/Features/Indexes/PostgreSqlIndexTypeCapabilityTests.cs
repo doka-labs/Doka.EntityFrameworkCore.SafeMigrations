@@ -108,8 +108,7 @@ public sealed class PostgreSqlIndexTypeCapabilityTests : PostgreSqlIntegrationTe
         // Assert
         var assessment = Assert.Single(
             report.Assessments,
-            static item =>
-                item.OperationKind == SafeMigrationOperationKind.EnsureIndex);
+            static item => item.OperationKind == SafeMigrationOperationKind.EnsureIndex);
 
         if (shape is "add" or "alter")
         {
@@ -502,14 +501,11 @@ public sealed class PostgreSqlIndexTypeCapabilityTests : PostgreSqlIntegrationTe
             "identifier-schema-qualified-integer" => new ExpectedIndexKeyDefinition(
                 structuredExpression: SafeMigrationSql.Identifier("public", "native_members", "id")),
             "cast-json" => new ExpectedIndexKeyDefinition(
-                structuredExpression:
-                SafeMigrationSql.Cast(SafeMigrationSql.Identifier("payload"), "text")),
+                structuredExpression: SafeMigrationSql.Cast(SafeMigrationSql.Identifier("payload"), "text")),
             "cast-integer" => new ExpectedIndexKeyDefinition(
-                structuredExpression:
-                SafeMigrationSql.Cast(SafeMigrationSql.Identifier("id"), "bigint")),
+                structuredExpression: SafeMigrationSql.Cast(SafeMigrationSql.Identifier("id"), "bigint")),
             "lower-text" => new ExpectedIndexKeyDefinition(
-                structuredExpression:
-                SafeMigrationSql.Function("LOWER", SafeMigrationSql.Identifier("label"))),
+                structuredExpression: SafeMigrationSql.Function("LOWER", SafeMigrationSql.Identifier("label"))),
             _ => throw new ArgumentOutOfRangeException(nameof(shape)),
         };
 
@@ -636,8 +632,7 @@ public sealed class PostgreSqlIndexTypeCapabilityTests : PostgreSqlIntegrationTe
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE native_members (payload json); "
-            + "INSERT INTO native_members VALUES ('{}');",
+            "CREATE TABLE native_members (payload json); " + "INSERT INTO native_members VALUES ('{}');",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);

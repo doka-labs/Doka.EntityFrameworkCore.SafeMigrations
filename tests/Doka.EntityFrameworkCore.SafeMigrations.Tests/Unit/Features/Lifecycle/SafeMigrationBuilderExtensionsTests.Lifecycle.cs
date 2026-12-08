@@ -45,13 +45,7 @@ public sealed partial class SafeMigrationBuilderExtensionsTests
         builder.DropCheckConstraintIfExists("ck_items_id", "items");
         builder.EnsureForeignKey(foreignKey, SafeMigrationPolicy.ThrowIfDifferent);
         builder.DropForeignKeyIfExists("fk_items_parent", "items");
-        builder.EnsureModelManagedDataFromModel(
-            "items",
-            ["id"],
-            ["int"],
-            ["id"],
-            ["int"],
-            new object?[,] { { 1 } });
+        builder.EnsureModelManagedDataFromModel("items", ["id"], ["int"], ["id"], ["int"], new object?[,] { { 1 } });
 
         builder.UpdateModelManagedDataFromModel(
             "items",

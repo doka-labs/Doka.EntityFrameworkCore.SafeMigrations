@@ -41,11 +41,7 @@ public sealed class CatalogStatementCaptureModeTests
         for (var repetition = 0; repetition < repetitions; repetition++)
         {
             results.AddRange(
-                await ReadValuesAsync(
-                    connection,
-                    native,
-                    readers,
-                    cancellationToken: CancellationToken.None));
+                await ReadValuesAsync(connection, native, readers, cancellationToken: CancellationToken.None));
         }
 
         // Assert

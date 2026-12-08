@@ -56,17 +56,12 @@ public sealed class SqlServerCatalogTailBatchingTests
             });
 
         var add = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "sparse_check",
-                new ExpectedColumnDefinition("Code", typeof(int), false, "int")),
+            new EnsureColumnIntent("sparse_check", new ExpectedColumnDefinition("Code", typeof(int), false, "int")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var check = new SafeMigrationOperation(
             new EnsureCheckConstraintIntent(
-                new ExpectedCheckConstraintDefinition(
-                    "CK_sparse",
-                    "sparse_check",
-                    "[Code] > 0 AND [Value] > 0")),
+                new ExpectedCheckConstraintDefinition("CK_sparse", "sparse_check", "[Code] > 0 AND [Value] > 0")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         await analyzer.ReadProjectedKeySnapshotAsync(connection, null, [add, check], 71, CancellationToken.None);
@@ -106,9 +101,7 @@ public sealed class SqlServerCatalogTailBatchingTests
                 "classified_matching");
 
             var operand = new SafeMigrationOperation(
-                new EnsureColumnIntent(
-                    "sparse_check",
-                    new ExpectedColumnDefinition("Value", typeof(int), true, "int")),
+                new EnsureColumnIntent("sparse_check", new ExpectedColumnDefinition("Value", typeof(int), true, "int")),
                 SafeMigrationPolicy.ThrowIfDifferent);
 
             projection.Observe(
@@ -175,9 +168,7 @@ public sealed class SqlServerCatalogTailBatchingTests
             connection.Submissions.Take(8),
             statement => Assert.Equal(
                 32,
-                MetadataResults(
-                        statement.Sql,
-                        statement.Parameters)
+                MetadataResults(statement.Sql, statement.Parameters)
                     .Rows.Count));
 
         Assert.Equal(
@@ -367,8 +358,13 @@ public sealed class SqlServerCatalogTailBatchingTests
             });
 
         // Act
-        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            CaptureAsync(analyzer, connection, null, Operations(513, false), false, CancellationToken.None));
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => CaptureAsync(
+            analyzer,
+            connection,
+            null,
+            Operations(513, false),
+            false,
+            CancellationToken.None));
 
         // Assert
         Assert.Equal("SQL Server returned an unowned column layout binding.", failure.Message);
@@ -408,8 +404,13 @@ public sealed class SqlServerCatalogTailBatchingTests
         };
 
         // Act
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            CaptureAsync(analyzer, connection, null, Operations(65, keys), keys, CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => CaptureAsync(
+            analyzer,
+            connection,
+            null,
+            Operations(65, keys),
+            keys,
+            CancellationToken.None));
 
         // Assert
         Assert.Empty(Snapshot(analyzer, keys));
@@ -452,8 +453,13 @@ public sealed class SqlServerCatalogTailBatchingTests
         };
 
         // Act
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            CaptureAsync(analyzer, connection, null, Operations(65, keys), keys, cancellation.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => CaptureAsync(
+            analyzer,
+            connection,
+            null,
+            Operations(65, keys),
+            keys,
+            cancellation.Token));
 
         // Assert
         Assert.Empty(Snapshot(analyzer, keys));
@@ -567,12 +573,11 @@ public sealed class SqlServerCatalogTailBatchingTests
     private static IDictionary Snapshot(
         SqlServerSafeMigrationProviderAnalyzer analyzer,
         bool keys
-    ) => (IDictionary)typeof(SqlServerSafeMigrationProviderAnalyzer)
-        .GetField(
-            keys
-                ? "_projectedKeyTables"
-                : "_projectedColumnLayouts",
-            BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(analyzer)!;
+    ) => (IDictionary)typeof(SqlServerSafeMigrationProviderAnalyzer).GetField(
+        keys
+            ? "_projectedKeyTables"
+            : "_projectedColumnLayouts",
+        BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(analyzer)!;
 
     private static SafeMigrationOperation[] Operations(
         int count,
@@ -582,10 +587,7 @@ public sealed class SqlServerCatalogTailBatchingTests
         .Select(index => new SafeMigrationOperation(
             keys
                 ? new EnsureIndexIntent(
-                    new ExpectedIndexDefinition(
-                        "ix_id",
-                        $"tail_{index:D4}",
-                        [new ExpectedIndexKeyDefinition("id")]))
+                    new ExpectedIndexDefinition("ix_id", $"tail_{index:D4}", [new ExpectedIndexKeyDefinition("id")]))
                 : new EnsureColumnIntent(
                     $"tail_{index:D4}",
                     new ExpectedColumnDefinition("id", typeof(int), true, "int")),
@@ -646,9 +648,7 @@ public sealed class SqlServerCatalogTailBatchingTests
                 typeof(int),
                 typeof(int));
 
-            foreach (Match match in Regex.Matches(
-                sql,
-                @"\((\d+), OBJECT_ID\(N'[^']*', N'U'\), N'((?:[^']|'')*)'\)"))
+            foreach (Match match in Regex.Matches(sql, @"\((\d+), OBJECT_ID\(N'[^']*', N'U'\), N'((?:[^']|'')*)'\)"))
             {
                 rows.Rows.Add(
                     int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture),
@@ -725,9 +725,7 @@ public sealed class SqlServerCatalogTailBatchingTests
     /// <summary>Identifies the requested column-binding statement separately from layout headers.</summary>
     private static bool IsColumnBindingStatement(
         string sql
-    ) => sql.StartsWith(
-        "SELECT requested.[schema],requested.[table],requested.[name]",
-        StringComparison.Ordinal);
+    ) => sql.StartsWith("SELECT requested.[schema],requested.[table],requested.[name]", StringComparison.Ordinal);
 
     private static DataTable InventoryResults(
         string sql,

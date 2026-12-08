@@ -221,9 +221,7 @@ public sealed partial class SafeMigrationRunner : ISafeMigrationRunner
             activity?.SetTag("db.system.name", environment.EngineFamily);
             activity?.SetTag("safe_migrations.provider", environment.ProviderId);
 
-            var analysisScope = await _providerAnalyzer.AcquireAnalysisScopeAsync(
-                context,
-                cancellationToken);
+            var analysisScope = await _providerAnalyzer.AcquireAnalysisScopeAsync(context, cancellationToken);
 
             SafeMigrationRunReport report;
             Exception? analysisFailure = null;

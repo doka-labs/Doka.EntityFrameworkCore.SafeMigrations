@@ -52,8 +52,7 @@ public sealed class PostgreSqlDatabaseIsolationIntegrationTests : PostgreSqlInte
             absenceQuery.CommandText = "SELECT COUNT(*) FROM pg_catalog.pg_database WHERE datname = @database;";
             absenceQuery.Parameters.AddWithValue(
                 "database",
-                firstDatabaseName
-                ?? throw new InvalidOperationException("The first owner has no database name."));
+                firstDatabaseName ?? throw new InvalidOperationException("The first owner has no database name."));
 
             var releasedDatabaseCount = Convert.ToInt32(
                 await absenceQuery.ExecuteScalarAsync(cancellation.Token),
@@ -116,9 +115,7 @@ public sealed class PostgreSqlDatabaseIsolationIntegrationTests : PostgreSqlInte
                 await using var query = connection.CreateCommand();
                 query.CommandText = "SELECT value FROM parallel_owner;";
 
-                return Convert.ToInt32(
-                    await query.ExecuteScalarAsync(cancellationToken),
-                    CultureInfo.InvariantCulture);
+                return Convert.ToInt32(await query.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
             }
             catch (Exception exception)
             {

@@ -142,8 +142,10 @@ public sealed class MySqlColumnsRequiredDefaultsEnumDomainIntegrationTests : MyS
                 AtomicRequiredAddOwnerInventoryOperations([operation]),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var after = await ReadAtomicRequiredAddStateAsync(connectionString, operation, null, CancellationToken.None);
 

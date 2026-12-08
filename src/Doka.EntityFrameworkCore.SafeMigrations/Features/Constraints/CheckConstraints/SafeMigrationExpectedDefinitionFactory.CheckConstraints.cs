@@ -13,11 +13,6 @@ internal static partial class SafeMigrationExpectedDefinitionFactory
         string sql,
         string? schema
     ) => SafeMigrationSqlExpressionParser.TryParseCapturedSource(sql, out var expression)
-        ? ExpectedCheckConstraintDefinition.FromCapturedExpression(
-            name,
-            table,
-            expression,
-            sql,
-            schema)
+        ? ExpectedCheckConstraintDefinition.FromCapturedExpression(name, table, expression, sql, schema)
         : new ExpectedCheckConstraintDefinition(name, table, sql, schema);
 }

@@ -22,6 +22,9 @@ public sealed class SqlServerGeneratedUpgradeContext : DbContext
         optionsBuilder.UseSqlServer(
             _connectionString,
             provider => provider
+
+                // WHY: The same authored upgrade must execute on every declared SQL Server major, including 2019.
+                .UseCompatibilityLevel(150)
                 .MigrationsAssembly(typeof(SqlServerGeneratedUpgradeContext).Assembly.FullName)
                 .CommandTimeout(SafeMigrationDbContext.CommandTimeoutSeconds));
 
@@ -52,9 +55,7 @@ public sealed class SqlServerGeneratedUpgradeContext : DbContext
                 entity.Property<long>("Position");
                 entity
                     .Property<bool>("HasChildren")
-                    .HasComputedColumnSql(
-                        SqlServerGeneratedUpgradeMigration.ComputedSql,
-                        stored: false);
+                    .HasComputedColumnSql(SqlServerGeneratedUpgradeMigration.ComputedSql, stored: false);
 
                 entity
                     .HasIndex("L", "HasChildren", "R")

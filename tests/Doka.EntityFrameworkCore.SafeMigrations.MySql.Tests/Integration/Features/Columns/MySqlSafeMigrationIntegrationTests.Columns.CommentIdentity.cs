@@ -159,8 +159,10 @@ public sealed class MySqlColumnsCommentIdentityIntegrationTests : MySqlSafeMigra
                 new SafeMigrationRunOptions("strict-table-column-comment-identity"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var finalComparison = await ReadCommentIdentityComparisonAsync(
             connectionString,
@@ -259,8 +261,10 @@ public sealed class MySqlColumnsCommentIdentityIntegrationTests : MySqlSafeMigra
                 new SafeMigrationRunOptions("atomic-required-add-comment-identity"),
                 CancellationToken.None);
 
-        var exception = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var exception = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var after = await ReadAtomicRequiredAddStateAsync(connectionString, operation, null, CancellationToken.None);
 
@@ -381,9 +385,7 @@ public sealed class MySqlColumnsCommentIdentityIntegrationTests : MySqlSafeMigra
 
         var exactMatches = await ScalarIntAsync(
             connectionString,
-            "SELECT COUNT(*)"
-            + predicate
-            + "CAST(COALESCE(COLUMN_COMMENT, '') AS BINARY) = 'Alpha';",
+            "SELECT COUNT(*)" + predicate + "CAST(COALESCE(COLUMN_COMMENT, '') AS BINARY) = 'Alpha';",
             cancellationToken: cancellationToken);
 
         return (catalogMatches, exactMatches);

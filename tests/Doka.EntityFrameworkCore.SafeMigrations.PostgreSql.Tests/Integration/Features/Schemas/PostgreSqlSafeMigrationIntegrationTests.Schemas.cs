@@ -86,8 +86,8 @@ public sealed class PostgreSqlSchemasIntegrationTests : PostgreSqlSafeMigrationI
             ],
             childSchema,
             primaryKey: new ExpectedPrimaryKeyDefinition("pk_qualified_child", childTable, ["id"], childSchema),
-            uniqueConstraints
-            : [new ExpectedUniqueConstraintDefinition("uq_qualified_child_code", childTable, ["code"], childSchema)],
+            uniqueConstraints:
+            [new ExpectedUniqueConstraintDefinition("uq_qualified_child_code", childTable, ["code"], childSchema)],
             checkConstraints:
             [
                 ExpectedCheckConstraintDefinition.FromExpression(

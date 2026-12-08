@@ -72,8 +72,8 @@ public sealed class SafeMigrationCatalogQueryLimitsTests
         // Arrange: The theory supplies the counter tuple.
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationCatalogQueryLimits.Exceeded(parameters, payload, maximumPayload));
+        var exception = Record.Exception(()
+            => SafeMigrationCatalogQueryLimits.Exceeded(parameters, payload, maximumPayload));
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(exception);
@@ -114,8 +114,8 @@ public sealed class SafeMigrationCatalogQueryLimitsTests
         // Arrange: The theory supplies the invalid packet size.
 
         // Act
-        var exception = Record.Exception(() =>
-            SafeMigrationCatalogQueryLimits.MySqlMaximumUtf8PayloadBytes(maximumPacket));
+        var exception =
+            Record.Exception(() => SafeMigrationCatalogQueryLimits.MySqlMaximumUtf8PayloadBytes(maximumPacket));
 
         // Assert
         Assert.IsType<ArgumentOutOfRangeException>(exception);

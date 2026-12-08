@@ -1,8 +1,8 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests;
 
 /// <summary>Exercises projected foreign key null proof with independently owned SQLite state.</summary>
-public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTests
-    : SqliteSafeMigrationCatalogIntegrationTests, IClassFixture<SqliteConstraintShapeServiceFixture>
+public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTests :
+    SqliteSafeMigrationCatalogIntegrationTests, IClassFixture<SqliteConstraintShapeServiceFixture>
 {
     private readonly SqliteConstraintShapeServiceFixture _constraintShapeServices;
 
@@ -41,10 +41,7 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
             nullable: true,
             defaultValue: 999);
 
-        builder.CreateIndexIfNotExists(
-            "ix_constraint_children_parent_id",
-            "constraint_children",
-            ["ParentId"]);
+        builder.CreateIndexIfNotExists("ix_constraint_children_parent_id", "constraint_children", ["ParentId"]);
 
         builder.AddForeignKeyIfNotExists(
             "fk_constraint_children_parent",
@@ -71,9 +68,7 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
         // Assert
         Assert.NotEqual(SafeMigrationReportStatus.Ready, report.Status);
         Assert.NotEqual(SafeMigrationAction.Apply, report.Assessments[2].Action);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>Preserves live parent proof for an actual ordered NULL-populating column ADD.</summary>
@@ -146,13 +141,9 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
         Assert.All(postflight.Assessments, item => Assert.True(item.PostconditionSatisfied));
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
         Assert.All(replay.Assessments, item => Assert.Equal(SafeMigrationAction.NoOp, item.Action));
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>Never accepts a future ADD as a prerequisite for an earlier FK.</summary>
@@ -188,9 +179,7 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing, report.Assessments[0].Action);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>Actual generated or required column definitions cannot inherit the model's nullable wishes.</summary>
@@ -234,9 +223,7 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
         // Assert
         Assert.NotEqual(SafeMigrationReportStatus.Ready, report.Status);
         Assert.NotEqual(SafeMigrationAction.Apply, report.Assessments[2].Action);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>NULL row proof cannot manufacture missing or unusable principal metadata.</summary>
@@ -315,13 +302,9 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing, report.Assessments[2].Action);
         Assert.IsType<InvalidOperationException>(exception);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>Recognizes independent unique constraints and indexes using their actual native identities.</summary>
@@ -399,9 +382,7 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
         Assert.All(report.Assessments, item => Assert.Equal(SafeMigrationAction.Apply, item.Action));
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>Rechecks rows atomically after a write invalidates read-only preflight proof.</summary>
@@ -460,17 +441,11 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            0,
-            observedScalar2);
+        Assert.Equal(0, observedScalar2);
 
-        Assert.Equal(
-            1,
-            observedScalar3);
+        Assert.Equal(1, observedScalar3);
     }
 
     /// <summary>Opaque preparation between ADD and FK invalidates earlier NULL row evidence.</summary>
@@ -525,13 +500,9 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
                 .Message,
             StringComparison.Ordinal);
 
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>Native candidate metadata cannot resurrect an accepted removed key or principal owner.</summary>
@@ -639,13 +610,9 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
         Assert.All(report.Assessments, item => Assert.Equal(SafeMigrationAction.Apply, item.Action));
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>A live child component combines with a new NULL component without inventing its parent value.</summary>
@@ -712,13 +679,9 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
         Assert.All(report.Assessments, item => Assert.Equal(SafeMigrationAction.Apply, item.Action));
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            0,
-            observedScalar2);
+        Assert.Equal(0, observedScalar2);
     }
 
     /// <summary>A preceding ordinary unique index can establish the live principal's missing candidate key.</summary>
@@ -773,9 +736,7 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
         Assert.All(report.Assessments, item => Assert.Equal(SafeMigrationAction.Apply, item.Action));
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
     }
 
     /// <summary>Accepted collated unique indexes cannot bypass native parent-key collation requirements.</summary>
@@ -839,13 +800,9 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(SafeMigrationAction.RejectPrerequisiteMissing, report.Assessments[3].Action);
         Assert.IsType<InvalidOperationException>(exception);
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            0,
-            observedScalar2);
+        Assert.Equal(0, observedScalar2);
     }
 
     /// <summary>Converging every raw definition cannot hide an existing key's incompatible collation.</summary>
@@ -909,9 +866,7 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
                 : SafeMigrationAction.RejectPrerequisiteMissing,
             report.Assessments[4].Action);
 
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
     }
 
     /// <summary>Creates an isolated populated live child without the future FK column.</summary>
@@ -938,10 +893,7 @@ public sealed class SqliteSafeMigrationProjectedForeignKeyNullProofIntegrationTe
     {
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureColumn("constraint_children", column, SafeMigrationPolicy.ThrowIfDifferent);
-        builder.CreateIndexIfNotExists(
-            "ix_constraint_children_parent_id",
-            "constraint_children",
-            ["ParentId"]);
+        builder.CreateIndexIfNotExists("ix_constraint_children_parent_id", "constraint_children", ["ParentId"]);
 
         builder.AddForeignKeyIfNotExists(
             "fk_constraint_children_parent",

@@ -944,10 +944,9 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
             TestContext.Current.CancellationToken);
 
         // Act
-        var exception = await Record.ExceptionAsync(() =>
-            migrator.MigrateAsync(
-                SqliteGeneratedNullRejectionMigration.MigrationIdentifier,
-                TestContext.Current.CancellationToken));
+        var exception = await Record.ExceptionAsync(() => migrator.MigrateAsync(
+            SqliteGeneratedNullRejectionMigration.MigrationIdentifier,
+            TestContext.Current.CancellationToken));
 
         var history =
             await context.Database.GetAppliedMigrationsAsync(cancellationToken: TestContext.Current.CancellationToken);
@@ -1513,8 +1512,7 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
 
         var indexes = await ScalarIntAsync(
             connection,
-            "SELECT COUNT(*) FROM pragma_index_list('generated_nodes') "
-            + "WHERE name = 'ix_generated_nodes_parent';",
+            "SELECT COUNT(*) FROM pragma_index_list('generated_nodes') " + "WHERE name = 'ix_generated_nodes_parent';",
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -1593,8 +1591,7 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         var columns = CreateDefinition(false, false)
             .Columns
-            .Append(
-                new ExpectedColumnDefinition("parent_id", typeof(int), true, storeType: "INTEGER"));
+            .Append(new ExpectedColumnDefinition("parent_id", typeof(int), true, storeType: "INTEGER"));
 
         builder.EnsureTable(
             new ExpectedTableDefinition(
@@ -1659,8 +1656,7 @@ public sealed class SqliteGeneratedTableContractTests : SqliteIntegrationTestBas
         primaryKey: new ExpectedPrimaryKeyDefinition("pk_generated_nodes", "generated_nodes", ["id"]));
 
     /// <summary>Observes the injected SPI rather than inferring delegation from generated output.</summary>
-    private sealed class RecordingBaselineGenerator
-        : ISqliteSafeMigrationsBaselineGenerator
+    private sealed class RecordingBaselineGenerator : ISqliteSafeMigrationsBaselineGenerator
     {
         private readonly ISqliteSafeMigrationsBaselineGenerator _inner;
 

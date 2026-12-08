@@ -225,9 +225,7 @@ public sealed class SqlServerProjectedSeedProofCacheTests
         Assert.Equal(2, commands.Count);
         Assert.Single(
             commands,
-            static sql => sql.Contains(
-                "AS nvarchar(20)) COLLATE DATABASE_DEFAULT",
-                StringComparison.Ordinal));
+            static sql => sql.Contains("AS nvarchar(20)) COLLATE DATABASE_DEFAULT", StringComparison.Ordinal));
     }
 
     private static ExpectedTableDefinition Table() => new(

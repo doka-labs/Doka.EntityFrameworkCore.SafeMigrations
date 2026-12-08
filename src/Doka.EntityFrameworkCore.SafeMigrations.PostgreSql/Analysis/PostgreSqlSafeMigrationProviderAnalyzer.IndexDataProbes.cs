@@ -112,10 +112,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
         ExpectedIndexDefinition definition
     )
     {
-        if (_indexInputProofs?.TryGetValue(
-                IndexInputIdentity(0, definition, null, null),
-                out var method)
-            != true
+        if (_indexInputProofs?.TryGetValue(IndexInputIdentity(0, definition, null, null), out var method) != true
             || method != true)
         {
             return false;
@@ -136,18 +133,11 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
 
             if (!IndexMemberTableMatches(definition, member)
                 || _livePrerequisiteColumns?.TryGetValue(
-                    LiveColumnKey(
-                        definition.Table,
-                        definition.Schema,
-                        member.Name),
+                    LiveColumnKey(definition.Table, definition.Schema, member.Name),
                     out var storage)
                 != true
                 || !_indexInputProofs.TryGetValue(
-                    IndexInputIdentity(
-                        storage.TypeOid,
-                        definition,
-                        key,
-                        member),
+                    IndexInputIdentity(storage.TypeOid, definition, key, member),
                     out var proof)
                 || proof != true)
             {

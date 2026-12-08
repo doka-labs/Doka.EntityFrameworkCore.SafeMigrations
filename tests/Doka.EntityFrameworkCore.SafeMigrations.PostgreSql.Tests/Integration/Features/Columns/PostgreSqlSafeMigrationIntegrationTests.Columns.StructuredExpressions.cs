@@ -27,9 +27,7 @@ public sealed class PostgreSqlColumnsStructuredExpressionsIntegrationTests : Pos
                         typeof(long),
                         true,
                         "bigint",
-                        computedExpression: SafeMigrationSql.Cast(
-                            SafeMigrationSql.Identifier("id"),
-                            "int8"),
+                        computedExpression: SafeMigrationSql.Cast(SafeMigrationSql.Identifier("id"), "int8"),
                         isStored: true),
                 ],
                 primaryKey: new ExpectedPrimaryKeyDefinition(
@@ -108,8 +106,10 @@ public sealed class PostgreSqlColumnsStructuredExpressionsIntegrationTests : Pos
 
         // Act
         var expression = renderer.Render(SafeMigrationSql.Literal(null, storeType));
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteSqlAsync(connectionString, $"SELECT {expression};", cancellationToken: CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteSqlAsync(
+            connectionString,
+            $"SELECT {expression};",
+            cancellationToken: CancellationToken.None));
 
         // Assert
         Assert.Null(failure);

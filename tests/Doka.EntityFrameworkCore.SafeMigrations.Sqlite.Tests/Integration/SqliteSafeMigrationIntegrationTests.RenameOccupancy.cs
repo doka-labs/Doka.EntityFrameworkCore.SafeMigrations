@@ -314,8 +314,7 @@ public sealed class SqliteSafeMigrationRenameOccupancyIntegrationTests : SqliteS
         await using var connection = await OpenConnectionAsync(cancellationToken: CancellationToken.None);
         await ExecuteSqlAsync(
             connection,
-            "CREATE TABLE rename_destination (Id INTEGER NOT NULL); "
-            + "PRAGMA legacy_alter_table = ON;",
+            "CREATE TABLE rename_destination (Id INTEGER NOT NULL); " + "PRAGMA legacy_alter_table = ON;",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connection);

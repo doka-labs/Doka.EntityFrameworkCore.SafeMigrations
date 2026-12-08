@@ -55,9 +55,7 @@ public sealed class MySqlColumnsNullProofPerformanceIntegrationTests : MySqlSafe
         var payloads = DecodeNullProofMeasurementPayloads(command.CommandText);
         var proofSql = Assert.Single(
             payloads,
-            sql => sql.EndsWith(
-                "INTO @doka_sm_nullability_blocked",
-                StringComparison.Ordinal));
+            sql => sql.EndsWith("INTO @doka_sm_nullability_blocked", StringComparison.Ordinal));
 
         var stateSql = Assert.Single(
             payloads,
@@ -114,9 +112,7 @@ public sealed class MySqlColumnsNullProofPerformanceIntegrationTests : MySqlSafe
 
         var before = await ReadNullProofHandlerReadsAsync(connection, cancellationToken: CancellationToken.None);
         await ExecuteNullProofMeasurementSqlAsync(connection, baselineSql, cancellationToken: CancellationToken.None);
-        var baselineReads = await ReadNullProofHandlerReadsAsync(
-                connection,
-                cancellationToken: CancellationToken.None)
+        var baselineReads = await ReadNullProofHandlerReadsAsync(connection, cancellationToken: CancellationToken.None)
             - before;
 
         var baselineAccepted = await ContextScalarIntAsync(
@@ -143,9 +139,7 @@ public sealed class MySqlColumnsNullProofPerformanceIntegrationTests : MySqlSafe
         await ExecuteNullProofMeasurementSqlAsync(connection, proofSql, cancellationToken: CancellationToken.None);
         await ExecuteNullProofMeasurementSqlAsync(connection, stateSql, cancellationToken: CancellationToken.None);
         await ExecuteNullProofMeasurementSqlAsync(connection, repairSql, cancellationToken: CancellationToken.None);
-        var sharedReads = await ReadNullProofHandlerReadsAsync(
-                connection,
-                cancellationToken: CancellationToken.None)
+        var sharedReads = await ReadNullProofHandlerReadsAsync(connection, cancellationToken: CancellationToken.None)
             - before;
 
         Console.WriteLine(

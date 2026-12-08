@@ -133,9 +133,7 @@ public sealed class SafeMigrationDefinitionEquivalenceTests
             Index(
                 keys:
                 [
-                    new ExpectedIndexKeyDefinition(
-                        column: "value",
-                        sortOrder: SafeMigrationIndexSortOrder.Descending),
+                    new ExpectedIndexKeyDefinition(column: "value", sortOrder: SafeMigrationIndexSortOrder.Descending),
                 ]),
             Index(keys: [new ExpectedIndexKeyDefinition(column: "value", prefixLength: 8)]),
             Index(

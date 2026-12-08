@@ -211,9 +211,7 @@ public partial class SqlServerColumnAttribution : IDisposable, IAsyncDisposable
     /// <returns>The asynchronous functional verification outside measured work.</returns>
     public async Task VerifyFixture()
     {
-        ValidateAnalyses(
-            await Analyzer.AnalyzeAsync(Context, _operations, CancellationToken.None),
-            ScenarioDefinition);
+        ValidateAnalyses(await Analyzer.AnalyzeAsync(Context, _operations, CancellationToken.None), ScenarioDefinition);
 
         if (_original != await SnapshotAsync(Connection, ScenarioDefinition, CancellationToken.None))
         {
@@ -256,7 +254,13 @@ public partial class SqlServerColumnAttribution : IDisposable, IAsyncDisposable
             DbContextOptionsBuilder optionsBuilder
         )
         {
-            optionsBuilder.UseSqlServer(_connectionString, sql => sql.CommandTimeout(CommandTimeoutSeconds));
+            // WHY: Preserve SQL Server 2019 compatibility after EF 11 raised its implicit level to 160.
+            optionsBuilder.UseSqlServer(
+                _connectionString,
+                sql => sql
+                    .UseCompatibilityLevel(150)
+                    .CommandTimeout(CommandTimeoutSeconds));
+
             optionsBuilder.UseSqlServerSafeMigrations<AttributionContext>();
         }
     }

@@ -288,11 +288,17 @@ public sealed class MySqlIdentifierReferenceProofIntegrationTests : MySqlIntegra
             null,
             CancellationToken.None);
 
-        var innerFailure = await Record.ExceptionAsync(() =>
-            ExecuteAsync(connection, "EXECUTE " + proof.InnerStatementName + ";", null, CancellationToken.None));
+        var innerFailure = await Record.ExceptionAsync(() => ExecuteAsync(
+            connection,
+            "EXECUTE " + proof.InnerStatementName + ";",
+            null,
+            CancellationToken.None));
 
-        var outerFailure = await Record.ExceptionAsync(() =>
-            ExecuteAsync(connection, "EXECUTE " + proof.OuterStatementName + ";", null, CancellationToken.None));
+        var outerFailure = await Record.ExceptionAsync(() => ExecuteAsync(
+            connection,
+            "EXECUTE " + proof.OuterStatementName + ";",
+            null,
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(

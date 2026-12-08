@@ -236,13 +236,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
 
             var results = new SafeMigrationProviderAnalysis[operations.Count];
             await AnalyzeOperationWindowsAsync(context, operations, catalog, results, cancellationToken);
-            await CompleteAnalysisAsync(
-                context,
-                operations,
-                captureRenameSources,
-                catalog,
-                results,
-                cancellationToken);
+            await CompleteAnalysisAsync(context, operations, captureRenameSources, catalog, results, cancellationToken);
 
             return Array.AsReadOnly(results);
         }

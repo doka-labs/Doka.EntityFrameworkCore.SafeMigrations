@@ -73,9 +73,7 @@ public sealed class MySqlEfToolingDataTransitionTests : MySqlIntegrationTestBase
         }
 
         // Assert
-        Assert.Equal(
-            [MySqlToolingDatabaseState.TransitionTarget, MySqlToolingDatabaseState.TransitionTarget],
-            states);
+        Assert.Equal([MySqlToolingDatabaseState.TransitionTarget, MySqlToolingDatabaseState.TransitionTarget], states);
     }
 
     /// <summary>The legacy transition refuses to roll back and leaves data and model at the target state.</summary>

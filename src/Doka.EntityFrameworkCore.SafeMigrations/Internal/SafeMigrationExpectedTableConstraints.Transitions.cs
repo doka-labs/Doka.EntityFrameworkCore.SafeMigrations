@@ -34,8 +34,8 @@ internal sealed partial class SafeMigrationExpectedTableConstraints
             case RenameColumnIntent value:
                 RenameColumn(tables, value, normalizeSchema);
                 break;
-            case EnsurePrimaryKeyIntent value
-                when Find(tables, value.Definition.Schema, value.Definition.Table) is { } table:
+            case EnsurePrimaryKeyIntent value when Find(tables, value.Definition.Schema, value.Definition.Table) is
+                { } table:
                 table.EnsurePrimaryKey(value.Definition);
                 break;
             case DropPrimaryKeyIntent value
@@ -50,15 +50,15 @@ internal sealed partial class SafeMigrationExpectedTableConstraints
             case DropUniqueConstraintIntent value when Find(tables, value.Schema, value.Table) is { } table:
                 table.DropUniqueConstraint(value.Name);
                 break;
-            case EnsureCheckConstraintIntent value
-                when Find(tables, value.Definition.Schema, value.Definition.Table) is { } table:
+            case EnsureCheckConstraintIntent value when Find(tables, value.Definition.Schema, value.Definition.Table) is
+                { } table:
                 table.EnsureCheckConstraint(value.Definition);
                 break;
             case DropCheckConstraintIntent value when Find(tables, value.Schema, value.Table) is { } table:
                 table.DropCheckConstraint(value.Name);
                 break;
-            case EnsureForeignKeyIntent value
-                when Find(tables, value.Definition.Schema, value.Definition.Table) is { } table:
+            case EnsureForeignKeyIntent value when Find(tables, value.Definition.Schema, value.Definition.Table) is
+                { } table:
                 table.EnsureForeignKey(value.Definition);
                 break;
             case DropForeignKeyIntent value when Find(tables, value.Schema, value.Table) is { } table:
@@ -483,16 +483,16 @@ internal sealed partial class SafeMigrationExpectedTableConstraints
                 ThrowColumnDropDependency(column, PrimaryKey.Table, "primary key", PrimaryKey.Name);
             }
 
-            var uniqueConstraint = UniqueConstraints.Values
-                .FirstOrDefault(value => ContainsColumn(value.Columns, column));
+            var uniqueConstraint =
+                UniqueConstraints.Values.FirstOrDefault(value => ContainsColumn(value.Columns, column));
 
             if (uniqueConstraint is not null)
             {
                 ThrowColumnDropDependency(column, uniqueConstraint.Table, "unique constraint", uniqueConstraint.Name);
             }
 
-            var checkConstraint = CheckConstraints.Values
-                .FirstOrDefault(value => CheckConstraintMayReferenceColumn(value, column));
+            var checkConstraint =
+                CheckConstraints.Values.FirstOrDefault(value => CheckConstraintMayReferenceColumn(value, column));
 
             if (checkConstraint is not null)
             {
@@ -514,8 +514,8 @@ internal sealed partial class SafeMigrationExpectedTableConstraints
         {
             schema = _normalizeSchema(schema);
 
-            var foreignKey = ForeignKeys.Values.FirstOrDefault(value =>
-                StringComparer.Ordinal.Equals(value.PrincipalTable, table)
+            var foreignKey = ForeignKeys.Values.FirstOrDefault(value
+                => StringComparer.Ordinal.Equals(value.PrincipalTable, table)
                 && StringComparer.Ordinal.Equals(value.PrincipalSchema, schema)
                 && ContainsColumn(value.PrincipalColumns, column));
 

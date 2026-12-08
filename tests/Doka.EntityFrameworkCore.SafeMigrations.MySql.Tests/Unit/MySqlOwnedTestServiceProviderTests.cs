@@ -400,9 +400,7 @@ public sealed class MySqlOwnedTestServiceProviderTests
         bool pendingKey,
         MySqlServerVersion version
     ) => pendingKey
-        ? new ModelManagedPendingKeyDbContext(
-            "Server=127.0.0.1;Port=1;Database=owned_profile;User ID=test",
-            version)
+        ? new ModelManagedPendingKeyDbContext("Server=127.0.0.1;Port=1;Database=owned_profile;User ID=test", version)
         : new SafeMigrationDbContext(
             "Server=127.0.0.1;Port=1;Database=owned_profile;User ID=test",
             version,

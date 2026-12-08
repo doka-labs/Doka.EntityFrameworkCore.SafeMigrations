@@ -34,18 +34,15 @@ public sealed class SqlServerParallelSchedulingTests
 
         // Act
         var liveClasses = assemblyTypes
-            .Where(type => !type.IsAbstract
-                && typeof(SqlServerIntegrationTestBase).IsAssignableFrom(type))
+            .Where(type => !type.IsAbstract && typeof(SqlServerIntegrationTestBase).IsAssignableFrom(type))
             .ToArray();
 
         var collectionClasses = liveClasses
-            .Select(static type => (
-                Type: type,
-                Collection: type
-                    .GetCustomAttributesData()
-                    .Where(static attribute => attribute.AttributeType == typeof(CollectionAttribute))
-                    .Select(static attribute => attribute.ConstructorArguments[0].Value as string)
-                    .SingleOrDefault()))
+            .Select(static type => (Type: type, Collection: type
+                .GetCustomAttributesData()
+                .Where(static attribute => attribute.AttributeType == typeof(CollectionAttribute))
+                .Select(static attribute => attribute.ConstructorArguments[0].Value as string)
+                .SingleOrDefault()))
             .Where(static entry => entry.Collection is not null)
             .ToArray();
 
@@ -60,13 +57,11 @@ public sealed class SqlServerParallelSchedulingTests
             .ToArray();
 
         var collectionOwners = assemblyTypes
-            .Where(type =>
-                typeof(ICollectionFixture<SqlServerContainerFixture>).IsAssignableFrom(type))
+            .Where(type => typeof(ICollectionFixture<SqlServerContainerFixture>).IsAssignableFrom(type))
             .ToArray();
 
         var allocationCollection = Assert.Single(
-            typeof(SqlServerSafeMigrationAllocationIntegrationTests)
-                .GetCustomAttributesData(),
+            typeof(SqlServerSafeMigrationAllocationIntegrationTests).GetCustomAttributesData(),
             attribute => attribute.AttributeType == typeof(CollectionAttribute));
 
         var exclusiveDefinition = Assert.Single(

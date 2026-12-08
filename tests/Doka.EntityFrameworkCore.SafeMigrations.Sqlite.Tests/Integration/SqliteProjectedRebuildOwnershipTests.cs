@@ -1646,8 +1646,7 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
     }
 
     /// <summary>Models the actual target after the temporary source is removed.</summary>
-    private sealed class DroppedSourceContext
-        : RebuildContext
+    private sealed class DroppedSourceContext : RebuildContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -1659,8 +1658,7 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
     }
 
     /// <summary>Models the same physical owner after its explicitly authored rename.</summary>
-    private sealed class RenamedOwnerContext
-        : RebuildContext
+    private sealed class RenamedOwnerContext : RebuildContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -1675,8 +1673,7 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
     }
 
     /// <summary>Owns the explicitly rebuilt child after its authored relationship removal.</summary>
-    private sealed class RemovedForeignKeyContext
-        : RebuildContext
+    private sealed class RemovedForeignKeyContext : RebuildContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -1721,8 +1718,7 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
     }
 
     /// <summary>Models the actual default-only ALTER target.</summary>
-    private sealed class AlteredSourceContext
-        : RebuildContext
+    private sealed class AlteredSourceContext : RebuildContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -1740,8 +1736,7 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
     }
 
     /// <summary>Models a requested CHECK without claiming its data prerequisites are proven.</summary>
-    private sealed class CheckedSourceContext
-        : RebuildContext
+    private sealed class CheckedSourceContext : RebuildContext
     {
         /// <summary>Initializes the test helper with its supplied dependencies and values.</summary>
         /// <param name="connection">The supplied connection for this fixture.</param>
@@ -1761,8 +1756,7 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
     /// <summary>
     /// Injects one native integrity violation after real baseline DDL for a non-vacuous safety probe.
     /// </summary>
-    private sealed class MutatingForeignKeyBaseline
-        : ISqliteSafeMigrationsBaselineGenerator
+    private sealed class MutatingForeignKeyBaseline : ISqliteSafeMigrationsBaselineGenerator
     {
         private readonly ISqliteSafeMigrationsBaselineGenerator _inner;
         private readonly string _sql;
@@ -1802,8 +1796,7 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
     }
 
     /// <summary>Executes actual native baselines while deliberately reporting zero affected rows.</summary>
-    private sealed class ZeroAffectedBaseline
-        : ISqliteSafeMigrationsBaselineGenerator
+    private sealed class ZeroAffectedBaseline : ISqliteSafeMigrationsBaselineGenerator
     {
         private readonly DbContext _context;
         private readonly ISqliteSafeMigrationsBaselineGenerator _inner;
@@ -1836,8 +1829,7 @@ public sealed class SqliteProjectedRebuildOwnershipTests : SqliteIntegrationTest
             .ToArray();
 
         /// <summary>Separates actual native execution from the provider's affected-row result.</summary>
-        private sealed class ZeroAffectedCommand
-            : MigrationCommand
+        private sealed class ZeroAffectedCommand : MigrationCommand
         {
             private readonly MigrationCommand _inner;
             private readonly ZeroAffectedBaseline _owner;

@@ -54,8 +54,7 @@ public sealed class SqlServerSafeMigrationProjectedSeedKeysIntegrationTests : Sq
         {
             Assert.Contains(
                 report.Assessments,
-                static assessment =>
-                    assessment.AnalysisCode == "projected_seed_row_collision");
+                static assessment => assessment.AnalysisCode == "projected_seed_row_collision");
         }
 
         Assert.Equal(0, tableCount);

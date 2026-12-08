@@ -53,7 +53,7 @@ public sealed class SafeMigrationDiagnosticTruncationTests
     {
         // Arrange
         var builder = new StringBuilder(1);
-        builder.Append(new string('x', 1020));
+        builder.Append('x', 1020);
         builder.Append('\\');
         builder.Append("u20AC");
         var chunkCount = 0;
@@ -90,8 +90,8 @@ public sealed class SafeMigrationDiagnosticTruncationTests
         var builder = new StringBuilder("text");
 
         // Act
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            SafeMigrationDiagnosticMessages.GetDisplayPrefixLength(builder, start, end));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(()
+            => SafeMigrationDiagnosticMessages.GetDisplayPrefixLength(builder, start, end));
 
         // Assert
         Assert.NotNull(exception.ParamName);
@@ -198,9 +198,7 @@ public sealed class SafeMigrationDiagnosticTruncationTests
     public void PostconditionUsesCanonicalOwnedGuardIdentity()
     {
         // Arrange
-        var operation = new SafeMigrationOperation(
-            new DropTableIntent("Items"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var operation = new SafeMigrationOperation(new DropTableIntent("Items"), SafeMigrationPolicy.ThrowIfDifferent);
 
         var analysis = new SafeMigrationProviderAnalysis(
             SafeMigrationObservedState.Matching,
@@ -228,9 +226,7 @@ public sealed class SafeMigrationDiagnosticTruncationTests
     public void SatisfiedPostconditionCannotProduceFailureText()
     {
         // Arrange
-        var operation = new SafeMigrationOperation(
-            new DropTableIntent("Items"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var operation = new SafeMigrationOperation(new DropTableIntent("Items"), SafeMigrationPolicy.ThrowIfDifferent);
 
         var analysis = new SafeMigrationProviderAnalysis(
             SafeMigrationObservedState.Missing,
@@ -239,8 +235,8 @@ public sealed class SafeMigrationDiagnosticTruncationTests
             "classified_missing");
 
         // Act
-        var rejection = Assert.Throws<ArgumentException>(() =>
-            SafeMigrationDiagnosticMessages.FormatPostcondition(operation, analysis, null));
+        var rejection = Assert.Throws<ArgumentException>(()
+            => SafeMigrationDiagnosticMessages.FormatPostcondition(operation, analysis, null));
 
         // Assert
         Assert.Equal("analysis", rejection.ParamName);
@@ -252,15 +248,13 @@ public sealed class SafeMigrationDiagnosticTruncationTests
     public void PostconditionDisplayAliasIsNotAnOwnedNativeGuard()
     {
         // Arrange
-        var operation = new SafeMigrationOperation(
-            new DropTableIntent("Items"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var operation = new SafeMigrationOperation(new DropTableIntent("Items"), SafeMigrationPolicy.ThrowIfDifferent);
 
         var native = new InvalidOperationException("native cause");
 
         // Act
-        var rejection = Assert.Throws<ArgumentException>(() =>
-            new SafeMigrationExecutionException(operation, "doka_sm_postcondition_failed", null, native));
+        var rejection = Assert.Throws<ArgumentException>(()
+            => new SafeMigrationExecutionException(operation, "doka_sm_postcondition_failed", null, native));
 
         // Assert
         Assert.Equal("guardCode", rejection.ParamName);
@@ -274,9 +268,7 @@ public sealed class SafeMigrationDiagnosticTruncationTests
     public void PostconditionDisplayAliasRendersCanonicalCategory()
     {
         // Arrange
-        var operation = new SafeMigrationOperation(
-            new DropTableIntent("Items"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var operation = new SafeMigrationOperation(new DropTableIntent("Items"), SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
         var message = SafeMigrationDiagnosticMessages.FormatRuntime(operation, "doka_sm_postcondition_failed");

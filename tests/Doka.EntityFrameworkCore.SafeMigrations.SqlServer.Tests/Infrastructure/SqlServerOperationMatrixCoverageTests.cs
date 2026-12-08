@@ -88,11 +88,8 @@ public sealed class SqlServerOperationMatrixCoverageTests
         var unqualifiedContracts = contracts
             .Where(contract => contract
                 .TestClass
-                .GetMethod(
-                    contract.TestMethod,
-                    BindingFlags.Instance | BindingFlags.Public)
-                ?
-                .GetCustomAttribute<SqlServerLiveFactAttribute>() is null)
+                .GetMethod(contract.TestMethod, BindingFlags.Instance | BindingFlags.Public)
+                ?.GetCustomAttribute<SqlServerLiveFactAttribute>() is null)
             .Select(contract => contract.Kind)
             .ToArray();
 

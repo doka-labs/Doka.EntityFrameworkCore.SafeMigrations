@@ -46,11 +46,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                     columns,
                     out var storage)
                 || _indexInputProofs?.TryGetValue(
-                    IndexInputIdentity(
-                        storage.TypeOid,
-                        definition,
-                        key,
-                        member),
+                    IndexInputIdentity(storage.TypeOid, definition, key, member),
                     out var proof)
                 != true
                 || proof is null)
@@ -70,10 +66,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
             && PostgreSqlSafeMigrationCatalogSqlBuilder.IndexRequiredFlags(definition)
             != PostgreSqlIndexRequiredFlags.None)
         {
-            if (_indexInputProofs?.TryGetValue(
-                    IndexInputIdentity(0, definition, null, null),
-                    out var proof)
-                != true
+            if (_indexInputProofs?.TryGetValue(IndexInputIdentity(0, definition, null, null), out var proof) != true
                 || proof is null)
             {
                 unproven = true;
@@ -128,11 +121,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                 var key = index.Definition.Keys[keyIndex];
                 if (PostgreSqlSafeMigrationCatalogSqlBuilder.IndexPhysicalMember(key) is { } member)
                 {
-                    (relevant ??= []).Add(
-                        LiveColumnKey(
-                            index.Definition.Table,
-                            index.Definition.Schema,
-                            member.Name));
+                    (relevant ??= []).Add(LiveColumnKey(index.Definition.Table, index.Definition.Schema, member.Name));
                 }
             }
         }
@@ -190,8 +179,9 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                 case AlterColumnIntent altered:
                     Record(altered.Table, altered.Schema, altered.Definition);
                     break;
-                case RenameColumnIntent rename
-                    when prior.TryGetValue(LiveColumnKey(rename.Table, rename.Schema, rename.Name), out var types):
+                case RenameColumnIntent rename when prior.TryGetValue(
+                    LiveColumnKey(rename.Table, rename.Schema, rename.Name),
+                    out var types):
                     var name = LiveColumnKey(rename.Table, rename.Schema, rename.NewName);
                     if (!prior.TryGetValue(name, out var renamed))
                     {
@@ -211,13 +201,9 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
 
             Add(IndexInputIdentity(0, index.Definition, null, null));
             if (!index.Definition.Unique
-                && index.Definition.Keys.Any(key =>
-                    PostgreSqlSafeMigrationCatalogSqlBuilder.IndexPhysicalMember(key) is { } member
-                    && priorCases?.Contains(
-                        LiveColumnKey(
-                            index.Definition.Table,
-                            index.Definition.Schema,
-                            member.Name))
+                && index.Definition.Keys.Any(key
+                    => PostgreSqlSafeMigrationCatalogSqlBuilder.IndexPhysicalMember(key) is { } member
+                    && priorCases?.Contains(LiveColumnKey(index.Definition.Table, index.Definition.Schema, member.Name))
                     == true))
             {
                 // WHY: Member absence cannot prove availability in PostgreSQL's
@@ -536,8 +522,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                 DropTableIntent value => LiveColumnKey(value.Table, value.Schema, string.Empty),
                 _ => operation switch
                 {
-                    DropIndexOperation { Table: { } table } value
-                        => LiveColumnKey(table, value.Schema, string.Empty),
+                    DropIndexOperation { Table: { } table } value => LiveColumnKey(table, value.Schema, string.Empty),
                     DropColumnOperation value => LiveColumnKey(value.Table, value.Schema, string.Empty),
                     DropTableOperation value => LiveColumnKey(value.Name, value.Schema, string.Empty),
                     _ => (LiveColumnIdentity?)null,
@@ -551,13 +536,10 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
             else if (safe?.Intent is EnsureIndexIntent index
                 && results[ordinal].ObservedState == SafeMigrationObservedState.Matching
                 && (droppedOwners?.Contains(
-                        LiveColumnKey(
-                            index.Definition.Table,
-                            index.Definition.Schema,
-                            string.Empty))
+                        LiveColumnKey(index.Definition.Table, index.Definition.Schema, string.Empty))
                     == true
-                    || (PostgreSqlSafeMigrationSchemaIdentity.Normalize(index.Definition.Schema, _currentSchema)
-                            is { } currentSchema
+                    || (PostgreSqlSafeMigrationSchemaIdentity.Normalize(index.Definition.Schema, _currentSchema) is
+                            { } currentSchema
                         && droppedSchemas?.Contains(currentSchema) == true)))
             {
                 // WHY: This is a capture request, not acceptance of the DROP.
@@ -612,11 +594,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                 var key = index.Definition.Keys[keyIndex];
                 if (PostgreSqlSafeMigrationCatalogSqlBuilder.IndexPhysicalMember(key) is { } member)
                 {
-                    (relevant ??= []).Add(
-                        LiveColumnKey(
-                            index.Definition.Table,
-                            index.Definition.Schema,
-                            member.Name));
+                    (relevant ??= []).Add(LiveColumnKey(index.Definition.Table, index.Definition.Schema, member.Name));
                 }
             }
         }
@@ -708,11 +686,7 @@ internal sealed partial class PostgreSqlSafeMigrationProviderAnalyzer
                 // definition; SQL, target models and future proposals cannot
                 // create one. Reuse the same factory as that existing projection.
                 var definition = SafeMigrationExpectedDefinitionFactory.From(operation);
-                (pending ??= []).Add(
-                    new ProviderIndexColumnProposal(
-                        operation.Table,
-                        operation.Schema,
-                        definition));
+                (pending ??= []).Add(new ProviderIndexColumnProposal(operation.Table, operation.Schema, definition));
             }
             catch (Exception exception) when (exception is NotSupportedException or ArgumentException)
             {

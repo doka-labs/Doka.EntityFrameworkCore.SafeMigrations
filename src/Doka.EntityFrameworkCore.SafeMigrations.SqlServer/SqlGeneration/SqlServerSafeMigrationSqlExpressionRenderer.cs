@@ -5,8 +5,9 @@ internal sealed class SqlServerSafeMigrationSqlExpressionRenderer
 {
     private const string ProviderId = "efcore_sqlserver";
 
-    private static readonly HashSet<string> s_supportedFunctions = new(StringComparer.OrdinalIgnoreCase)
-    {
+    private static readonly HashSet<string> s_supportedFunctions =
+    [
+        with(StringComparer.OrdinalIgnoreCase),
         "ABS",
         "COALESCE",
         "CONCAT",
@@ -14,7 +15,7 @@ internal sealed class SqlServerSafeMigrationSqlExpressionRenderer
         "LOWER",
         "NULLIF",
         "UPPER",
-    };
+    ];
 
     private readonly ISqlGenerationHelper _sqlGenerationHelper;
 
@@ -135,10 +136,11 @@ internal sealed class SqlServerSafeMigrationSqlExpressionRenderer
             SafeMigrationSqlCollateExpression value when IsSqlServerCollationName(value.Name) => null,
             SafeMigrationSqlCollateExpression => "structured_collation_name",
             SafeMigrationSqlCurrentValueExpression => null,
-            SafeMigrationSqlProviderFragmentExpression value =>
-                StringComparer.Ordinal.Equals(value.ProviderId, ProviderId)
-                    ? null
-                    : "provider_fragment_mismatch",
+            SafeMigrationSqlProviderFragmentExpression value => StringComparer.Ordinal.Equals(
+                value.ProviderId,
+                ProviderId)
+                ? null
+                : "provider_fragment_mismatch",
             SafeMigrationSqlOpaqueExpression => "opaque_sql_expression",
             _ => throw new UnreachableException(),
         };
@@ -198,22 +200,20 @@ internal sealed class SqlServerSafeMigrationSqlExpressionRenderer
                 ? value.Left
                 : value.Right,
             SafeMigrationSqlNullTestExpression value when index == 0 => value.Operand,
-            SafeMigrationSqlBetweenExpression value when index < 3
-                => index switch
-                {
-                    0 => value.Operand,
-                    1 => value.Lower,
-                    _ => value.Upper,
-                },
+            SafeMigrationSqlBetweenExpression value when index < 3 => index switch
+            {
+                0 => value.Operand,
+                1 => value.Lower,
+                _ => value.Upper,
+            },
             SafeMigrationSqlInExpression value when index == 0 => value.Operand,
             SafeMigrationSqlInExpression value when index <= value.Values.Count => value.Values[index - 1],
             SafeMigrationSqlFunctionExpression value when index < value.Arguments.Count => value.Arguments[index],
             SafeMigrationSqlCastExpression value when index == 0 => value.Operand,
             SafeMigrationSqlCollateExpression value when index == 0 => value.Operand,
-            SafeMigrationSqlCaseExpression value when index / 2 < value.WhenClauses.Count
-                => index % 2 == 0
-                    ? value.WhenClauses[index / 2].Condition
-                    : value.WhenClauses[index / 2].Result,
+            SafeMigrationSqlCaseExpression value when index / 2 < value.WhenClauses.Count => index % 2 == 0
+                ? value.WhenClauses[index / 2].Condition
+                : value.WhenClauses[index / 2].Result,
             SafeMigrationSqlCaseExpression value when index == value.WhenClauses.Count * 2 => value.ElseResult,
             _ => null,
         };
@@ -331,8 +331,7 @@ internal sealed class SqlServerSafeMigrationSqlExpressionRenderer
 
             if (!content.Equals("max", StringComparison.OrdinalIgnoreCase)
                 && (content.Length == 0
-                    || (content.IndexOfAnyExceptInRange('0', '9') >= 0
-                        && !IsDecimalFacet(content))))
+                    || (content.IndexOfAnyExceptInRange('0', '9') >= 0 && !IsDecimalFacet(content))))
             {
                 return false;
             }
@@ -361,8 +360,7 @@ internal sealed class SqlServerSafeMigrationSqlExpressionRenderer
 
     private static bool IsBuiltInStoreType(
         string name
-    ) => name.ToLowerInvariant() is
-        "bigint"
+    ) => name.ToLowerInvariant() is "bigint"
         or "binary"
         or "bit"
         or "char"
@@ -703,8 +701,8 @@ internal sealed class SqlServerSafeMigrationSqlExpressionRenderer
         {
             Operator: SafeMigrationSqlBinaryOperator.And or SafeMigrationSqlBinaryOperator.Or,
         } => RenderRole.Predicate,
-        SafeMigrationSqlCaseExpression value when index % 2 == 0 && index < value.WhenClauses.Count * 2
-            => RenderRole.Predicate,
+        SafeMigrationSqlCaseExpression value when index % 2 == 0 && index < value.WhenClauses.Count * 2 => RenderRole
+            .Predicate,
         _ => RenderRole.Scalar,
     };
 

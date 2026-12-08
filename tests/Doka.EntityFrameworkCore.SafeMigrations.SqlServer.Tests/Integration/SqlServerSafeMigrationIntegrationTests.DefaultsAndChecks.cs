@@ -42,11 +42,7 @@ public sealed class SqlServerSafeMigrationDefaultsAndChecksIntegrationTests : Sq
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddColumnIfNotExists<string>(
-            "Caption",
-            "default_absence",
-            type: "varchar(80)",
-            nullable: true);
+        builder.AddColumnIfNotExists<string>("Caption", "default_absence", type: "varchar(80)", nullable: true);
 
         // Act
         var report = await context
@@ -82,10 +78,7 @@ public sealed class SqlServerSafeMigrationDefaultsAndChecksIntegrationTests : Sq
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists(
-            "CK_checked_orders_Amount",
-            "checked_orders",
-            "[Amount] >= 0");
+        builder.AddCheckConstraintIfNotExists("CK_checked_orders_Amount", "checked_orders", "[Amount] >= 0");
 
         // Act
         await ExecuteOperationsAsync(context, builder.Operations, cancellationToken: CancellationToken.None);
@@ -115,8 +108,7 @@ public sealed class SqlServerSafeMigrationDefaultsAndChecksIntegrationTests : Sq
         var connectionString = await CreateDatabaseAsync(cancellationToken: CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE dbo.default_orders (Id int NOT NULL); "
-            + "INSERT INTO dbo.default_orders (Id) VALUES (1);",
+            "CREATE TABLE dbo.default_orders (Id int NOT NULL); " + "INSERT INTO dbo.default_orders (Id) VALUES (1);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -167,10 +159,7 @@ public sealed class SqlServerSafeMigrationDefaultsAndChecksIntegrationTests : Sq
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddCheckConstraintIfNotExists(
-            "CK_unstamped_checks_Amount",
-            "unstamped_checks",
-            "[Amount] >= 0");
+        builder.AddCheckConstraintIfNotExists("CK_unstamped_checks_Amount", "unstamped_checks", "[Amount] >= 0");
 
         // Act
         var report = await context

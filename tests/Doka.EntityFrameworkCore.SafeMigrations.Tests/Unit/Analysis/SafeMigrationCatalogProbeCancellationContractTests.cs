@@ -28,10 +28,7 @@ public sealed class SafeMigrationCatalogProbeCancellationContractTests
         Assert.Equal("cancellationToken", parameters[^1].Name);
         Assert.Same(
             parameters[^1],
-            Assert.Single(
-                parameters,
-                static parameter =>
-                    parameter.ParameterType == typeof(CancellationToken)));
+            Assert.Single(parameters, static parameter => parameter.ParameterType == typeof(CancellationToken)));
 
         Assert.All(
             parameters,

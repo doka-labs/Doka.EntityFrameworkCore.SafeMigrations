@@ -90,8 +90,9 @@ public abstract class SqliteToolingDbContextBase<TContext> : DbContext
             {
                 entity.ToTable(
                     "scaffolding_generated_nodes",
-                    table =>
-                        table.HasCheckConstraint("ck_scaffolding_generated_bounds", "\"RightBound\" > \"LeftBound\""));
+                    table => table.HasCheckConstraint(
+                        "ck_scaffolding_generated_bounds",
+                        "\"RightBound\" > \"LeftBound\""));
 
                 entity
                     .Property<int>("Id")

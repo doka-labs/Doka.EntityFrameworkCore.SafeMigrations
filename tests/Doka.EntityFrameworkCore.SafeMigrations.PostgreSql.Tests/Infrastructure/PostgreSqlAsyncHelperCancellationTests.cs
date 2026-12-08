@@ -202,11 +202,7 @@ public sealed class PostgreSqlAsyncHelperCancellationTests
             new string('b', 64),
             []);
 
-        return new GeneratedInitialMigrationObservation(
-            report,
-            report,
-            report,
-            0);
+        return new GeneratedInitialMigrationObservation(report, report, report, 0);
     }
 
     /// <summary>Exposes only protected SQL helpers; no instance or native container is created.</summary>

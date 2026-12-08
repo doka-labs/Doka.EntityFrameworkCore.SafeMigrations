@@ -280,12 +280,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
     private static ExpectedColumnDefinition VarcharColumn(
         int length
-    ) => new(
-        "value",
-        typeof(string),
-        isNullable: true,
-        storeType: $"varchar({length})",
-        maxLength: length);
+    ) => new("value", typeof(string), isNullable: true, storeType: $"varchar({length})", maxLength: length);
 
     private static SafeMigrationProviderAnalysis RepairableVarcharAnalysis() => new(
         SafeMigrationObservedState.Different,

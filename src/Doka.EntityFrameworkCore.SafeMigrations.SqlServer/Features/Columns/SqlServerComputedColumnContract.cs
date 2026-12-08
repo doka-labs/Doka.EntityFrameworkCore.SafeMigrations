@@ -48,16 +48,16 @@ internal static class SqlServerComputedColumnContract
             SafeMigrationSqlInExpression value => IsDeterministic(value.Operand, depth + 1)
                 && AreDeterministic(value.Values, depth + 1),
             SafeMigrationSqlCaseExpression value => IsDeterministicCase(value, depth + 1),
-            SafeMigrationSqlFunctionExpression value when value.Name.Equals(
-                    "COALESCE",
-                    StringComparison.OrdinalIgnoreCase)
+            SafeMigrationSqlFunctionExpression value when
+                value.Name.Equals("COALESCE", StringComparison.OrdinalIgnoreCase)
                 || value.Name.Equals("NULLIF", StringComparison.OrdinalIgnoreCase)
                 || value.Name.Equals("ABS", StringComparison.OrdinalIgnoreCase)
                 || value.Name.Equals("LEN", StringComparison.OrdinalIgnoreCase)
                 || value.Name.Equals("LOWER", StringComparison.OrdinalIgnoreCase)
                 || value.Name.Equals("UPPER", StringComparison.OrdinalIgnoreCase)
-                || value.Name.Equals("CONCAT", StringComparison.OrdinalIgnoreCase)
-                => AreDeterministic(value.Arguments, depth + 1),
+                || value.Name.Equals("CONCAT", StringComparison.OrdinalIgnoreCase) => AreDeterministic(
+                    value.Arguments,
+                    depth + 1),
             _ => false,
         };
     }
@@ -202,14 +202,14 @@ internal static class SqlServerComputedColumnContract
 
                         break;
 
-                    case SafeMigrationSqlFunctionExpression function
-                        when function.Name.Equals("COALESCE", StringComparison.OrdinalIgnoreCase):
+                    case SafeMigrationSqlFunctionExpression function when function.Name.Equals(
+                        "COALESCE",
+                        StringComparison.OrdinalIgnoreCase):
                         if (current.Index == 0
-                            && function.Arguments.All(static argument
-                                => argument is SafeMigrationSqlLiteralExpression
-                                {
-                                    BorrowedValue: null, StoreType: null,
-                                }))
+                            && function.Arguments.All(static argument => argument is SafeMigrationSqlLiteralExpression
+                            {
+                                BorrowedValue: null, StoreType: null,
+                            }))
                         {
                             return false;
                         }

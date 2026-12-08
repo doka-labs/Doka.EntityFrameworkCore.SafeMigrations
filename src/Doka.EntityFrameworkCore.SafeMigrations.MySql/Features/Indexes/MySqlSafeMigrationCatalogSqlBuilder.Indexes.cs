@@ -102,10 +102,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         };
 
         var satisfied = $"({matching}) OR (NOT ({indexExists}) AND ({semanticAlias}))";
-        var semanticCandidates = BuildIndexMatchQuery(
-            definition,
-            isMariaDb,
-            requireExpectedName: false);
+        var semanticCandidates = BuildIndexMatchQuery(definition, isMariaDb, requireExpectedName: false);
 
         return Plan(
                 $"""
@@ -153,9 +150,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         ExpectedIndexDefinition definition
     )
     {
-        var expectedKeys = string.Join(
-            ",",
-            definition.Keys.Select(static key => key.Column ?? "[expression]"));
+        var expectedKeys = string.Join(",", definition.Keys.Select(static key => key.Column ?? "[expression]"));
 
         var expectedPrefixes = string.Join(
             ",",
@@ -238,22 +233,18 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
     {
         if (expected.Length <= SafeMigrationFacetDifference.MaximumValueLength)
         {
-            return (
-                Literal(expected),
-                $"LEFT({actualExpression}, {SafeMigrationFacetDifference.MaximumValueLength})");
+            return (Literal(expected), $"LEFT({actualExpression}, {SafeMigrationFacetDifference.MaximumValueLength})");
         }
 
         var positions = Enumerable
             .Range(1, definition.Keys.Count)
-            .Select(position =>
-                $"MAX(CASE WHEN s.SEQ_IN_INDEX = {position.ToString(CultureInfo.InvariantCulture)} "
+            .Select(position => $"MAX(CASE WHEN s.SEQ_IN_INDEX = {position.ToString(CultureInfo.InvariantCulture)} "
                 + "THEN COALESCE(s.COLUMN_NAME, '[expression]') END)");
 
         var expectedPayload = $"count={definition.Keys.Count.ToString(CultureInfo.InvariantCulture)};{expected}";
         var actualPayload = $"CONCAT('count=', COUNT(*), ';', CONCAT_WS(',', {string.Join(", ", positions)}))";
 
-        return (
-            $"CONCAT('sha256:', LOWER(SHA2({Literal(expectedPayload)}, 256)))",
+        return ($"CONCAT('sha256:', LOWER(SHA2({Literal(expectedPayload)}, 256)))",
             $"CONCAT('sha256:', LOWER(SHA2({actualPayload}, 256)))");
     }
 
@@ -350,8 +341,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         var conditions = new List<string>
         {
             $"COUNT(*) = {keyCount}",
-            $"SUM(CASE WHEN s.NON_UNIQUE = {(definition.Unique ? "0" : "1")} "
-            + $"THEN 1 ELSE 0 END) = {keyCount}",
+            $"SUM(CASE WHEN s.NON_UNIQUE = {(definition.Unique ? "0" : "1")} " + $"THEN 1 ELSE 0 END) = {keyCount}",
             $"SUM(CASE WHEN s.SEQ_IN_INDEX = 1 AND {visibility} THEN 1 ELSE 0 END) = 1",
         };
 
@@ -383,8 +373,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                     : $"s.SUB_PART = {key.PrefixLength.Value.ToString(CultureInfo.InvariantCulture)}",
             };
 
-            conditions.Add(
-                $"SUM(CASE WHEN {string.Join(" AND ", keyConditions)} THEN 1 ELSE 0 END) = 1");
+            conditions.Add($"SUM(CASE WHEN {string.Join(" AND ", keyConditions)} THEN 1 ELSE 0 END) = 1");
         }
 
         return $"({string.Join(" AND ", conditions)})";
@@ -461,15 +450,13 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
     )
     {
         var expected = key.Expression ?? _expressionRenderer.Render(key.StructuredExpression!);
-        var candidates = new[]
+        var candidates =
+            new[]
             {
                 MySqlExpressionCanonicalizer.CreateComparisonCandidate(expected),
                 MySqlExpressionCanonicalizer.CreateComparisonCandidate($"({expected})"),
-            }
-            .Concat(
-                MySqlExpressionCanonicalizer.BuildComparisonCandidates(
-                    expected,
-                    includeMySqlEncodedDisplay: true));
+            }.Concat(
+                MySqlExpressionCanonicalizer.BuildComparisonCandidates(expected, includeMySqlEncodedDisplay: true));
 
         if (key.StructuredExpression is { } expression)
         {
@@ -483,9 +470,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                 nativeIndexStringLiterals: true);
 
             candidates = candidates.Concat(
-                MySqlExpressionCanonicalizer.BuildComparisonCandidates(
-                    native,
-                    includeMySqlEncodedDisplay: true));
+                MySqlExpressionCanonicalizer.BuildComparisonCandidates(native, includeMySqlEncodedDisplay: true));
         }
 
         // WHY: MySQL serializes literal tokens in functional keys just as it
@@ -513,8 +498,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
     {
         if (definition.Keys.Count > MySqlProjectedIndexPhysicalShape.MaximumKeyParts
             || definition.Keys.Any(static key => key.Expression is not null || key.StructuredExpression is not null)
-            || (definition.Method is not null
-                && !StringComparer.OrdinalIgnoreCase.Equals(definition.Method, "BTREE")))
+            || (definition.Method is not null && !StringComparer.OrdinalIgnoreCase.Equals(definition.Method, "BTREE")))
         {
             // Catalog matching remains available for existing provider-supported
             // indexes. Creation is rejected because SafeMigrations cannot prove
@@ -561,9 +545,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             // ReSharper disable once UseCollectionExpression
             .ToArray();
 
-        var totalWidth = string.Join(
-            " + ",
-            keyWidths.Select(static width => $"COALESCE(({width}), 2147483647)"));
+        var totalWidth = string.Join(" + ", keyWidths.Select(static width => $"COALESCE(({width}), 2147483647)"));
 
         var maximumWidth = BuildMaximumIndexKeyWidth("t");
 
@@ -607,8 +589,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         var binaryWidth = prefixLength is null
             ? "CASE WHEN c.DATA_TYPE IN ('tinyblob', 'blob', 'mediumblob', 'longblob') "
             + "THEN NULL ELSE c.CHARACTER_OCTET_LENGTH END"
-            : $"CASE WHEN {prefixLength} <= c.CHARACTER_OCTET_LENGTH "
-            + $"THEN {prefixLength} ELSE NULL END";
+            : $"CASE WHEN {prefixLength} <= c.CHARACTER_OCTET_LENGTH " + $"THEN {prefixLength} ELSE NULL END";
 
         const string decimalWidth = """
             (4 * FLOOR((c.NUMERIC_PRECISION - c.NUMERIC_SCALE) / 9)

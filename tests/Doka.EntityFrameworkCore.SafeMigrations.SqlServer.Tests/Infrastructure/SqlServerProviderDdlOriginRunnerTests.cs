@@ -244,14 +244,13 @@ public sealed class SqlServerProviderDdlOriginRunnerTests
 
             return Task.FromResult<IReadOnlyList<SafeMigrationProviderAnalysis>>(
                 operations
-                    .Select(operation =>
-                        new SafeMigrationProviderAnalysis(
-                            operation.Intent is EnsureCheckConstraintIntent
-                                ? SafeMigrationObservedState.Missing
-                                : SafeMigrationObservedState.Matching,
-                            SafeMigrationRepairCapability.None,
-                            operation.Intent is not EnsureCheckConstraintIntent,
-                            "captured_live_state"))
+                    .Select(operation => new SafeMigrationProviderAnalysis(
+                        operation.Intent is EnsureCheckConstraintIntent
+                            ? SafeMigrationObservedState.Missing
+                            : SafeMigrationObservedState.Matching,
+                        SafeMigrationRepairCapability.None,
+                        operation.Intent is not EnsureCheckConstraintIntent,
+                        "captured_live_state"))
                     .ToArray());
         }
 

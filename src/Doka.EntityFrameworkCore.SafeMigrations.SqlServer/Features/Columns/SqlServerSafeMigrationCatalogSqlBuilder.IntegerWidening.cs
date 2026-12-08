@@ -52,8 +52,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         return source.DefaultValue.Kind switch
         {
             SafeMigrationDefaultValueKind.None => true,
-            SafeMigrationDefaultValueKind.Literal => (source.DefaultValue.IsNullLiteral
-                    && target.DefaultValue.IsNullLiteral)
+            SafeMigrationDefaultValueKind.Literal =>
+                (source.DefaultValue.IsNullLiteral && target.DefaultValue.IsNullLiteral)
                 || (source.DefaultValue.LiteralValue is not null
                     && target.DefaultValue.LiteralValue is not null
                     && Convert.ToDecimal(source.DefaultValue.LiteralValue, CultureInfo.InvariantCulture)

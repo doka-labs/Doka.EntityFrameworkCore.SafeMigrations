@@ -76,10 +76,17 @@ public class PostgreSqlMaintenanceAttribution : IDisposable, IAsyncDisposable
 
     /// <summary>Runs exact native-batch and fallback windows without claiming native database timings.</summary>
     /// <param name="args">The BenchmarkDotNet command-line arguments.</param>
+    /// <param name="cancellationToken">Cancels native discovery, execution and export.</param>
     /// <returns>The shared benchmark runner exit code.</returns>
-    internal static int Run(
-        string[] args
-    ) => BenchmarkProgram.Run(args, typeof(PostgreSqlMaintenanceAttribution));
+    internal static Task<int> RunAsync(
+        string[] args,
+        CancellationToken cancellationToken
+    ) => BenchmarkProgram.RunAsync(
+        args,
+        [
+            typeof(PostgreSqlMaintenanceAttribution),
+        ],
+        cancellationToken);
 
     /// <summary>Checks exact SQL, ordinal ownership, replay and cancellation outside measurements.</summary>
     /// <returns>The asynchronous setup and functional verification.</returns>
@@ -106,11 +113,9 @@ public class PostgreSqlMaintenanceAttribution : IDisposable, IAsyncDisposable
         var observed = ReadResult(resolved);
         var expected = _operations
             .Chunk(SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement)
-            .Select((chunk,
-                    window) => string.Join(
+            .Select((chunk, window) => string.Join(
                     SafeMigrationCatalogQueryLimits.Separator,
-                    chunk.Select((operation,
-                        ordinal) => EligibilitySql(
+                    chunk.Select((operation, ordinal) => EligibilitySql(
                         catalog,
                         operation,
                         window * SafeMigrationCatalogQueryLimits.MaximumOperationsPerStatement + ordinal)))
@@ -136,8 +141,7 @@ public class PostgreSqlMaintenanceAttribution : IDisposable, IAsyncDisposable
         // WHY: Retain fluent materialization and the resulting snapshot ownership.
         // ReSharper disable once UseCollectionExpression
         var batches = _connection.BatchCounts.ToArray();
-        var sqlBytes = _connection.Submissions.Sum(static submission =>
-            Encoding.UTF8.GetByteCount(submission.Sql));
+        var sqlBytes = _connection.Submissions.Sum(static submission => Encoding.UTF8.GetByteCount(submission.Sql));
 
         var hash = MaintenanceAttribution.Hash(string.Join("\n", expected));
         _connection.ResetCaptures();

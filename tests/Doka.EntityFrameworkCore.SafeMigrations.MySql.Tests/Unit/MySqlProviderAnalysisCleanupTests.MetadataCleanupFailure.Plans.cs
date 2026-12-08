@@ -67,10 +67,7 @@ public sealed partial class MySqlProviderAnalysisCleanupTests
         new(
             stage.StartsWith("index_", StringComparison.Ordinal)
                 ? new EnsureIndexIntent(
-                    new ExpectedIndexDefinition(
-                        "ix_value",
-                        "items",
-                        [new ExpectedIndexKeyDefinition("value")]))
+                    new ExpectedIndexDefinition("ix_value", "items", [new ExpectedIndexKeyDefinition("value")]))
                 : new EnsureColumnIntent(
                     "items",
                     new ExpectedColumnDefinition(

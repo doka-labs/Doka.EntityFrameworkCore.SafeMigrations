@@ -40,10 +40,7 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
             SafeMigrationTableMode.ConvergenceContainer,
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        builder.CreateIndexIfNotExists(
-            "ix_index_identity_expected",
-            "index_identity",
-            ["code", "tenant_id"]);
+        builder.CreateIndexIfNotExists("ix_index_identity_expected", "index_identity", ["code", "tenant_id"]);
 
         // Act
         var report = await context
@@ -100,10 +97,7 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateIndexIfNotExists(
-            "ix_index_nonidentity_expected",
-            "index_nonidentity",
-            ["alternate_code"]);
+        builder.CreateIndexIfNotExists("ix_index_nonidentity_expected", "index_nonidentity", ["alternate_code"]);
 
         // Act
         var preflight = await context
@@ -158,10 +152,7 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateIndexIfNotExists(
-            "ix_index_visibility_drift",
-            "index_visibility_drift",
-            ["code"]);
+        builder.CreateIndexIfNotExists("ix_index_visibility_drift", "index_visibility_drift", ["code"]);
 
         // Act
         var report = await context
@@ -173,8 +164,7 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -206,10 +196,7 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateIndexIfNotExists(
-            "ix_index_visibility_expected",
-            "index_visibility_identity",
-            ["code"]);
+        builder.CreateIndexIfNotExists("ix_index_visibility_expected", "index_visibility_identity", ["code"]);
 
         // Act
         var preflight = await context
@@ -272,8 +259,7 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -312,8 +298,7 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
-            "CREATE TABLE `one_over_index` ("
-            + "`value` varchar(769) CHARACTER SET utf8mb4 NOT NULL);",
+            "CREATE TABLE `one_over_index` (" + "`value` varchar(769) CHARACTER SET utf8mb4 NOT NULL);",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connectionString);
@@ -330,8 +315,7 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -371,10 +355,7 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.CreateIndexIfNotExists(
-            "ix_encoded_latin_full",
-            "encoded_width_indexes",
-            ["latin_value"]);
+        builder.CreateIndexIfNotExists("ix_encoded_latin_full", "encoded_width_indexes", ["latin_value"]);
 
         builder.EnsureIndex(
             new ExpectedIndexDefinition(
@@ -465,8 +446,7 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -567,8 +547,7 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, fullKey.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, fullKey.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         var prefix = new MigrationBuilder(context.Database.ProviderName!);
@@ -712,12 +691,7 @@ public sealed class MySqlIndexesDriftMatrixIntegrationTests : MySqlSafeMigration
 
         var variants = new[]
         {
-            new ExpectedIndexDefinition(
-                canonical.Name,
-                canonical.Table,
-                canonical.Keys,
-                unique: true,
-                method: "BTREE"),
+            new ExpectedIndexDefinition(canonical.Name, canonical.Table, canonical.Keys, unique: true, method: "BTREE"),
             new ExpectedIndexDefinition(
                 canonical.Name,
                 canonical.Table,

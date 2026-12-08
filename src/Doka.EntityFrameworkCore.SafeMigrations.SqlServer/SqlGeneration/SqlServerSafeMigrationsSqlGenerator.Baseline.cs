@@ -253,8 +253,7 @@ public sealed partial class SqlServerSafeMigrationsSqlGenerator
     ) => intent switch
     {
         EnsureSchemaIntent or DropSchemaIntent => false,
-        EnsureTableIntent value =>
-            value.Definition.Schema is null
+        EnsureTableIntent value => value.Definition.Schema is null
             || value.Definition.ForeignKeys.Any(static foreignKey => foreignKey.PrincipalSchema is null),
         DropTableIntent value => value.Schema is null,
         RenameTableIntent value => value.Schema is null,
@@ -339,8 +338,8 @@ public sealed partial class SqlServerSafeMigrationsSqlGenerator
         {
             AlterTableOperation value => HasTemporalAnnotation(value.OldTable.GetAnnotations()),
             AlterColumnOperation value => HasTemporalAnnotation(value.OldColumn.GetAnnotations()),
-            CreateTableOperation value => value.Columns.Any(static column =>
-                HasTemporalAnnotation(column.GetAnnotations())),
+            CreateTableOperation value => value.Columns.Any(static column
+                => HasTemporalAnnotation(column.GetAnnotations())),
             _ => false,
         };
     }

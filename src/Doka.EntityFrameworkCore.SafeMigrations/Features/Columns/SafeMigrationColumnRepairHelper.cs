@@ -87,8 +87,8 @@ internal static class SafeMigrationColumnRepairHelper
         {
             SafeMigrationDefaultValueKind.None => false,
             SafeMigrationDefaultValueKind.Literal => !defaultValue.IsNullLiteral,
-            SafeMigrationDefaultValueKind.Sql when defaultValue.StructuredExpression is not null =>
-                IsProvablyNonNull(defaultValue.StructuredExpression),
+            SafeMigrationDefaultValueKind.Sql when defaultValue.StructuredExpression is not null => IsProvablyNonNull(
+                defaultValue.StructuredExpression),
             SafeMigrationDefaultValueKind.Sql => false,
             _ => throw new ArgumentOutOfRangeException(nameof(defaultValue)),
         };

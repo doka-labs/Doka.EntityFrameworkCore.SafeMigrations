@@ -81,9 +81,7 @@ public sealed partial class SqlServerComputedDropProjectionTests
         }
 
         Capture(analyzer, flag, source, bindings, authored: false);
-        var drop = new SafeMigrationOperation(
-            new DropColumnIntent("l", "nodes"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var drop = new SafeMigrationOperation(new DropColumnIntent("l", "nodes"), SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
         var analysis = analyzer.ValidateCapturedProjection(
@@ -116,9 +114,7 @@ public sealed partial class SqlServerComputedDropProjectionTests
                 : null,
             null);
 
-        var drop = new SafeMigrationOperation(
-            new DropColumnIntent("L", "nodes"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var drop = new SafeMigrationOperation(new DropColumnIntent("L", "nodes"), SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
         var analysis = analyzer.ValidateCapturedProjection(drop, Live(SafeMigrationObservedState.Matching), columns);
@@ -659,9 +655,7 @@ public sealed partial class SqlServerComputedDropProjectionTests
                 SafeMigrationPolicy.ThrowIfDifferent))
             .ToList();
 
-        var drop = new SafeMigrationOperation(
-            new DropColumnIntent("L", "nodes"),
-            SafeMigrationPolicy.ThrowIfDifferent);
+        var drop = new SafeMigrationOperation(new DropColumnIntent("L", "nodes"), SafeMigrationPolicy.ThrowIfDifferent);
 
         operations.Add(drop);
         var method = typeof(SqlServerSafeMigrationProviderAnalyzer).GetMethod(
@@ -923,12 +917,11 @@ public sealed partial class SqlServerComputedDropProjectionTests
                 BindingFlags.Instance | BindingFlags.NonPublic)
             ?? throw new InvalidOperationException("The native computed proof inventory is unavailable.");
 
-        return (Dictionary<ExpectedColumnDefinition, List<SqlServerProjectedComputedKeyProof>>)
-            (field.GetValue(analyzer) ?? throw new InvalidOperationException("The native capture is unavailable."));
+        return (Dictionary<ExpectedColumnDefinition, List<SqlServerProjectedComputedKeyProof>>)(field.GetValue(analyzer)
+            ?? throw new InvalidOperationException("The native capture is unavailable."));
     }
 
-    private sealed class Source
-        : ISafeMigrationProjectedColumnSource, ISafeMigrationProjectedTableSource
+    private sealed class Source : ISafeMigrationProjectedColumnSource, ISafeMigrationProjectedTableSource
     {
         private readonly ExpectedColumnDefinition? _flag;
         private readonly bool? _generatedDependency;

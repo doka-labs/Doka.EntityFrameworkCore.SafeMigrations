@@ -11,36 +11,28 @@ public sealed class SafeMigrationPostflightCapturedCheckReassertionTests
     /// <param name="preserves">Whether every other source role remains byte-identical.</param>
     [Theory]
     [InlineData(
-        "score >= 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(score AS bigint) >= 0 "
-        + "AND 'KeepCase' = 'KeepCase'",
+        "score >= 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(score AS bigint) >= 0 " + "AND 'KeepCase' = 'KeepCase'",
         true)]
     [InlineData(
-        "SCORE >= 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(SCORE AS bigint) >= 0 "
-        + "AND 'KeepCase' = 'KeepCase'",
+        "SCORE >= 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(SCORE AS bigint) >= 0 " + "AND 'KeepCase' = 'KeepCase'",
         true)]
     [InlineData(
-        "`score` >= 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(`score` AS bigint) >= 0 "
-        + "AND 'KeepCase' = 'KeepCase'",
+        "`score` >= 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(`score` AS bigint) >= 0 " + "AND 'KeepCase' = 'KeepCase'",
         true)]
     [InlineData(
-        "score >= 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(score AS bigint) >= 0 "
-        + "AND 'keepcase' = 'KeepCase'",
+        "score >= 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(score AS bigint) >= 0 " + "AND 'keepcase' = 'KeepCase'",
         false)]
     [InlineData(
-        "score >= 0 AND COALESCE(1.0, 2) = 1e0 AND CAST(score AS bigint) >= 0 "
-        + "AND 'KeepCase' = 'KeepCase'",
+        "score >= 0 AND COALESCE(1.0, 2) = 1e0 AND CAST(score AS bigint) >= 0 " + "AND 'KeepCase' = 'KeepCase'",
         false)]
     [InlineData(
-        "score >= 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(score AS integer) >= 0 "
-        + "AND 'KeepCase' = 'KeepCase'",
+        "score >= 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(score AS integer) >= 0 " + "AND 'KeepCase' = 'KeepCase'",
         false)]
     [InlineData(
-        "score > 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(score AS bigint) >= 0 "
-        + "AND 'KeepCase' = 'KeepCase'",
+        "score > 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(score AS bigint) >= 0 " + "AND 'KeepCase' = 'KeepCase'",
         false)]
     [InlineData(
-        "score >= 0 AND coalesce(1e0, 2) = 1e0 AND CAST(score AS bigint) >= 0 "
-        + "AND 'KeepCase' = 'KeepCase'",
+        "score >= 0 AND coalesce(1e0, 2) = 1e0 AND CAST(score AS bigint) >= 0 " + "AND 'KeepCase' = 'KeepCase'",
         false)]
     public void CapturedCheckReassertionRetainsOnlyCertifiedFinalTableLineage(
         string targetSql,
@@ -83,8 +75,7 @@ public sealed class SafeMigrationPostflightCapturedCheckReassertionTests
                 .Columns);
 
         Assert.Equal(
-            "`score` >= 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(`score` AS bigint) >= 0 "
-            + "AND 'KeepCase' = 'KeepCase'",
+            "`score` >= 0 AND COALESCE(1e0, 2) = 1e0 AND CAST(`score` AS bigint) >= 0 " + "AND 'KeepCase' = 'KeepCase'",
             Assert.Single(table.CheckConstraints)
                 .CapturedSql);
     }
@@ -115,14 +106,7 @@ public sealed class SafeMigrationPostflightCapturedCheckReassertionTests
         if (addColumn)
         {
             operations.Add(
-                Safe(
-                    new EnsureColumnIntent(
-                        "items",
-                        new ExpectedColumnDefinition(
-                            "added",
-                            typeof(int),
-                            true,
-                            "int"))));
+                Safe(new EnsureColumnIntent("items", new ExpectedColumnDefinition("added", typeof(int), true, "int"))));
 
             analyses.Add(
                 new SafeMigrationProviderAnalysis(

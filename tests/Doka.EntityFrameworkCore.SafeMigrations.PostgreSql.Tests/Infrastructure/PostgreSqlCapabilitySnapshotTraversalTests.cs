@@ -56,9 +56,11 @@ public sealed class PostgreSqlCapabilitySnapshotTraversalTests
             new ExpectedTableDefinition("items", columns),
             SafeMigrationTableMode.StrictDefinition);
 
-        var classify = typeof(PostgreSqlSafeMigrationCatalogSqlBuilder)
-            .GetMethod("GetUnsupportedColumnFeature", BindingFlags.NonPublic | BindingFlags.Instance)!
-            .CreateDelegate<Func<SafeMigrationIntent, string?>>(catalog);
+        var classify =
+            typeof(PostgreSqlSafeMigrationCatalogSqlBuilder).GetMethod(
+                    "GetUnsupportedColumnFeature",
+                    BindingFlags.NonPublic | BindingFlags.Instance)!
+                .CreateDelegate<Func<SafeMigrationIntent, string?>>(catalog);
 
         // Act
         var unsupported = classify(intent);

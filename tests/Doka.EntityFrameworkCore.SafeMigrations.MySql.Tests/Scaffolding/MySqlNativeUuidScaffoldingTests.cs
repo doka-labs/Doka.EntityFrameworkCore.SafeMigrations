@@ -86,8 +86,7 @@ public sealed class MySqlNativeUuidScaffoldingTests : IDisposable
         // Arrange
         using var context = CreateContext();
         var table = CreateTableOperation(context);
-        var original = table.Columns.Single(value =>
-            value.Name
+        var original = table.Columns.Single(value => value.Name
             == (nullable
                 ? nameof(NativeRecord.OptionalId)
                 : nameof(NativeRecord.DefaultId)));
@@ -161,8 +160,7 @@ public sealed class MySqlNativeUuidScaffoldingTests : IDisposable
 
         using var provider = services.BuildServiceProvider();
         var generator = new SafeMigrationCSharpMigrationOperationGenerator(
-            provider.GetRequiredService<
-                CSharpMigrationOperationGeneratorDependencies>(),
+            provider.GetRequiredService<CSharpMigrationOperationGeneratorDependencies>(),
             new SafeMigrationScaffoldingConfiguration(true, mode),
             [new MySqlSafeMigrationCreateIndexScaffoldingProjector()],
             [MySqlSafeMigrationProviderOperationAdapter.Instance]);

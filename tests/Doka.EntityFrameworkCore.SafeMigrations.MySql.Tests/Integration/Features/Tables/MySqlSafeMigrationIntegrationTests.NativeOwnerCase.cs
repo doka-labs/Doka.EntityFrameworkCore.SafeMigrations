@@ -57,10 +57,7 @@ public sealed class MySqlNativeOwnerCaseIntegrationTests : MySqlSafeMigrationInt
 
         var failure = analyze
             ? null
-            : await Record.ExceptionAsync(() => ExecuteOperationsAsync(
-                context,
-                operations,
-                CancellationToken.None));
+            : await Record.ExceptionAsync(() => ExecuteOperationsAsync(context, operations, CancellationToken.None));
 
         // Assert
         if (analyze)
@@ -69,9 +66,7 @@ public sealed class MySqlNativeOwnerCaseIntegrationTests : MySqlSafeMigrationInt
             Assert.Equal(SafeMigrationReportStatus.Ready, actual.Status);
             Assert.All(
                 actual.Assessments,
-                static assessment => Assert.Equal(
-                    SafeMigrationAction.NoOp,
-                    assessment.Action));
+                static assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
         }
         else
         {
@@ -278,18 +273,12 @@ public sealed class MySqlNativeOwnerCaseIntegrationTests : MySqlSafeMigrationInt
         Assert.Equal(SafeMigrationReportStatus.Ready, initial.Status);
         Assert.All(
             initial.Assessments,
-            static assessment => Assert.Equal(
-                SafeMigrationAction.Apply,
-                assessment.Action));
+            static assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
 
         Assert.Equal(SafeMigrationReportStatus.Ready, final.Status);
         Assert.All(final.Assessments, static assessment => Assert.True(assessment.PostconditionSatisfied));
         Assert.Equal(SafeMigrationReportStatus.Ready, replay.Status);
-        Assert.All(
-            replay.Assessments,
-            static assessment => Assert.Equal(
-                SafeMigrationAction.NoOp,
-                assessment.Action));
+        Assert.All(replay.Assessments, static assessment => Assert.Equal(SafeMigrationAction.NoOp, assessment.Action));
     }
 
     /// <summary>Constant catalog predicates do not borrow a differently spelled native mode-zero owner.</summary>
@@ -313,9 +302,7 @@ public sealed class MySqlNativeOwnerCaseIntegrationTests : MySqlSafeMigrationInt
         if (create)
         {
             builder.EnsureTable(
-                new ExpectedTableDefinition(
-                    "rows",
-                    [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
+                new ExpectedTableDefinition("rows", [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
                 SafeMigrationTableMode.StrictDefinition,
                 SafeMigrationPolicy.ThrowIfDifferent);
         }

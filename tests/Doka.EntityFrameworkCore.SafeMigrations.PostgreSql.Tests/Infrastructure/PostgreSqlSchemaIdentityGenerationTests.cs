@@ -68,15 +68,9 @@ public sealed class PostgreSqlSchemaIdentityGenerationTests
                 .Generate(builder.Operations, context.Model));
 
         // Assert
-        Assert.Contains(
-            "pg_catalog.to_regclass('\"MixedCase\"')",
-            command.CommandText,
-            StringComparison.Ordinal);
+        Assert.Contains("pg_catalog.to_regclass('\"MixedCase\"')", command.CommandText, StringComparison.Ordinal);
 
-        Assert.DoesNotContain(
-            "pg_catalog.to_regclass('MixedCase')",
-            command.CommandText,
-            StringComparison.Ordinal);
+        Assert.DoesNotContain("pg_catalog.to_regclass('MixedCase')", command.CommandText, StringComparison.Ordinal);
     }
 
     /// <summary>Opaque SQL cannot lend later schema-dependent transitions to an earlier table contract.</summary>
@@ -97,11 +91,7 @@ public sealed class PostgreSqlSchemaIdentityGenerationTests
 
         builder.Sql("SET search_path TO candidate_schema;");
         builder.EnsureUniqueConstraint(
-            new ExpectedUniqueConstraintDefinition(
-                "uq_identity_target",
-                "identity_target",
-                ["id"],
-                "candidate_schema"),
+            new ExpectedUniqueConstraintDefinition("uq_identity_target", "identity_target", ["id"], "candidate_schema"),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act

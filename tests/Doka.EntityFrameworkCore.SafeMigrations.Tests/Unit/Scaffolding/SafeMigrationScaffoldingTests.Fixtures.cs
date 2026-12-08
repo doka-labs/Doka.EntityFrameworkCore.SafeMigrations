@@ -86,9 +86,7 @@ public sealed partial class SafeMigrationScaffoldingTests
         return new SafeMigrationCSharpMigrationsGenerator(
             providerGenerator,
             csharpHelper,
-            new SafeMigrationScaffoldingConfiguration(
-                isEnabled,
-                SafeMigrationScaffoldingMode.Strict));
+            new SafeMigrationScaffoldingConfiguration(isEnabled, SafeMigrationScaffoldingMode.Strict));
     }
 
     /// <summary>Creates the stable single-column table fixture shared by generation contracts.</summary>
@@ -134,12 +132,12 @@ public sealed partial class SafeMigrationScaffoldingTests
         {
             safeOperation = operation switch
             {
-                CreateIndexOperation index when index["Test:ProviderMetadata"] is not null =>
-                    new SafeMigrationOperation(
+                CreateIndexOperation index when index["Test:ProviderMetadata"] is not null => new
+                    SafeMigrationOperation(
                         new EnsureIndexIntent(SafeMigrationExpectedDefinitionFactory.From(index)),
                         SafeMigrationPolicy.ThrowIfDifferent),
-                DropColumnOperation column when column["Test:ProviderMetadata"] is not null =>
-                    new SafeMigrationOperation(
+                DropColumnOperation column when column["Test:ProviderMetadata"] is not null => new
+                    SafeMigrationOperation(
                         new DropColumnIntent(column.Name, column.Table, column.Schema),
                         SafeMigrationPolicy.ThrowIfDifferent),
                 _ => null,
@@ -163,10 +161,6 @@ public sealed partial class SafeMigrationScaffoldingTests
 
         public CoreTypeMapping? FindMapping(
             IElementType elementType
-        ) => null;
-
-        public CoreTypeMapping? FindMapping(
-            MemberInfo member
         ) => null;
 
         public CoreTypeMapping? FindMapping(
@@ -225,6 +219,14 @@ public sealed partial class SafeMigrationScaffoldingTests
 
         public int SnapshotCallCount { get; private set; }
 
+        public string? LastSnapshotMigrationId { get; private set; }
+
+        public string? LastMigrationTypeName { get; private set; }
+
+        public string? LastMetadataTypeName { get; private set; }
+
+        public string? LastMetadataMigrationId { get; private set; }
+
         public IReadOnlyList<MigrationOperation>? LastUpOperations { get; private set; }
 
         public IReadOnlyList<MigrationOperation>? LastDownOperations { get; private set; }
@@ -241,6 +243,7 @@ public sealed partial class SafeMigrationScaffoldingTests
         )
         {
             MigrationCallCount++;
+            LastMigrationTypeName = migrationName;
             LastUpOperations = upOperations;
             LastDownOperations = downOperations;
 
@@ -256,6 +259,8 @@ public sealed partial class SafeMigrationScaffoldingTests
         )
         {
             MetadataCallCount++;
+            LastMetadataTypeName = migrationName;
+            LastMetadataMigrationId = migrationId;
 
             return MetadataSource;
         }
@@ -264,10 +269,12 @@ public sealed partial class SafeMigrationScaffoldingTests
             string? modelSnapshotNamespace,
             Type contextType,
             string modelSnapshotName,
-            IModel model
+            IModel model,
+            string? latestMigrationId = null
         )
         {
             SnapshotCallCount++;
+            LastSnapshotMigrationId = latestMigrationId;
 
             return SnapshotSource;
         }

@@ -101,8 +101,8 @@ public class MySqlLiveCatalogBenchmarks : IAsyncDisposable
     {
         try
         {
-            _lastReport = await (_runner ?? throw new InvalidOperationException("Setup has not completed."))
-                .AnalyzeAsync(
+            _lastReport =
+                await (_runner ?? throw new InvalidOperationException("Setup has not completed.")).AnalyzeAsync(
                     _context ?? throw new InvalidOperationException("Setup has not completed."),
                     _operations,
                     _options,

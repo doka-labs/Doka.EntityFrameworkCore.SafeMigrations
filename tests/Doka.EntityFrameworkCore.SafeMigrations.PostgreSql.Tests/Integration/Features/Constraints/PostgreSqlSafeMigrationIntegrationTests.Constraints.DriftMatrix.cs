@@ -189,10 +189,7 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddPrimaryKeyIfNotExists(
-            "pk_primary_key_expected",
-            "primary_key_identity",
-            ["id", "tenant_id"]);
+        builder.AddPrimaryKeyIfNotExists("pk_primary_key_expected", "primary_key_identity", ["id", "tenant_id"]);
 
         // Act
         var report = await context
@@ -260,8 +257,10 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
                 new SafeMigrationRunOptions("primary-key-singleton"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<PostgresException>(failure);
@@ -309,10 +308,7 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddPrimaryKeyIfNotExists(
-            "pk_constraint_namespace_target",
-            "constraint_namespace_target",
-            ["id"]);
+        builder.AddPrimaryKeyIfNotExists("pk_constraint_namespace_target", "constraint_namespace_target", ["id"]);
 
         builder.AddUniqueConstraintIfNotExists(
             "uq_constraint_namespace_target",
@@ -329,8 +325,10 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
                 new SafeMigrationRunOptions("constraint-namespace"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[operationIndex]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [builder.Operations[operationIndex]],
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
@@ -497,10 +495,7 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
             ["id"],
             onDelete: ReferentialAction.Cascade);
 
-        builder.CreateIndexIfNotExists(
-            "ix_identity_precedence_expected",
-            "identity_precedence_children",
-            ["code"]);
+        builder.CreateIndexIfNotExists("ix_identity_precedence_expected", "identity_precedence_children", ["code"]);
 
         // Act
         // WHY: Preserve the complete preflight stream; each native rejection owns an isolated test case.
@@ -512,8 +507,10 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
                 new SafeMigrationRunOptions("identity-precedence"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[operationIndex]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [builder.Operations[operationIndex]],
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
@@ -638,15 +635,9 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddPrimaryKeyIfNotExists(
-            "pk_semantic_primary_key",
-            "semantic_primary_key",
-            ["id"]);
+        builder.AddPrimaryKeyIfNotExists("pk_semantic_primary_key", "semantic_primary_key", ["id"]);
 
-        builder.AddUniqueConstraintIfNotExists(
-            "uq_semantic_unique",
-            "semantic_unique",
-            ["code"]);
+        builder.AddUniqueConstraintIfNotExists("uq_semantic_unique", "semantic_unique", ["code"]);
 
         builder.EnsureCheckConstraint(
             ExpectedCheckConstraintDefinition.FromExpression(
@@ -672,8 +663,10 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
                 new SafeMigrationRunOptions("constraint-semantics"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[operationIndex]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [builder.Operations[operationIndex]],
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
@@ -723,10 +716,7 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddPrimaryKeyIfNotExists(
-            "pk_partition_identity",
-            "partition_identity_leaf",
-            ["tenant_id", "id"]);
+        builder.AddPrimaryKeyIfNotExists("pk_partition_identity", "partition_identity_leaf", ["tenant_id", "id"]);
 
         builder.AddUniqueConstraintIfNotExists(
             "uq_partition_identity",
@@ -757,8 +747,10 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
                 new SafeMigrationRunOptions("partition-constraint-identity"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[operationIndex]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [builder.Operations[operationIndex]],
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
@@ -816,8 +808,10 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
                 new SafeMigrationRunOptions("partition-constraint-drop"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[operationIndex]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [builder.Operations[operationIndex]],
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
@@ -856,10 +850,7 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddUniqueConstraintIfNotExists(
-            "uq_unique_null_semantics",
-            "unique_null_semantics",
-            ["code"]);
+        builder.AddUniqueConstraintIfNotExists("uq_unique_null_semantics", "unique_null_semantics", ["code"]);
 
         // Act
         var report = await context
@@ -870,8 +861,10 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
                 new SafeMigrationRunOptions("unique-null-semantics"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<PostgresException>(failure);
@@ -927,8 +920,10 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
                 new SafeMigrationRunOptions("partial-set-null"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<PostgresException>(failure);
@@ -972,10 +967,7 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.AddPrimaryKeyIfNotExists(
-            "pk_temporal_primary_key",
-            "temporal_primary_key",
-            ["id", "validity"]);
+        builder.AddPrimaryKeyIfNotExists("pk_temporal_primary_key", "temporal_primary_key", ["id", "validity"]);
 
         builder.EnsureCheckConstraint(
             ExpectedCheckConstraintDefinition.FromExpression(
@@ -994,8 +986,10 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
                 new SafeMigrationRunOptions("postgresql-18-constraints"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[operationIndex]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [builder.Operations[operationIndex]],
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
@@ -1352,15 +1346,13 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
             new ExpectedColumnDefinition("parent_id", typeof(int), true, "integer"),
             new ExpectedColumnDefinition("alternate_parent_id", typeof(int), true, "integer"),
         ],
-        primaryKey:
-        new ExpectedPrimaryKeyDefinition(
+        primaryKey: new ExpectedPrimaryKeyDefinition(
             useAliasNames
                 ? "pk_constraint_matrix_alias"
                 : "pk_constraint_matrix_children",
             "constraint_matrix_children",
             ["id", "alternate_id"]),
-        uniqueConstraints
-        :
+        uniqueConstraints:
         [
             new ExpectedUniqueConstraintDefinition(
                 useAliasNames

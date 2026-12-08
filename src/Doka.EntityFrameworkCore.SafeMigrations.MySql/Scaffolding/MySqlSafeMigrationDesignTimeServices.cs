@@ -22,8 +22,9 @@ internal sealed class MySqlSafeMigrationDesignTimeServices : IDesignTimeServices
 
         new SafeMigrationDesignTimeServices().ConfigureDesignTimeServices(serviceCollection);
         serviceCollection.TryAddEnumerable(
-            ServiceDescriptor.Singleton<ISafeMigrationCreateIndexScaffoldingProjector,
-                MySqlSafeMigrationCreateIndexScaffoldingProjector>());
+            ServiceDescriptor
+                .Singleton<ISafeMigrationCreateIndexScaffoldingProjector,
+                    MySqlSafeMigrationCreateIndexScaffoldingProjector>());
 
         serviceCollection.TryAddEnumerable(
             ServiceDescriptor.Singleton<ISafeMigrationProviderOperationAdapter>(

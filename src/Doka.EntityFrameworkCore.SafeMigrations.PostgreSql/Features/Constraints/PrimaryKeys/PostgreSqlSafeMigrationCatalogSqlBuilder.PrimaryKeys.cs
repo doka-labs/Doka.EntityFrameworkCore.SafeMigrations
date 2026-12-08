@@ -31,13 +31,8 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             intent.Definition.Columns,
             requireExpectedName: false,
             requireLocalIdentity: false),
-        singletonConflict: AnyConstraint(
-            intent.Definition.Table,
-            intent.Definition.Schema,
-            'p'),
-        namespaceCollision: RelationNameExists(
-            intent.Definition.Name,
-            intent.Definition.Schema));
+        singletonConflict: AnyConstraint(intent.Definition.Table, intent.Definition.Schema, 'p'),
+        namespaceCollision: RelationNameExists(intent.Definition.Name, intent.Definition.Schema));
 
     private PostgreSqlSafeMigrationRuntimePlan BuildDropPrimaryKey(
         DropPrimaryKeyIntent intent

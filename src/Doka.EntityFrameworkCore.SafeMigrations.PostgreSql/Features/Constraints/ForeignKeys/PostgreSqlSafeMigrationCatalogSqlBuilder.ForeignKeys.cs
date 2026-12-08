@@ -13,10 +13,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         ForeignKeyDataBlocked(intent.Definition),
         TableExists(intent.Definition.PrincipalTable, intent.Definition.PrincipalSchema),
         ForeignKeyMatches(intent.Definition, requireExpectedName: false),
-        ForeignKeyMatches(
-            intent.Definition,
-            requireExpectedName: false,
-            requireLocalIdentity: false),
+        ForeignKeyMatches(intent.Definition, requireExpectedName: false, requireLocalIdentity: false),
         diagnosticEvidence: BuildForeignKeyDiagnosticEvidence(intent.Definition),
         semanticCandidates: ForeignKeyMatchQuery(
             intent.Definition,
@@ -189,9 +186,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         string actualExpression
     ) => expected.Length <= SafeMigrationFacetDifference.MaximumValueLength
         ? (Literal(expected), $"LEFT({actualExpression}, {SafeMigrationFacetDifference.MaximumValueLength})")
-        : (
-            $"'md5:' || pg_catalog.md5({Literal(expected)})",
-            $"'md5:' || pg_catalog.md5({actualExpression})");
+        : ($"'md5:' || pg_catalog.md5({Literal(expected)})", $"'md5:' || pg_catalog.md5({actualExpression})");
 
     private static string ReferentialDiagnosticCode(
         ReferentialAction action

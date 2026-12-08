@@ -107,21 +107,13 @@ public sealed class MySqlExplicitBackfillMetadataTests
         // Assert
         var guard = Assert.Single(
             payloads,
-            sql => sql.StartsWith(
-                "SELECT CASE WHEN NOT COALESCE(",
-                StringComparison.Ordinal));
+            sql => sql.StartsWith("SELECT CASE WHEN NOT COALESCE(", StringComparison.Ordinal));
 
-        var add = Assert.Single(
-            payloads,
-            sql => sql.StartsWith(
-                "ALTER TABLE `items` ADD ",
-                StringComparison.Ordinal));
+        var add = Assert.Single(payloads, sql => sql.StartsWith("ALTER TABLE `items` ADD ", StringComparison.Ordinal));
 
         var finish = Assert.Single(
             payloads,
-            sql => sql.StartsWith(
-                "ALTER TABLE `items` MODIFY COLUMN ",
-                StringComparison.Ordinal));
+            sql => sql.StartsWith("ALTER TABLE `items` MODIFY COLUMN ", StringComparison.Ordinal));
 
         Assert.Contains(
             "WHEN EXISTS (SELECT 1 FROM `items` LIMIT 1)\nTHEN 'data_blocked' ELSE 'missing'",
@@ -194,9 +186,7 @@ public sealed class MySqlExplicitBackfillMetadataTests
         // Assert
         var proof = Assert.Single(
             payloads,
-            sql => sql.Contains(
-                "EXISTS (SELECT 1 FROM `items` WHERE `id` IS NULL LIMIT 1)",
-                StringComparison.Ordinal));
+            sql => sql.Contains("EXISTS (SELECT 1 FROM `items` WHERE `id` IS NULL LIMIT 1)", StringComparison.Ordinal));
 
         var state = Assert.Single(payloads, sql => sql.EndsWith("INTO @doka_sm_state", StringComparison.Ordinal));
         var alterations = payloads
@@ -397,9 +387,7 @@ public sealed class MySqlExplicitBackfillMetadataTests
             Assert.DoesNotContain("nullable_primary", sql, StringComparison.Ordinal);
             var guard = Assert.Single(
                 DecodePayloads(sql),
-                payload => payload.StartsWith(
-                        "SELECT CASE WHEN NOT COALESCE(",
-                        StringComparison.Ordinal)
+                payload => payload.StartsWith("SELECT CASE WHEN NOT COALESCE(", StringComparison.Ordinal)
                     && payload.EndsWith("INTO @doka_sm_state", StringComparison.Ordinal));
 
             Assert.Contains(
@@ -618,9 +606,7 @@ public sealed class MySqlExplicitBackfillMetadataTests
         AssertRuntimePrimaryGuard(command.CommandText);
         Assert.DoesNotContain(
             DecodePayloads(command.CommandText),
-            sql => sql.StartsWith(
-                "UPDATE ",
-                StringComparison.Ordinal));
+            sql => sql.StartsWith("UPDATE ", StringComparison.Ordinal));
 
         Assert.DoesNotContain("nullable_fk", command.CommandText, StringComparison.Ordinal);
         Assert.DoesNotContain(StrictSqlModeCondition, command.CommandText, StringComparison.Ordinal);
@@ -670,10 +656,7 @@ public sealed class MySqlExplicitBackfillMetadataTests
             {nativeOwner} AND (c.IS_NULLABLE = 'YES'))) OR ({StrictSqlModeCondition})
             """;
 
-        Assert.Contains(
-            expected,
-            sql,
-            StringComparison.Ordinal);
+        Assert.Contains(expected, sql, StringComparison.Ordinal);
     }
 
     /// <summary>Checks strict eligibility precedes action selection and follows exact-match classification.</summary>

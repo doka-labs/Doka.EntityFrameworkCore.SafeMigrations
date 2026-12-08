@@ -9,16 +9,10 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Arrange
         var provider = new IndependentColumnDropProbe();
         var projection = new SafeMigrationPreflightProjection(projectedColumnAnalyzer: provider);
-        ObserveAccepted(
-            projection,
-            new DropPrimaryKeyIntent("pk_items", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropPrimaryKeyIntent("pk_items", "items"), SafeMigrationObservedState.Matching);
 
         projection.CurrentOperationOrdinal = 1;
-        ObserveAccepted(
-            projection,
-            new DropColumnIntent("legacy", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropColumnIntent("legacy", "items"), SafeMigrationObservedState.Matching);
 
         var source = new ExpectedColumnDefinition("reference", typeof(int), true, "int");
         var operation = new SafeMigrationOperation(
@@ -38,10 +32,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Assert.Same(live, result);
         Assert.True(provider.ColumnQueries > 0);
         Assert.True(
-            ((ISafeMigrationProjectedTableSource)projection).TryGetProjectedTableState(
-                "items",
-                null,
-                out var state));
+            ((ISafeMigrationProjectedTableSource)projection).TryGetProjectedTableState("items", null, out var state));
 
         Assert.True(state.HasUnknownStructure);
         Assert.True(state.PrimaryKeyWasDropped);
@@ -57,16 +48,10 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             projectedColumnAnalyzer: provider,
             projectedKeyAnalyzer: provider);
 
-        ObserveAccepted(
-            projection,
-            new DropPrimaryKeyIntent("pk_items", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropPrimaryKeyIntent("pk_items", "items"), SafeMigrationObservedState.Matching);
 
         projection.CurrentOperationOrdinal = 1;
-        ObserveAccepted(
-            projection,
-            new DropColumnIntent("legacy", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropColumnIntent("legacy", "items"), SafeMigrationObservedState.Matching);
 
         var operation = PrimaryKeyReplacementOperation();
         var live = Live(SafeMigrationObservedState.Different);
@@ -285,10 +270,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var provider = new IndependentColumnDropProbe();
         var projection = IndependentDropProjection(provider);
         var operation = new SafeMigrationOperation(
-            new AlterColumnIntent(
-                "items",
-                Column("reference"),
-                NullableColumn("reference")),
+            new AlterColumnIntent("items", Column("reference"), NullableColumn("reference")),
             SafeMigrationPolicy.RepairIfSafe);
 
         var live = Live(state);
@@ -343,15 +325,9 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var projection = IndependentDropProjection(provider);
         SafeMigrationIntent intent = unique
             ? new EnsureUniqueConstraintIntent(
-                new ExpectedUniqueConstraintDefinition(
-                    "uq_reference",
-                    "items",
-                    ["reference"]))
+                new ExpectedUniqueConstraintDefinition("uq_reference", "items", ["reference"]))
             : new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "ix_reference",
-                    "items",
-                    [new ExpectedIndexKeyDefinition("reference")]));
+                new ExpectedIndexDefinition("ix_reference", "items", [new ExpectedIndexKeyDefinition("reference")]));
 
         var operation = new SafeMigrationOperation(intent, SafeMigrationPolicy.ThrowIfDifferent);
         var live = Live(SafeMigrationObservedState.Matching);
@@ -375,8 +351,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         var provider = new IndependentColumnDropProbe();
         var projection = IndependentDropProjection(provider);
         var operation = new SafeMigrationOperation(
-            new EnsurePrimaryKeyIntent(
-                new ExpectedPrimaryKeyDefinition("pk_items", "items", ["legacy"])),
+            new EnsurePrimaryKeyIntent(new ExpectedPrimaryKeyDefinition("pk_items", "items", ["legacy"])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -402,18 +377,12 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             projectedColumnAnalyzer: provider,
             projectedKeyAnalyzer: provider);
 
-        ObserveAccepted(
-            projection,
-            new DropPrimaryKeyIntent("pk_items", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropPrimaryKeyIntent("pk_items", "items"), SafeMigrationObservedState.Matching);
 
         projection.CurrentOperationOrdinal = ordinal;
 
         // Act
-        ObserveAccepted(
-            projection,
-            new DropColumnIntent("legacy", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropColumnIntent("legacy", "items"), SafeMigrationObservedState.Matching);
 
         var hasTable = ((ISafeMigrationProjectedTableSource)projection).TryGetProjectedTableState(
             "items",
@@ -470,16 +439,10 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             projectedColumnAnalyzer: provider,
             projectedKeyAnalyzer: provider);
 
-        ObserveAccepted(
-            projection,
-            new DropPrimaryKeyIntent("pk_items", "items"),
-            SafeMigrationObservedState.Missing);
+        ObserveAccepted(projection, new DropPrimaryKeyIntent("pk_items", "items"), SafeMigrationObservedState.Missing);
 
         projection.CurrentOperationOrdinal = 1;
-        ObserveAccepted(
-            projection,
-            new DropColumnIntent("legacy", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropColumnIntent("legacy", "items"), SafeMigrationObservedState.Matching);
 
         // Act
         var result = projection.Project(PrimaryKeyReplacementOperation(), Live(SafeMigrationObservedState.Missing));
@@ -505,20 +468,11 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             projectedColumnAnalyzer: provider,
             projectedKeyAnalyzer: provider);
 
-        ObserveAccepted(
-            projection,
-            new DropPrimaryKeyIntent("pk_items", "items"),
-            SafeMigrationObservedState.Missing);
+        ObserveAccepted(projection, new DropPrimaryKeyIntent("pk_items", "items"), SafeMigrationObservedState.Missing);
 
-        ObserveAccepted(
-            projection,
-            new DropColumnIntent("legacy", "items"),
-            SafeMigrationObservedState.Missing);
+        ObserveAccepted(projection, new DropColumnIntent("legacy", "items"), SafeMigrationObservedState.Missing);
 
-        ObserveAccepted(
-            projection,
-            new EnsureColumnIntent("items", Column("id")),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new EnsureColumnIntent("items", Column("id")), SafeMigrationObservedState.Matching);
 
         // Act
         ISafeMigrationProjectedColumnSource columns = projection;
@@ -528,10 +482,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Assert.True(unchanged);
         Assert.Null(columns.GetColumnValueMutationOrigin("items", null, "id"));
         Assert.True(
-            ((ISafeMigrationProjectedTableSource)projection).TryGetProjectedTableState(
-                "items",
-                null,
-                out var state));
+            ((ISafeMigrationProjectedTableSource)projection).TryGetProjectedTableState("items", null, out var state));
 
         Assert.True(state.PrimaryKeyWasDropped);
         Assert.False(state.HasUnknownStructure);
@@ -558,10 +509,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         // Act
         projection.Observe(operation, different, different, noOp);
-        ObserveAccepted(
-            projection,
-            new DropColumnIntent("legacy", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropColumnIntent("legacy", "items"), SafeMigrationObservedState.Matching);
 
         var result = projection.Project(PrimaryKeyReplacementOperation(), Live(SafeMigrationObservedState.Different));
 
@@ -603,10 +551,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
 
         var operation = new SafeMigrationOperation(
             new EnsureIndexIntent(
-                new ExpectedIndexDefinition(
-                    "ix_derived",
-                    "items",
-                    [new ExpectedIndexKeyDefinition("derived")])),
+                new ExpectedIndexDefinition("ix_derived", "items", [new ExpectedIndexKeyDefinition("derived")])),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -701,10 +646,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         // Arrange
         var provider = new IndependentColumnDropProbe();
         var projection = new SafeMigrationPreflightProjection(projectedColumnAnalyzer: provider);
-        ObserveAccepted(
-            projection,
-            new DropPrimaryKeyIntent("pk_items", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropPrimaryKeyIntent("pk_items", "items"), SafeMigrationObservedState.Matching);
 
         var operation = new SafeMigrationOperation(
             new EnsureColumnIntent("items", Column("id")),
@@ -823,18 +765,14 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         }
 
         projection.CurrentOperationOrdinal = 1;
-        ObserveAccepted(
-            projection,
-            new DropColumnIntent("legacy", "items"),
-            SafeMigrationObservedState.Matching);
+        ObserveAccepted(projection, new DropColumnIntent("legacy", "items"), SafeMigrationObservedState.Matching);
 
         return projection;
     }
 
     /// <summary>Models narrow native certificates without treating complete physical tables as known.</summary>
-    private sealed class IndependentColumnDropProbe
-        : ISafeMigrationProjectedColumnAnalyzer,
-            ISafeMigrationProjectedKeyAnalyzer
+    private sealed class IndependentColumnDropProbe : ISafeMigrationProjectedColumnAnalyzer,
+        ISafeMigrationProjectedKeyAnalyzer
     {
         private readonly bool _certifiesDrop;
 

@@ -312,9 +312,7 @@ public sealed class MySqlProjectedMissingSqlDefaultColumnTests
         var projection = new SafeMigrationPreflightProjection(projectedColumnAnalyzer: analyzer);
         var owner = new SafeMigrationOperation(
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "items",
-                    [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
+                new ExpectedTableDefinition("items", [new ExpectedColumnDefinition("id", typeof(int), false, "int")]),
                 SafeMigrationTableMode.ConvergenceContainer),
             SafeMigrationPolicy.ThrowIfDifferent);
 
@@ -463,8 +461,7 @@ public sealed class MySqlProjectedMissingSqlDefaultColumnTests
             .UseMySqlSafeMigrations()
             .Options);
 
-    private sealed class MissingAddAnalyzer
-        : ISafeMigrationProjectedColumnAnalyzer
+    private sealed class MissingAddAnalyzer : ISafeMigrationProjectedColumnAnalyzer
     {
         private readonly IRelationalTypeMappingSource _mappings;
         private readonly bool _strict;

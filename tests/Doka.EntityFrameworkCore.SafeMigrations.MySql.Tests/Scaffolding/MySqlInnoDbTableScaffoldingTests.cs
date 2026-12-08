@@ -168,8 +168,7 @@ public sealed class MySqlInnoDbTableScaffoldingTests
         Assert.Equal(
             "InnoDB",
             SafeMigrationStandardOperationFactory
-                .Create(up.Intent)
-                ["Doka:MySql:StorageEngine"]);
+                .Create(up.Intent)["Doka:MySql:StorageEngine"]);
 
         Assert.False(
             context
@@ -277,10 +276,7 @@ public sealed class MySqlInnoDbTableScaffoldingTests
             .Single(candidate => candidate.Intent is EnsureTableIntent);
 
         // Assert
-        Assert.Contains(
-            ".Annotation(\"Doka:MySql:StorageEngine\", \"InnoDB\")",
-            source,
-            StringComparison.Ordinal);
+        Assert.Contains(".Annotation(\"Doka:MySql:StorageEngine\", \"InnoDB\")", source, StringComparison.Ordinal);
 
         Assert.Contains(
             mode == SafeMigrationScaffoldingMode.Strict
@@ -409,8 +405,10 @@ public sealed class MySqlInnoDbTableScaffoldingTests
         var generator = CreateGenerator(services, SafeMigrationScaffoldingMode.Strict);
 
         // Act
-        var exception = Record.Exception(() =>
-            generator.Generate("migrationBuilder", [operation], new IndentedStringBuilder()));
+        var exception = Record.Exception(() => generator.Generate(
+            "migrationBuilder",
+            [operation],
+            new IndentedStringBuilder()));
 
         // Assert
         Assert.IsType<NotSupportedException>(exception);

@@ -66,8 +66,10 @@ public sealed partial class MySqlColumnsRequiredDefaultsSqlNullAddsIntegrationTe
             new SafeMigrationRunOptions("required-sql-null-add"),
             CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         SafeMigrationRunReport? matching = null;
         Exception? matchingFailure = null;
@@ -86,8 +88,10 @@ public sealed partial class MySqlColumnsRequiredDefaultsSqlNullAddsIntegrationTe
                 new SafeMigrationRunOptions("required-sql-null-add-matching"),
                 CancellationToken.None);
 
-            matchingFailure = await Record.ExceptionAsync(() =>
-                ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+            matchingFailure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+                context,
+                [operation],
+                CancellationToken.None));
         }
 
         var targetColumns = await ScalarIntAsync(
@@ -244,8 +248,10 @@ public sealed partial class MySqlColumnsRequiredDefaultsSqlNullAddsIntegrationTe
                 new SafeMigrationRunOptions("required-sql-null-projected-add"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var ownerExists = await ScalarIntAsync(
             connectionString,
@@ -359,8 +365,10 @@ public sealed partial class MySqlColumnsRequiredDefaultsSqlNullAddsIntegrationTe
         var earlyUnsupported = useNullDefault && Fixture.IsMariaDb;
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [operation], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [operation],
+            CancellationToken.None));
 
         var targetColumns = await ScalarIntAsync(
             connectionString,

@@ -140,9 +140,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
                 SafeMigrationTableMode.StrictDefinition));
 
         var operation = new SafeMigrationOperation(
-            new EnsureColumnIntent(
-                "items",
-                GeneratedDependencyColumn(SafeMigrationSql.Identifier("value"))),
+            new EnsureColumnIntent("items", GeneratedDependencyColumn(SafeMigrationSql.Identifier("value"))),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var live = Live(
@@ -393,17 +391,11 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         {
             Apply(
                 projection,
-                new EnsureColumnIntent(
-                    "items",
-                    GeneratedDependencyColumn(
-                        SafeMigrationSql.Identifier("value"))));
+                new EnsureColumnIntent("items", GeneratedDependencyColumn(SafeMigrationSql.Identifier("value"))));
         }
         else if (boundary == "earlier_drop")
         {
-            ObserveAccepted(
-                projection,
-                new DropColumnIntent("retired", "items"),
-                SafeMigrationObservedState.Matching);
+            ObserveAccepted(projection, new DropColumnIntent("retired", "items"), SafeMigrationObservedState.Matching);
         }
         else if (boundary == "owner_dropped")
         {

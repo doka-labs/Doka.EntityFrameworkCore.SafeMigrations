@@ -27,8 +27,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             // computed members need native compiler-owned definition identities.
             var ordinary = definition
                 .Columns
-                .Where(static column
-                    => !SqlServerComputedColumnContract.IsComputed(column))
+                .Where(static column => !SqlServerComputedColumnContract.IsComputed(column))
 
                 // WHY: Retain this explicit fluent snapshot instead of a collection-spread rewrite.
                 // ReSharper disable once UseCollectionExpression
@@ -38,11 +37,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             if (ordinary.Length != 0)
             {
                 predicates = predicates.Prepend(
-                    TableColumnsMatch(
-                        new ExpectedTableDefinition(
-                            definition.Table,
-                            ordinary,
-                            definition.Schema)));
+                    TableColumnsMatch(new ExpectedTableDefinition(definition.Table, ordinary, definition.Schema)));
             }
 
             return "(" + string.Join(") AND (", predicates) + ")";
@@ -51,8 +46,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         // WHY: Derived VALUES has no INSERT row-count limit. One catalog
         // join preserves the 1,024-column contract without compiling a
         // separate correlated column/default/identity probe for every row.
-        var sql = new StringBuilder(2048 + definition.Columns.Count * 192)
-            .Append("NOT EXISTS (SELECT 1 FROM (VALUES ");
+        var sql = new StringBuilder(2048 + definition.Columns.Count * 192).Append("NOT EXISTS (SELECT 1 FROM (VALUES ");
 
         var hasIdentity = false;
         var hasDefaults = false;
@@ -103,8 +97,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                 type.IsCharacter switch
                 {
                     false => "CAST(NULL AS nvarchar(128))",
-                    true when column.Collation is null
-                        => "CONVERT(sysname, DATABASEPROPERTYEX(DB_NAME(), 'Collation'))",
+                    true when column.Collation is null =>
+                        "CONVERT(sysname, DATABASEPROPERTYEX(DB_NAME(), 'Collation'))",
                     true => Literal(column.Collation.Name),
                 });
 

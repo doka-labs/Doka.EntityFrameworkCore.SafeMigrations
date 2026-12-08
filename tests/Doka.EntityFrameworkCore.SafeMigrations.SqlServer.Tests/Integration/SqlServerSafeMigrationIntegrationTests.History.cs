@@ -101,8 +101,7 @@ public sealed class SqlServerSafeMigrationHistoryIntegrationTests : SqlServerSaf
 
         var createdTableCount = await ScalarIntAsync(
             connectionString,
-            "SELECT COUNT(*) FROM sys.tables WHERE name IN "
-            + "(N'ordinary_pipeline_probe', N'safe_history_probe');",
+            "SELECT COUNT(*) FROM sys.tables WHERE name IN " + "(N'ordinary_pipeline_probe', N'safe_history_probe');",
             cancellationToken: CancellationToken.None);
 
         var historyRowCount = await ScalarIntAsync(

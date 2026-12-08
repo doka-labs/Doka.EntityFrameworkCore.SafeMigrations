@@ -2,8 +2,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.PostgreSql;
 
 internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
 {
-    private const string IntegerWideningCatalogsReadable =
-        """
+    private const string IntegerWideningCatalogsReadable = """
         pg_catalog.has_table_privilege('pg_catalog.pg_depend', 'SELECT')
         AND pg_catalog.has_table_privilege('pg_catalog.pg_inherits', 'SELECT')
         AND pg_catalog.has_table_privilege('pg_catalog.pg_am', 'SELECT')

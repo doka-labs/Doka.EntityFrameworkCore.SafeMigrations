@@ -153,8 +153,8 @@ public sealed partial class SqlServerGuardRenderingAllocationTests
         var plan = CreatePlan(true, null) with { StateExpression = null! };
 
         // Act
-        var failure = Record.Exception(() =>
-            SqlServerSafeMigrationsSqlGenerator.BuildGuardedSql(operation, plan, [], []));
+        var failure =
+            Record.Exception(() => SqlServerSafeMigrationsSqlGenerator.BuildGuardedSql(operation, plan, [], []));
 
         // Assert
         Assert.Equal(
@@ -221,8 +221,8 @@ public sealed partial class SqlServerGuardRenderingAllocationTests
         IReadOnlyList<string>? statements = null;
 
         // Act
-        var failure = Record.Exception(() =>
-            SqlServerSafeMigrationsSqlGenerator.BuildIsolatedIdentifierGuardSql(statements!));
+        var failure = Record.Exception(()
+            => SqlServerSafeMigrationsSqlGenerator.BuildIsolatedIdentifierGuardSql(statements!));
 
         // Assert
         Assert.Equal(

@@ -45,11 +45,10 @@ public sealed class MySqlRuntimeAllocationTests
         var commands = generator.Generate(operations, context.Model);
 
         var canonicalSql = string.Concat(
-            commands.Select(static command =>
-                MySqlRuntimeSqlCanonicalizer.NormalizeOwnedCorrelation(command.CommandText)));
+            commands.Select(static command
+                => MySqlRuntimeSqlCanonicalizer.NormalizeOwnedCorrelation(command.CommandText)));
 
-        var hash = Convert.ToHexString(
-            SHA256.HashData(Encoding.UTF8.GetBytes(canonicalSql)));
+        var hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(canonicalSql)));
 
         const string exactCommentComparison = "CAST(COALESCE(c.COLUMN_COMMENT, '') AS BINARY)";
 
@@ -59,17 +58,13 @@ public sealed class MySqlRuntimeAllocationTests
             + "AND LOCATE('DEFAULT_GENERATED', UPPER(COALESCE(c.EXTRA, ''))) > 0))";
 
         var legacySql = canonicalSql
-            .Replace(
-                exactCommentComparison,
-                "COALESCE(c.COLUMN_COMMENT, '')",
-                StringComparison.Ordinal)
+            .Replace(exactCommentComparison, "COALESCE(c.COLUMN_COMMENT, '')", StringComparison.Ordinal)
             .Replace(
                 exactNullDefaultComparison,
                 "(c.COLUMN_DEFAULT IS NULL OR UPPER(c.COLUMN_DEFAULT) = 'NULL')",
                 StringComparison.Ordinal);
 
-        var legacyHash = Convert.ToHexString(
-            SHA256.HashData(Encoding.UTF8.GetBytes(legacySql)));
+        var legacyHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(legacySql)));
 
         // Assert
         Assert.Contains(exactCommentComparison, canonicalSql, StringComparison.Ordinal);
@@ -80,8 +75,7 @@ public sealed class MySqlRuntimeAllocationTests
             Assert.DoesNotContain(exactNullDefaultComparison, legacySql, StringComparison.Ordinal);
         }
 
-        _output.WriteLine(
-            $"{(isMariaDb ? "MariaDB" : "MySQL")} generation SQL SHA256 {hash}.");
+        _output.WriteLine($"{(isMariaDb ? "MariaDB" : "MySQL")} generation SQL SHA256 {hash}.");
 
         _output.WriteLine($"Legacy-facet reference SQL SHA256 {legacyHash}.");
         _output.WriteLine(
@@ -104,8 +98,7 @@ public sealed class MySqlRuntimeAllocationTests
         Assert.Equal(operations.Length, commands.Count);
         Assert.All(
             commands,
-            command =>
-                Assert.Contains("@doka_sm_state", command.CommandText, StringComparison.Ordinal));
+            command => Assert.Contains("@doka_sm_state", command.CommandText, StringComparison.Ordinal));
     }
 
     /// <summary>Canonicalization preserves authored GUID identifiers, literals and unrelated statements.</summary>

@@ -109,17 +109,14 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         var requiredUniqueConstraints = expectedTableConstraints?.RequiredUniqueConstraints
             ?? definition.UniqueConstraints;
 
-        var allowedCheckConstraints = expectedTableConstraints?.AllowedCheckConstraints
-            ?? definition.CheckConstraints;
+        var allowedCheckConstraints = expectedTableConstraints?.AllowedCheckConstraints ?? definition.CheckConstraints;
 
         var requiredCheckConstraints = expectedTableConstraints?.RequiredCheckConstraints
             ?? definition.CheckConstraints;
 
-        var allowedForeignKeys = expectedTableConstraints?.AllowedForeignKeys
-            ?? definition.ForeignKeys;
+        var allowedForeignKeys = expectedTableConstraints?.AllowedForeignKeys ?? definition.ForeignKeys;
 
-        var requiredForeignKeys = expectedTableConstraints?.RequiredForeignKeys
-            ?? definition.ForeignKeys;
+        var requiredForeignKeys = expectedTableConstraints?.RequiredForeignKeys ?? definition.ForeignKeys;
 
         var schema = SchemaExpression(definition.Schema);
         List<string> conditions =

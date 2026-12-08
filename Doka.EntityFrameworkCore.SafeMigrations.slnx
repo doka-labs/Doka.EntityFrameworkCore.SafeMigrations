@@ -20,6 +20,7 @@
 
   <Folder Name="/config/benchmarks/">
     <File Path="benchmarks/Directory.Build.props" />
+    <File Path="benchmarks/Shared/BenchmarkProject.props" />
   </Folder>
 
   <Folder Name="/config/eng/">

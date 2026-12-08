@@ -12,8 +12,7 @@ public sealed class PostgreSqlSafeMigrationPropertyTests : IDisposable
     /// <summary>Initializes the fixture with its configured dependencies and ownership boundary.</summary>
     public PostgreSqlSafeMigrationPropertyTests()
     {
-        _context = new SafeMigrationDbContext(
-            "Host=localhost;Database=properties;Username=test;Password=test");
+        _context = new SafeMigrationDbContext("Host=localhost;Database=properties;Username=test;Password=test");
 
         _renderer = new PostgreSqlSafeMigrationSqlExpressionRenderer(
             _context.GetService<IRelationalTypeMappingSource>(),
@@ -60,9 +59,7 @@ public sealed class PostgreSqlSafeMigrationPropertyTests : IDisposable
         var expected = $"pg_catalog.quote_ident({Literal(identifier)})";
 
         // Act
-        var rendered = _renderer.RenderCatalogCandidateSql(
-            SafeMigrationSql.Identifier(identifier),
-            Literal);
+        var rendered = _renderer.RenderCatalogCandidateSql(SafeMigrationSql.Identifier(identifier), Literal);
 
         // Assert
         return StringComparer.Ordinal.Equals(expected, rendered);

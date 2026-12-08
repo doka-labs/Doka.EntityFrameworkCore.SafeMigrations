@@ -3,8 +3,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// <summary>Verifies graph storage is rejected by the physical boundary before managed-row probes bind.</summary>
 public sealed class SqlServerGraphPhysicalBoundaryTests
 {
-    private const string ConnectionString =
-        "Server=127.0.0.1,1433;Database=graph_boundary;"
+    private const string ConnectionString = "Server=127.0.0.1,1433;Database=graph_boundary;"
         + "User ID=sa;Password=unused;TrustServerCertificate=True";
 
     /// <summary>Gates graph node and edge identities before classifier row reads and runtime mutation.</summary>

@@ -263,8 +263,7 @@ public sealed class PostgreSqlSuppressedBaselineTests
     {
         var options = new DbContextOptionsBuilder<SafeMigrationDbContext>();
         options.UseNpgsql("Host=localhost;Database=suppression_contract;Username=test;Password=test");
-        options
-            .UsePostgreSqlSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
+        options.UsePostgreSqlSafeMigrations<RecordingBaselineGenerator, SafeMigrationDbContext>();
 
         // SQL generation is synchronous and never opens the configured connection.
         return new SafeMigrationDbContext(options.Options);

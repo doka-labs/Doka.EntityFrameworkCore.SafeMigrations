@@ -112,8 +112,7 @@ internal sealed class PostgreSqlSafeMigrationGenerationIdentityContract
                 if (operation.Intent is EnsureTableIntent ensure)
                 {
                     alternatives.Add(
-                        (schema,
-                            candidate.GetValueOrDefault((ensure.Definition.Schema, ensure.Definition.Table))));
+                        (schema, candidate.GetValueOrDefault((ensure.Definition.Schema, ensure.Definition.Table))));
                 }
 
                 var familyGuard = family.BuildIdentityGuard(builder, operation.Intent, schema);
@@ -349,8 +348,8 @@ internal sealed class PostgreSqlSafeMigrationGenerationIdentityContract
     private sealed class Family
     {
         private readonly Dictionary<string,
-            IReadOnlyDictionary<(string? Schema, string Table), SafeMigrationExpectedTableConstraints>?> _resolved
-            = new(StringComparer.Ordinal);
+            IReadOnlyDictionary<(string? Schema, string Table), SafeMigrationExpectedTableConstraints>?> _resolved =
+            new(StringComparer.Ordinal);
 
         private string? _identityGuard;
 
@@ -360,10 +359,9 @@ internal sealed class PostgreSqlSafeMigrationGenerationIdentityContract
         public List<SafeMigrationOperation> Operations { get; } = [];
         public bool HasUnqualifiedOwner { get; set; }
 
-        public IReadOnlyDictionary<(string? Schema, string Table), SafeMigrationExpectedTableConstraints>?
-            Resolve(
-                string schema
-            )
+        public IReadOnlyDictionary<(string? Schema, string Table), SafeMigrationExpectedTableConstraints>? Resolve(
+            string schema
+        )
         {
             if (_resolved.TryGetValue(schema, out var result))
             {

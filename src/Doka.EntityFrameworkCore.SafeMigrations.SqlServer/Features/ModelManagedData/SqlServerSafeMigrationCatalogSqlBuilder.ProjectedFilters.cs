@@ -149,11 +149,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
         }
 
         return rendered.Contains('.')
-            || !int.TryParse(
-                rendered,
-                NumberStyles.Integer,
-                CultureInfo.InvariantCulture,
-                out _)
+            || !int.TryParse(rendered, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)
                 ? "decimal"
                 : "int";
     }
@@ -264,8 +260,8 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             ? "1 = 1"
             : string.Join(
                 " AND ",
-                collations.Select(collation =>
-                    $"EXISTS (SELECT 1 FROM sys.fn_helpcollations() WHERE name = {Literal(collation)})"));
+                collations.Select(collation
+                    => $"EXISTS (SELECT 1 FROM sys.fn_helpcollations() WHERE name = {Literal(collation)})"));
 
         // WHY: Bind constant-only SQL only after installed-collation validation.
         // Neither missing destinations nor empty row sets can authorize an
@@ -390,8 +386,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
                             or SafeMigrationSqlBinaryOperator.LessThanOrEqual
                             or SafeMigrationSqlBinaryOperator.GreaterThan
                             or SafeMigrationSqlBinaryOperator.GreaterThanOrEqual,
-                        }
-                        => literal.StoreType is null
+                        } => literal.StoreType is null
                         || IsManagedValueRepresentable(literal.BorrowedValue, literal.StoreType),
                     SafeMigrationSqlInExpression
                     {

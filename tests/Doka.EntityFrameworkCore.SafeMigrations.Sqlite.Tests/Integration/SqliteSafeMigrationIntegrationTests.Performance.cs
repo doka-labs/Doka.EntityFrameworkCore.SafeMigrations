@@ -22,10 +22,7 @@ public sealed class SqliteSafeMigrationPerformanceIntegrationTests : SqliteSafeM
         await InsertInitialModelManagedRowsAsync(connection, cancellationToken: CancellationToken.None);
         await using var context = CreateContext(connection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        var expectation = ModelManagedDataLargeExecutionContract.Populate(
-            builder,
-            "INTEGER",
-            "TEXT");
+        var expectation = ModelManagedDataLargeExecutionContract.Populate(builder, "INTEGER", "TEXT");
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -43,13 +40,11 @@ public sealed class SqliteSafeMigrationPerformanceIntegrationTests : SqliteSafeM
             CancellationToken.None);
 
         var initialExecution = await ModelManagedDataLargeExecutionEvidence.MeasureAsync(
-            token =>
-                ExecuteOperationsAsync(context, builder.Operations, token),
+            token => ExecuteOperationsAsync(context, builder.Operations, token),
             CancellationToken.None);
 
         var replayExecution = await ModelManagedDataLargeExecutionEvidence.MeasureAsync(
-            token =>
-                ExecuteOperationsAsync(context, builder.Operations, token),
+            token => ExecuteOperationsAsync(context, builder.Operations, token),
             CancellationToken.None);
 
         var replay = await ModelManagedDataLargeExecutionEvidence.MeasureAsync(
@@ -87,17 +82,11 @@ public sealed class SqliteSafeMigrationPerformanceIntegrationTests : SqliteSafeM
         // Assert
         expectation.AssertInitialReport(initial.Result);
         expectation.AssertReplayReport(replay.Result);
-        Assert.Equal(
-            expectation.FinalRowCount,
-            observedScalar1);
+        Assert.Equal(expectation.FinalRowCount, observedScalar1);
 
-        Assert.Equal(
-            expectation.FinalRowCount,
-            observedScalar2);
+        Assert.Equal(expectation.FinalRowCount, observedScalar2);
 
-        Assert.Equal(
-            0,
-            observedScalar3);
+        Assert.Equal(0, observedScalar3);
     }
 
     private static async Task InsertInitialModelManagedRowsAsync(
@@ -110,8 +99,7 @@ public sealed class SqliteSafeMigrationPerformanceIntegrationTests : SqliteSafeM
         await using var transaction = connection.BeginTransaction();
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText =
-            "INSERT INTO large_model_managed_rows (id, managed_value) VALUES ($id, $value);";
+        command.CommandText = "INSERT INTO large_model_managed_rows (id, managed_value) VALUES ($id, $value);";
 
         var id = command.Parameters.Add("$id", SqliteType.Integer);
         var value = command.Parameters.Add("$value", SqliteType.Text);

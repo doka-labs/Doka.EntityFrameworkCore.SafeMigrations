@@ -87,10 +87,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         Assert.Equal(SafeMigrationObservedState.Matching, analysis.ObservedState);
         Assert.Equal(
             SafeMigrationAction.NoOp,
-            SafeMigrationDecisionPlanner.Plan(
-                    alias.Kind,
-                    analysis.ObservedState,
-                    SafeMigrationPolicy.ThrowIfDifferent)
+            SafeMigrationDecisionPlanner.Plan(alias.Kind, analysis.ObservedState, SafeMigrationPolicy.ThrowIfDifferent)
                 .Action);
     }
 
@@ -263,9 +260,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             Apply(
                 projection,
                 new EnsureTableIntent(
-                    new ExpectedTableDefinition(
-                        "items",
-                        [Column("Code"), Column("Payload")]),
+                    new ExpectedTableDefinition("items", [Column("Code"), Column("Payload")]),
                     SafeMigrationTableMode.StrictDefinition));
         }
         else

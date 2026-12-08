@@ -274,9 +274,10 @@ internal sealed class MySqlSafeMigrationPlanCapture
             StringComparer.OrdinalIgnoreCase);
 
         var uniqueIndexes = CreateExpectedUniqueIndexes(safeOperations, guardedDatabase);
-        var hasNativeAlternatives =
-            (safeOperations.Any(static operation =>
-                    operation.Intent is EnsureTableIntent { Mode: SafeMigrationTableMode.StrictDefinition })
+        var hasNativeAlternatives = (safeOperations.Any(static operation => operation.Intent is EnsureTableIntent
+                {
+                    Mode: SafeMigrationTableMode.StrictDefinition,
+                })
                 || safeOperations.Any(RequiresAlterBackfillContract))
             && HasCaseAmbiguousOwners(safeOperations, guardedDatabase);
 
@@ -753,10 +754,7 @@ internal sealed class MySqlSafeMigrationPlanCapture
                     break;
                 case EnsurePrimaryKeyIntent ensure when dropped is not null:
                     if (dropped.Remove(
-                        MySqlTableIdentity.Create(
-                            ensure.Definition.Table,
-                            ensure.Definition.Schema,
-                            currentDatabase)))
+                        MySqlTableIdentity.Create(ensure.Definition.Table, ensure.Definition.Schema, currentDatabase)))
                     {
                         // WHY: This is probe selection, not acceptance. Core
                         // independently requires the actual removal decision
@@ -771,10 +769,7 @@ internal sealed class MySqlSafeMigrationPlanCapture
                     break;
                 case EnsureTableIntent ensure when dropped is not null:
                     dropped.Remove(
-                        MySqlTableIdentity.Create(
-                            ensure.Definition.Table,
-                            ensure.Definition.Schema,
-                            currentDatabase));
+                        MySqlTableIdentity.Create(ensure.Definition.Table, ensure.Definition.Schema, currentDatabase));
 
                     break;
                 case RenameTableIntent rename when dropped is not null:
@@ -926,8 +921,7 @@ internal sealed class MySqlExpectedUniqueIndexCatalog
     public IReadOnlyList<ExpectedIndexDefinition>? Get(
         string table,
         string? schema
-    ) => _definitions.GetValueOrDefault(
-        MySqlTableIdentity.Create(table, schema, CurrentDatabase));
+    ) => _definitions.GetValueOrDefault(MySqlTableIdentity.Create(table, schema, CurrentDatabase));
 }
 
 /// <summary>Stores the folded interpretation used only behind a native execution-time mode guard.</summary>

@@ -16,7 +16,7 @@ internal sealed class SqliteGeneratedColumnOwnership
         IReadOnlyList<MigrationOperation> guardedOperations
     )
     {
-        _inputs = new HashSet<MigrationOperation>(operations, ReferenceEqualityComparer.Instance);
+        _inputs = [with(operations.Count, ReferenceEqualityComparer.Instance), .. operations];
 
         // WHY: Traverse the stable ordered source by ordinal without materializing another collection.
         // ReSharper disable once ForCanBeConvertedToForeach

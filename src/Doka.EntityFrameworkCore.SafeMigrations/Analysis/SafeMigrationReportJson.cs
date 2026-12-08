@@ -259,10 +259,10 @@ public static class SafeMigrationReportJson
             }
         }
 
-        var unexpectedObjectCount = selection is
-            SafeMigrationReportSelection.Complete or SafeMigrationReportSelection.NonMatching
-            ? report.UnexpectedObjects.Count
-            : 0;
+        var unexpectedObjectCount =
+            selection is SafeMigrationReportSelection.Complete or SafeMigrationReportSelection.NonMatching
+                ? report.UnexpectedObjects.Count
+                : 0;
 
         return new ReportSelectionCounts(assessmentCount, unexpectedObjectCount);
     }
@@ -287,8 +287,7 @@ public static class SafeMigrationReportJson
         SafeMigrationAssessment assessment
     ) => mode switch
     {
-        SafeMigrationReportMode.Preflight => assessment.Action is { } action
-            && action.RejectsExecution(),
+        SafeMigrationReportMode.Preflight => assessment.Action is { } action && action.RejectsExecution(),
         SafeMigrationReportMode.Postflight => assessment is { IsSafeOperation: true, PostconditionSatisfied: false },
         _ => throw new ArgumentOutOfRangeException(nameof(mode)),
     };

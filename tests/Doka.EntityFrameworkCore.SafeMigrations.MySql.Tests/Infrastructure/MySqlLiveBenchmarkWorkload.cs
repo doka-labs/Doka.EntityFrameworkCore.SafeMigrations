@@ -159,9 +159,7 @@ internal static class MySqlLiveBenchmarkWorkload
             if (ordinal > 0)
             {
                 var parent = MySqlRuntimeConvergenceMigration.TableName(ordinal - 1);
-                sql.Append(
-                    CultureInfo.InvariantCulture,
-                    $", CONSTRAINT `FK_{table}_Parent` FOREIGN KEY (`ParentId`) ");
+                sql.Append(CultureInfo.InvariantCulture, $", CONSTRAINT `FK_{table}_Parent` FOREIGN KEY (`ParentId`) ");
 
                 sql.Append(CultureInfo.InvariantCulture, $"REFERENCES `{parent}` (`Id`) ON DELETE RESTRICT");
             }

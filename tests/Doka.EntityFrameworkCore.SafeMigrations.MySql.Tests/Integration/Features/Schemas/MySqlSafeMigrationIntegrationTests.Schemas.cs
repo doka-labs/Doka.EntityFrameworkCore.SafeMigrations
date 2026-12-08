@@ -97,8 +97,7 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
             CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -141,8 +140,7 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
             CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -157,8 +155,7 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
             0,
             await ScalarIntAsync(
                 connectionString,
-                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA "
-                + $"WHERE SCHEMA_NAME = '{foreignDatabase}';",
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.SCHEMATA " + $"WHERE SCHEMA_NAME = '{foreignDatabase}';",
                 cancellationToken: CancellationToken.None));
     }
 
@@ -191,10 +188,7 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
             constraints: table => table.PrimaryKey("PK_qualified_inventory", value => value.Id),
             schema: database);
 
-        builder.CreateIndexIfNotExists(
-            "IX_qualified_inventory_Id",
-            "qualified_inventory",
-            ["Id"]);
+        builder.CreateIndexIfNotExists("IX_qualified_inventory_Id", "qualified_inventory", ["Id"]);
 
         // Act
         var report = await context
@@ -353,10 +347,7 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
         await ExecuteOperationsAsync(context, rename.Operations, CancellationToken.None);
 
         var drop = new MigrationBuilder(context.Database.ProviderName!);
-        drop.DropIndexIfExists(
-            "ix_qualified_index_lifecycle_renamed",
-            "qualified_index_lifecycle",
-            database);
+        drop.DropIndexIfExists("ix_qualified_index_lifecycle_renamed", "qualified_index_lifecycle", database);
 
         var dropReport = await runner.AnalyzeAsync(
             context,
@@ -442,15 +433,9 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
 
         await using var context = CreateContext(connectionString);
         var builder = new MigrationBuilder(context.Database.ProviderName!);
-        builder.DropIndexIfExists(
-            "ix_qualified_postflight_id",
-            "qualified_postflight",
-            database);
+        builder.DropIndexIfExists("ix_qualified_postflight_id", "qualified_postflight", database);
 
-        builder.CreateIndexIfNotExists(
-            "ix_qualified_postflight_id",
-            "qualified_postflight",
-            ["id"]);
+        builder.CreateIndexIfNotExists("ix_qualified_postflight_id", "qualified_postflight", ["id"]);
 
         var runner = context.GetService<ISafeMigrationRunner>();
 
@@ -535,8 +520,7 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
             1,
             await ScalarIntAsync(
                 connectionString,
-                "SELECT COUNT(*) FROM `qualified_roles` "
-                + "WHERE `id` = 1 AND `name` = 'administrator';",
+                "SELECT COUNT(*) FROM `qualified_roles` " + "WHERE `id` = 1 AND `name` = 'administrator';",
                 cancellationToken: CancellationToken.None));
     }
 
@@ -601,13 +585,11 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
                     CancellationToken.None);
 
             var exception = await AssertOwnedGuardFailureAsync(
-                operationToken =>
-                    ExecuteOperationsAsync(context, operations, operationToken),
+                operationToken => ExecuteOperationsAsync(context, operations, operationToken),
                 cancellationToken: CancellationToken.None);
 
             var dataException = await AssertOwnedGuardFailureAsync(
-                operationToken =>
-                    ExecuteOperationsAsync(context, data.Operations, operationToken),
+                operationToken => ExecuteOperationsAsync(context, data.Operations, operationToken),
                 cancellationToken: CancellationToken.None);
 
             // Assert
@@ -674,16 +656,11 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
             SafeMigrationTableMode.StrictDefinition,
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        builder.AddUniqueConstraintIfNotExists(
-            "uq_guarded_stream_id",
-            "guarded_stream",
-            ["id"],
-            foreignDatabase);
+        builder.AddUniqueConstraintIfNotExists("uq_guarded_stream_id", "guarded_stream", ["id"], foreignDatabase);
 
         // Act
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, builder.Operations, operationToken),
+            operationToken => ExecuteOperationsAsync(context, builder.Operations, operationToken),
             cancellationToken: CancellationToken.None);
 
         // Assert
@@ -771,8 +748,7 @@ public sealed class MySqlSchemasIntegrationTests : MySqlSafeMigrationIntegration
                 CancellationToken.None);
 
         var exception = await AssertOwnedGuardFailureAsync(
-            operationToken =>
-                ExecuteOperationsAsync(context, [builder.Operations[2]], operationToken),
+            operationToken => ExecuteOperationsAsync(context, [builder.Operations[2]], operationToken),
             cancellationToken: CancellationToken.None);
 
         var unexpectedSchemaCount = await ScalarIntAsync(

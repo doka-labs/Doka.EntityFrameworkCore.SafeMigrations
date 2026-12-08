@@ -180,8 +180,7 @@ internal sealed class PostgreSqlCatalogQueryParameters : IDisposable
 
         if (mapping is null)
         {
-            throw new NotSupportedException(
-                $"PostgreSQL has no type mapping for store type '{storeType}'.");
+            throw new NotSupportedException($"PostgreSQL has no type mapping for store type '{storeType}'.");
         }
 
         var name = $"@doka_sm_p{_parametersCollection.Count.ToString(CultureInfo.InvariantCulture)}";

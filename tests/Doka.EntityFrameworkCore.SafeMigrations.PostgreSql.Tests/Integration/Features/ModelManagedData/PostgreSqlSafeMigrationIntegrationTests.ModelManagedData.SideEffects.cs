@@ -406,9 +406,6 @@ public sealed class PostgreSqlModelManagedDataSideEffectsIntegrationTests : Post
         new object?[,] { { 1 } },
         foreignKeys:
         [
-            new ExpectedModelManagedDataForeignKeyDefinition(
-                "side_effect_children",
-                ["parent_id"],
-                ["id"]),
+            new ExpectedModelManagedDataForeignKeyDefinition("side_effect_children", ["parent_id"], ["id"]),
         ]);
 }

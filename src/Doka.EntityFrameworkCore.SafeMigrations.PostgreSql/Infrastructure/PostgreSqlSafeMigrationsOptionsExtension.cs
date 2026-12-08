@@ -1,7 +1,7 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.PostgreSql;
 
-internal sealed class PostgreSqlSafeMigrationsOptionsExtension
-    : IDbContextOptionsExtension, ISafeMigrationScaffoldingOptions
+internal sealed class PostgreSqlSafeMigrationsOptionsExtension : IDbContextOptionsExtension,
+    ISafeMigrationScaffoldingOptions
 {
     // WHY: Nullable cache storage represents uninitialized state; EF's Info result remains nonnullable.
     // ReSharper disable once ReplaceWithFieldKeyword

@@ -226,8 +226,8 @@ public sealed class MySqlCatalogTailBatchingTests
         };
 
         // Act
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            MySqlSafeMigrationProviderAnalyzer.ReadIndexPhysicalEnvironmentsAsync(
+        await Assert.ThrowsAsync<InvalidOperationException>(()
+            => MySqlSafeMigrationProviderAnalyzer.ReadIndexPhysicalEnvironmentsAsync(
                 connection,
                 PhysicalOperations(513),
                 4 * 1024 * 1024,
@@ -267,8 +267,8 @@ public sealed class MySqlCatalogTailBatchingTests
         };
 
         // Act
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            MySqlSafeMigrationProviderAnalyzer.ReadIndexPhysicalEnvironmentsAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()
+            => MySqlSafeMigrationProviderAnalyzer.ReadIndexPhysicalEnvironmentsAsync(
                 connection,
                 PhysicalOperations(513),
                 4 * 1024 * 1024,
@@ -303,8 +303,7 @@ public sealed class MySqlCatalogTailBatchingTests
         // Arrange
         await using var connection = new CatalogStatementTestConnection(
             native,
-            (sql, parameters) =>
-                InventoryResults(sql, parameters, mariaDb));
+            (sql, parameters) => InventoryResults(sql, parameters, mariaDb));
 
         var expected = Inventory(4097);
 
@@ -381,8 +380,8 @@ public sealed class MySqlCatalogTailBatchingTests
         };
 
         // Act
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            MySqlSafeMigrationProviderAnalyzer.ReadUnexpectedInventoryAsync(
+        await Assert.ThrowsAsync<InvalidOperationException>(()
+            => MySqlSafeMigrationProviderAnalyzer.ReadUnexpectedInventoryAsync(
                 connection,
                 Inventory(513),
                 false,
@@ -461,8 +460,8 @@ public sealed class MySqlCatalogTailBatchingTests
         };
 
         // Act
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            MySqlSafeMigrationProviderAnalyzer.ReadUnexpectedInventoryAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(()
+            => MySqlSafeMigrationProviderAnalyzer.ReadUnexpectedInventoryAsync(
                 connection,
                 Inventory(513),
                 false,

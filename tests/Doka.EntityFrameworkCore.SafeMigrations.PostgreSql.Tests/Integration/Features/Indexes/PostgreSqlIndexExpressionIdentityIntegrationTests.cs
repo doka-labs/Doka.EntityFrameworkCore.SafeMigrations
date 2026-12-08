@@ -54,8 +54,10 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
 
         // Act
         var report = await AnalyzeAsync(context, builder, CancellationToken.None);
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var rows = await ScalarIntAsync(
             connectionString,
@@ -132,8 +134,10 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
 
         // Act
         var report = await AnalyzeAsync(context, builder, CancellationToken.None);
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var rows = await ScalarIntAsync(
             connectionString,
@@ -212,8 +216,10 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
 
         // Act
         var report = await AnalyzeAsync(context, builder, CancellationToken.None);
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
 
         var caseEqual = await ScalarIntAsync(
             connectionString,
@@ -273,11 +279,7 @@ public sealed class PostgreSqlIndexExpressionIdentityIntegrationTests : PostgreS
 
         var builder = new MigrationBuilder(context.Database.ProviderName!);
         builder.EnsureIndex(
-            new ExpectedIndexDefinition(
-                "ix_identity",
-                "index_identity",
-                keys,
-                structuredFilter: predicate),
+            new ExpectedIndexDefinition("ix_identity", "index_identity", keys, structuredFilter: predicate),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act

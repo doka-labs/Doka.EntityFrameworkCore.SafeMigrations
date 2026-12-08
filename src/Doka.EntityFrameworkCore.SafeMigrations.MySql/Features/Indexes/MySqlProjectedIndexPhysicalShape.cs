@@ -61,11 +61,7 @@ internal static class MySqlProjectedIndexPhysicalShape
                 return MySqlProjectedIndexPhysicalShapeResult.Unverifiable;
             }
 
-            var width = columns.TryGetProjectedColumn(
-                index.Table,
-                index.Schema,
-                key.Column,
-                out var column)
+            var width = columns.TryGetProjectedColumn(index.Table, index.Schema, key.Column, out var column)
                 ? GetProjectedKeyWidth(column, key.PrefixLength, typeMappingSource)
                 : GetLiveKeyWidth(key.Column, key.PrefixLength, environment.Columns);
 
@@ -215,14 +211,8 @@ internal static class MySqlProjectedIndexPhysicalShape
             var columnName = keyColumns[columnNameIndex];
 
             var width = columns.TryGetProjectedColumn(table, schema, columnName, out var column)
-                ? GetProjectedKeyWidth(
-                    column,
-                    prefixLength: null,
-                    typeMappingSource: typeMappingSource)
-                : GetLiveKeyWidth(
-                    columnName,
-                    prefixLength: null,
-                    columns: environment.Columns);
+                ? GetProjectedKeyWidth(column, prefixLength: null, typeMappingSource: typeMappingSource)
+                : GetLiveKeyWidth(columnName, prefixLength: null, columns: environment.Columns);
 
             if (width.Result != MySqlProjectedIndexPhysicalShapeResult.Feasible)
             {
@@ -289,11 +279,7 @@ internal static class MySqlProjectedIndexPhysicalShape
 
         if (IsBinary(type.Name))
         {
-            return VariableWidth(
-                prefixLength,
-                declaredLength,
-                bytesPerUnit: 1,
-                hasUnboundedStorage: IsBlob(type.Name));
+            return VariableWidth(prefixLength, declaredLength, bytesPerUnit: 1, hasUnboundedStorage: IsBlob(type.Name));
         }
 
         if (prefixLength is not null)
@@ -346,9 +332,7 @@ internal static class MySqlProjectedIndexPhysicalShape
             return KeyWidth.PrefixExceedsTargetColumn;
         }
 
-        return KeyWidth.Feasible(
-            prefix * shape.BytesPerPrefixUnit,
-            unprefixedVariableWidth: false);
+        return KeyWidth.Feasible(prefix * shape.BytesPerPrefixUnit, unprefixedVariableWidth: false);
     }
 
     private static KeyWidth VariableWidth(
@@ -365,9 +349,7 @@ internal static class MySqlProjectedIndexPhysicalShape
                 return KeyWidth.PrefixExceedsTargetColumn;
             }
 
-            return KeyWidth.Feasible(
-                checked((long)prefix * bytesPerUnit),
-                unprefixedVariableWidth: false);
+            return KeyWidth.Feasible(checked((long)prefix * bytesPerUnit), unprefixedVariableWidth: false);
         }
 
         if (hasUnboundedStorage || declaredLength is null)
@@ -375,9 +357,7 @@ internal static class MySqlProjectedIndexPhysicalShape
             return KeyWidth.MissingRequiredPrefix;
         }
 
-        return KeyWidth.Feasible(
-            checked((long)declaredLength.Value * bytesPerUnit),
-            unprefixedVariableWidth: true);
+        return KeyWidth.Feasible(checked((long)declaredLength.Value * bytesPerUnit), unprefixedVariableWidth: true);
     }
 
     private static long? GetScalarWidth(
@@ -396,9 +376,7 @@ internal static class MySqlProjectedIndexPhysicalShape
             ? 4
             : 8,
         "double" or "real" => 8,
-        "decimal" or "numeric" => DecimalWidth(
-            type.FirstArgument ?? precision,
-            type.SecondArgument ?? scale),
+        "decimal" or "numeric" => DecimalWidth(type.FirstArgument ?? precision, type.SecondArgument ?? scale),
         "bit" => DivideRoundUp(type.FirstArgument ?? precision, 8),
         "date" => 3,
         "year" => 1,
@@ -506,10 +484,7 @@ internal static class MySqlProjectedIndexPhysicalShape
         public static KeyWidth Feasible(
             long bytes,
             bool unprefixedVariableWidth
-        ) => new(
-            MySqlProjectedIndexPhysicalShapeResult.Feasible,
-            bytes,
-            unprefixedVariableWidth);
+        ) => new(MySqlProjectedIndexPhysicalShapeResult.Feasible, bytes, unprefixedVariableWidth);
     }
 
     private readonly record struct StoreTypeShape(

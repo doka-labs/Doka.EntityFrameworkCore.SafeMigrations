@@ -334,14 +334,15 @@ public sealed class MySqlEfToolingScaffoldingTests : MySqlIntegrationTestBase
                 select (
                     Assembly: ScaffoldedMigrationAssembly.PathOf(
                         run.WorkspaceRoot,
-                        EfToolingRun.OwnershipProjectName(lineage)),
-                    Name: lineage + "Ownership" + kind))
+                        EfToolingRun.OwnershipProjectName(lineage)), Name: lineage + "Ownership" + kind))
             .ToArray();
 
         // Act
         var operationCounts = migrations
-            .Select(static migration => ScaffoldedMigrationAssembly
-                .ReadUpOperations(migration.Assembly, migration.Name, "Doka.EntityFrameworkCore.MySql")
+            .Select(static migration => ScaffoldedMigrationAssembly.ReadUpOperations(
+                    migration.Assembly,
+                    migration.Name,
+                    "Doka.EntityFrameworkCore.MySql")
                 .Count)
             .ToArray();
 

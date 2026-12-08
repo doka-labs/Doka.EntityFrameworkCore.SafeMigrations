@@ -18,8 +18,8 @@ public sealed class MySqlServiceCompositionTests
 
         // Act
         strict.UseMySqlSafeMigrations();
-        legacy.UseMySqlSafeMigrations(options =>
-            options.UseScaffoldingMode(SafeMigrationScaffoldingMode.LegacyConvergence));
+        legacy.UseMySqlSafeMigrations(options
+            => options.UseScaffoldingMode(SafeMigrationScaffoldingMode.LegacyConvergence));
 
         var strictInfo = strict.Options.FindExtension<MySqlSafeMigrationsOptionsExtension>()!.Info;
         var legacyInfo = legacy.Options.FindExtension<MySqlSafeMigrationsOptionsExtension>()!.Info;
@@ -51,8 +51,7 @@ public sealed class MySqlServiceCompositionTests
 
         // Act
         defaults.UseMySqlSafeMigrations();
-        ownership.UseMySqlSafeMigrations(options =>
-            options.ExcludeModelManagedDataForExcludedTables());
+        ownership.UseMySqlSafeMigrations(options => options.ExcludeModelManagedDataForExcludedTables());
 
         var defaultExtension = defaults.Options.FindExtension<MySqlSafeMigrationsOptionsExtension>()!;
         var ownershipExtension = ownership.Options.FindExtension<MySqlSafeMigrationsOptionsExtension>()!;
@@ -74,9 +73,8 @@ public sealed class MySqlServiceCompositionTests
         var options = new DbContextOptionsBuilder();
 
         // Act
-        var failure = Record.Exception(() =>
-            options.UseMySqlSafeMigrations(configuration =>
-                configuration.UseLegacyConvergencePolicy(SafeMigrationPolicy.RepairIfSafe)));
+        var failure = Record.Exception(() => options.UseMySqlSafeMigrations(configuration
+            => configuration.UseLegacyConvergencePolicy(SafeMigrationPolicy.RepairIfSafe)));
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(failure);
@@ -93,8 +91,7 @@ public sealed class MySqlServiceCompositionTests
         var options = new DbContextOptionsBuilder();
 
         // Act
-        var failure = Record.Exception(() =>
-            options.UseMySqlSafeMigrations(configure: null!));
+        var failure = Record.Exception(() => options.UseMySqlSafeMigrations(configure: null!));
 
         // Assert
         Assert.IsType<ArgumentNullException>(failure);
@@ -303,9 +300,7 @@ public sealed class MySqlServiceCompositionTests
         var generator = context.GetService<IMigrationsSqlGenerator>();
 
         // Act
-        var commands = generator.Generate(
-            [new SqlOperation { Sql = "SELECT 1;" }],
-            model: null);
+        var commands = generator.Generate([new SqlOperation { Sql = "SELECT 1;" }], model: null);
 
         // Assert
         var command = Assert.Single(commands);
@@ -328,8 +323,7 @@ public sealed class MySqlServiceCompositionTests
         var originalDescriptors = services.ToArray();
 
         // Act
-        var failure = Record.Exception(
-            services.AddEntityFrameworkDokaMySqlSafeMigrations<SafeMigrationDbContext>);
+        var failure = Record.Exception(services.AddEntityFrameworkDokaMySqlSafeMigrations<SafeMigrationDbContext>);
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(failure);

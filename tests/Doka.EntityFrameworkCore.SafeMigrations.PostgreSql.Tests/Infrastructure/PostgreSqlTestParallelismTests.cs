@@ -15,8 +15,7 @@ public sealed class PostgreSqlTestParallelismTests
         // Act
         var behavior = Assert.Single(
             assembly.GetCustomAttributesData(),
-            static attribute =>
-                attribute.AttributeType == typeof(CollectionBehaviorAttribute));
+            static attribute => attribute.AttributeType == typeof(CollectionBehaviorAttribute));
 
         var parallelization = assembly.GetCustomAttribute<ParallelizationAttribute>();
 
@@ -34,13 +33,11 @@ public sealed class PostgreSqlTestParallelismTests
         var collections = typeof(PostgreSqlTestParallelismTests)
             .Assembly
             .GetTypes()
-            .Select(static type => (
-                Type: type,
-                Collection: type
-                    .GetCustomAttributesData()
-                    .Where(static attribute => attribute.AttributeType == typeof(CollectionAttribute))
-                    .Select(static attribute => attribute.ConstructorArguments[0].Value as string)
-                    .SingleOrDefault()))
+            .Select(static type => (Type: type, Collection: type
+                .GetCustomAttributesData()
+                .Where(static attribute => attribute.AttributeType == typeof(CollectionAttribute))
+                .Select(static attribute => attribute.ConstructorArguments[0].Value as string)
+                .SingleOrDefault()))
             .Where(static entry => entry.Collection is not null)
             .ToArray();
 
@@ -116,9 +113,7 @@ public sealed class PostgreSqlTestParallelismTests
 
         var nestedTypes = originalOwner
             .GetNestedTypes(BindingFlags.NonPublic)
-            .Where(static type => !type.IsDefined(
-                typeof(CompilerGeneratedAttribute),
-                inherit: false))
+            .Where(static type => !type.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false))
             .Select(static type => type.Name)
             .OrderBy(static name => name, StringComparer.Ordinal)
             .ToArray();

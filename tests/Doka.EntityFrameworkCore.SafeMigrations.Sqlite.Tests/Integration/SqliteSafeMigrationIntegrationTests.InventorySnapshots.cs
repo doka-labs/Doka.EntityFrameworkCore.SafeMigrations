@@ -235,8 +235,8 @@ public sealed class SqliteSafeMigrationInventorySnapshotsIntegrationTests : Sqli
         var counter = new CatalogReadCounter(connection, cancellation.Cancel);
 
         // Act
-        var exception = await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            analyzer.FindUnexpectedObjectsAsync(context, operations, cancellation.Token));
+        var exception = await Assert.ThrowsAnyAsync<OperationCanceledException>(()
+            => analyzer.FindUnexpectedObjectsAsync(context, operations, cancellation.Token));
 
         // Assert
         Assert.Equal(cancellation.Token, exception.CancellationToken);

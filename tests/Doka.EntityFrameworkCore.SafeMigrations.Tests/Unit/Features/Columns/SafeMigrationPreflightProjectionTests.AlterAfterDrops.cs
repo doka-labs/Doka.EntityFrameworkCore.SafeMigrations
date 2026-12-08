@@ -66,12 +66,7 @@ public sealed partial class SafeMigrationPreflightProjectionTests
             Apply(
                 projection,
                 new EnsureForeignKeyIntent(
-                    new ExpectedForeignKeyDefinition(
-                        "fk_child",
-                        "child",
-                        ["value"],
-                        "items",
-                        ["value"])));
+                    new ExpectedForeignKeyDefinition("fk_child", "child", ["value"], "items", ["value"])));
         }
 
         if (mutation == "other-index")

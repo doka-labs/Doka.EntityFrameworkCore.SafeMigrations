@@ -30,10 +30,7 @@ internal static partial class SafeMigrationExpectedCatalog
         // ReSharper disable once UseCollectionExpression
         foreach (var pair in table.IndexDefinitions.ToArray())
         {
-            table.IndexDefinitions[pair.Key] = Copy(
-                pair.Value,
-                table: table.Table,
-                schema: table.Schema);
+            table.IndexDefinitions[pair.Key] = Copy(pair.Value, table: table.Table, schema: table.Schema);
         }
 
         tables[new TableKey(table.Schema, table.Table)] = table;

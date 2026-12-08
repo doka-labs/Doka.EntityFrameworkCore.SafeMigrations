@@ -87,12 +87,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         var relation = ExpectedRelation(intent, ("t", intent.Columns, intent.ColumnTypes, intent.Values));
         var table = Qualified(intent.Table, intent.Schema);
         var keyMatch = KeyMatch(intent, "doka_actual", "doka_expected");
-        var targetMatch = ColumnMatch(
-            intent.Columns,
-            intent.ColumnTypes,
-            "doka_actual",
-            "doka_expected",
-            "t");
+        var targetMatch = ColumnMatch(intent.Columns, intent.ColumnTypes, "doka_actual", "doka_expected", "t");
 
         var found = $"doka_actual.{Delimited(intent.KeyColumns[0])} IS NOT NULL";
         var uniqueCollision = UniqueCollision(intent, intent.UniqueKeys, relation, "t");
@@ -143,19 +138,9 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
 
         var table = Qualified(intent.Table, intent.Schema);
         var keyMatch = KeyMatch(intent, "doka_actual", "doka_expected");
-        var sourceMatch = ColumnMatch(
-            intent.Columns,
-            intent.ColumnTypes,
-            "doka_actual",
-            "doka_expected",
-            "o");
+        var sourceMatch = ColumnMatch(intent.Columns, intent.ColumnTypes, "doka_actual", "doka_expected", "o");
 
-        var targetMatch = ColumnMatch(
-            intent.Columns,
-            intent.ColumnTypes,
-            "doka_actual",
-            "doka_expected",
-            "n");
+        var targetMatch = ColumnMatch(intent.Columns, intent.ColumnTypes, "doka_actual", "doka_expected", "n");
 
         var found = $"doka_actual.{Delimited(intent.KeyColumns[0])} IS NOT NULL";
         var uniqueCollision = UniqueCollision(intent, intent.UniqueKeys, relation, "n");
@@ -206,12 +191,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         var relation = ExpectedRelation(intent, ("o", intent.Columns, intent.ColumnTypes, intent.OldValues));
         var table = Qualified(intent.Table, intent.Schema);
         var keyMatch = KeyMatch(intent, "doka_actual", "doka_expected");
-        var sourceMatch = ColumnMatch(
-            intent.Columns,
-            intent.ColumnTypes,
-            "doka_actual",
-            "doka_expected",
-            "o");
+        var sourceMatch = ColumnMatch(intent.Columns, intent.ColumnTypes, "doka_actual", "doka_expected", "o");
 
         var found = $"doka_actual.{Delimited(intent.KeyColumns[0])} IS NOT NULL";
         var dependencyExists = DependencyExists(intent, relation);
@@ -302,24 +282,14 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
 
         var table = Qualified(intent.Table, intent.Schema);
         var keyMatch = KeyMatch(intent, "doka_actual", "doka_expected");
-        var sourceMatch = ColumnMatch(
-            intent.Columns,
-            intent.ColumnTypes,
-            "doka_actual",
-            "doka_expected",
-            "o");
+        var sourceMatch = ColumnMatch(intent.Columns, intent.ColumnTypes, "doka_actual", "doka_expected", "o");
 
-        var targetMatch = ColumnMatch(
-            intent.Columns,
-            intent.ColumnTypes,
-            "doka_actual",
-            "doka_expected",
-            "n");
+        var targetMatch = ColumnMatch(intent.Columns, intent.ColumnTypes, "doka_actual", "doka_expected", "n");
 
         var assignments = string.Join(
             ", ",
-            intent.Columns.Select((column, ordinal) =>
-                $"{Delimited(column)} = doka_expected.{Delimited($"n{ordinal}")}"));
+            intent.Columns.Select((column, ordinal)
+                => $"{Delimited(column)} = doka_expected.{Delimited($"n{ordinal}")}"));
 
         return $"""
             UPDATE {table} AS doka_actual SET {assignments}
@@ -337,12 +307,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         var relation = ExpectedRelation(intent, ("o", intent.Columns, intent.ColumnTypes, intent.OldValues));
         var table = Qualified(intent.Table, intent.Schema);
         var keyMatch = KeyMatch(intent, "doka_actual", "doka_expected");
-        var sourceMatch = ColumnMatch(
-            intent.Columns,
-            intent.ColumnTypes,
-            "doka_actual",
-            "doka_expected",
-            "o");
+        var sourceMatch = ColumnMatch(intent.Columns, intent.ColumnTypes, "doka_actual", "doka_expected", "o");
 
         var dependencyExists = DependencyExists(intent, relation);
 
@@ -376,8 +341,10 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         if (intent is DeleteModelManagedDataIntent deletion)
         {
             predicates.AddRange(
-                deletion.ForeignKeys.Select(foreignKey =>
-                    TableAndColumnsExist(foreignKey.Table, foreignKey.Schema, foreignKey.Columns)));
+                deletion.ForeignKeys.Select(foreignKey => TableAndColumnsExist(
+                    foreignKey.Table,
+                    foreignKey.Schema,
+                    foreignKey.Columns)));
         }
 
         return string.Join(" AND ", predicates.Select(static predicate => $"({predicate})"));
@@ -385,20 +352,18 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
 
     private string ExpectedRelation(
         ModelManagedDataIntent intent,
-        params (string Prefix, IReadOnlyList<string> Columns, IReadOnlyList<string> Types,
-            ModelManagedDataMatrix Values)[] matrices
+        params (string Prefix, IReadOnlyList<string> Columns, IReadOnlyList<string> Types, ModelManagedDataMatrix Values
+            )[] matrices
     )
     {
-        var aliases = new List<string>(
-            1 + intent.KeyColumns.Count + matrices.Sum(static matrix => matrix.Columns.Count))
-        {
+        List<string> aliases =
+        [
+            with(1 + intent.KeyColumns.Count + matrices.Sum(static matrix => matrix.Columns.Count)),
             "r",
-        };
-
-        aliases.AddRange(
-            Enumerable
+            .. Enumerable
                 .Range(0, intent.KeyColumns.Count)
-                .Select(static ordinal => $"k{ordinal}"));
+                .Select(static ordinal => $"k{ordinal}"),
+        ];
 
         foreach (var matrix in matrices)
         {
@@ -456,8 +421,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             : _typeMappingSource.FindMapping(value.GetType(), storeType);
 
         var mappedStoreType = (mapping
-                ?? throw new NotSupportedException(
-                    $"PostgreSQL has no type mapping for store type '{storeType}'."))
+                ?? throw new NotSupportedException($"PostgreSQL has no type mapping for store type '{storeType}'."))
             .StoreType;
 
         return $"{ValueLiteral(value, storeType)}::{mappedStoreType}";
@@ -469,8 +433,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
         string expectedAlias
     ) => string.Join(
         " AND ",
-        intent.KeyColumns.Select((column, ordinal) =>
-            $"""
+        intent.KeyColumns.Select((column, ordinal) => $"""
             {actualAlias}.{Delimited(column)} IS NOT DISTINCT
             FROM {expectedAlias}.{Delimited($"k{ordinal}")}
             """));
@@ -658,8 +621,7 @@ internal sealed partial class PostgreSqlSafeMigrationCatalogSqlBuilder
             ? "FALSE"
             : string.Join(
                 " OR ",
-                intent.ForeignKeys.Select(foreignKey =>
-                    $"""
+                intent.ForeignKeys.Select(foreignKey => $"""
                     NOT EXISTS (SELECT 1 FROM pg_catalog.pg_constraint constraint_row
                     JOIN pg_catalog.pg_class dependent_table ON dependent_table.oid = constraint_row.conrelid
                     JOIN pg_catalog.pg_namespace dependent_namespace

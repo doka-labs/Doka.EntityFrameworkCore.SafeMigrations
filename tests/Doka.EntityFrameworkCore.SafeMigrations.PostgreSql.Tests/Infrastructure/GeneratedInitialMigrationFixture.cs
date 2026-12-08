@@ -90,11 +90,7 @@ internal sealed class GeneratedInitialMigrationFixture
             + "WHERE \"Id\" = 1 AND \"TenantId\" = 7 AND \"Email\" = 'administrator@example.test';",
             cancellationToken: cancellationToken);
 
-        return new GeneratedInitialMigrationObservation(
-            preflight,
-            replay,
-            postflight,
-            seedCount);
+        return new GeneratedInitialMigrationObservation(preflight, replay, postflight, seedCount);
     }
 
     /// <summary>Reports every blocking operation instead of hiding setup failure behind a dependent query.</summary>
@@ -109,13 +105,11 @@ internal sealed class GeneratedInitialMigrationFixture
 
         var blockers = report
             .Assessments
-            .Where(static assessment => assessment.Action is
-                SafeMigrationAction.RejectDifferent
+            .Where(static assessment => assessment.Action is SafeMigrationAction.RejectDifferent
                 or SafeMigrationAction.RejectUnsupported
                 or SafeMigrationAction.RejectDataBlocked
                 or SafeMigrationAction.RejectPrerequisiteMissing)
-            .Select(static assessment =>
-                $"{assessment.Ordinal}: {assessment.OperationKind} {assessment.ObjectName}; "
+            .Select(static assessment => $"{assessment.Ordinal}: {assessment.OperationKind} {assessment.ObjectName}; "
                 + $"state={assessment.ObservedState}; action={assessment.Action}; "
                 + $"analysis={assessment.AnalysisCode}; decision={assessment.DecisionCode}")
             .ToArray();
@@ -171,9 +165,7 @@ internal sealed class GeneratedInitialMigrationFixture
         await using var command = connection.CreateCommand();
         command.CommandText = sql;
 
-        return Convert.ToInt32(
-            await command.ExecuteScalarAsync(cancellationToken),
-            CultureInfo.InvariantCulture);
+        return Convert.ToInt32(await command.ExecuteScalarAsync(cancellationToken), CultureInfo.InvariantCulture);
     }
 }
 

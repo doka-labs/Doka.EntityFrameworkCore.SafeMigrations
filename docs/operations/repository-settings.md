@@ -97,7 +97,7 @@ is off: the file requests a review, it does not block a merge.
 | --- | --- | --- |
 | Environment | `nuget` | `release.environment` of `.github/release-policy.json` and of the Trusted Publishing policy |
 | Required reviewers | `kdominic89`, self-review allowed | a publication waits for an explicit approval; the only maintainer approves their own runs |
-| Deployment branches | selected branches, exactly `main` | only an active release line can publish; `maintenance/10.x` is added when it becomes active |
+| Deployment branches | selected branches, exactly `main` and `maintenance/10.x` | only an active release line can publish |
 | Environment secret | `NUGET_USER`, the nuget.org profile name | the user name of the Trusted Publishing policy; no API key is stored |
 
 Writing the environment through the API replaces its whole configuration:

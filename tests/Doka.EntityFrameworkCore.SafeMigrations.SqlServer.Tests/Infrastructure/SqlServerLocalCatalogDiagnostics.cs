@@ -200,9 +200,7 @@ internal static partial class SqlServerLocalCatalogDiagnostics
             var nativeElapsed = Stopwatch.GetElapsedTime(nativeStarted)
                 .TotalMilliseconds;
 
-            timings.Add(
-                FormattableString.Invariant(
-                    $"native; elapsed-ms={nativeElapsed:F3}; rows={nativeRows.Count}"));
+            timings.Add(FormattableString.Invariant($"native; elapsed-ms={nativeElapsed:F3}; rows={nativeRows.Count}"));
 
             await File.WriteAllLinesAsync(
                 Path.Combine(output, shape + "-timing.log"),

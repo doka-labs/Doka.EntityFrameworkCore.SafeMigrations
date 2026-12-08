@@ -24,9 +24,7 @@ internal static class SafeMigrationSemanticDefinitionComparers
             ForeignKeyHash);
 
     private static IEqualityComparer<ExpectedIndexDefinition> Index { get; } =
-        new SemanticComparer<ExpectedIndexDefinition>(
-            SafeMigrationDefinitionEquivalence.IndexSemantics,
-            IndexHash);
+        new SemanticComparer<ExpectedIndexDefinition>(SafeMigrationDefinitionEquivalence.IndexSemantics, IndexHash);
 
     private static IEqualityComparer<ExpectedUniqueConstraintDefinition> UniqueConstraint { get; } =
         new SemanticComparer<ExpectedUniqueConstraintDefinition>(
@@ -382,8 +380,7 @@ internal static class SafeMigrationSemanticDefinitionComparers
         public bool Equals(
             T? left,
             T? right
-        ) => ReferenceEquals(left, right)
-            || (left is not null && right is not null && _equals(left, right));
+        ) => ReferenceEquals(left, right) || (left is not null && right is not null && _equals(left, right));
 
         public int GetHashCode(
             T value

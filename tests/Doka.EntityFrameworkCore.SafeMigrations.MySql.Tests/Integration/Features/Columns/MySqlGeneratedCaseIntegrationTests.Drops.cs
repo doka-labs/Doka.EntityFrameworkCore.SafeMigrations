@@ -131,12 +131,11 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
             targetModel,
             cancellationToken: CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteGeneratedTargetAsync(
-                context,
-                builder.Operations,
-                targetModel,
-                cancellationToken: CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteGeneratedTargetAsync(
+            context,
+            builder.Operations,
+            targetModel,
+            cancellationToken: CancellationToken.None));
 
         var rows = await ScalarIntAsync(
             connectionString,
@@ -280,10 +279,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                operations,
-                CancellationToken.None);
+            .AnalyzeAsync(context, operations, CancellationToken.None);
 
         // Assert
         var analysis = Assert.Single(analyses);
@@ -353,12 +349,11 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
             targetModel,
             cancellationToken: CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteGeneratedTargetAsync(
-                context,
-                builder.Operations,
-                targetModel,
-                cancellationToken: CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteGeneratedTargetAsync(
+            context,
+            builder.Operations,
+            targetModel,
+            cancellationToken: CancellationToken.None));
 
         var rows = await ScalarIntAsync(
             connectionString,

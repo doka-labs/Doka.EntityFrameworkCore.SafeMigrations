@@ -224,8 +224,7 @@ internal sealed partial class SafeMigrationPreflightProjection
             || definition.StructuredFilter is not null
             || definition.IncludedColumns.Count > 0
             || definition.NullsDistinct == false
-            || (definition.Method is not null
-                && !StringComparer.OrdinalIgnoreCase.Equals(definition.Method, "BTREE"))
+            || (definition.Method is not null && !StringComparer.OrdinalIgnoreCase.Equals(definition.Method, "BTREE"))
             || definition.Keys.Any(static key => key.Column is null
                 || key.PrefixLength is not null
                 || key.Collation is not null

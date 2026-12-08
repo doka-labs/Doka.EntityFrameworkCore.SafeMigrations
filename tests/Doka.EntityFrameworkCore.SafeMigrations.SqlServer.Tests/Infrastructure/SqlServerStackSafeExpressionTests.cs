@@ -63,14 +63,12 @@ public sealed class SqlServerStackSafeExpressionTests
             expression = SafeMigrationSql.Unary(SafeMigrationSqlUnaryOperator.Not, expression);
         }
 
-        var expected = Repeat("(NOT ", DeepCount)
-            + "([enabled] = CAST(1 AS bit))"
-            + new string(')', DeepCount);
+        var expected = Repeat("(NOT ", DeepCount) + "([enabled] = CAST(1 AS bit))" + new string(')', DeepCount);
 
         if (predicateRole)
         {
-            expression =
-                SafeMigrationSql.Case([new SafeMigrationSqlCaseWhenClause(expression, SafeMigrationSql.Literal(1))]);
+            expression = SafeMigrationSql.Case(
+                [new SafeMigrationSqlCaseWhenClause(expression, SafeMigrationSql.Literal(1))]);
 
             expected = "CASE WHEN " + expected + " THEN 1 END";
         }
@@ -101,10 +99,7 @@ public sealed class SqlServerStackSafeExpressionTests
         var expression = SafeMigrationSql.Case(
             [new SafeMigrationSqlCaseWhenClause(condition, predicate)],
             SafeMigrationSql.Cast(
-                SafeMigrationSql.Function(
-                    "COALESCE",
-                    SafeMigrationSql.Literal(null),
-                    SafeMigrationSql.Literal(0)),
+                SafeMigrationSql.Function("COALESCE", SafeMigrationSql.Literal(null), SafeMigrationSql.Literal(0)),
                 "bit"));
 
         // Act

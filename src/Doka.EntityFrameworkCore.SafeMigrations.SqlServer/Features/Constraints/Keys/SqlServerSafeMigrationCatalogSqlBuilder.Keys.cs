@@ -198,10 +198,7 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
     )
     {
         var id = TableId(table, schema);
-        var values = string.Join(
-            ", ",
-            columns.Select((column, index) =>
-                $"({index + 1}, {Literal(column)})"));
+        var values = string.Join(", ", columns.Select((column, index) => $"({index + 1}, {Literal(column)})"));
 
         return $"""
             EXISTS (SELECT 1 FROM sys.key_constraints kc

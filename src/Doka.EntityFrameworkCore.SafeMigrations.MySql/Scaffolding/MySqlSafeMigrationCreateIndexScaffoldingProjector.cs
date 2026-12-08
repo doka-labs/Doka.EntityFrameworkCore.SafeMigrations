@@ -4,8 +4,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.MySql;
 /// Projects Doka index metadata into the provider-neutral SafeMigrations index
 /// definition used by generated migrations.
 /// </summary>
-internal sealed class MySqlSafeMigrationCreateIndexScaffoldingProjector
-    : ISafeMigrationCreateIndexScaffoldingProjector
+internal sealed class MySqlSafeMigrationCreateIndexScaffoldingProjector : ISafeMigrationCreateIndexScaffoldingProjector
 {
     /// <inheritdoc />
     public SafeMigrationCreateIndexScaffoldingProjection Project(

@@ -13,8 +13,7 @@ public sealed class SqliteSafeMigrationMigrationsIntegrationTests : SqliteSafeMi
         await using var connection = await OpenConnectionAsync(cancellationToken: CancellationToken.None);
         await ExecuteSqlAsync(
             connection,
-            "CREATE TABLE pipeline_state (Id INTEGER NOT NULL, "
-            + "CONSTRAINT pk_pipeline_state PRIMARY KEY (Id));",
+            "CREATE TABLE pipeline_state (Id INTEGER NOT NULL, " + "CONSTRAINT pk_pipeline_state PRIMARY KEY (Id));",
             cancellationToken: CancellationToken.None);
 
         await using var context = CreateContext(connection);
@@ -35,13 +34,9 @@ public sealed class SqliteSafeMigrationMigrationsIntegrationTests : SqliteSafeMi
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            1,
-            observedScalar1);
+        Assert.Equal(1, observedScalar1);
 
-        Assert.Equal(
-            1,
-            observedScalar2);
+        Assert.Equal(1, observedScalar2);
     }
 
     /// <summary>
@@ -55,8 +50,8 @@ public sealed class SqliteSafeMigrationMigrationsIntegrationTests : SqliteSafeMi
         await using var context = CreateContext(connection, registerSafeMigrations: false);
 
         // Act
-        _ = await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            context.Database.MigrateAsync(cancellationToken: CancellationToken.None));
+        _ = await Assert.ThrowsAsync<InvalidOperationException>(()
+            => context.Database.MigrateAsync(cancellationToken: CancellationToken.None));
 
         var observedScalar1 = await ScalarIntAsync(
             connection,
@@ -71,13 +66,9 @@ public sealed class SqliteSafeMigrationMigrationsIntegrationTests : SqliteSafeMi
             cancellationToken: CancellationToken.None);
 
         // Assert
-        Assert.Equal(
-            0,
-            observedScalar1);
+        Assert.Equal(0, observedScalar1);
 
-        Assert.Equal(
-            0,
-            observedScalar2);
+        Assert.Equal(0, observedScalar2);
     }
 
     /// <summary>

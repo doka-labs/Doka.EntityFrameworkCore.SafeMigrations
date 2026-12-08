@@ -138,11 +138,7 @@ internal sealed class SafeMigrationMigrationsModelDiffer : IMigrationsModelDiffe
                     ValidateTypes(update.KeyColumns, update.KeyColumnTypes, targetTable, "update target key");
                     SafeMigrationModelManagedDataMetadataStore.Set(
                         update,
-                        new SafeMigrationModelManagedDataMetadata(
-                            [],
-                            [],
-                            UniqueKeys(targetTable, update.Columns),
-                            []));
+                        new SafeMigrationModelManagedDataMetadata([], [], UniqueKeys(targetTable, update.Columns), []));
 
                     break;
                 }
@@ -150,16 +146,15 @@ internal sealed class SafeMigrationMigrationsModelDiffer : IMigrationsModelDiffe
             case DeleteDataOperation delete:
                 {
                     var table = RequiredTable(source, delete.Table, delete.Schema, "delete source");
-                    delete.KeyColumnTypes =
-                        CompleteTypes(delete.KeyColumns, delete.KeyColumnTypes, table, "delete key");
+                    delete.KeyColumnTypes = CompleteTypes(
+                        delete.KeyColumns,
+                        delete.KeyColumnTypes,
+                        table,
+                        "delete key");
 
                     SafeMigrationModelManagedDataMetadataStore.Set(
                         delete,
-                        new SafeMigrationModelManagedDataMetadata(
-                            [],
-                            [],
-                            [],
-                            IncomingForeignKeys(source!, table)));
+                        new SafeMigrationModelManagedDataMetadata([], [], [], IncomingForeignKeys(source!, table)));
 
                     break;
                 }
@@ -173,8 +168,8 @@ internal sealed class SafeMigrationMigrationsModelDiffer : IMigrationsModelDiffe
         string context
     )
     {
-        var match = model?.Tables.SingleOrDefault(candidate =>
-            StringComparer.Ordinal.Equals(candidate.Name, table)
+        var match = model?.Tables.SingleOrDefault(candidate
+            => StringComparer.Ordinal.Equals(candidate.Name, table)
             && StringComparer.Ordinal.Equals(candidate.Schema, schema));
 
         return match
@@ -218,8 +213,8 @@ internal sealed class SafeMigrationMigrationsModelDiffer : IMigrationsModelDiffe
         }
 
         return columns
-            .Select(column => table.Columns.SingleOrDefault(candidate =>
-                        StringComparer.Ordinal.Equals(candidate.Name, column))
+            .Select(column => table.Columns
+                    .SingleOrDefault(candidate => StringComparer.Ordinal.Equals(candidate.Name, column))
                     ?.StoreType
                 ?? throw new InvalidOperationException(
                     $"SafeMigrations could not resolve {context} column "
@@ -243,8 +238,8 @@ internal sealed class SafeMigrationMigrationsModelDiffer : IMigrationsModelDiffe
         // ReSharper disable once LoopCanBeConvertedToQuery
         for (var ordinal = 0; ordinal < columns.Length; ordinal++)
         {
-            var modelType = table.Columns.SingleOrDefault(candidate =>
-                        StringComparer.Ordinal.Equals(candidate.Name, columns[ordinal]))
+            var modelType = table.Columns
+                    .SingleOrDefault(candidate => StringComparer.Ordinal.Equals(candidate.Name, columns[ordinal]))
                     ?.StoreType
                 ?? throw new InvalidOperationException(
                     $"SafeMigrations could not resolve {context} column "
@@ -276,8 +271,7 @@ internal sealed class SafeMigrationMigrationsModelDiffer : IMigrationsModelDiffe
             : null;
 
         if (providedTypes is not null
-            && (providedTypes.Length != columns.Length
-                || providedTypes.Any(string.IsNullOrWhiteSpace)))
+            && (providedTypes.Length != columns.Length || providedTypes.Any(string.IsNullOrWhiteSpace)))
         {
             throw new InvalidOperationException(
                 $"The provider emitted an incomplete {context} store-type vector for table "
@@ -336,8 +330,7 @@ internal sealed class SafeMigrationMigrationsModelDiffer : IMigrationsModelDiffe
     private static string? FindStoreType(
         ITable table,
         string column
-    ) => table.Columns.SingleOrDefault(candidate =>
-            StringComparer.Ordinal.Equals(candidate.Name, column))
+    ) => table.Columns.SingleOrDefault(candidate => StringComparer.Ordinal.Equals(candidate.Name, column))
         ?.StoreType;
 
     private static ExpectedModelManagedDataUniqueKeyDefinition[] UniqueKeys(
@@ -416,16 +409,14 @@ internal sealed class SafeMigrationMigrationsModelDiffer : IMigrationsModelDiffe
                 + "from the relational model. Include the complete stable key in the model-managed data mapping.");
         }
 
-        return (
-            columns,
-            primaryKey
-                .Columns
-                .Select(static column => column.StoreType)
+        return (columns, primaryKey
+            .Columns
+            .Select(static column => column.StoreType)
 
-                // WHY: Retain the existing LINQ snapshot and ownership contract instead of spread-based
-                // materialization.
-                // ReSharper disable once UseCollectionExpression
-                .ToArray());
+            // WHY: Retain the existing LINQ snapshot and ownership contract instead of spread-based
+            // materialization.
+            // ReSharper disable once UseCollectionExpression
+            .ToArray());
     }
 
     private static void AddUniqueKey(

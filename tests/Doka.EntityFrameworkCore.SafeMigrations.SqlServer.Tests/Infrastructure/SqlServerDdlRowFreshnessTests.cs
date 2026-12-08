@@ -54,8 +54,7 @@ public sealed class SqlServerDdlRowFreshnessTests
 
         // Assert
         Assert.Equal(expected, result.ObservedState);
-        if (risk
-            && executes)
+        if (risk && executes)
         {
             Assert.Equal("projected_ddl_visibility_data_unknown", result.Code);
             Assert.False(result.IsOpaqueProjectionUnknown);
@@ -592,9 +591,7 @@ public sealed class SqlServerDdlRowFreshnessTests
         var catalog = Catalog(context);
         var table = new SafeMigrationOperation(
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "created",
-                    [new ExpectedColumnDefinition("Id", typeof(int), false, "int")]),
+                new ExpectedTableDefinition("created", [new ExpectedColumnDefinition("Id", typeof(int), false, "int")]),
                 SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
@@ -611,8 +608,7 @@ public sealed class SqlServerDdlRowFreshnessTests
             SafeMigrationPolicy.ThrowIfDifferent);
 
         var check = new SafeMigrationOperation(
-            new EnsureCheckConstraintIntent(
-                new ExpectedCheckConstraintDefinition("CK_created", "created", "[Id]>=0")),
+            new EnsureCheckConstraintIntent(new ExpectedCheckConstraintDefinition("CK_created", "created", "[Id]>=0")),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         analyzer.CaptureProjectedDdlRowDependency(table, catalog.Build(table));

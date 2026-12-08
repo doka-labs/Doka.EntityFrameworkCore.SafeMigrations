@@ -221,10 +221,7 @@ public sealed class PostgreSqlTriggerBackfillsIntegrationTests : PostgreSqlSafeM
         Assert.Null(report.Assessments[1].DeferredOrigin);
         Assert.All(
             commands,
-            static command => Assert.DoesNotContain(
-                "UPDATE ",
-                command.CommandText,
-                StringComparison.Ordinal));
+            static command => Assert.DoesNotContain("UPDATE ", command.CommandText, StringComparison.Ordinal));
 
         Assert.Equal(1, indexes);
     }

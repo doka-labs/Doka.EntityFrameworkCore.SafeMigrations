@@ -1,8 +1,8 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests;
 
 /// <summary>Exercises constraint shape identity with independently owned SQLite state.</summary>
-public sealed partial class SqliteSafeMigrationConstraintShapeIdentityIntegrationTests
-    : SqliteSafeMigrationCatalogIntegrationTests, IClassFixture<SqliteConstraintShapeServiceFixture>
+public sealed partial class SqliteSafeMigrationConstraintShapeIdentityIntegrationTests :
+    SqliteSafeMigrationCatalogIntegrationTests, IClassFixture<SqliteConstraintShapeServiceFixture>
 {
     private readonly SqliteConstraintShapeServiceFixture _constraintShapeServices;
 
@@ -482,8 +482,7 @@ public sealed partial class SqliteSafeMigrationConstraintShapeIdentityIntegratio
 
         var constraints = string.Join(
             ", ",
-            names.Select(name =>
-                (name is null
+            names.Select(name => (name is null
                     ? string.Empty
                     : "CONSTRAINT " + name + " ")
 
@@ -655,12 +654,15 @@ public sealed partial class SqliteSafeMigrationConstraintShapeIdentityIntegratio
         // ReSharper disable once SwitchExpressionHandlesSomeKnownEnumValuesWithExceptionInDefault
         kind switch
         {
-            SafeMigrationOperationKind.EnsureUniqueConstraint =>
-                new SqliteUniqueConstraintShapeContext(connection, _constraintShapeServices.Provider),
-            SafeMigrationOperationKind.EnsureCheckConstraint =>
-                new SqliteCheckConstraintShapeContext(connection, _constraintShapeServices.Provider),
-            SafeMigrationOperationKind.EnsureForeignKey =>
-                new SqliteForeignKeyConstraintShapeContext(connection, _constraintShapeServices.Provider),
+            SafeMigrationOperationKind.EnsureUniqueConstraint => new SqliteUniqueConstraintShapeContext(
+                connection,
+                _constraintShapeServices.Provider),
+            SafeMigrationOperationKind.EnsureCheckConstraint => new SqliteCheckConstraintShapeContext(
+                connection,
+                _constraintShapeServices.Provider),
+            SafeMigrationOperationKind.EnsureForeignKey => new SqliteForeignKeyConstraintShapeContext(
+                connection,
+                _constraintShapeServices.Provider),
             _ => throw new ArgumentOutOfRangeException(nameof(kind)),
         };
 }

@@ -91,8 +91,7 @@ public sealed partial class SafeMigrationBuilderExtensionsTests
             });
 
         // Act
-        var failure = Record.Exception(() =>
-            SafeMigrationExpectedDefinitionFactory.From(operation));
+        var failure = Record.Exception(() => SafeMigrationExpectedDefinitionFactory.From(operation));
 
         // Assert
         var exception = Assert.IsType<InvalidOperationException>(failure);

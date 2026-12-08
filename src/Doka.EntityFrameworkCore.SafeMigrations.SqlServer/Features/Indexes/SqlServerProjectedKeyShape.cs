@@ -586,16 +586,15 @@ internal static class SqlServerProjectedKeyShape
             SafeMigrationSqlExpression? normalizedFilter
         ) => intent switch
         {
-            EnsurePrimaryKeyIntent value =>
-                new Request(
-                    value.Definition.Table,
-                    value.Definition.Schema,
-                    value.Definition.Columns,
-                    null,
-                    [],
-                    true,
-                    true,
-                    null),
+            EnsurePrimaryKeyIntent value => new Request(
+                value.Definition.Table,
+                value.Definition.Schema,
+                value.Definition.Columns,
+                null,
+                [],
+                true,
+                true,
+                null),
             EnsureUniqueConstraintIntent value => new Request(
                 value.Definition.Table,
                 value.Definition.Schema,

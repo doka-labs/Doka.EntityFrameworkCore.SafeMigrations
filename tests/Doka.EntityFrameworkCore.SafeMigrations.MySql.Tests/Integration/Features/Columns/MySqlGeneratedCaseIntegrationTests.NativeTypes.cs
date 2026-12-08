@@ -101,8 +101,7 @@ public sealed partial class MySqlGeneratedCaseIntegrationTests
         await using var context = CreateContext(connectionString);
         await ExecuteSqlAsync(
             connectionString,
-            $"CREATE TABLE `{Table}` (`id` int NOT NULL); "
-            + $"INSERT INTO `{Table}` VALUES (-1);",
+            $"CREATE TABLE `{Table}` (`id` int NOT NULL); " + $"INSERT INTO `{Table}` VALUES (-1);",
             cancellationToken: CancellationToken.None);
 
         var definition = source is null

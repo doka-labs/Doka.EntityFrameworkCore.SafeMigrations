@@ -288,11 +288,7 @@ public sealed class SafeMigrationAssessment
         // full intent. Preserve that honest unknown state instead of deriving
         // an owner or a precise cause from an unqualified object name.
         Explanation = explanation
-            ?? SafeMigrationDiagnosticMessages.GetExplanation(
-                operationKind,
-                observedState,
-                analysisCode,
-                decisionCode);
+            ?? SafeMigrationDiagnosticMessages.GetExplanation(operationKind, observedState, analysisCode, decisionCode);
     }
 
     /// <summary>Gets the zero-based operation ordinal.</summary>

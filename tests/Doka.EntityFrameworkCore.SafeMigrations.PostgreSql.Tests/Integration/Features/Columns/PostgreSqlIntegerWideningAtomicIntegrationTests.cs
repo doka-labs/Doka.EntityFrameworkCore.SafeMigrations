@@ -31,10 +31,11 @@ public sealed class PostgreSqlIntegerWideningAtomicIntegrationTests : PostgreSql
                 .NewGuid()
                 .ToString("N");
 
-        var migrationConnection = new NpgsqlConnectionStringBuilder(connectionString)
-        {
-            ApplicationName = applicationName,
-        }.ConnectionString;
+        var migrationConnection =
+            new NpgsqlConnectionStringBuilder(connectionString)
+            {
+                ApplicationName = applicationName,
+            }.ConnectionString;
 
         await using var context = CreateContext(migrationConnection);
         var builder = new MigrationBuilder(context.Database.ProviderName!);

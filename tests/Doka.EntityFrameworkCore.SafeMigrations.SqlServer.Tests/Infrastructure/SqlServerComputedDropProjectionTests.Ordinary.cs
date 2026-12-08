@@ -33,7 +33,8 @@ public sealed partial class SqlServerComputedDropProjectionTests
         analyzer.CaptureProjectedComputedDropRefusals(
             [predecessor, source],
             [
-                native, new SafeMigrationProviderAnalysis(
+                native,
+                new SafeMigrationProviderAnalysis(
                     SafeMigrationObservedState.Different,
                     SafeMigrationRepairCapability.None,
                     false,
@@ -89,7 +90,8 @@ public sealed partial class SqlServerComputedDropProjectionTests
         analyzer.CaptureProjectedComputedDropRefusals(
             [first, second, source],
             [
-                native, native, new SafeMigrationProviderAnalysis(
+                native, native,
+                new SafeMigrationProviderAnalysis(
                     SafeMigrationObservedState.Different,
                     SafeMigrationRepairCapability.None,
                     false,
@@ -355,10 +357,7 @@ public sealed partial class SqlServerComputedDropProjectionTests
             plan.ClassificationCodeExpression,
             StringComparison.Ordinal);
 
-        Assert.Contains(
-            "candidate.name IN(N'IX_filter')",
-            plan.ClassificationCodeExpression,
-            StringComparison.Ordinal);
+        Assert.Contains("candidate.name IN(N'IX_filter')", plan.ClassificationCodeExpression, StringComparison.Ordinal);
 
         Assert.Contains(
             "d.referencing_class=1 AND generated.object_id",
@@ -406,7 +405,8 @@ public sealed partial class SqlServerComputedDropProjectionTests
         analyzer.CaptureProjectedComputedDropRefusals(
             [predecessor, source],
             [
-                nativeIndex, new SafeMigrationProviderAnalysis(
+                nativeIndex,
+                new SafeMigrationProviderAnalysis(
                     SafeMigrationObservedState.Different,
                     SafeMigrationRepairCapability.None,
                     false,
@@ -511,7 +511,8 @@ public sealed partial class SqlServerComputedDropProjectionTests
         analyzer.CaptureProjectedComputedDropRefusals(
             [predecessor, source],
             [
-                nativeIndex, new SafeMigrationProviderAnalysis(
+                nativeIndex,
+                new SafeMigrationProviderAnalysis(
                     SafeMigrationObservedState.Different,
                     SafeMigrationRepairCapability.None,
                     false,

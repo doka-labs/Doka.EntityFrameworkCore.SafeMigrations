@@ -149,11 +149,7 @@ internal sealed partial class SqliteSafeMigrationProviderAnalyzer
         {
             if (!string.IsNullOrWhiteSpace(physicalName))
             {
-                (bindings ??= []).Add(
-                    new SafeMigrationConstraintIdentityBinding(
-                        kind,
-                        authoredName,
-                        physicalName));
+                (bindings ??= []).Add(new SafeMigrationConstraintIdentityBinding(kind, authoredName, physicalName));
             }
         }
     }

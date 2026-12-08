@@ -176,18 +176,13 @@ public sealed class MySqlRequiredColumnAddCatalogTests
         Assert.Equal(literalExpected, literal);
         Assert.NotEqual(escaped, literal);
         Assert.Equal(
-            "656E756D282741272C2771756F27277465272C27736C6173685C5C7461696C272C"
-            + "276261636B5C5C736C6173685C5C2729",
-            Convert.ToHexString(
-                Encoding.UTF8.GetBytes(
-                    Assert.IsType<string>(escaped))));
+            "656E756D282741272C2771756F27277465272C27736C6173685C5C7461696C272C" + "276261636B5C5C736C6173685C5C2729",
+            Convert.ToHexString(Encoding.UTF8.GetBytes(Assert.IsType<string>(escaped))));
 
         Assert.Equal(
             "656E756D282741272C2771756F27277465272C27736C6173685C5C5C5C7461696C272C"
             + "276261636B5C5C5C5C736C6173685C5C5C5C2729",
-            Convert.ToHexString(
-                Encoding.UTF8.GetBytes(
-                    Assert.IsType<string>(literal))));
+            Convert.ToHexString(Encoding.UTF8.GetBytes(Assert.IsType<string>(literal))));
     }
 
     /// <summary>Native control display distinguishes escaped values from literal backslash sequences.</summary>
@@ -328,8 +323,10 @@ public sealed class MySqlRequiredColumnAddCatalogTests
         // Act
         var status = plan.RenderPreparedRequiredColumnAddStatusExpression(values);
         var terminal = plan.RenderPreparedExecutionPostcondition(values);
-        var environment = status[status.IndexOf("UPPER(atomic_table.ENGINE)", StringComparison.Ordinal)
-            ..status.IndexOf("ELSE 'fresh' END", StringComparison.Ordinal)];
+        var environment =
+            status[status.IndexOf("UPPER(atomic_table.ENGINE)", StringComparison.Ordinal) ..status.IndexOf(
+                "ELSE 'fresh' END",
+                StringComparison.Ordinal)];
 
         // Assert
         Assert.Equal(backslashEscapes, protocol.BackslashEscapes);
@@ -365,12 +362,7 @@ public sealed class MySqlRequiredColumnAddCatalogTests
         using var context = CreateContext(mariaDb: true);
         var storeType = keyword + "('quo\\'te')";
         var ordinary = new ExpectedColumnDefinition("id", typeof(string), false, storeType);
-        var commented = new ExpectedColumnDefinition(
-            "id",
-            typeof(string),
-            false,
-            storeType,
-            comment: "mode\\guard");
+        var commented = new ExpectedColumnDefinition("id", typeof(string), false, storeType, comment: "mode\\guard");
 
         var plan = Capture(context, new EnsureColumnIntent("items", commented), SafeMigrationPolicy.RepairIfSafe);
         var values = RenderValues(context, plan);
@@ -555,10 +547,7 @@ public sealed class MySqlRequiredColumnAddCatalogTests
         // Assert
         Assert.True(qualification);
         Assert.False(MySqlSafeMigrationCatalogSqlBuilder.RequiresNativeEnumNoBackslashEscapes(member));
-        Assert.Contains(
-            "FIND_IN_SET('NO_BACKSLASH_ESCAPES', @@SESSION.sql_mode) > 0",
-            state,
-            StringComparison.Ordinal);
+        Assert.Contains("FIND_IN_SET('NO_BACKSLASH_ESCAPES', @@SESSION.sql_mode) > 0", state, StringComparison.Ordinal);
 
         Assert.True(
             state.IndexOf("THEN 'matching'", StringComparison.Ordinal)
@@ -1339,8 +1328,8 @@ public sealed class MySqlRequiredColumnAddCatalogTests
         };
 
         // Act
-        var error = Assert.Throws<InvalidOperationException>(() =>
-            plan.RenderPreparedRequiredColumnAddStatusExpression([]));
+        var error = Assert.Throws<InvalidOperationException>(()
+            => plan.RenderPreparedRequiredColumnAddStatusExpression([]));
 
         // Assert
         Assert.Contains("cannot depend on its own status marker", error.Message, StringComparison.Ordinal);
@@ -1510,8 +1499,7 @@ public sealed class MySqlRequiredColumnAddCatalogTests
             false,
             "int",
             defaultValue: SafeMigrationDefaultValue.Sql(
-                expression
-                ?? throw new InvalidOperationException("The SQL NULL fixture did not parse.")));
+                expression ?? throw new InvalidOperationException("The SQL NULL fixture did not parse.")));
 
         // Act
         var plan = Capture(context, new EnsureColumnIntent("items", definition), SafeMigrationPolicy.RepairIfSafe);
@@ -1686,9 +1674,7 @@ public sealed class MySqlRequiredColumnAddCatalogTests
             StringComparison.Ordinal);
 
         Assert.Contains(plan.ParameterValues, parameter => Equals(parameter.Value, "2001-01-02 03:04:05.000000"));
-        Assert.Contains(
-            plan.ParameterValues,
-            parameter => Equals(parameter.Value, "'2001-01-02 03:04:05.000000'"));
+        Assert.Contains(plan.ParameterValues, parameter => Equals(parameter.Value, "'2001-01-02 03:04:05.000000'"));
 
         Assert.DoesNotContain(
             plan.ParameterValues,
@@ -1730,8 +1716,7 @@ public sealed class MySqlRequiredColumnAddCatalogTests
         Assert.DoesNotContain("THEN CAST(c.COLUMN_DEFAULT AS BINARY)", matching, StringComparison.Ordinal);
         Assert.DoesNotContain(
             plan.ParameterValues,
-            parameter => parameter.Value is string text
-                && text.StartsWith("_utf8mb4", StringComparison.Ordinal));
+            parameter => parameter.Value is string text && text.StartsWith("_utf8mb4", StringComparison.Ordinal));
 
         Assert.Equal(
             value,
@@ -1829,9 +1814,7 @@ public sealed class MySqlRequiredColumnAddCatalogTests
             });
 
         Assert.Contains("column_required_sql_add_unavailable", codes, StringComparison.Ordinal);
-        Assert.Equal(
-            nullDefault,
-            missing.Contains("EXISTS (SELECT 1 FROM `items` LIMIT 1)", StringComparison.Ordinal));
+        Assert.Equal(nullDefault, missing.Contains("EXISTS (SELECT 1 FROM `items` LIMIT 1)", StringComparison.Ordinal));
 
         Assert.Equal(nullDefault, missing.Contains("'data_blocked'", StringComparison.Ordinal));
         if (nullDefault)

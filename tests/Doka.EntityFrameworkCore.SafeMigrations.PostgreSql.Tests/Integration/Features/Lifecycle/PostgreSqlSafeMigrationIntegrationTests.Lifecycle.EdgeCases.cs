@@ -45,8 +45,10 @@ public sealed class PostgreSqlLifecycleEdgeCasesIntegrationTests : PostgreSqlSaf
                 new SafeMigrationRunOptions("missing-parent"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[0]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [builder.Operations[0]],
+            CancellationToken.None));
 
         // Assert
         var exception = Assert.IsType<PostgresException>(failure);
@@ -595,10 +597,7 @@ public sealed class PostgreSqlLifecycleEdgeCasesIntegrationTests : PostgreSqlSaf
         // WHY: The public SQL helper now parses supported CHECK grammar.
         // This negative case intentionally exercises an explicitly opaque definition.
         builder.EnsureCheckConstraint(
-            new ExpectedCheckConstraintDefinition(
-                "ck_opaque_expression",
-                "opaque_expression",
-                "value >= 0"),
+            new ExpectedCheckConstraintDefinition("ck_opaque_expression", "opaque_expression", "value >= 0"),
             SafeMigrationPolicy.ThrowIfDifferent);
 
         // Act
@@ -881,8 +880,8 @@ public sealed class PostgreSqlLifecycleEdgeCasesIntegrationTests : PostgreSqlSaf
         SafeMigrationRunReport? report = null;
 
         // Act
-        var failure = await Record.ExceptionAsync(async () =>
-            report = await runner.AnalyzePendingMigrationsAsync(context, options, CancellationToken.None));
+        var failure = await Record.ExceptionAsync(async ()
+            => report = await runner.AnalyzePendingMigrationsAsync(context, options, CancellationToken.None));
 
         // Assert
         switch (caseId)
@@ -955,8 +954,10 @@ public sealed class PostgreSqlLifecycleEdgeCasesIntegrationTests : PostgreSqlSaf
                 new SafeMigrationRunOptions("rename-collisions"),
                 CancellationToken.None);
 
-        var failure = await Record.ExceptionAsync(() =>
-            ExecuteOperationsAsync(context, [builder.Operations[operationOrdinal]], CancellationToken.None));
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            [builder.Operations[operationOrdinal]],
+            CancellationToken.None));
 
         // Assert
         Assert.Equal(3, report.Assessments.Count);

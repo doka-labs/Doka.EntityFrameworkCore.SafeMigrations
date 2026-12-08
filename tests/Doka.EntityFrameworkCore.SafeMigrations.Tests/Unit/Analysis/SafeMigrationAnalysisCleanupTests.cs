@@ -167,10 +167,9 @@ public sealed class SafeMigrationAnalysisCleanupTests
         var resource = new CleanupResource(Task.FromException(secondary));
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            SafeMigrationAnalysisCleanup
-                .DisposeAsync(resource, primary, DisposeEvidence)
-                .AsTask());
+        var failure = await Record.ExceptionAsync(() => SafeMigrationAnalysisCleanup
+            .DisposeAsync(resource, primary, DisposeEvidence)
+            .AsTask());
 
         // Assert
         Assert.Null(failure);

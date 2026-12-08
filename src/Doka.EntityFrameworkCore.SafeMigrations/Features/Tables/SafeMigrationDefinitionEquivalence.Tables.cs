@@ -5,8 +5,7 @@ internal static partial class SafeMigrationDefinitionEquivalence
     public static bool Table(
         ExpectedTableDefinition left,
         ExpectedTableDefinition right
-    ) => TableIntrinsic(left, right)
-        && ProviderAnnotations(left.ProviderAnnotations, right.ProviderAnnotations);
+    ) => TableIntrinsic(left, right) && ProviderAnnotations(left.ProviderAnnotations, right.ProviderAnnotations);
 
     /// <summary>Compares neutral table facets after independent provider-metadata qualification.</summary>
     internal static bool TableIntrinsic(

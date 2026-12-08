@@ -36,10 +36,7 @@ public sealed class SqlServerSafeMigrationIdentityAdmissionIntegrationTests : Sq
         {
             analyses = await context
                 .GetService<ISafeMigrationProviderAnalyzer>()
-                .AnalyzeAsync(
-                    context,
-                    [operation],
-                    cancellationToken: CancellationToken.None);
+                .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
             failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
                 context,
@@ -145,10 +142,7 @@ public sealed class SqlServerSafeMigrationIdentityAdmissionIntegrationTests : Sq
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -218,10 +212,7 @@ public sealed class SqlServerSafeMigrationIdentityAdmissionIntegrationTests : Sq
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -304,10 +295,7 @@ public sealed class SqlServerSafeMigrationIdentityAdmissionIntegrationTests : Sq
         // Act
         var analyses = await context
             .GetService<ISafeMigrationProviderAnalyzer>()
-            .AnalyzeAsync(
-                context,
-                [operation],
-                cancellationToken: CancellationToken.None);
+            .AnalyzeAsync(context, [operation], cancellationToken: CancellationToken.None);
 
         var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
             context,
@@ -362,9 +350,7 @@ public sealed class SqlServerSafeMigrationIdentityAdmissionIntegrationTests : Sq
 
         var table = new SafeMigrationOperation(
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "identity_admission",
-                    columns),
+                new ExpectedTableDefinition("identity_admission", columns),
                 SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 

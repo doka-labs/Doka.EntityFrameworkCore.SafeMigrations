@@ -1,8 +1,8 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 
 /// <summary>Verifies projected live prerequisites SQL Server contracts against isolated databases.</summary>
-public sealed class SqlServerSafeMigrationProjectedLivePrerequisitesIntegrationTests
-    : SqlServerSafeMigrationIntegrationTests
+public sealed class
+    SqlServerSafeMigrationProjectedLivePrerequisitesIntegrationTests : SqlServerSafeMigrationIntegrationTests
 {
     /// <summary>Creates the feature suite with the assembly-owned SQL Server fixture.</summary>
     /// <param name="fixture">The shared fixture providing a database per test.</param>
@@ -31,11 +31,7 @@ public sealed class SqlServerSafeMigrationProjectedLivePrerequisitesIntegrationT
                     new ExpectedTableDefinition(
                         "sparse_child",
                         [
-                            new ExpectedColumnDefinition(
-                                "Id",
-                                typeof(int),
-                                false,
-                                "int"),
+                            new ExpectedColumnDefinition("Id", typeof(int), false, "int"),
                         ]),
                     SafeMigrationTableMode.ConvergenceContainer),
                 SafeMigrationPolicy.ThrowIfDifferent));
@@ -89,11 +85,7 @@ public sealed class SqlServerSafeMigrationProjectedLivePrerequisitesIntegrationT
                     new ExpectedTableDefinition(
                         "sparse_child",
                         [
-                            new ExpectedColumnDefinition(
-                                "Id",
-                                typeof(int),
-                                false,
-                                "int"),
+                            new ExpectedColumnDefinition("Id", typeof(int), false, "int"),
                         ]),
                     SafeMigrationTableMode.ConvergenceContainer),
                 SafeMigrationPolicy.ThrowIfDifferent));
@@ -126,11 +118,7 @@ public sealed class SqlServerSafeMigrationProjectedLivePrerequisitesIntegrationT
 
         // Assert
         Assert.Equal(SafeMigrationReportStatus.Ready, report.Status);
-        Assert.All(
-            report.Assessments,
-            static assessment => Assert.Equal(
-                SafeMigrationAction.Apply,
-                assessment.Action));
+        Assert.All(report.Assessments, static assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
 
         Assert.Equal(SafeMigrationReportStatus.Ready, postflight.Status);
         Assert.All(postflight.Assessments, static assessment => Assert.True(assessment.PostconditionSatisfied));
@@ -277,9 +265,7 @@ public sealed class SqlServerSafeMigrationProjectedLivePrerequisitesIntegrationT
         Assert.Equal(3, preflight.Assessments.Count);
         Assert.All(
             preflight.Assessments,
-            static assessment => Assert.Equal(
-                SafeMigrationAction.Apply,
-                assessment.Action));
+            static assessment => Assert.Equal(SafeMigrationAction.Apply, assessment.Action));
 
         Assert.Equal(2, nullRows);
         Assert.Equal(1, trusted);

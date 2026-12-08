@@ -13,16 +13,15 @@ internal static class PostgreSqlSafeMigrationColumnMetadata
     /// <returns><see langword="true" /> when repair is provider-proven safe.</returns>
     public static bool CanSafelyConverge(
         ExpectedColumnDefinition definition
-    ) => SafeMigrationColumnRepairHelper.HasRepairableIntrinsicShape(definition)
-        && Supports(definition);
+    ) => SafeMigrationColumnRepairHelper.HasRepairableIntrinsicShape(definition) && Supports(definition);
 
     /// <summary>Gets the recognized Npgsql value-generation strategy.</summary>
     /// <param name="definition">The immutable expected column definition.</param>
     /// <returns>The strategy, or <see langword="null" /> when none is declared.</returns>
     public static NpgsqlValueGenerationStrategy? GetValueGenerationStrategy(
         ExpectedColumnDefinition definition
-    ) => definition.ProviderAnnotations.SingleOrDefault(annotation =>
-            StringComparer.Ordinal.Equals(annotation.Name, ValueGenerationStrategyAnnotation))
+    ) => definition.ProviderAnnotations.SingleOrDefault(annotation
+            => StringComparer.Ordinal.Equals(annotation.Name, ValueGenerationStrategyAnnotation))
         ?.Value as NpgsqlValueGenerationStrategy?;
 
     /// <summary>Determines whether every provider annotation has reviewed semantics.</summary>
@@ -30,8 +29,8 @@ internal static class PostgreSqlSafeMigrationColumnMetadata
     /// <returns><see langword="true" /> when every annotation is supported.</returns>
     public static bool Supports(
         ExpectedColumnDefinition definition
-    ) => definition.ProviderAnnotations.All(static annotation =>
-        StringComparer.Ordinal.Equals(annotation.Name, ValueGenerationStrategyAnnotation)
+    ) => definition.ProviderAnnotations.All(static annotation
+        => StringComparer.Ordinal.Equals(annotation.Name, ValueGenerationStrategyAnnotation)
         && annotation.Value is NpgsqlValueGenerationStrategy.None
             or NpgsqlValueGenerationStrategy.IdentityAlwaysColumn
             or NpgsqlValueGenerationStrategy.IdentityByDefaultColumn);

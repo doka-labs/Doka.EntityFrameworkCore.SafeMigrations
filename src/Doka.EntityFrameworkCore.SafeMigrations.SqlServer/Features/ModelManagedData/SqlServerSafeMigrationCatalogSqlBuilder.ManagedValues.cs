@@ -50,22 +50,21 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             {
                 // WHY: Rounding the final datetime tick to its 1/300-second
                 // representation must not overflow into year 10000.
-                return instant.Year >= 1753
-                    && instant.Ticks < DateTime.MaxValue.Ticks - 16_666;
+                return instant.Year >= 1753 && instant.Ticks < DateTime.MaxValue.Ticks - 16_666;
             }
 
             if (name == "smalldatetime")
             {
                 return instant >= new DateTime(1900, 1, 1)
-                    && instant
-                    < new DateTime(
-                        2079,
-                        6,
-                        6,
-                        23,
-                        59,
-                        29,
-                        999);
+                && instant
+                < new DateTime(
+                    2079,
+                    6,
+                    6,
+                    23,
+                    59,
+                    29,
+                    999);
             }
 
             if (name is "datetime2" or "datetimeoffset"
@@ -112,10 +111,10 @@ internal sealed partial class SqlServerSafeMigrationCatalogSqlBuilder
             "smallint" => numeric is >= short.MinValue and <= short.MaxValue,
             "int" => numeric is >= int.MinValue and <= int.MaxValue,
             "bigint" => numeric is >= long.MinValue and <= long.MaxValue,
-            "smallmoney" => decimal.Round(numeric, 4, MidpointRounding.AwayFromZero)
-                is >= -214748.3648m and <= 214748.3647m,
-            "money" => decimal.Round(numeric, 4, MidpointRounding.AwayFromZero)
-                is >= -922337203685477.5808m and <= 922337203685477.5807m,
+            "smallmoney" => decimal.Round(numeric, 4, MidpointRounding.AwayFromZero) is >= -214748.3648m
+                and <= 214748.3647m,
+            "money" => decimal.Round(numeric, 4, MidpointRounding.AwayFromZero) is >= -922337203685477.5808m
+                and <= 922337203685477.5807m,
             "decimal" or "numeric" => FitsManagedDecimal(numeric, type, opening),
             _ => true,
         };

@@ -52,8 +52,8 @@ public sealed class SqlServerSafeMigrationScalarProofsIntegrationTests : SqlServ
         await cancellation.CancelAsync();
 
         // Act
-        var failure = await Record.ExceptionAsync(() =>
-            SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
+        var failure = await Record.ExceptionAsync(()
+            => SqlServerSafeMigrationProviderAnalyzer.ReadCatalogCaptureAsync(
                 connection,
                 null,
                 10,

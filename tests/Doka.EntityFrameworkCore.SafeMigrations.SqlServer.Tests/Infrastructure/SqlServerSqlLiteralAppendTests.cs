@@ -223,8 +223,8 @@ public sealed class SqlServerSqlLiteralAppendTests
         StringBuilder? builder = null;
 
         // Act
-        var failure = Record.Exception(() =>
-            SqlServerSafeMigrationsSqlGenerator.AppendEscapedSqlLiteral(builder!, ReadOnlySpan<char>.Empty));
+        var failure = Record.Exception(()
+            => SqlServerSafeMigrationsSqlGenerator.AppendEscapedSqlLiteral(builder!, ReadOnlySpan<char>.Empty));
 
         // Assert
         Assert.Equal(

@@ -24,8 +24,8 @@ internal static class PostgreSqlNativeAdmission
             execution,
             async () =>
             {
-                var unlockFailure = await Record.ExceptionAsync(() =>
-                    releaseCommand.ExecuteScalarAsync(CancellationToken.None));
+                var unlockFailure =
+                    await Record.ExceptionAsync(() => releaseCommand.ExecuteScalarAsync(CancellationToken.None));
 
                 // WHY: Fixture owners disable pooling, so close physically releases a session
                 // advisory lock even if the independent unlock SQL failed. Observe both stages.

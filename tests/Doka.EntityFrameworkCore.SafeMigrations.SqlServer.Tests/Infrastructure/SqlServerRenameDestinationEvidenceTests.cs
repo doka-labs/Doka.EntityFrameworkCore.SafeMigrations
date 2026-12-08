@@ -64,9 +64,7 @@ public sealed class SqlServerRenameDestinationEvidenceTests
         var projection = new SafeMigrationPreflightProjection();
         var source = new SafeMigrationOperation(
             new EnsureTableIntent(
-                new ExpectedTableDefinition(
-                    "source",
-                    [new ExpectedColumnDefinition("Id", typeof(int), false, "int")]),
+                new ExpectedTableDefinition("source", [new ExpectedColumnDefinition("Id", typeof(int), false, "int")]),
                 SafeMigrationTableMode.StrictDefinition),
             SafeMigrationPolicy.ThrowIfDifferent);
 
@@ -75,9 +73,7 @@ public sealed class SqlServerRenameDestinationEvidenceTests
         {
             Accept(
                 projection,
-                new SafeMigrationOperation(
-                    new DropTableIntent("destination"),
-                    SafeMigrationPolicy.ThrowIfDifferent),
+                new SafeMigrationOperation(new DropTableIntent("destination"), SafeMigrationPolicy.ThrowIfDifferent),
                 Live(SafeMigrationObservedState.Matching));
         }
 

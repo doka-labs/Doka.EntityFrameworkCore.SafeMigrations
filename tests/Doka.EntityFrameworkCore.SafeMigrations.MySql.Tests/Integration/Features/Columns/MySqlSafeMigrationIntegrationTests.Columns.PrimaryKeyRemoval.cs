@@ -255,9 +255,7 @@ public abstract partial class MySqlSafeMigrationIntegrationTests
                     .Annotation("Doka:MySql:GuidFormat", DokaMySqlGuidFormat.Char36)
                     .Annotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None)
                     .OldAnnotation("Doka:MySql:GuidFormat", DokaMySqlGuidFormat.Char36)
-                    .OldAnnotation(
-                        "Doka:MySql:ValueGenerationStrategy",
-                        MySqlValueGenerationStrategy.None));
+                    .OldAnnotation("Doka:MySql:ValueGenerationStrategy", MySqlValueGenerationStrategy.None));
         }
 
         return builder.Operations;

@@ -59,8 +59,9 @@ public sealed class SafeMigrationAnalysisTelemetryTests
         using var listener = CreateListener(parent.TraceId);
 
         // Act
-        var exception = Assert.Throws<ArgumentException>(() =>
-            SafeMigrationTelemetry.StartAnalysisStage(stage!, operationCount: 1));
+        var exception =
+            Assert.Throws<ArgumentException>(()
+                => SafeMigrationTelemetry.StartAnalysisStage(stage!, operationCount: 1));
 
         // Assert
         Assert.Equal("stage", exception.ParamName);
@@ -86,8 +87,8 @@ public sealed class SafeMigrationAnalysisTelemetryTests
         using var listener = CreateListener(parent.TraceId);
 
         // Act
-        var exception = Assert.Throws<ArgumentOutOfRangeException>(() =>
-            SafeMigrationTelemetry.StartAnalysisStage("catalog-batch", operationCount: -1));
+        var exception = Assert.Throws<ArgumentOutOfRangeException>(()
+            => SafeMigrationTelemetry.StartAnalysisStage("catalog-batch", operationCount: -1));
 
         // Assert
         Assert.Equal("operationCount", exception.ParamName);
@@ -212,10 +213,9 @@ public sealed class SafeMigrationAnalysisTelemetryTests
         var listener = new ActivityListener
         {
             ShouldListenTo = static source => source.Name == SafeMigrationDiagnostics.ActivitySourceName,
-            Sample = (ref options) =>
-                options.Parent.TraceId == traceId
-                    ? ActivitySamplingResult.AllData
-                    : ActivitySamplingResult.None,
+            Sample = (ref options) => options.Parent.TraceId == traceId
+                ? ActivitySamplingResult.AllData
+                : ActivitySamplingResult.None,
             ActivityStarted = activity =>
             {
                 if (activity.TraceId == traceId)

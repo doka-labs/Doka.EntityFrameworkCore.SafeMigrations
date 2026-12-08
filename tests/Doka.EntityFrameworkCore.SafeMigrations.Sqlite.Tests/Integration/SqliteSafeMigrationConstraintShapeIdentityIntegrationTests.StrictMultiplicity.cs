@@ -29,25 +29,22 @@ public sealed partial class SqliteSafeMigrationConstraintShapeIdentityIntegratio
             uniqueConstraints: kind == SafeMigrationOperationKind.EnsureUniqueConstraint
                 ?
                 [
-                    initial.UniqueConstraints[0], new ExpectedUniqueConstraintDefinition(
-                        "logical_b",
-                        "shape_items",
-                        ["ParentId"]),
+                    initial.UniqueConstraints[0],
+                    new ExpectedUniqueConstraintDefinition("logical_b", "shape_items", ["ParentId"]),
                 ]
                 : [],
             checkConstraints: kind == SafeMigrationOperationKind.EnsureCheckConstraint
                 ?
                 [
-                    initial.CheckConstraints[0], new ExpectedCheckConstraintDefinition(
-                        "logical_b",
-                        "shape_items",
-                        "Code < 100"),
+                    initial.CheckConstraints[0],
+                    new ExpectedCheckConstraintDefinition("logical_b", "shape_items", "Code < 100"),
                 ]
                 : [],
             foreignKeys: kind == SafeMigrationOperationKind.EnsureForeignKey
                 ?
                 [
-                    initial.ForeignKeys[0], new ExpectedForeignKeyDefinition(
+                    initial.ForeignKeys[0],
+                    new ExpectedForeignKeyDefinition(
                         "logical_b",
                         "shape_items",
                         ["ParentId"],
@@ -252,10 +249,8 @@ public sealed partial class SqliteSafeMigrationConstraintShapeIdentityIntegratio
                 primaryKey: initial.PrimaryKey,
                 uniqueConstraints:
                 [
-                    initial.UniqueConstraints[0], new ExpectedUniqueConstraintDefinition(
-                        "logical_b",
-                        "shape_items",
-                        ["ParentId"]),
+                    initial.UniqueConstraints[0],
+                    new ExpectedUniqueConstraintDefinition("logical_b", "shape_items", ["ParentId"]),
                 ]),
             SafeMigrationTableMode.StrictDefinition,
             SafeMigrationPolicy.ThrowIfDifferent);

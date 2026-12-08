@@ -35,8 +35,8 @@ public sealed partial class SafeMigrationPreflightProjectionTests
         }
 
         var identityComparisons = normalizer.CountingComparer.EqualityChecks;
-        var projectedColumns = operations.Count(operation =>
-            ((ISafeMigrationProjectedColumnSource)projection).TryGetProjectedColumn(
+        var projectedColumns = operations.Count(operation
+            => ((ISafeMigrationProjectedColumnSource)projection).TryGetProjectedColumn(
                 operation.Intent.ObjectName,
                 schema: null,
                 "id",
