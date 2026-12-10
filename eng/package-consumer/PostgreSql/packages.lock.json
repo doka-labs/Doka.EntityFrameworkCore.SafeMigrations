@@ -280,7 +280,7 @@
       "doka.entityframeworkcore.safemigrations.postgresql": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.SafeMigrations": "[10.7.3-dev, )",
+          "Doka.EntityFrameworkCore.SafeMigrations": "[10.7.4-dev, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.15, 10.1.0)",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, 11.0.0)"
         }

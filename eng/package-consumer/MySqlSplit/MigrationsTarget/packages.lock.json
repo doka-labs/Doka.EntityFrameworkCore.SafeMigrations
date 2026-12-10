@@ -112,7 +112,7 @@
         "type": "Project",
         "dependencies": {
           "Doka.EntityFrameworkCore.MySql": "[10.7.1, 10.8.0)",
-          "Doka.EntityFrameworkCore.SafeMigrations": "[10.7.3-dev, )",
+          "Doka.EntityFrameworkCore.SafeMigrations": "[10.7.4-dev, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.15, 10.1.0)",
           "MySqlConnector": "[2.6.2, )"
         }
