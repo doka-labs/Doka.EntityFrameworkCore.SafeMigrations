@@ -13,7 +13,7 @@ adapters consume Core's private ABI. Local `11.0.0-dev` builds likewise require
 exactly matching own-package versions. Applications staying on .NET/EF Core 10
 remain on the compatible 10.x line.
 
-The repository selects SDK 11.0.100, EF Core and dotnet-ef 11.0.0, Doka
+The repository selects SDK 11.0.101, EF Core 11.0.0, dotnet-ef 11.0.1, Doka
 `[11.0.1,11.1.0)` and Npgsql EF `[11.0.0,12.0.0)`. Restore a coherent
 application graph rather than suppressing downgrade or compatibility warnings.
 The MySQL, PostgreSQL and SQLite adapters no longer reference

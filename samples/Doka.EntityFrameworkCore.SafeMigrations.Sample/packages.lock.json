@@ -266,7 +266,7 @@
           "Doka.EntityFrameworkCore.SafeMigrations": "[11.0.0-dev, )",
           "Microsoft.Data.SqlClient": "[7.1.2, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[11.0.0, 11.1.0)",
-          "System.Security.Cryptography.Pkcs": "[11.0.0, )"
+          "System.Security.Cryptography.Pkcs": "[11.0.1, )"
         }
       },
       "Doka.EntityFrameworkCore.MySql": {
@@ -356,9 +356,9 @@
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "CentralTransitive",
-        "requested": "[11.0.0, )",
-        "resolved": "11.0.0",
-        "contentHash": "G8mTjSWrwaPJ2bJRbKuI4ZqdKUYcANK0KtNH3s8/va3nXiF/Pk/yhv2R17rv5PBKJO5+ZXDyhTnZXh0W9v0J8w=="
+        "requested": "[11.0.1, )",
+        "resolved": "11.0.1",
+        "contentHash": "pu6aHz21xMGM7cj2YAMthvPKVogTCHBC97q0Zi7CdyBCJAw+/zLA9AEz/vrPF9FgptmSAXTjsinx1Lh+ABVTWw=="
       }
     }
   }
