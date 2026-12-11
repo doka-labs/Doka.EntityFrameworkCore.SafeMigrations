@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- `Doka.EntityFrameworkCore.SafeMigrations.SqlServer` requires
+  `System.Security.Cryptography.Pkcs` from 11.0.1 instead of 11.0.0, the
+  December 2026 servicing release.
+
 ## [11.0.0] - 2026-12-08
 
 Version 11.0.0 targets .NET 11 and EF Core 11 across all five packages.

@@ -34,12 +34,11 @@
   <PropertyGroup Label="Package validation and reproducibility">
     <!-- WHY: Checks the assemblies of a package against each other at pack time. After the first stable release of
          a major, PackageValidationBaselineVersion names the last stable version of that major on nuget.org, which
-         "detects any breaking changes on any of the shipped target frameworks". 11.0.0 is the first release of
-         major 11 and ships net11.0 instead of net10.0, so a 10.x baseline fails with PKV006 for the framework it
-         no longer ships; the baseline returns with 11.0.0.
+         "detects any breaking changes on any of the shipped target frameworks".
          https://learn.microsoft.com/dotnet/fundamentals/apicompat/package-validation/overview
          https://learn.microsoft.com/dotnet/fundamentals/apicompat/package-validation/baseline-version-validator -->
     <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>11.0.0</PackageValidationBaselineVersion>
 
     <!-- WHY: Under SDK 10 every file in a package otherwise carries the time of the pack, so the same commit would
          pack to different bytes. 946684800 is 2000-01-01T00:00:00Z.
