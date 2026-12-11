@@ -382,11 +382,11 @@
       "doka.entityframeworkcore.safemigrations.sqlserver": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.SafeMigrations": "[10.7.2-dev, )",
+          "Doka.EntityFrameworkCore.SafeMigrations": "[10.7.4-dev, )",
           "Microsoft.Data.SqlClient": "[6.1.8, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.15, 10.1.0)",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.15, 10.1.0)",
-          "System.Security.Cryptography.Pkcs": "[10.0.15, )"
+          "System.Security.Cryptography.Pkcs": "[10.0.16, )"
         }
       },
       "Microsoft.Data.SqlClient": {
@@ -443,9 +443,9 @@
       },
       "System.Security.Cryptography.Pkcs": {
         "type": "CentralTransitive",
-        "requested": "[10.0.15, )",
-        "resolved": "10.0.15",
-        "contentHash": "4jEv/lXDuQkh60lPU3hlwASErXdv1ZMKmsxVuBfZWiVKT5Q2QGo58kTa6rN519+PU+m4Hsj1m3yT8fN+Xw0XZw=="
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "gRnExUQuTqqhqKjmluyrH+oALicoAA+2wXWgT4zEIwOdLkNdcZwnUh4nEjyNh1HjhFEQLDwA2fCibQaNbMPKag=="
       }
     }
   }

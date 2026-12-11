@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Changed
+
+- `Doka.EntityFrameworkCore.SafeMigrations.SqlServer` requires
+  `System.Security.Cryptography.Pkcs` from 10.0.16 instead of 10.0.15, the
+  December 2026 servicing release.
+
 ## [10.7.4] - 2026-12-07
 
 Version 10.7.4 raises two dependency floors and is the first release through

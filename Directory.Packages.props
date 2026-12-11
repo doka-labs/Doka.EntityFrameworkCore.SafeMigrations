@@ -43,7 +43,7 @@
   <ItemGroup Label="SQL Server transitive security floor">
     <!-- WHY: The SQL Server adapter explicitly publishes this minimum; a lockfile
          or development-only central promotion would not protect consumers. -->
-    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.15" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup Label="Build analyzers">
