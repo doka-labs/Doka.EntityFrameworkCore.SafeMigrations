@@ -4,6 +4,14 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests;
 [Collection(MySqlEfToolingTestGroup.Name)]
 public sealed class MySqlEfToolingScaffoldingTests : MySqlIntegrationTestBase
 {
+    /// <summary>The rule for the current-database schema and the index prefixes of the MySQL adapter.</summary>
+    private static readonly ScaffoldedSourceExpectation s_schemaAndIndexPrefixes = new(
+        ["migrationBuilder.EnsureSchemaExists(", "prefixLengths: [0, 64]"],
+
+        // WHY: The index prefix annotation is consumed by the scaffolder; left on the operation it would be
+        // applied a second time.
+        ["migrationBuilder.EnsureSchema(", "Doka:MySql:IndexPrefixLength"]);
+
     private readonly MySqlEfToolingArtifacts _artifacts;
 
     /// <summary>Receives the server and the products of the shared tools run.</summary>
@@ -305,7 +313,7 @@ public sealed class MySqlEfToolingScaffoldingTests : MySqlIntegrationTestBase
         // Act
         var violations = await FindViolationsAsync(
             run.Generated[mode].InitialMigration,
-            ScaffoldedSourceExpectations.MySqlSchemaAndIndexPrefixes,
+            s_schemaAndIndexPrefixes,
             TestContext.Current.CancellationToken);
 
         // Assert
@@ -360,7 +368,7 @@ public sealed class MySqlEfToolingScaffoldingTests : MySqlIntegrationTestBase
 
         // Act
         var now = await EfToolingWorkspace.ReadSourceTreeStateAsync(
-            EfToolingWorkspace.FindRepositoryRoot(),
+            EfToolingCommand.FindRepositoryRoot(),
             TestContext.Current.CancellationToken);
 
         // Assert

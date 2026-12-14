@@ -30,7 +30,7 @@ application selects one.
 | --- | --- | --- |
 | MySQL | 8.4 LTS, 9.7 LTS | 8.4.13, 9.7.4 |
 | MariaDB | 10.11 LTS, 11.4 LTS, 11.8 LTS, 12.3 LTS | 10.11.20, 11.4.14, 11.8.10, 12.3.4 |
-| PostgreSQL | 14, 15, 16, 17, 18 | 14.25, 15.20, 16.16, 17.12, 18.7 |
+| PostgreSQL | 15, 16, 17, 18, 19 | 15.20, 16.16, 17.12, 18.7, 19.0 |
 | SQLite | 3.46.1 or later, with the native bundle the application selects | the default bundle of `Microsoft.EntityFrameworkCore.Sqlite` 11.0.0, in memory and with file databases |
 | SQL Server | 2019, 2022, 2025 | the images `2019-latest`, `2022-latest` and `2025-latest` at the digests of `docker/compose.yml` |
 | EF Core | 11.0.x from 11.0.0 | 11.0.0 |
@@ -40,8 +40,7 @@ Support belongs to the release line of a database; the tests run against the
 exact image that `docker/compose.yml` pins, each line as its own job.
 [Limitations](limitations.md) lists what a line rejects.
 
-PostgreSQL 14 reached its upstream end of life on 2026-11-12. It stays in the
-matrix and is tested; the PostgreSQL project no longer fixes it.
+PostgreSQL 14 left the matrix after its upstream end of life on 2026-11-12.
 
 Microsoft supports SQL Server in Linux containers on x64 only, so the SQL
 Server tests count only from an x64 host. Azure SQL Database, Azure SQL

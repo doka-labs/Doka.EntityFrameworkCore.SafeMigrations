@@ -37,7 +37,7 @@ internal sealed class SqliteEfToolingRun
     public string WorkspaceRoot { get; set; } = string.Empty;
 
     /// <summary>Gets the state of the checked-out tree before the first tools call.</summary>
-    public string SourceTreeBefore { get; set; } = string.Empty;
+    public string SourceTreeBefore { get; init; } = string.Empty;
 
     /// <summary>Gets the state of the checked-out tree after the last tools call.</summary>
     public string SourceTreeAfter { get; set; } = string.Empty;

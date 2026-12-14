@@ -3,10 +3,6 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests;
 /// <summary>Shares the exact native catalog and legacy-runtime fixtures without a test-framework dependency.</summary>
 internal static class MySqlLiveBenchmarkWorkload
 {
-    internal const int ManagedTableCount = 100;
-    internal const int ForeignTableCount = 1000;
-    internal const string ManagedTablePrefix = "expected_perf_";
-    internal const string ForeignTablePrefix = "foreign_perf_";
     private const string DatabasePrefix = "sm_bdn_";
 
     /// <summary>Reads the unchanged complete ordered column, index and key shape without GROUP_CONCAT.</summary>
@@ -32,10 +28,16 @@ internal static class MySqlLiveBenchmarkWorkload
         """;
 
     /// <summary>Builds only the one-column tables covered by the native analysis workload.</summary>
-    internal static string BuildManagedTables() => BuildCatalogTables(ManagedTablePrefix, ManagedTableCount, false);
+    internal static string BuildManagedTables() => BuildCatalogTables(
+        MySqlLiveBenchmarkShape.ManagedTablePrefix,
+        MySqlLiveBenchmarkShape.ManagedTableCount,
+        false);
 
     /// <summary>Builds the unrelated tables and their nonunique payload indexes.</summary>
-    internal static string BuildForeignTables() => BuildCatalogTables(ForeignTablePrefix, ForeignTableCount, true);
+    internal static string BuildForeignTables() => BuildCatalogTables(
+        MySqlLiveBenchmarkShape.ForeignTablePrefix,
+        MySqlLiveBenchmarkShape.ForeignTableCount,
+        true);
 
     /// <summary>Creates the unchanged ordered strict EnsureTable operations used by native analysis.</summary>
     /// <param name="providerName">The real provider identifier obtained from the configured context.</param>
@@ -44,9 +46,11 @@ internal static class MySqlLiveBenchmarkWorkload
     )
     {
         var builder = new MigrationBuilder(providerName);
-        for (var ordinal = 0; ordinal < ManagedTableCount; ordinal++)
+        for (var ordinal = 0; ordinal < MySqlLiveBenchmarkShape.ManagedTableCount; ordinal++)
         {
-            var table = ManagedTablePrefix + ordinal.ToString("D4", CultureInfo.InvariantCulture);
+            var table = MySqlLiveBenchmarkShape.ManagedTablePrefix
+                + ordinal.ToString("D4", CultureInfo.InvariantCulture);
+
             builder.EnsureTable(
                 new ExpectedTableDefinition(
                     table,
@@ -65,25 +69,29 @@ internal static class MySqlLiveBenchmarkWorkload
     /// <param name="foreignTableCount">Zero for the clean catalog or the exact noisy fixture size.</param>
     internal static void VerifyCatalogReport(
         SafeMigrationRunReport report,
+
+        // WHY: The expected inventory size is the contract this verifier checks; it is not an input to compute with.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Global
         int foreignTableCount
     )
     {
-        if (foreignTableCount is not (0 or ForeignTableCount)
+        if (foreignTableCount is not (0 or MySqlLiveBenchmarkShape.ForeignTableCount)
             || report.Status != SafeMigrationReportStatus.Ready
-            || report.Assessments.Count != ManagedTableCount
+            || report.Assessments.Count != MySqlLiveBenchmarkShape.ManagedTableCount
             || report.UnexpectedObjects.Count != foreignTableCount)
         {
             throw new InvalidOperationException("The live catalog workload returned an incomplete inventory.");
         }
 
-        for (var ordinal = 0; ordinal < ManagedTableCount; ordinal++)
+        for (var ordinal = 0; ordinal < MySqlLiveBenchmarkShape.ManagedTableCount; ordinal++)
         {
             var assessment = report.Assessments[ordinal];
             if (assessment.Ordinal != ordinal
                 || assessment.OperationType != typeof(SafeMigrationOperation).FullName
                 || !assessment.IsSafeOperation
                 || assessment.OperationKind != SafeMigrationOperationKind.EnsureTable
-                || assessment.ObjectName != ManagedTablePrefix + ordinal.ToString("D4", CultureInfo.InvariantCulture)
+                || assessment.ObjectName
+                != MySqlLiveBenchmarkShape.ManagedTablePrefix + ordinal.ToString("D4", CultureInfo.InvariantCulture)
                 || assessment.ObservedState != SafeMigrationObservedState.Matching
                 || assessment.Action != SafeMigrationAction.NoOp
                 || assessment.PostconditionSatisfied != true)

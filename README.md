@@ -109,7 +109,7 @@ The declared release-qualification matrix is:
 | Provider package | Engines |
 | --- | --- |
 | `.MySql` | MySQL 8.4 and 9.7; MariaDB 10.11, 11.4, 11.8, and 12.3 |
-| `.PostgreSql` | PostgreSQL 14 through 18, with one release-gate cell per declared major; 14 is compatibility coverage after upstream EOL |
+| `.PostgreSql` | PostgreSQL 15 through 19, with one release-gate cell per declared major |
 | `.Sqlite` | SQLite 3.46.1 or later through locked `Microsoft.EntityFrameworkCore.Sqlite.Core`; applications select and reference their native SQLite bundle, while qualification covers the default bundle in-memory and against asserted file databases |
 | `.SqlServer` | SQL Server 2019, 2022, and 2025; three separately pinned Linux/x86-64 container cells in CI |
 
@@ -120,35 +120,35 @@ evidence. See [Support and qualification](docs/support-and-qualification.md).
 ## Installation
 
 Install one provider package. The core package is included transitively. The
-examples target version 11.0.0 and select that version exactly, so
+examples target version 11.1.0 and select that version exactly, so
 restore does not move to another version implicitly. The
 [changelog](CHANGELOG.md) lists the changes of every version, and
 [Upgrade between versions](docs/guides/upgrading.md) what an application must
 review when it moves to a newer one.
 
 ```bash
-package_version='11.0.0'
+package_version='11.1.0'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.MySql --version "$package_version"
 ```
 
 or:
 
 ```bash
-package_version='11.0.0'
+package_version='11.1.0'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.PostgreSql --version "$package_version"
 ```
 
 or:
 
 ```bash
-package_version='11.0.0'
+package_version='11.1.0'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.Sqlite --version "$package_version"
 ```
 
 or:
 
 ```bash
-package_version='11.0.0'
+package_version='11.1.0'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.SqlServer --version "$package_version"
 ```
 

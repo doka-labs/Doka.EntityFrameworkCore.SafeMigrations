@@ -1,6 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup Label="Shared sources">
+    <!-- WHY: Every test application compiles tests/Shared. Inspection reports each linked copy that leaves a
+         shared helper unused, so this application excludes the helpers it does not use. -->
+    <Compile Remove="..\Shared\Tooling\GeneratedIndexName.cs" />
+    <Compile Remove="..\Shared\Tooling\ScaffoldedSourceExpectations.cs" />
+  </ItemGroup>
+
   <ItemGroup Label="Linked sources">
+    <Compile Include="..\Shared\Database\TransactionalExtensionContract.cs"
+             Link="Infrastructure\TransactionalExtensionContract.cs" />
     <Compile Include="..\Shared\Database\CatalogStatementTestConnection.cs"
              Link="Infrastructure\CatalogStatementTestConnection.cs" />
     <Compile Include="..\Shared\Database\MatchingTableAssessmentAssertions.cs"

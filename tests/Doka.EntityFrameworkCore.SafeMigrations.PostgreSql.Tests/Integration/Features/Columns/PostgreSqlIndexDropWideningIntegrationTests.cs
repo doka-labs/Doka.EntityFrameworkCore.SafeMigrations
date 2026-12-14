@@ -802,9 +802,9 @@ public sealed class PostgreSqlIndexDropWideningIntegrationTests : PostgreSqlInte
             .UseNpgsql(
                 _connectionString,
 
-                // WHY: The same widening history must remain executable on PostgreSQL14.
+                // WHY: The same widening history must remain executable on PostgreSQL 15.
                 options => options
-                    .SetPostgresVersion(14, 0)
+                    .SetPostgresVersion(15, 0)
                     .MigrationsHistoryTable("__IntegerUpgradeHistory"))
             .UsePostgreSqlSafeMigrations<IntegerUpgradeDbContext>();
     }

@@ -153,7 +153,11 @@ internal sealed partial class MySqlSafeMigrationOperationHandler : IMySqlMigrati
                 "safe_catalog_plan_capture");
         }
 
-        var diagnostic = new MySqlSafeMigrationRuntimeDiagnostic(operation, context.OperationOrdinal, runtimePlan);
+        var diagnostic = new MySqlSafeMigrationRuntimeDiagnostic(
+            operation,
+            checked(_planCapture.SegmentStart + context.OperationOrdinal),
+            runtimePlan);
+
         var scriptDiagnostics = (context.Options & MigrationsSqlGenerationOptions.Script) != 0;
         if (!scriptDiagnostics)
         {

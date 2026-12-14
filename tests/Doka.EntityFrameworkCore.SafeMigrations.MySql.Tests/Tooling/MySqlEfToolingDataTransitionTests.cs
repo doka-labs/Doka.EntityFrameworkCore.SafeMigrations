@@ -84,7 +84,7 @@ public sealed class MySqlEfToolingDataTransitionTests : MySqlIntegrationTestBase
         var run = await _artifacts.GetRunAsync(Fixture, TestContext.Current.CancellationToken);
         var generated = run.Generated["Legacy"];
         var database = await CreateDatabaseAsync(TestContext.Current.CancellationToken);
-        EfToolingWorkspace.RequireSuccess(
+        EfToolingCommand.RequireSuccess(
             await UpdateAsync(run, generated, database, target: null, TestContext.Current.CancellationToken),
             "update Legacy");
 

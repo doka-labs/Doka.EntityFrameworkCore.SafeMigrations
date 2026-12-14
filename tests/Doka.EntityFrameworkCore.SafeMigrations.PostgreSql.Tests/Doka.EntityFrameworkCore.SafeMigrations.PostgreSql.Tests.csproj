@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup Label="Linked sources">
+    <Compile Include="..\Shared\Database\TransactionalExtensionContract.cs"
+             Link="Infrastructure\TransactionalExtensionContract.cs" />
     <Compile Include="..\Shared\Database\CatalogStatementTestConnection.cs"
              Link="Infrastructure\CatalogStatementTestConnection.cs" />
     <Compile Include="..\Shared\Database\CatalogClassificationCountingConnection.cs"
@@ -44,7 +46,8 @@
     <PackageReference Include="FsCheck.Xunit.v3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <!-- WHY: Extension fixtures use the real design-time scaffolder. -->
+      <IncludeAssets>compile; runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Testcontainers.PostgreSql" />
   </ItemGroup>

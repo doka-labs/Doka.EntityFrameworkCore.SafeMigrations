@@ -34,6 +34,8 @@ internal sealed class SqlServerSafeMigrationsOptionsExtension : IDbContextOption
         }
     }
 
+    public string ExtensionProviderName => "Microsoft.EntityFrameworkCore.SqlServer";
+
     /// <summary>Gets the mode consumed by the SafeMigrations design-time scaffolder.</summary>
     public SafeMigrationScaffoldingMode ScaffoldingMode { get; private init; }
 

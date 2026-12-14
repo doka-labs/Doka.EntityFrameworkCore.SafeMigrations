@@ -25,7 +25,7 @@ internal sealed class CatalogAcquisitionTestConnection : DbConnection
     public int HandleDisposals { get; private set; }
 
     /// <summary>Gets or sets the virtual setter that rejects configuration, or null for success.</summary>
-    public string? FailingSetter { get; set; }
+    public string? FailingSetter { get; init; }
 
     /// <summary>Gets or initializes whether disposal also fails.</summary>
     public bool FailDisposal { get; init; }

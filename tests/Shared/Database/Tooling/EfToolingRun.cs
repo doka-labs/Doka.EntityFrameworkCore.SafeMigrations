@@ -70,7 +70,7 @@ internal sealed class EfToolingRun
     public string FixedBundle { get; set; } = string.Empty;
 
     /// <summary>Gets the state of the checked-out tree before the first tools call.</summary>
-    public string SourceTreeBefore { get; set; } = string.Empty;
+    public string SourceTreeBefore { get; init; } = string.Empty;
 
     /// <summary>Returns the directory of an ownership project, relative to the workspace root.</summary>
     /// <param name="lineage">The lineage, <c>Core</c> or <c>Custom</c>.</param>

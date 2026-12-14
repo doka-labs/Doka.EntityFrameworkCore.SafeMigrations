@@ -20,7 +20,7 @@ public sealed class SafeMigrationProviderAnalysis
     /// <param name="code">The stable low-cardinality result code.</param>
 
     // WHY: Both published constructor signatures remain binary-compatible; optional parameters cannot replace one.
-    // ReSharper disable once IntroduceOptionalParameters.Global
+    // ReSharper disable IntroduceOptionalParameters.Global
     public SafeMigrationProviderAnalysis(
         SafeMigrationObservedState observedState,
         SafeMigrationRepairCapability repairCapability,
@@ -33,6 +33,8 @@ public sealed class SafeMigrationProviderAnalysis
         code,
         SafeMigrationOperationalImpact.NotApplicable,
         differences: null) { }
+
+    // ReSharper restore IntroduceOptionalParameters.Global
 
     /// <summary>Initializes a provider analysis with bounded diagnostic evidence.</summary>
     /// <param name="observedState">The provider-classified live state.</param>

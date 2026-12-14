@@ -43,6 +43,7 @@ public sealed partial class SafeMigrationRunner
         private readonly List<SafeMigrationAssessment> _assessments;
         private readonly SafeMigrationPostflightProjection? _postflightProjection;
         private readonly SafeMigrationPreflightProjection? _preflightProjection;
+        private readonly Dictionary<int, SafeMigrationAssessment>? _extensions;
         private bool _blocked;
         private bool _hasProviderOperations;
         private bool _hasDeferredOperations;
@@ -69,6 +70,7 @@ public sealed partial class SafeMigrationRunner
         )
         {
             _operations = operations;
+            _extensions = classification.Extensions;
             _mode = mode;
             _migrationIds = migrationIds;
             _assessments = assessments;
@@ -120,6 +122,24 @@ public sealed partial class SafeMigrationRunner
 
                 var managedDataVersion = _preflightProjection?.ModelManagedDataChangeVersion;
                 var globalDataVersion = _preflightProjection?.DataMutationVersion;
+                if (_extensions is not null
+                    && _extensions.TryGetValue(ordinal, out var extension))
+                {
+                    if (extension.Action is SafeMigrationAction.Apply or SafeMigrationAction.ValidateAtRuntime)
+                    {
+                        ObserveEffects(operation, ordinal, managedDataVersion, globalDataVersion);
+                    }
+
+                    _assessments.Add(extension);
+                    _blocked |= extension.Action is SafeMigrationAction.RejectDifferent
+                            or SafeMigrationAction.RejectUnsupported
+                        || extension.PostconditionSatisfied == false;
+
+                    _hasDeferredOperations |= extension.Action == SafeMigrationAction.ValidateAtRuntime;
+
+                    continue;
+                }
+
                 if (operation is not SafeMigrationOperation safeOperation)
                 {
                     ObserveProviderOperation(operation, ordinal, managedDataVersion, globalDataVersion);

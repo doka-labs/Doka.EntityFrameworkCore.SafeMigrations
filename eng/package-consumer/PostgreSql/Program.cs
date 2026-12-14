@@ -63,16 +63,14 @@ return 0;
 
 internal sealed class PackageScaffoldingDbContext : DbContext
 {
-    public DbSet<PackageScaffoldingEntity> Entities => Set<PackageScaffoldingEntity>();
-
     protected override void OnConfiguring(
         DbContextOptionsBuilder optionsBuilder
     )
     {
-        // WHY: Exercise the provider's supported PostgreSQL 14 floor, not its newer implicit default.
+        // WHY: Exercise the provider's supported PostgreSQL 15 floor, not its newer implicit default.
         optionsBuilder.UseNpgsql(
             "Host=127.0.0.1;Username=package;Password=package;Database=package",
-            provider => provider.SetPostgresVersion(14, 0));
+            provider => provider.SetPostgresVersion(15, 0));
 
         optionsBuilder.UsePostgreSqlSafeMigrations();
     }
@@ -94,7 +92,7 @@ internal sealed class PackageScaffoldingDbContext : DbContext
 
 internal sealed class PackageScaffoldingEntity
 {
-    public int Id { get; set; }
+    public int Id { get; init; }
 
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
 }

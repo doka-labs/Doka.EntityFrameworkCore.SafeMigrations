@@ -80,6 +80,11 @@ public sealed class PostgreSqlGeneratedCaseIntegrationTests : PostgreSqlIntegrat
     )
     {
         // Arrange
+        if (!standardStrings && Fixture.ServerVersion.Major >= 19)
+        {
+            Assert.Skip("PostgreSQL 19 always uses standard strings.");
+        }
+
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         var encoder = typeof(PostgreSqlSafeMigrationsSqlGenerator).GetMethod(
                 "RenderEscapedAnonymousBlock",
@@ -1287,9 +1292,9 @@ public sealed class PostgreSqlGeneratedCaseIntegrationTests : PostgreSqlIntegrat
             .UseNpgsql(
                 _connectionString,
 
-                // WHY: This generated-column history also executes on the PostgreSQL14 qualification cell.
+                // WHY: This generated-column history also executes on the PostgreSQL 15 qualification cell.
                 options => options
-                    .SetPostgresVersion(14, 0)
+                    .SetPostgresVersion(15, 0)
                     .MigrationsHistoryTable("__GeneratedScriptHistory"))
             .UsePostgreSqlSafeMigrations<GeneratedScriptDbContext>();
     }

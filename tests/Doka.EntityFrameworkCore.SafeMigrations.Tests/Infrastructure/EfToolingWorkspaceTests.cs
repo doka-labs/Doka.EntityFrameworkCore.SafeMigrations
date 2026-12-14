@@ -102,7 +102,7 @@ public sealed class EfToolingWorkspaceTests
         string[] arguments = ["migrations", "add", "Probe", "--project", "tests/Product.Tests"];
 
         // Act
-        var actual = EfToolingWorkspace.EfArguments(arguments);
+        var actual = EfToolingCommand.EfArguments(arguments);
 
         // Assert
         Assert.Equal(
@@ -117,7 +117,7 @@ public sealed class EfToolingWorkspaceTests
                 "--project",
                 "tests/Product.Tests",
                 "--configuration",
-                EfToolingWorkspace.Configuration,
+                EfToolingCommand.Configuration,
                 "--no-build",
             ],
             actual);
@@ -221,8 +221,8 @@ public sealed class EfToolingWorkspaceTests
         var failed = new TestProcessResult(1, "error CS0001: sentinel");
 
         // Act
-        var passed = EfToolingWorkspace.RequireSuccess(success, "dotnet build");
-        var failure = Record.Exception(() => EfToolingWorkspace.RequireSuccess(failed, "dotnet build"));
+        var passed = EfToolingCommand.RequireSuccess(success, "dotnet build");
+        var failure = Record.Exception(() => EfToolingCommand.RequireSuccess(failed, "dotnet build"));
 
         // Assert
         Assert.Same(success, passed);
@@ -236,12 +236,12 @@ public sealed class EfToolingWorkspaceTests
     public async Task ReadSourceTreeStateAsync_ReportsANewUntrackedFileOfTheRepository()
     {
         // Arrange
-        var root = EfToolingWorkspace.FindRepositoryRoot();
+        var root = EfToolingCommand.FindRepositoryRoot();
         var repository = Directory.CreateTempSubdirectory("safemigrations-repository-");
 
         try
         {
-            EfToolingWorkspace.RequireSuccess(
+            EfToolingCommand.RequireSuccess(
                 await TestProcess.RunAsync(
                     "git",
                     ["init", "--quiet"],

@@ -380,8 +380,8 @@ internal sealed class PostgreSqlLiveBenchmarkDatabase : IAsyncDisposable
             DbContextOptionsBuilder optionsBuilder
         )
         {
-            // WHY: This workload also runs against the declared PostgreSQL 14 compatibility cell.
-            optionsBuilder.UseNpgsql(_connectionString, provider => provider.SetPostgresVersion(14, 0));
+            // WHY: This workload also runs against the oldest declared line, PostgreSQL 15.
+            optionsBuilder.UseNpgsql(_connectionString, provider => provider.SetPostgresVersion(15, 0));
             optionsBuilder.UsePostgreSqlSafeMigrations<NativeContext>();
         }
     }

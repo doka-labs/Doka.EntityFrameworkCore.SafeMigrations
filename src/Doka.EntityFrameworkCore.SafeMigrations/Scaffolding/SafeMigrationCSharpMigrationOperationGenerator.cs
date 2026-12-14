@@ -95,7 +95,7 @@ internal sealed partial class SafeMigrationCSharpMigrationOperationGenerator : C
         // passed its SafeMigrations contract and rendered successfully.
         var validatedSource = CreateScratchBuilder(builder);
 
-        base.Generate(builderName, operations, validatedSource);
+        GenerateValidated(builderName, operations, validatedSource);
 
         // WHY: The outer builder supplies the first-line indentation itself.
         // The scratch builder already rendered that indentation for validation;

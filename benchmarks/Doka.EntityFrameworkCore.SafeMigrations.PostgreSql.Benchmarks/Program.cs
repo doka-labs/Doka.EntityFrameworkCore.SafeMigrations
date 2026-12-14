@@ -46,10 +46,10 @@ internal sealed class PostgreSqlGenerationContext : DbContext
         DbContextOptionsBuilder optionsBuilder
     )
     {
-        // WHY: Retain the declared PostgreSQL 14 floor rather than Npgsql 11's default target of 16.
+        // WHY: Retain the declared PostgreSQL 15 floor rather than Npgsql 11's default target of 16.
         optionsBuilder.UseNpgsql(
             "Host=127.0.0.1;Port=1;Username=benchmark;Password=benchmark;Database=benchmark",
-            provider => provider.SetPostgresVersion(14, 0));
+            provider => provider.SetPostgresVersion(15, 0));
 
         optionsBuilder.UsePostgreSqlSafeMigrations();
     }

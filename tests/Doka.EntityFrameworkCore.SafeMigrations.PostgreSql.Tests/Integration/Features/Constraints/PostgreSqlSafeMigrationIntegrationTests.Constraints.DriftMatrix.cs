@@ -834,11 +834,6 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
     public async Task UniqueNullsNotDistinct_IsRejectedBeforeDdl()
     {
         // Arrange
-        if (Fixture.ServerVersion.Major < 15)
-        {
-            return;
-        }
-
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,
@@ -882,11 +877,6 @@ public sealed class PostgreSqlConstraintsDriftMatrixIntegrationTests : PostgreSq
     public async Task PartialSetNullForeignKey_IsRejectedBeforeDdl()
     {
         // Arrange
-        if (Fixture.ServerVersion.Major < 15)
-        {
-            return;
-        }
-
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         await ExecuteSqlAsync(
             connectionString,

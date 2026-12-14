@@ -45,7 +45,7 @@ internal sealed class MySqlSafeMigrationsSqlGenerator : IMigrationsSqlGenerator
             _dependencies?.CurrentContext.Context.GetService<IModelRuntimeInitializer>());
 
         using var generation = _planCapture.BeginGeneration(operations, generatedCandidates);
-        var commands = _providerGenerator.Generate(operations, model, options);
+        var commands = GenerateOrdered(operations, model, options);
         if ((options & MigrationsSqlGenerationOptions.Script) != 0)
         {
             return commands;
@@ -89,5 +89,70 @@ internal sealed class MySqlSafeMigrationsSqlGenerator : IMigrationsSqlGenerator
         }
 
         return decorated ?? commands;
+    }
+
+    /// <summary>Keeps one catalog contract across extension command boundaries.</summary>
+    private IReadOnlyList<MigrationCommand> GenerateOrdered(
+        IReadOnlyList<MigrationOperation> operations,
+        IModel? model,
+        MigrationsSqlGenerationOptions options
+    )
+    {
+        if (!operations.Any(static operation => operation is SafeMigrationExtensionOperation))
+        {
+            return _providerGenerator.Generate(operations, model, options);
+        }
+
+        var dependencies = _dependencies
+            ?? throw new InvalidOperationException("Migration extensions require a scoped migration provider.");
+
+        List<MigrationCommand> result = [];
+        List<MigrationOperation> pending = [];
+        var start = 0;
+        for (var index = 0; index < operations.Count; index++)
+        {
+            var operation = operations[index];
+            if (operation is SafeMigrationExtensionOperation extension)
+            {
+                Flush();
+
+                // WHY: MySQL and MariaDB DDL implicitly commit even inside an EF migration.
+                result.Add(
+                    SafeMigrationExtensionCommand.Create(extension, dependencies, options, suppressTransaction: true));
+
+                start = index + 1;
+            }
+            else
+            {
+                pending.Add(operation);
+            }
+        }
+
+        Flush();
+
+        return result;
+
+        void Flush()
+        {
+            if (pending.Count == 0)
+            {
+                return;
+            }
+
+            // WHY: The native generator numbers each segment from zero. Restore the original
+            // stream coordinates for the shared diagnostic catalog, even after a failed segment.
+            _planCapture.SegmentStart = start;
+
+            try
+            {
+                result.AddRange(_providerGenerator.Generate(pending, model, options));
+            }
+            finally
+            {
+                _planCapture.SegmentStart = 0;
+            }
+
+            pending.Clear();
+        }
     }
 }

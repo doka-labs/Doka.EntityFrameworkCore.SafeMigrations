@@ -482,8 +482,8 @@ public sealed class PostgreSqlTablesIntegrationTests : PostgreSqlSafeMigrationIn
 
         var options = new DbContextOptionsBuilder<StandaloneForeignKeyContext>()
 
-            // WHY: Standalone contexts bypass the shared fixture's PostgreSQL14 dialect selection.
-            .UseNpgsql(connectionString, provider => provider.SetPostgresVersion(14, 0))
+            // WHY: Standalone contexts bypass the shared fixture's PostgreSQL 15 dialect selection.
+            .UseNpgsql(connectionString, provider => provider.SetPostgresVersion(15, 0))
             .UsePostgreSqlSafeMigrations()
             .Options;
 

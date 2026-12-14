@@ -1,5 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <ItemGroup Label="Shared sources">
+    <!-- WHY: Every test application compiles tests/Shared. Inspection reports each linked copy that leaves a
+         shared helper unused, so this application excludes the helpers it does not use. -->
+    <Compile Remove="..\Shared\Tooling\GeneratedIndexName.cs" />
+    <Compile Remove="..\Shared\Tooling\ScaffoldedSourceContract.cs" />
+    <Compile Remove="..\Shared\Tooling\ScaffoldedSourceExpectation.cs" />
+    <Compile Remove="..\Shared\Tooling\ScaffoldedSourceExpectations.cs" />
+    <Compile Remove="..\Shared\Tooling\ServerIdentity.cs" />
+  </ItemGroup>
+
   <ItemGroup Label="Linked sources">
     <!-- WHY: Verify the exact runnable sample sources without importing unrelated provider dependencies. -->
     <Compile Include="..\..\samples\Doka.EntityFrameworkCore.SafeMigrations.Sample\SampleMigrationUsage.cs"
@@ -8,7 +18,11 @@
              Link="Infrastructure\SampleDbContext.cs" />
     <Compile Include="..\..\samples\Doka.EntityFrameworkCore.SafeMigrations.Sample\SampleEntities.cs"
              Link="Infrastructure\SampleEntities.cs" />
+    <Compile Include="..\..\samples\Doka.EntityFrameworkCore.SafeMigrations.Sample\Migrations\*.cs"
+             Link="Infrastructure\Migrations\%(Filename)%(Extension)" />
 
+    <Compile Include="..\Shared\Database\TransactionalExtensionContract.cs"
+             Link="Infrastructure\TransactionalExtensionContract.cs" />
     <Compile Include="..\Shared\Database\ModelManagedDataLargeExecutionContract.cs"
              Link="Infrastructure\ModelManagedDataLargeExecutionContract.cs" />
     <Compile Include="..\Shared\Database\Tooling\ScaffoldedMigrationAssembly.cs"
@@ -27,7 +41,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <!-- WHY: Extension fixtures use the real design-time scaffolder. -->
+      <IncludeAssets>compile; runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
 
