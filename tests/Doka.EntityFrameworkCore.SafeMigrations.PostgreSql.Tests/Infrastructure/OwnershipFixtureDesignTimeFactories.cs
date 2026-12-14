@@ -14,8 +14,8 @@ public sealed class CoreOwnershipDesignTimeDbContextFactory : IDesignTimeDbConte
             PostgreSqlDesignTimeContextConfiguration.ConnectionString(),
             provider => provider
 
-                // WHY: Source and derived ownership histories must remain usable on the PostgreSQL14 matrix cell.
-                .SetPostgresVersion(14, 0)
+                // WHY: Source and derived ownership histories must remain usable on the PostgreSQL 15 matrix cell.
+                .SetPostgresVersion(15, 0)
                 .MigrationsAssembly(typeof(CoreOwnershipDbContext).Assembly.FullName!)
                 .MigrationsHistoryTable("__SafeMigrationsCoreHistory"));
 
@@ -39,8 +39,8 @@ public sealed class CustomOwnershipDesignTimeDbContextFactory : IDesignTimeDbCon
             PostgreSqlDesignTimeContextConfiguration.ConnectionString(),
             provider => provider
 
-                // WHY: Source and derived ownership histories must remain usable on the PostgreSQL14 matrix cell.
-                .SetPostgresVersion(14, 0)
+                // WHY: Source and derived ownership histories must remain usable on the PostgreSQL 15 matrix cell.
+                .SetPostgresVersion(15, 0)
                 .MigrationsAssembly(typeof(CustomOwnershipDbContext).Assembly.FullName!)
                 .MigrationsHistoryTable("__SafeMigrationsCustomHistory"));
 

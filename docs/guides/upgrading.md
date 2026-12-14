@@ -12,6 +12,10 @@ requires its exact matching core package, `[11.1.0]`.
 The SQL Server adapter requires `System.Security.Cryptography.Pkcs` from
 11.0.1 instead of 11.0.0, the December 2026 servicing release.
 
+The PostgreSQL adapter is qualified on PostgreSQL 15 through 19. PostgreSQL 14
+left the support matrix after its upstream end of life on 2026-11-12; upgrade
+such a server to a supported line.
+
 Version 11.1.0 adds
 [typed extension groups](../migration-authoring.md#typed-extension-groups):
 an application registers a versioned handler for a physical object group that

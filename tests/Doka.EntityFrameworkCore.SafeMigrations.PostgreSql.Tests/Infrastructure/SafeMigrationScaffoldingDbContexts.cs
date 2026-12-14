@@ -26,7 +26,7 @@ public abstract class SafeMigrationScaffoldingDbContext : DbContext
     )
     {
         // WHY: Scaffolded SQL must also execute on the oldest declared PostgreSQL matrix cell.
-        optionsBuilder.UseNpgsql(_connectionString, provider => provider.SetPostgresVersion(14, 0));
+        optionsBuilder.UseNpgsql(_connectionString, provider => provider.SetPostgresVersion(15, 0));
         optionsBuilder.UsePostgreSqlSafeMigrations(options =>
         {
             options.UseScaffoldingMode(_mode);
@@ -397,7 +397,7 @@ public abstract class SafeMigrationDataTransitionScaffoldingDbContext : DbContex
     )
     {
         // WHY: Scaffolded SQL must also execute on the oldest declared PostgreSQL matrix cell.
-        optionsBuilder.UseNpgsql(_connectionString, provider => provider.SetPostgresVersion(14, 0));
+        optionsBuilder.UseNpgsql(_connectionString, provider => provider.SetPostgresVersion(15, 0));
         optionsBuilder.UsePostgreSqlSafeMigrations(options =>
         {
             options.UseScaffoldingMode(_mode);

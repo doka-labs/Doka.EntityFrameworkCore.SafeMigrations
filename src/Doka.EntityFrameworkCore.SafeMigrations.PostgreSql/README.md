@@ -18,12 +18,10 @@ This package runs the safe, idempotent migration operations of [Doka.EntityFrame
 
 | Package | .NET | EF Core | Npgsql.EntityFrameworkCore.PostgreSQL | Databases |
 | --- | --- | --- | --- | --- |
-| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.0 | `[11.0.0,12.0.0)` | PostgreSQL 14, 15, 16, 17 and 18 |
-| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 | `[10.0.4,11.0.0)` | PostgreSQL 14, 15, 16, 17 and 18 |
+| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.0 | `[11.0.0,12.0.0)` | PostgreSQL 15, 16, 17, 18 and 19 |
+| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 | `[10.0.4,11.0.0)` | PostgreSQL 15, 16, 17, 18 and 19 |
 
-PostgreSQL 14 is retained as compatibility coverage after its upstream end of life. PostgreSQL 14 rejects `NULLS NOT DISTINCT` indexes, which PostgreSQL introduced in version 15.
-
-Npgsql 11 assumes PostgreSQL 16 by default. An 11.x application on PostgreSQL 14 or 15 selects its version with `UseNpgsql(..., o => o.SetPostgresVersion(14, 0))` or `SetPostgresVersion(15, 0)`.
+Npgsql 11 assumes PostgreSQL 16 by default. An 11.x application on PostgreSQL 15 selects its version with `UseNpgsql(..., o => o.SetPostgresVersion(15, 0))`.
 
 ## Installation
 

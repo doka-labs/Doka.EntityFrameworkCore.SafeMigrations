@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": "2026-12-08.1",
+  "revision": "2026-12-14.1",
   "repository": "doka-labs/Doka.EntityFrameworkCore.SafeMigrations",
   "authorityRef": "refs/heads/main",
   "release": {
@@ -97,11 +97,11 @@
         "mysql / MariaDB 12.3",
         "mysql / MySQL 8.4",
         "mysql / MySQL 9.7",
-        "postgres / PostgreSQL 14",
         "postgres / PostgreSQL 15",
         "postgres / PostgreSQL 16",
         "postgres / PostgreSQL 17",
         "postgres / PostgreSQL 18",
+        "postgres / PostgreSQL 19",
         "sqlserver / SQL Server 2019",
         "sqlserver / SQL Server 2022",
         "sqlserver / SQL Server 2025"

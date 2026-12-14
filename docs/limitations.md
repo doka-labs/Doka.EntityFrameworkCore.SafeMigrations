@@ -30,7 +30,6 @@ before any target DDL.
 
 | Limitation | Effect | Details |
 | --- | --- | --- |
-| PostgreSQL 14 has no `NULLS NOT DISTINCT`. | An index with that clause is rejected on PostgreSQL 14. | [PostgreSQL behavior](postgresql-behavior.md) |
 | An existing index must be valid, ready, live and independently owned. | An attached child index or a constraint-owned backing index is rejected for an independent ensure, drop or rename. | [PostgreSQL behavior](postgresql-behavior.md) |
 | A second, non-equivalent primary key or a relation name that blocks an index cannot be converged. | The operation is reported as different instead of failing with a raw duplicate error. | [PostgreSQL behavior](postgresql-behavior.md) |
 

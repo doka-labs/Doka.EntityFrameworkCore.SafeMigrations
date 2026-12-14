@@ -21,8 +21,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: PostgreSQL 14
-            target: postgres14
           - name: PostgreSQL 15
             target: postgres15
           - name: PostgreSQL 16
@@ -31,6 +29,8 @@ jobs:
             target: postgres17
           - name: PostgreSQL 18
             target: postgres18
+          - name: PostgreSQL 19
+            target: postgres19
 
     steps:
       - name: Check out the repository

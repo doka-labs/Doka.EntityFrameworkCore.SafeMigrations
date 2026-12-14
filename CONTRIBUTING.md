@@ -65,8 +65,8 @@ The tests of a database adapter run against one pinned server of
 The test assembly starts the server in a container on a dynamic port, gives
 every test its own database and removes the container at the end. No database
 needs to run before the command starts. The targets are `mysql84`, `mysql97`,
-`mariadb1011`, `mariadb114`, `mariadb118`, `mariadb123`, `postgres14`,
-`postgres15`, `postgres16`, `postgres17`, `postgres18`, `sqlserver2019`,
+`mariadb1011`, `mariadb114`, `mariadb118`, `mariadb123`, `postgres15`,
+`postgres16`, `postgres17`, `postgres18`, `postgres19`, `sqlserver2019`,
 `sqlserver2022` and `sqlserver2025`; CI runs each as its own job.
 
 A plain `dotnet test` of an adapter test project uses the default server of

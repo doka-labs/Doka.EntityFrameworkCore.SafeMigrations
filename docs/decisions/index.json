@@ -337,6 +337,18 @@
       "amends": [],
       "amended_by": [],
       "depends_on": []
+    },
+    {
+      "id": "D-023",
+      "title": "Qualify PostgreSQL 19 and retire PostgreSQL 14",
+      "status": "implemented",
+      "date": "2026-12-14",
+      "path": "D-023-postgresql-19-and-14-retirement.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [],
+      "depends_on": []
     }
   ]
 }
