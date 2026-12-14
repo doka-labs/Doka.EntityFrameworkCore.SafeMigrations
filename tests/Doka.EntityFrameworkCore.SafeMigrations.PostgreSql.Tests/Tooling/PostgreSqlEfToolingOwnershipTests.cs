@@ -104,11 +104,11 @@ public sealed class PostgreSqlEfToolingOwnershipTests : PostgreSqlIntegrationTes
         // Arrange
         var run = await _artifacts.GetRunAsync(Fixture, TestContext.Current.CancellationToken);
         var database = await CreateDatabaseAsync(TestContext.Current.CancellationToken);
-        EfToolingWorkspace.RequireSuccess(
+        EfToolingCommand.RequireSuccess(
             await UpdateAsync(run, "Core", database, target: null, TestContext.Current.CancellationToken),
             "update Core");
 
-        EfToolingWorkspace.RequireSuccess(
+        EfToolingCommand.RequireSuccess(
             await UpdateAsync(run, "Custom", database, target: null, TestContext.Current.CancellationToken),
             "update Custom");
 
@@ -156,7 +156,7 @@ public sealed class PostgreSqlEfToolingOwnershipTests : PostgreSqlIntegrationTes
         var script = Assert.IsType<EfToolingScript>(run.CustomOwnershipScript);
         var sql = await File.ReadAllTextAsync(script.File, TestContext.Current.CancellationToken);
         var database = await CreateDatabaseAsync(TestContext.Current.CancellationToken);
-        EfToolingWorkspace.RequireSuccess(
+        EfToolingCommand.RequireSuccess(
             await UpdateAsync(run, "Core", database, target: null, TestContext.Current.CancellationToken),
             "update Core");
 

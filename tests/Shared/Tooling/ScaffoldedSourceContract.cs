@@ -27,7 +27,7 @@ internal static partial class ScaffoldedSourceContract
         var lines = source.Split('\n');
 
         violations.AddRange(
-            from text in expectation.OnExactlyOneLine
+            from text in expectation.OnExactlyOneLine ?? []
             let count = lines.Count(line => line.Contains(text, StringComparison.Ordinal))
             where count != 1
             select $"expected on one line, found on {count}: {text}");

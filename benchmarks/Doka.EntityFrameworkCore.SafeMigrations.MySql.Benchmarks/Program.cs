@@ -92,8 +92,14 @@ internal sealed class MySqlFingerprintContext<TMarker> : DbContext
     }
 }
 
+/// <summary>Gives the ten-entity model its own context type and EF model cache entry.</summary>
+[UsedImplicitly]
 internal sealed class Fingerprint10;
 
+/// <summary>Gives the hundred-entity model its own context type and EF model cache entry.</summary>
+[UsedImplicitly]
 internal sealed class Fingerprint100;
 
+/// <summary>Gives the thousand-entity model its own context type and EF model cache entry.</summary>
+[UsedImplicitly]
 internal sealed class Fingerprint1000;

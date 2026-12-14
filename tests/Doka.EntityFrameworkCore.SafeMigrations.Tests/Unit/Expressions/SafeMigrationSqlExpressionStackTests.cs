@@ -244,7 +244,7 @@ public sealed class SafeMigrationSqlExpressionStackTests
     }
 
     /// <summary>Combines every node family and representation-bearing facet in one shallow ordered contract.</summary>
-    internal static SafeMigrationSqlExpression ShallowCorpus()
+    private static SafeMigrationSqlExpression ShallowCorpus()
     {
         var identifier = SafeMigrationSql.Identifier("app", "value");
         var one = SafeMigrationSql.Literal(1, "integer");

@@ -22,10 +22,11 @@ internal sealed class EfToolingSession : IAsyncDisposable
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
-        _ = await _startup.SettleAsync(CancellationToken.None);
+        var started = await _startup.SettleAsync(CancellationToken.None);
         _startup.Dispose();
 
-        if (_workspace is { } workspace)
+        // WHY: Only a requested startup can have created the workspace copy.
+        if (started && _workspace is { } workspace)
         {
             await workspace.DisposeAsync();
         }
@@ -52,10 +53,10 @@ internal sealed class EfToolingSession : IAsyncDisposable
     {
         var inputs = _inputs ?? throw new InvalidOperationException("The tooling run has no inputs.");
         var sourceTreeBefore = await EfToolingWorkspace.ReadSourceTreeStateAsync(
-            EfToolingWorkspace.FindRepositoryRoot(),
+            EfToolingCommand.FindRepositoryRoot(),
             cancellationToken);
 
-        var workspace = await EfToolingWorkspace.CreateAsync(cancellationToken);
+        var workspace = await EfToolingWorkspace.CreateAsync(EfToolingCommand.FindRepositoryRoot(), cancellationToken);
         _workspace = workspace;
         var run = new EfToolingRun(workspace, inputs)
         {
@@ -302,7 +303,7 @@ internal sealed class EfToolingSession : IAsyncDisposable
         string? dataState,
         string? ownershipState,
         CancellationToken cancellationToken
-    ) => EfToolingWorkspace.RequireSuccess(
+    ) => EfToolingCommand.RequireSuccess(
         await run.RunEfAsync(
             ["migrations", "add", name, .. target, "--output-dir", outputDirectory],
             connectionString,

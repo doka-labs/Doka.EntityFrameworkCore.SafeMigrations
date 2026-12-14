@@ -21,7 +21,7 @@ internal static class ScaffoldedMigrationAssembly
         "artifacts",
         "bin",
         projectName,
-        EfToolingWorkspace.Configuration.ToLowerInvariant(),
+        EfToolingCommand.Configuration.ToLowerInvariant(),
         projectName + ".dll");
 
     /// <summary>Reads the operations of the one migration with a given name.</summary>

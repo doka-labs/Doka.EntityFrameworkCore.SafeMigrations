@@ -26,6 +26,7 @@ public sealed class SqlServerContainerFixture : IAsyncDisposable, IDisposable
     /// <summary>
     /// Creates the pinned SQL Server test container, unless CI supplies another pinned image.
     /// </summary>
+    [UsedImplicitly]
     public SqlServerContainerFixture() : this(createContainer: null) { }
 
     /// <summary>Builds the container with a supplied factory, so a test can observe whether one is ever built.</summary>

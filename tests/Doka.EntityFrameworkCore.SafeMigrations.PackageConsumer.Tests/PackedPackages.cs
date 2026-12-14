@@ -7,6 +7,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.PackageConsumer.Tests;
 /// configuration files, their own package feed and their own global packages folder, so neither the sources
 /// nor a package cache of the machine can stand in for a package.
 /// </remarks>
+[UsedImplicitly]
 public sealed class PackedPackages : IAsyncDisposable
 {
     private const string NuGetOrg = "https://api.nuget.org/v3/index.json";
@@ -41,7 +42,7 @@ public sealed class PackedPackages : IAsyncDisposable
     private readonly ConcurrentDictionary<(string Provider, string Profile), Lazy<Task<IncrementalConsumer>>>
         _incremental = new();
 
-    private readonly string _repositoryRoot = EfToolingWorkspace.FindRepositoryRoot();
+    private readonly string _repositoryRoot = EfToolingCommand.FindRepositoryRoot();
     private readonly Lazy<Task<SplitConsumer>> _split;
     private readonly Lazy<Task<PackedPackagesStaging>> _staging;
 
@@ -177,7 +178,7 @@ public sealed class PackedPackages : IAsyncDisposable
         "build",
         project,
         "--configuration",
-        EfToolingWorkspace.Configuration,
+        EfToolingCommand.Configuration,
         "--no-restore",
         "--disable-build-servers",
         .. properties,
@@ -193,7 +194,7 @@ public sealed class PackedPackages : IAsyncDisposable
         "--project",
         project,
         "--configuration",
-        EfToolingWorkspace.Configuration,
+        EfToolingCommand.Configuration,
         "--no-build",
         "--no-restore",
         .. properties,
@@ -245,13 +246,13 @@ public sealed class PackedPackages : IAsyncDisposable
         CancellationToken cancellationToken
     )
     {
-        var result = EfToolingWorkspace.RequireSuccess(
+        var result = EfToolingCommand.RequireSuccess(
             await RunDotNetAsync(
                 staging,
                 [
                     "msbuild",
                     project,
-                    "-p:Configuration=" + EfToolingWorkspace.Configuration,
+                    "-p:Configuration=" + EfToolingCommand.Configuration,
                     "-getProperty:" + property,
                     .. properties,
                 ],
@@ -335,14 +336,14 @@ public sealed class PackedPackages : IAsyncDisposable
 
             foreach (var package in s_packages)
             {
-                EfToolingWorkspace.RequireSuccess(
+                EfToolingCommand.RequireSuccess(
                     await RunDotNetAsync(
                         _repositoryRoot,
                         [
                             "pack",
                             $"src/{package}/{package}.csproj",
                             "--configuration",
-                            EfToolingWorkspace.Configuration,
+                            EfToolingCommand.Configuration,
                             "--no-build",
                             "--no-restore",
                             "--output",
@@ -369,7 +370,7 @@ public sealed class PackedPackages : IAsyncDisposable
                 File.Copy(Path.Combine(_repositoryRoot, file), target);
             }
 
-            EfToolingWorkspace.RequireSuccess(
+            EfToolingCommand.RequireSuccess(
                 await RunDotNetAsync(
                     root,
                     [
@@ -467,7 +468,7 @@ public sealed class PackedPackages : IAsyncDisposable
         var properties = Properties(staging, profile);
         var restore = RestoreArguments(staging, project, properties);
         var designTime = PackageConsumerProfile.RegistersDesignTimeServices(profile);
-        var cell = new ConsumerCell(provider, profile)
+        var cell = new ConsumerCell
         {
             Restore = await RunDotNetAsync(staging, restore, environment: null, cancellationToken),
         };
@@ -502,7 +503,7 @@ public sealed class PackedPackages : IAsyncDisposable
         // environment variables as properties, so the profile reaches the tools this way.
         cell.Scaffold = await RunDotNetAsync(
             staging,
-            EfToolingWorkspace.EfArguments(
+            EfToolingCommand.EfArguments(
             [
                 "migrations",
                 "add",
@@ -602,7 +603,7 @@ public sealed class PackedPackages : IAsyncDisposable
             var migrationName = $"Incremental{profile}ScaffoldingProbe";
             consumer.Scaffold = await RunDotNetAsync(
                 staging,
-                EfToolingWorkspace.EfArguments(
+                EfToolingCommand.EfArguments(
                 [
                     "migrations",
                     "add",
@@ -682,7 +683,7 @@ public sealed class PackedPackages : IAsyncDisposable
         const string migrationName = "SplitPackageScaffoldingProbe";
         consumer.Scaffold = await RunDotNetAsync(
             staging,
-            EfToolingWorkspace.EfArguments(
+            EfToolingCommand.EfArguments(
             [
                 "migrations",
                 "add",

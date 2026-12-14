@@ -4,10 +4,17 @@
     <AssemblyMetadata Include="BenchmarkProjectPath" Value="$(MSBuildProjectFullPath)" />
   </ItemGroup>
 
+  <ItemGroup Label="Shared sources">
+    <!-- WHY: Every test application compiles tests/Shared. Inspection reports each linked copy that leaves a
+         shared helper unused, so this application excludes the helpers it does not use. -->
+    <Compile Remove="..\Shared\Tooling\EfToolingWorkspaceBuild.cs" />
+    <Compile Remove="..\Shared\Tooling\ScaffoldedSourceExpectations.cs" />
+  </ItemGroup>
+
   <ItemGroup Label="Linked sources">
     <!-- WHY: Metadata negatives exercise the exact guard used by isolated package consumers. -->
-    <Compile Include="..\..\eng\package-consumer\GeneratedExpressionConsumerContract.cs"
-             Link="Infrastructure\GeneratedExpressionConsumerContract.cs" />
+    <Compile Include="..\..\eng\package-consumer\BuildOnlyAnnotationMetadata.cs"
+             Link="Infrastructure\BuildOnlyAnnotationMetadata.cs" />
 
     <Compile Include="..\..\benchmarks\Doka.EntityFrameworkCore.SafeMigrations.Benchmarks\Features\Columns\PreparedColumnProjectionWorkload.cs"
              Link="Infrastructure\PreparedColumnProjectionWorkload.cs" />

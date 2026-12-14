@@ -14,12 +14,12 @@ public sealed class MySqlLiveBenchmarkWorkloadTests
     {
         // Arrange
         var prefix = foreign
-            ? MySqlLiveBenchmarkWorkload.ForeignTablePrefix
-            : MySqlLiveBenchmarkWorkload.ManagedTablePrefix;
+            ? MySqlLiveBenchmarkShape.ForeignTablePrefix
+            : MySqlLiveBenchmarkShape.ManagedTablePrefix;
 
         var count = foreign
-            ? MySqlLiveBenchmarkWorkload.ForeignTableCount
-            : MySqlLiveBenchmarkWorkload.ManagedTableCount;
+            ? MySqlLiveBenchmarkShape.ForeignTableCount
+            : MySqlLiveBenchmarkShape.ManagedTableCount;
 
         // Act
         var sql = foreign

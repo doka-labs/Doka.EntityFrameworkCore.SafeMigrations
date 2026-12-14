@@ -29,16 +29,16 @@ public sealed class CustomOwnershipDbContext : CoreOwnershipDbContext
 public sealed class CustomOwnershipProfile
 {
     /// <summary>Gets or sets the stable profile identifier.</summary>
-    public int Id { get; set; }
+    public int Id { get; init; }
 
     /// <summary>Gets or sets the owning shared role identifier.</summary>
-    public int CoreRoleId { get; set; }
+    public int CoreRoleId { get; init; }
 
     /// <summary>Gets or sets the profile name.</summary>
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
 
     /// <summary>Gets or sets the shared role used by this custom profile.</summary>
-    public CoreOwnershipRole CoreRole { get; set; } = null!;
+    public CoreOwnershipRole CoreRole { get; init; } = null!;
 }
 
 /// <summary>Maps instance-owned profiles without altering the inherited migration lineage.</summary>

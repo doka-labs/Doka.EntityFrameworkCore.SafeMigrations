@@ -13,21 +13,22 @@ internal static class SampleMigrationUsage
     {
         ArgumentNullException.ThrowIfNull(output);
 
-        var initial = new MigrationBuilder("Doka.Sample.Provider");
-        BuildUpOperations(initial);
-        var maintenance = new MigrationBuilder("Npgsql.EntityFrameworkCore.PostgreSQL");
-        BuildPostgreSqlMaintenanceOperations(maintenance);
+        // WHY: The scenario comes from the example migrations themselves, so the summary and the tests describe
+        // exactly what a reader copies. Each new migration instance builds its own read-only operation list.
+        var scenario = new Scenario(
+            new InitialSafeMigrationExample { ActiveProvider = "Doka.Sample.Provider" }.UpOperations,
+            new MaintenanceSafeMigrationExample { ActiveProvider = "Npgsql.EntityFrameworkCore.PostgreSQL" }
+                .UpOperations);
 
         output.WriteLine("Doka.EntityFrameworkCore.SafeMigrations sample");
         output.WriteLine("Generated sample migration operations without executing SQL.");
-        output.WriteLine($"Initial-migration example operation count: {initial.Operations.Count}");
-        output.WriteLine($"Maintenance example operation count: {maintenance.Operations.Count}");
+        output.WriteLine($"Initial-migration example operation count: {scenario.InitialOperations.Count}");
+        output.WriteLine($"Maintenance example operation count: {scenario.MaintenanceOperations.Count}");
         output.WriteLine(
             "See SampleMigrationUsage, InitialSafeMigrationExample, and MaintenanceSafeMigrationExample "
             + "for the recommended migration patterns.");
 
-        // WHY: Only these local builders own the lists; callers receive ordered read-only views of the actual output.
-        return new Scenario(initial.Operations.AsReadOnly(), maintenance.Operations.AsReadOnly());
+        return scenario;
     }
 
     /// <summary>

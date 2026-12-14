@@ -72,7 +72,7 @@ internal sealed class SqlServerCatalogTestConnection : DbConnection
     public Action<DataTable>? TransformClassifierTable { get; set; }
 
     /// <summary>Gets or sets whether reader execution fails after recording the submitted statements.</summary>
-    public bool ThrowOnExecute { get; set; }
+    public bool ThrowOnExecute { get; init; }
 
     /// <summary>Gets or sets the fault after actual native-batch or sequential-command disposal.</summary>
     public Exception? TransportDisposeFailure { get; set; }
@@ -84,10 +84,10 @@ internal sealed class SqlServerCatalogTestConnection : DbConnection
     public Exception? ParameterCreationFailure { get; set; }
 
     /// <summary>Gets or sets the signal proving actual transport disposal has started.</summary>
-    public TaskCompletionSource? DisposalStarted { get; set; }
+    public TaskCompletionSource? DisposalStarted { get; init; }
 
     /// <summary>Gets or sets the test-owned completion gate retained by actual asynchronous disposal.</summary>
-    public Task? DisposalCompletion { get; set; }
+    public Task? DisposalCompletion { get; init; }
 
     /// <summary>Gets or sets whether occupancy probes return their two-column presence contract.</summary>
     public bool ReturnPresenceRows { get; set; }

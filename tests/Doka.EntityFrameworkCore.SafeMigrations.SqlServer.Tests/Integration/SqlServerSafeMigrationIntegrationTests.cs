@@ -84,6 +84,9 @@ public abstract class SqlServerSafeMigrationIntegrationTests : SqlServerIntegrat
     /// <param name="migrationId">The EF migration identifier, or null for direct operation streams.</param>
     protected static void AssertDdlDeferredOrigin(
         SafeMigrationAssessment assessment,
+
+        // WHY: An assertion helper receives expected values; ReSharper reads the xUnit assertion as a precondition.
+        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Global
         string analysisCode,
         int operationOrdinal,
         Type operationType,
