@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [10.8.0] - 2026-12-14
+
+Version 10.8.0 adds typed extension groups to all five packages and takes the
+December 2026 servicing release. Existing public APIs, report schemas and
+fingerprints are unchanged; review the
+[upgrade notes](docs/guides/upgrading.md#upgrade-to-1080).
+
 ### Added
 
 - Register versioned typed object groups for online migrations on MySQL,
@@ -2685,7 +2692,8 @@ in [Support and qualification](docs/support-and-qualification.md).
   dedicated legacy safe constraint operation subclasses.
 - Any promise that preflight can be recorded as an applied EF migration.
 
-[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.4...HEAD
+[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.8.0...HEAD
+[10.8.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.4...v10.8.0
 [10.7.4]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.3...v10.7.4
 [10.7.3]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.2...v10.7.3
 [10.7.2]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.1...v10.7.2

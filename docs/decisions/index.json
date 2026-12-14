@@ -329,7 +329,7 @@
     {
       "id": "D-022",
       "title": "Guard typed extension groups at the migration command boundary",
-      "status": "proposed",
+      "status": "implemented",
       "date": "2026-12-14",
       "path": "D-022-typed-extension-groups.md",
       "supersedes": [],
