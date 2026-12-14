@@ -23,7 +23,7 @@
 | [D-019](D-019-explicit-table-storage-contracts.md) | Preserve explicit table storage contracts | proposed | 2026-11-19 | - | - | - | - | - |
 | [D-020](D-020-atomic-retiring-table-foreign-keys.md) | Certify foreign keys on atomically retiring tables | proposed | 2026-11-19 | - | - | D-013 | - | - |
 | [D-021](D-021-shared-workflows-replace-repository-tooling.md) | Run verification and releases through the shared workflows | implemented | 2026-12-07 | - | - | D-006, D-007, D-018 | - | - |
-| [D-022](D-022-typed-extension-groups.md) | Guard typed extension groups at the migration command boundary | proposed | 2026-12-14 | - | - | - | - | - |
+| [D-022](D-022-typed-extension-groups.md) | Guard typed extension groups at the migration command boundary | implemented | 2026-12-14 | - | - | - | - | - |
 
 ## Relationships
 

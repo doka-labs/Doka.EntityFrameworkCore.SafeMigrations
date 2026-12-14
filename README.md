@@ -120,35 +120,35 @@ evidence. See [Support and qualification](docs/support-and-qualification.md).
 ## Installation
 
 Install one provider package. The core package is included transitively. The
-examples target version 11.0.0 and select that version exactly, so
+examples target version 11.1.0 and select that version exactly, so
 restore does not move to another version implicitly. The
 [changelog](CHANGELOG.md) lists the changes of every version, and
 [Upgrade between versions](docs/guides/upgrading.md) what an application must
 review when it moves to a newer one.
 
 ```bash
-package_version='11.0.0'
+package_version='11.1.0'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.MySql --version "$package_version"
 ```
 
 or:
 
 ```bash
-package_version='11.0.0'
+package_version='11.1.0'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.PostgreSql --version "$package_version"
 ```
 
 or:
 
 ```bash
-package_version='11.0.0'
+package_version='11.1.0'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.Sqlite --version "$package_version"
 ```
 
 or:
 
 ```bash
-package_version='11.0.0'
+package_version='11.1.0'
 dotnet package add Doka.EntityFrameworkCore.SafeMigrations.SqlServer --version "$package_version"
 ```
 

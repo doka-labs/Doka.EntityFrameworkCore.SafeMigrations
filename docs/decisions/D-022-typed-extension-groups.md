@@ -1,6 +1,6 @@
 ---
 id: D-022
-status: proposed
+status: implemented
 date: 2026-12-14
 decision-makers: ["Dominic Kalkbrenner"]
 consulted: []
@@ -104,6 +104,8 @@ a later failure. Partial state requires explicit operator recovery.
 
 - 2026-12-13: Decision recorded with status proposed.
 - 2026-12-14: Extended the proposed contract to all four adapters.
+- 2026-12-14: Status changed from proposed to accepted.
+- 2026-12-14: Status changed from accepted to implemented.
 
 ### Implementation References
 
