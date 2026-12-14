@@ -10,6 +10,7 @@ public sealed partial class PostgreSqlSafeMigrationsSqlGenerator : IMigrationsSq
 {
     private readonly IPostgreSqlSafeMigrationsBaselineGenerator _baselineGenerator;
     private readonly PostgreSqlSafeMigrationCatalogSqlBuilder _catalogSqlBuilder;
+    private readonly MigrationsSqlGeneratorDependencies? _dependencies;
     private readonly PostgreSqlSafeMigrationSqlExpressionRenderer _expressionRenderer;
     private readonly ISqlGenerationHelper _sqlGenerationHelper;
     private readonly IRelationalTypeMappingSource _typeMappingSource;
@@ -33,6 +34,18 @@ public sealed partial class PostgreSqlSafeMigrationsSqlGenerator : IMigrationsSq
         _typeMappingSource = typeMappingSource;
         _expressionRenderer = new PostgreSqlSafeMigrationSqlExpressionRenderer(typeMappingSource, sqlGenerationHelper);
         _catalogSqlBuilder = new PostgreSqlSafeMigrationCatalogSqlBuilder(typeMappingSource, sqlGenerationHelper);
+    }
+
+    // WHY: Keep the shipped constructor for standalone SQL rendering. Only a scoped
+    // generator has the migration connection required for live catalog checks.
+    internal PostgreSqlSafeMigrationsSqlGenerator(
+        IPostgreSqlSafeMigrationsBaselineGenerator baselineGenerator,
+        IRelationalTypeMappingSource typeMappingSource,
+        ISqlGenerationHelper sqlGenerationHelper,
+        MigrationsSqlGeneratorDependencies dependencies
+    ) : this(baselineGenerator, typeMappingSource, sqlGenerationHelper)
+    {
+        _dependencies = dependencies;
     }
 
     /// <inheritdoc />
@@ -64,6 +77,17 @@ public sealed partial class PostgreSqlSafeMigrationsSqlGenerator : IMigrationsSq
                 // WHY: EF Core also uses the runtime model differ to create
                 // migration-history DDL. The marker must reach scaffolding but
                 // has no runtime database effect.
+                continue;
+            }
+
+            if (operation is SafeMigrationExtensionOperation extension)
+            {
+                var dependencies = _dependencies
+                    ?? throw new InvalidOperationException("Migration extensions require a scoped migration provider.");
+
+                commands.Add(
+                    SafeMigrationExtensionCommand.Create(extension, dependencies, options, suppressTransaction: false));
+
                 continue;
             }
 

@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+### Added
+
+- Register versioned typed object groups for online migrations on MySQL,
+  MariaDB, PostgreSQL, SQLite and SQL Server.
+  Scaffolding records the selected revision. Preflight and verification report
+  object drift, and execution checks ownership before applying a group.
+
 ### Changed
 
 - `Doka.EntityFrameworkCore.SafeMigrations.SqlServer` requires

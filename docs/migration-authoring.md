@@ -911,6 +911,68 @@ definition is obtained:
 | `ConvergeTableFromModel` | Complete EF `CreateTableOperation`, including supported provider annotations | SafeMigrations scaffolder |
 | `ConvergeTable` | Explicit `ExpectedTableDefinition` and optional index definitions | Migration author |
 
+## Typed extension groups
+
+Use a dedicated EF `MigrationOperation` subclass for a physical object group
+whose complete definition belongs to your application or library. Implement
+`ISafeMigrationExtension` on an immutable `IDbContextOptionsExtension` and
+register it on both the design-time and runtime options builders. A handler
+must select a unique operation type and contract ID and operate exclusively on its own
+objects. Register only trusted implementations. The handler supplies
+executable C# and provider commands.
+
+Return a stable object key, validate the provider and all operation fields,
+and emit exactly one typed operation in `GenerateCode`. Return one complete
+statement per item in `GenerateCommands`. Keep command generation
+deterministic across machines. The scaffolder binds the operation to the
+handler revision and an ordered definition fingerprint. Editing a historical
+operation, changing the SQL or omitting the matching handler blocks replay.
+For a new revision, register another immutable options extension with the
+same operation type and ID and a higher version. Scaffolding selects the
+highest revision. Keep old registrations available for historical replay.
+Never change an existing revision's output, including whitespace in the
+generated C# for the fixed builder name `migrationBuilder`. Include every
+ownership and definition field even when removal uses only an object name.
+Use a new operation type and contract for an unrelated object family.
+
+Inspect the full object group and ownership without modifying the database.
+Return `Present` only for an exact match and `Absent` only for complete
+absence. Return `Different` or `Unknown` with a bounded metadata difference
+when the group cannot be accepted. Avoid user data, connection details and
+SQL in diagnostics. Validate prerequisites against the active context.
+Never take over transaction control or dispose the borrowed connection.
+
+Use `Database.MigrateAsync` under exclusive schema maintenance. All four adapters
+support online extension groups. Each handler must target its exact EF provider
+and supply commands and catalog checks valid for that provider. A handler for
+one dialect cannot be replayed against another. Offline scripts cannot execute
+these guarded groups.
+
+| Provider | Execution contract |
+| --- | --- |
+| MySQL and MariaDB | DDL can commit each statement. Inspect and reconcile partial installations before retrying. |
+| PostgreSQL | Use transaction-compatible DDL. Commands that require execution outside a transaction are unsupported. |
+| SQLite | Each group separates rebuild batches and invalidates cached catalog evidence. |
+| SQL Server | Session quarantine checks also apply to previously generated extension commands. |
+
+For PostgreSQL, SQLite and SQL Server the commands participate in EF's current
+transaction. Bind any direct ADO.NET inspection command to the borrowed connection
+and `context.Database.CurrentTransaction?.GetDbTransaction()`. The handler must
+never commit or roll back that transaction. Validate prerequisites again after
+any preceding migration operations that change the schema.
+
+For synchronous EF execution, implement `ISynchronousSafeMigrationExtension`
+as well. Provide native synchronous checks with the same evidence rules.
+An asynchronous-only handler rejects a synchronous call before its own DDL.
+Use the asynchronous entry point for the whole migration when any group
+requires it. Earlier MySQL statements may already have committed.
+
+An unknown, partial or foreign object group requires investigation. Stop
+deployment, compare the live definitions and owner with the intended group,
+and restore or reconcile the group under exclusive maintenance. Run the
+preflight again and verify the resulting state after execution. Never use
+raw SQL as a substitute for missing registration or failed evidence.
+
 ## Review before deployment
 
 For every generated or hand-authored migration:

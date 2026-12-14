@@ -10,6 +10,7 @@ public sealed partial class SafeMigrationRunner
     /// <param name="safeOperations">The compact safe subset supplied to providers without target-model support.</param>
     /// <param name="mode">Whether final renamed contracts require provider revalidation.</param>
     /// <param name="targetModels">Authored target models aligned with the original stream, when available.</param>
+    /// <param name="migrationIds">Ordered migration identities when analyzing pending operations.</param>
     /// <param name="cancellationToken">The token forwarded to every provider classification and revalidation.</param>
     /// <returns>Live classifications and the exact provider identity views retained by ordered reduction.</returns>
     private async Task<ClassifiedOperationStream> ClassifyOperationStreamAsync(
@@ -18,6 +19,7 @@ public sealed partial class SafeMigrationRunner
         SafeMigrationOperation[] safeOperations,
         SafeMigrationReportMode mode,
         List<IModel?>? targetModels,
+        List<string>? migrationIds,
         CancellationToken cancellationToken
     )
     {
@@ -69,7 +71,9 @@ public sealed partial class SafeMigrationRunner
             liveAnalyses,
             objectIdentityNormalizer,
             postflightIdentityNormalizer,
-            renamedManagedIntents);
+            renamedManagedIntents,
+            await InspectExtensionsAsync(context, operations, mode, migrationIds, cancellationToken)
+                .ConfigureAwait(false));
     }
 
     /// <summary>
@@ -83,10 +87,12 @@ public sealed partial class SafeMigrationRunner
     /// The qualified final-catalog view captured before revalidation.
     /// </param>
     /// <param name="RenamedManagedIntents">Certified renamed row contracts keyed by original operation ordinal.</param>
+    /// <param name="Extensions">Extension evidence keyed by authored ordinal, when present.</param>
     private readonly record struct ClassifiedOperationStream(
         IReadOnlyList<SafeMigrationProviderAnalysis> Analyses,
         ISafeMigrationProviderObjectIdentityNormalizer? ObjectIdentityNormalizer,
         ISafeMigrationProviderObjectIdentityNormalizer? PostflightIdentityNormalizer,
-        IReadOnlyDictionary<int, ModelManagedDataIntent>? RenamedManagedIntents
+        IReadOnlyDictionary<int, ModelManagedDataIntent>? RenamedManagedIntents,
+        Dictionary<int, SafeMigrationAssessment>? Extensions
     );
 }

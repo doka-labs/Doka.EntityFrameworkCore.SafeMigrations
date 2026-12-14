@@ -37,6 +37,16 @@ public sealed partial class SafeMigrationRunner
                     identity: CaptureProviderIdentity(operation),
                     migrationId: _migrationIds?[ordinal]));
 
+            ObserveEffects(operation, ordinal, managedDataVersion, globalDataVersion);
+        }
+
+        private void ObserveEffects(
+            MigrationOperation operation,
+            int ordinal,
+            long? managedDataVersion,
+            long? globalDataVersion
+        )
+        {
             if (_preflightProjection is not null)
             {
                 _preflightProjection.ObserveProviderPostcondition(operation);
@@ -58,7 +68,7 @@ public sealed partial class SafeMigrationRunner
                 }
 
                 if (_preflightProjection.HasOpaqueSqlPostcondition
-                    && operation is SqlOperation)
+                    && operation is SqlOperation or SafeMigrationExtensionOperation)
                 {
                     _rawSqlOrigin ??= new SafeMigrationDeferredOrigin(
                         _migrationIds?[ordinal],

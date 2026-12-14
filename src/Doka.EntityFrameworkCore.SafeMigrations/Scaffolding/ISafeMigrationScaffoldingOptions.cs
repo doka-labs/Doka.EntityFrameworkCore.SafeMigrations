@@ -5,6 +5,9 @@ namespace Doka.EntityFrameworkCore.SafeMigrations;
 /// </summary>
 internal interface ISafeMigrationScaffoldingOptions
 {
+    /// <summary>Gets the exact EF provider name for guarded online commands.</summary>
+    string ExtensionProviderName { get; }
+
     /// <summary>Gets the mode frozen into newly scaffolded migrations.</summary>
     SafeMigrationScaffoldingMode ScaffoldingMode { get; }
 

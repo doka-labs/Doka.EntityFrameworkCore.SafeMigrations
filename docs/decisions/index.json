@@ -325,6 +325,18 @@
       ],
       "amended_by": [],
       "depends_on": []
+    },
+    {
+      "id": "D-022",
+      "title": "Guard typed extension groups at the migration command boundary",
+      "status": "proposed",
+      "date": "2026-12-14",
+      "path": "D-022-typed-extension-groups.md",
+      "supersedes": [],
+      "superseded_by": null,
+      "amends": [],
+      "amended_by": [],
+      "depends_on": []
     }
   ]
 }

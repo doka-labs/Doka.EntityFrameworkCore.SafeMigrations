@@ -17,6 +17,9 @@ internal sealed record SafeMigrationScaffoldingConfiguration(
     bool ExcludeModelManagedDataForExcludedTables = false
 )
 {
+    internal ISafeMigrationExtension[] Handlers { get; private init; } = [];
+    internal string? ExtensionProvider { get; private init; }
+
     /// <summary>Creates a configuration snapshot from EF Core context options.</summary>
     /// <param name="options">The active context options, or null when unavailable.</param>
     /// <returns>The resolved immutable scaffolding configuration.</returns>
@@ -35,6 +38,12 @@ internal sealed record SafeMigrationScaffoldingConfiguration(
                 true,
                 extension.ScaffoldingMode,
                 extension.LegacyConvergencePolicy,
-                extension.ExcludeModelManagedDataForExcludedTablesEnabled);
+                extension.ExcludeModelManagedDataForExcludedTablesEnabled)
+            {
+                // WHY: Tooling may outlive the context. Retain only immutable registrations,
+                // never a relational options object that can own a connection.
+                Handlers = [.. options!.Extensions.OfType<ISafeMigrationExtension>()],
+                ExtensionProvider = extension.ExtensionProviderName,
+            };
     }
 }

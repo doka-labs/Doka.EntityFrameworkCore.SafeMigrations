@@ -24,6 +24,9 @@ internal sealed class MySqlSafeMigrationsOptionsExtension : IDbContextOptionsExt
         }
     }
 
+    /// <inheritdoc />
+    public string ExtensionProviderName => "Doka.EntityFrameworkCore.MySql";
+
     /// <summary>Gets the mode consumed by the SafeMigrations design-time scaffolder.</summary>
     public SafeMigrationScaffoldingMode ScaffoldingMode { get; private init; }
 

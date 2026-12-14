@@ -9,6 +9,8 @@
     <Compile Include="..\..\samples\Doka.EntityFrameworkCore.SafeMigrations.Sample\SampleEntities.cs"
              Link="Infrastructure\SampleEntities.cs" />
 
+    <Compile Include="..\Shared\Database\TransactionalExtensionContract.cs"
+             Link="Infrastructure\TransactionalExtensionContract.cs" />
     <Compile Include="..\Shared\Database\ModelManagedDataLargeExecutionContract.cs"
              Link="Infrastructure\ModelManagedDataLargeExecutionContract.cs" />
     <Compile Include="..\Shared\Database\Tooling\ScaffoldedMigrationAssembly.cs"
@@ -27,7 +29,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <!-- WHY: Extension fixtures use the real design-time scaffolder. -->
+      <IncludeAssets>compile; runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
   </ItemGroup>
 

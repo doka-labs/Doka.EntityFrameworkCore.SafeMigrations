@@ -566,7 +566,10 @@ internal sealed partial class SafeMigrationPreflightProjection : ISafeMigrationP
                 // inferred structure so an opaque SQL operation cannot make a
                 // later additive constraint appear safe.
                 SetOpaqueProviderPostcondition(mayMutateData: true);
-                HasOpaqueSqlPostcondition |= operation is SqlOperation;
+
+                // WHY: Extension DDL can invalidate both structural facts and row proofs. The
+                // handler proves only its own group and cannot certify later built-in operations.
+                HasOpaqueSqlPostcondition |= operation is SqlOperation or SafeMigrationExtensionOperation;
                 break;
         }
 
