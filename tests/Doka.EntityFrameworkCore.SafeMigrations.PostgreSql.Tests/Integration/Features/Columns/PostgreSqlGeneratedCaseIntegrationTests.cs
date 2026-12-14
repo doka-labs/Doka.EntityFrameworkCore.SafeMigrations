@@ -80,10 +80,10 @@ public sealed class PostgreSqlGeneratedCaseIntegrationTests : PostgreSqlIntegrat
     )
     {
         // Arrange
-        if (!standardStrings && Fixture.ServerVersion.Major >= 19)
-        {
-            Assert.Skip("PostgreSQL 19 always uses standard strings.");
-        }
+        // WHY: PostgreSQL 19 always uses standard strings; the older lines still accept the nondefault setting.
+        var setting = standardStrings || Fixture.ServerVersion.Major >= 19
+            ? "on"
+            : "off";
 
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         var encoder = typeof(PostgreSqlSafeMigrationsSqlGenerator).GetMethod(
@@ -100,9 +100,7 @@ public sealed class PostgreSqlGeneratedCaseIntegrationTests : PostgreSqlIntegrat
             ?? throw new InvalidOperationException("The production anonymous-body encoder returned no SQL.");
 
         var script = $"""
-            SET standard_conforming_strings = {(standardStrings
-                ? "on"
-                : "off")}; SET backslash_quote
+            SET standard_conforming_strings = {setting}; SET backslash_quote
             = off; DO $EF$
             BEGIN
                 {encoded}
