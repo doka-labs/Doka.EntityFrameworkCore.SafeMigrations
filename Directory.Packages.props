@@ -70,4 +70,19 @@
     <PackageVersion Include="Testcontainers.PostgreSql" Version="$(TestcontainersPackageVersion)" />
   </ItemGroup>
 
+  <!-- WHY: Roslyn's Workspaces assembly, which EF Core Design brings into the reference closure of the packed
+       assemblies, references SQLitePCLRaw.core and SQLitePCLRaw.batteries_v2 without a NuGet dependency on them,
+       and batteries_v2 references the provider assembly. Package validation needs all three to resolve that
+       closure. PackageDownload fetches them for the validation step only: they never enter compilation, the lock
+       files or the published dependencies. Keep the versions on the SQLitePCLRaw line that the Roslyn assembly of
+       this EF Core line references.
+       https://learn.microsoft.com/nuget/consume-packages/packagedownload-functionality -->
+  <ItemGroup Label="Package validation references" Condition="'$(EnablePackageValidation)' == 'true'">
+    <PackageDownload Include="SQLitePCLRaw.core" Version="[2.1.13]" ValidationAssembly="SQLitePCLRaw.core" />
+    <PackageDownload Include="SQLitePCLRaw.bundle_e_sqlite3" Version="[2.1.13]"
+                     ValidationAssembly="SQLitePCLRaw.batteries_v2" />
+    <PackageDownload Include="SQLitePCLRaw.provider.e_sqlite3" Version="[2.1.13]"
+                     ValidationAssembly="SQLitePCLRaw.provider.e_sqlite3" />
+  </ItemGroup>
+
 </Project>
