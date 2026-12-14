@@ -49,6 +49,32 @@ public class SafeMigrationDbContext : DbContext
         }
     }
 
+    /// <summary>Isolates extension profiles from EF's process-wide provider cache.</summary>
+    internal static SafeMigrationDbContext CreateOwned(
+        DbContextOptionsBuilder<SafeMigrationDbContext> builder
+    )
+    {
+        // WHY: EF consults its global cache in the constructor, before OnConfiguring runs.
+        var services = new ServiceCollection()
+            .AddEntityFrameworkDokaMySql()
+            .AddEntityFrameworkDokaMySqlSafeMigrations()
+            .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+
+        try
+        {
+            builder.UseInternalServiceProvider(services);
+
+            return new SafeMigrationDbContext(builder.Options) { _ownedServices = services };
+        }
+        catch
+        {
+            // WHY: Only a successfully constructed context can release this root during disposal.
+            services.Dispose();
+
+            throw;
+        }
+    }
+
     /// <inheritdoc />
     protected override void OnConfiguring(
         DbContextOptionsBuilder optionsBuilder

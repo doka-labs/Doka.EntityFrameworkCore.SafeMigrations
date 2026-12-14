@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup Label="Linked sources">
+    <Compile Include="..\Shared\Database\TransactionalExtensionContract.cs"
+             Link="Infrastructure\TransactionalExtensionContract.cs" />
     <Compile Include="..\Shared\Database\CatalogStatementTestConnection.cs"
              Link="Infrastructure\CatalogStatementTestConnection.cs" />
     <Compile Include="..\Shared\Database\MatchingTableAssessmentAssertions.cs"

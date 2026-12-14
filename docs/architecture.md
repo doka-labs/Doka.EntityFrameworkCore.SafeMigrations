@@ -100,6 +100,19 @@ sequenceDiagram
 5. EF Core's C# generator writes the migration with the safe
    `MigrationBuilder` calls.
 
+### Typed object groups
+
+The [extension contract](migration-authoring.md#typed-extension-groups) separates
+consumer-owned definitions and evidence from core decisions. The scaffolder binds
+a revision to each typed operation. The runner retains the original stream positions
+and treats applied group effects as opaque to subsequent built-in assessments.
+The core checks the live catalog on the migration connection and runs a single
+ordered group with the provider's command builder. PostgreSQL, SQLite and SQL
+Server preserve EF's transaction. SQLite invalidates cached catalog evidence
+at the group boundary. SQL Server checks session quarantine even for commands
+generated earlier. MySQL and MariaDB suppress the transaction for implicitly
+committing DDL. Each adapter retains its native handling of adjacent operations.
+
 ## Migration flow
 
 ```mermaid

@@ -47,6 +47,18 @@ public static partial class SafeMigrationContractFingerprint
                     writer.Add(annotation.Fingerprint);
                 }
             }
+            else if (operation is SafeMigrationExtensionOperation extension)
+            {
+                writer.Add("extension");
+                writer.Add(extension.ContractId);
+                writer.Add(extension.Version);
+                writer.Add(extension.Fingerprint);
+                writer.Add(
+                    extension.Operation.GetType()
+                        .FullName
+                    ?? extension.Operation.GetType()
+                        .Name);
+            }
             else
             {
                 writer.Add("provider-owned");

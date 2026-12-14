@@ -4,6 +4,8 @@ SafeMigrations is a fail-closed EF Core 11 migration library for databases whose
 
 ## Features
 
+- Register trusted typed object groups for guarded online migrations on MySQL, MariaDB,
+  PostgreSQL, SQLite and SQL Server.
 - Write one migration sequence that runs on an empty database, on a database that already has the tables, and on a database that has only some of the columns or constraints.
 - Ensure, drop, rename and alter schemas, tables, columns, indexes, primary keys, unique constraints, check constraints and foreign keys so that a repeated run is a no-op.
 - Choose per operation what happens to an existing different object: `ExistenceOnly` leaves it, `ThrowIfDifferent` rejects it, `RepairIfSafe` applies a proven allowlisted repair or rejects it.

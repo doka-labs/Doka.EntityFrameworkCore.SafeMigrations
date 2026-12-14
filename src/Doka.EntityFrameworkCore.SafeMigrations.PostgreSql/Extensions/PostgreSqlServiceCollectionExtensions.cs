@@ -70,7 +70,14 @@ public static class PostgreSqlServiceCollectionExtensions
         services.TryAddScoped<ISafeMigrationProviderAnalyzer, PostgreSqlSafeMigrationProviderAnalyzer>();
         services.TryAddScoped<ISafeMigrationRunner, SafeMigrationRunner>();
         services.Replace(ServiceDescriptor.Scoped<IMigrationsAssembly, SafeMigrationMigrationsAssembly>());
-        services.Replace(ServiceDescriptor.Scoped<IMigrationsSqlGenerator, PostgreSqlSafeMigrationsSqlGenerator>());
+        services.Replace(
+            ServiceDescriptor.Scoped<IMigrationsSqlGenerator>(static provider
+                => new PostgreSqlSafeMigrationsSqlGenerator(
+                    provider.GetRequiredService<IPostgreSqlSafeMigrationsBaselineGenerator>(),
+                    provider.GetRequiredService<IRelationalTypeMappingSource>(),
+                    provider.GetRequiredService<ISqlGenerationHelper>(),
+                    provider.GetRequiredService<MigrationsSqlGeneratorDependencies>())));
+
         SafeMigrationServiceCollectionDecorator.DecorateMigrationsModelDiffer(services);
 
         return services;

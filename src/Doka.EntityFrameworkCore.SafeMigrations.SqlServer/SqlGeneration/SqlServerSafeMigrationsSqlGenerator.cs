@@ -153,6 +153,21 @@ public sealed partial class SqlServerSafeMigrationsSqlGenerator : IMigrationsSql
                 continue;
             }
 
+            if (operation is SafeMigrationExtensionOperation extension)
+            {
+                var command = SafeMigrationExtensionCommand.Create(
+                    extension,
+                    _dependencies,
+                    options,
+                    suppressTransaction: false);
+
+                // WHY: A previously generated group must still honor connection quarantine at execution.
+                commands.Add(
+                    new SqlServerSafeMigrationGuardedCommand(command, _dependencies, analyzer, metadataCommand));
+
+                continue;
+            }
+
             if (operation is not SafeMigrationOperation safeOperation)
             {
                 List<MigrationOperation> ordinary = [];
@@ -162,6 +177,7 @@ public sealed partial class SqlServerSafeMigrationsSqlGenerator : IMigrationsSql
                     ordinal++;
                 } while (ordinal < operations.Count
                     && operations[ordinal] is not SafeMigrationOperation
+                        and not SafeMigrationExtensionOperation
                         and not SafeMigrationDesignTimeServicesRequiredOperation);
 
                 // WHY: SQL Server's baseline generator can inspect adjacent
