@@ -355,6 +355,7 @@ public sealed partial class SafeMigrationRunner : ISafeMigrationRunner
             safeOperations,
             mode,
             targetModels,
+            migrationIds,
             cancellationToken);
 
         var reduction = ReduceOrderedAssessments(

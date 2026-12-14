@@ -68,10 +68,10 @@ public class CoreOwnershipDbContext : DbContext
 public sealed class CoreOwnershipRole
 {
     /// <summary>Gets or sets the stable role identifier.</summary>
-    public int Id { get; set; }
+    public int Id { get; init; }
 
     /// <summary>Gets or sets the role name.</summary>
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
 }
 
 /// <summary>Maps the shared lineage using one captured source or target seed state.</summary>

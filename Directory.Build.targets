@@ -14,4 +14,41 @@
     </ItemGroup>
   </Target>
 
+  <!-- WHY: Package validation resolves the reference closure of each packed assembly. Two parts of that closure
+       never reach its inputs: the private EF Core Design reference of Core is invisible to adapters that do not
+       reference Design themselves, and Roslyn references SQLitePCLRaw without depending on it. This target adds
+       both to the reference set of the validation call only, so compilation and the published dependencies stay
+       unchanged.
+       https://learn.microsoft.com/dotnet/fundamentals/apicompat/package-validation/overview -->
+  <Target Name="AddPackageValidationClosureReferences"
+          BeforeTargets="GetReferencesForApiCompatValidatePackage"
+          Condition="'$(EnablePackageValidation)' == 'true' and '$(IsPackable)' == 'true'">
+    <MSBuild Projects="@(ProjectReference)"
+             Targets="GetReferencesForApiCompatValidatePackage"
+             Properties="TargetFramework=$(TargetFramework);BuildProjectReferences=false">
+      <Output ItemName="_ValidationProjectReferences" TaskParameter="TargetOutputs" />
+    </MSBuild>
+
+    <!-- WHY: Each returned item joins its paths with commas; property functions escape the semicolons. -->
+    <PropertyGroup>
+      <_ValidationProjectPaths>@(_ValidationProjectReferences->'%(ReferencePath)', ',')</_ValidationProjectPaths>
+      <_ValidationProjectPaths>$([MSBuild]::Unescape($(_ValidationProjectPaths.Replace(',', ';'))))</_ValidationProjectPaths>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_ValidationDownload Include="@(PackageDownload)" Condition="'%(PackageDownload.ValidationAssembly)' != ''">
+        <PackageFolder>$([System.String]::Copy('%(Identity)').ToLowerInvariant())</PackageFolder>
+        <VersionFolder>$([System.String]::Copy('%(Version)').Trim('[]'))</VersionFolder>
+      </_ValidationDownload>
+      <_ValidationClosureReference Include="$(_ValidationProjectPaths)" />
+      <_ValidationClosureReference
+        Include="@(_ValidationDownload->'$(NuGetPackageRoot)%(PackageFolder)/%(VersionFolder)/lib/netstandard2.0/%(ValidationAssembly).dll')" />
+      <ReferencePathWithRefAssemblies Include="@(_ValidationClosureReference)"
+                                      Exclude="@(ReferencePathWithRefAssemblies)" />
+    </ItemGroup>
+
+    <Error Condition="!Exists('%(_ValidationClosureReference.Identity)')"
+           Text="Package validation reference '%(_ValidationClosureReference.Identity)' does not exist." />
+  </Target>
+
 </Project>

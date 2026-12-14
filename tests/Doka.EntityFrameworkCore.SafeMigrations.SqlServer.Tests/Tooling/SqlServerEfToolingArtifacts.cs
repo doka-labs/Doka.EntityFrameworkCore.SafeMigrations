@@ -6,6 +6,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.SqlServer.Tests;
 /// products. None of these steps opens a connection, so the run needs no server and its products can be
 /// checked on every host; only applying them needs SQL Server.
 /// </remarks>
+[UsedImplicitly]
 public sealed class SqlServerEfToolingArtifacts : IAsyncDisposable
 {
     // WHY: The design-time factories require a connection string, but scaffolding, script generation and
@@ -26,10 +27,11 @@ public sealed class SqlServerEfToolingArtifacts : IAsyncDisposable
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
-        _ = await _startup.SettleAsync(CancellationToken.None);
+        var started = await _startup.SettleAsync(CancellationToken.None);
         _startup.Dispose();
 
-        if (_workspace is { } workspace)
+        // WHY: Only a requested startup can have created the workspace copy.
+        if (started && _workspace is { } workspace)
         {
             await workspace.DisposeAsync();
         }
@@ -52,10 +54,10 @@ public sealed class SqlServerEfToolingArtifacts : IAsyncDisposable
     )
     {
         var sourceTreeBefore = await EfToolingWorkspace.ReadSourceTreeStateAsync(
-            EfToolingWorkspace.FindRepositoryRoot(),
+            EfToolingCommand.FindRepositoryRoot(),
             cancellationToken);
 
-        var workspace = await EfToolingWorkspace.CreateAsync(cancellationToken);
+        var workspace = await EfToolingWorkspace.CreateAsync(EfToolingCommand.FindRepositoryRoot(), cancellationToken);
         _workspace = workspace;
         var run = new SqlServerEfToolingRun(workspace)
         {
@@ -67,7 +69,7 @@ public sealed class SqlServerEfToolingArtifacts : IAsyncDisposable
         foreach (var mode in SqlServerEfToolingRun.Modes)
         {
             var generated = run.Generated[mode];
-            EfToolingWorkspace.RequireSuccess(
+            EfToolingCommand.RequireSuccess(
                 await run.RunEfAsync(
                     [
                         "migrations",

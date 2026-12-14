@@ -119,7 +119,12 @@ public sealed class PostgreSqlRuntimeDiagnosticsIntegrationTests : PostgreSqlSaf
             SafeMigrationRepairCapability.None,
             "FALSE");
 
-        var sql = "SET standard_conforming_strings = off; " + PostgreSqlRuntimeDiagnosticTests.Render(operation, plan);
+        // WHY: PostgreSQL 19 always uses standard strings; the older lines still accept the nondefault setting.
+        var settings = Fixture.ServerVersion.Major < 19
+            ? "SET standard_conforming_strings = off; "
+            : string.Empty;
+
+        var sql = settings + PostgreSqlRuntimeDiagnosticTests.Render(operation, plan);
 
         // Act
         var failure = await Record.ExceptionAsync(() => ExecuteSqlAsync(

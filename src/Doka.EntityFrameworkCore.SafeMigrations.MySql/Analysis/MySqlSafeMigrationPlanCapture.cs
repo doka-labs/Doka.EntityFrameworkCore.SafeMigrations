@@ -49,7 +49,11 @@ internal sealed class MySqlSafeMigrationPlanCapture
     private bool _includeTransitionEvidence;
     private MySqlSafeMigrationRuntimePlan?[]? _plans;
     private int _runtimeDiagnosticCapacity;
+
     private Dictionary<int, MySqlSafeMigrationRuntimeDiagnostic>? _runtimeDiagnostics;
+
+    /// <summary>Gets or sets the original stream position of the current native command segment.</summary>
+    internal int SegmentStart { get; set; }
 
     /// <summary>Gets whether an incomplete analysis capture is active.</summary>
     public bool IsActive => _expected is not null && !_completed;

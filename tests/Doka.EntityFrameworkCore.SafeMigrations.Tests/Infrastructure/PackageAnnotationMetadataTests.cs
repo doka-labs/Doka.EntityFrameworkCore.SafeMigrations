@@ -11,7 +11,7 @@ public sealed class PackageAnnotationMetadataTests
     [InlineData("reference", "A build-only annotation assembly reference was emitted.")]
     [InlineData("local_attribute", "A build-only annotation attribute was emitted.")]
     [InlineData("external_attribute", "A build-only annotation attribute was emitted.")]
-    public void VerifyNoBuildOnlyAnnotations_DetectsActualMetadata(
+    public void Verify_DetectsActualMetadata(
         string kind,
         string? expectedMessage
     )
@@ -21,8 +21,7 @@ public sealed class PackageAnnotationMetadataTests
         var assemblyPath = fixture.Create(kind);
 
         // Act
-        var failure = Record.Exception(() =>
-            GeneratedExpressionConsumerContract.VerifyNoBuildOnlyAnnotations(assemblyPath));
+        var failure = Record.Exception(() => BuildOnlyAnnotationMetadata.Verify(assemblyPath));
 
         // Assert
         if (expectedMessage is null)
@@ -38,7 +37,7 @@ public sealed class PackageAnnotationMetadataTests
 
     /// <summary>Invalid PE data cannot acquire a false clean-metadata verdict.</summary>
     [Fact]
-    public void VerifyNoBuildOnlyAnnotations_InvalidImageIsRejected()
+    public void Verify_InvalidImageIsRejected()
     {
         // Arrange
         using var fixture = new MetadataFixture();
@@ -46,8 +45,7 @@ public sealed class PackageAnnotationMetadataTests
         File.WriteAllText(assemblyPath, "not a portable executable");
 
         // Act
-        var failure = Record.Exception(() =>
-            GeneratedExpressionConsumerContract.VerifyNoBuildOnlyAnnotations(assemblyPath));
+        var failure = Record.Exception(() => BuildOnlyAnnotationMetadata.Verify(assemblyPath));
 
         // Assert
         Assert.IsType<BadImageFormatException>(failure);

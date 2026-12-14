@@ -5,7 +5,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.PackageConsumer.Tests;
 internal sealed class SplitConsumer
 {
     /// <summary>Gets the result of the first restore of the startup project.</summary>
-    public TestProcessResult? Restore { get; set; }
+    public TestProcessResult? Restore { get; init; }
 
     /// <summary>Gets the result of building the startup project.</summary>
     public TestProcessResult? Build { get; set; }

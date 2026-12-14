@@ -18,9 +18,7 @@ This package runs the safe, idempotent migration operations of [Doka.EntityFrame
 
 | Package | .NET | EF Core | Npgsql.EntityFrameworkCore.PostgreSQL | Databases |
 | --- | --- | --- | --- | --- |
-| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 | `[10.0.4,11.0.0)` | PostgreSQL 14, 15, 16, 17 and 18 |
-
-PostgreSQL 14 is retained as compatibility coverage after its upstream end of life. PostgreSQL 14 rejects `NULLS NOT DISTINCT` indexes, which PostgreSQL introduced in version 15.
+| `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 | `[10.0.4,11.0.0)` | PostgreSQL 15, 16, 17, 18 and 19 |
 
 ## Installation
 

@@ -38,6 +38,8 @@ internal sealed class SqliteSafeMigrationsOptionsExtension : IDbContextOptionsEx
         }
     }
 
+    public string ExtensionProviderName => "Microsoft.EntityFrameworkCore.Sqlite";
+
     /// <inheritdoc />
     public SafeMigrationScaffoldingMode ScaffoldingMode { get; private init; }
 

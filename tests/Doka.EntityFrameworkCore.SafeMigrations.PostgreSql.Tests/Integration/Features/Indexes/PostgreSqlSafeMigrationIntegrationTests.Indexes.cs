@@ -312,55 +312,18 @@ public sealed class PostgreSqlIndexesIntegrationTests : PostgreSqlSafeMigrationI
                 structuredFilter: definition.StructuredFilter),
             SafeMigrationPolicy.ThrowIfDifferent);
 
-        var supportsNullsDistinct = Fixture.ServerVersion.Major >= 15;
-        Exception? failure = null;
-        SafeMigrationRunReport report;
-
         // Act
-        if (supportsNullsDistinct)
-        {
-            await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
-            await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
-            report = await context
-                .GetService<ISafeMigrationRunner>()
-                .AnalyzeAsync(
-                    context,
-                    drift.Operations,
-                    new SafeMigrationRunOptions("test-instance"),
-                    CancellationToken.None);
-        }
-        else
-        {
-            report = await context
-                .GetService<ISafeMigrationRunner>()
-                .AnalyzeAsync(
-                    context,
-                    builder.Operations,
-                    new SafeMigrationRunOptions("test-instance"),
-                    CancellationToken.None);
-
-            failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+        await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
+        await ExecuteOperationsAsync(context, builder.Operations, CancellationToken.None);
+        var report = await context
+            .GetService<ISafeMigrationRunner>()
+            .AnalyzeAsync(
                 context,
-                builder.Operations,
-                CancellationToken.None));
-        }
+                drift.Operations,
+                new SafeMigrationRunOptions("test-instance"),
+                CancellationToken.None);
 
         // Assert
-        if (!supportsNullsDistinct)
-        {
-            var exception = Assert.IsType<PostgresException>(failure);
-            Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
-            Assert.Equal(2, report.Assessments.Count);
-            Assert.Contains(
-                report.Assessments,
-                assessment => assessment.ObservedState == SafeMigrationObservedState.Unsupported);
-
-            Assert.Equal("P1002", exception.SqlState);
-            Assert.StartsWith("doka_sm_unsupported:", exception.MessageText, StringComparison.Ordinal);
-
-            return;
-        }
-
         Assert.Equal(SafeMigrationReportStatus.Blocked, report.Status);
         Assert.Equal(
             SafeMigrationObservedState.Different,

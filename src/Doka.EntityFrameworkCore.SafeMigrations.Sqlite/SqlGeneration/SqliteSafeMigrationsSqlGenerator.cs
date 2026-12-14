@@ -155,11 +155,27 @@ public sealed class SqliteSafeMigrationsSqlGenerator : IMigrationsSqlGenerator
                 continue;
             }
 
+            if (operation is SafeMigrationExtensionOperation extension)
+            {
+                var command = SafeMigrationExtensionCommand.Create(
+                    extension,
+                    _dependencies,
+                    options,
+                    suppressTransaction: false);
+
+                // WHY: Extension DDL can invalidate a previously observed table even on a failed attempt.
+                result.Add(WrapProviderCommand(command, invalidatesCatalog: true));
+                ordinal++;
+
+                continue;
+            }
+
             if (operation is not SafeMigrationOperation safeOperation)
             {
                 List<MigrationOperation> providerOperations = [];
                 while (ordinal < operations.Count
                     && operations[ordinal] is not SafeMigrationOperation
+                    && operations[ordinal] is not SafeMigrationExtensionOperation
                     && operations[ordinal] is not SafeMigrationDesignTimeServicesRequiredOperation
                     && !SqliteSafeMigrationOperationClassifier.CanParticipateInStructuralBatch(
                         operations[ordinal]))

@@ -206,7 +206,7 @@ public sealed class SqlServerEfToolingScaffoldingTests
 
         // Act
         var now = await EfToolingWorkspace.ReadSourceTreeStateAsync(
-            EfToolingWorkspace.FindRepositoryRoot(),
+            EfToolingCommand.FindRepositoryRoot(),
             TestContext.Current.CancellationToken);
 
         // Assert

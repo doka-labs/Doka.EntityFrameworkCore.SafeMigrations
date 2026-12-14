@@ -2,18 +2,18 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.Sample;
 
 internal sealed class UserRecord
 {
-    public Guid Id { get; set; }
+    public Guid Id { get; init; }
 
-    public string Email { get; set; } = string.Empty;
+    public string Email { get; init; } = string.Empty;
 
-    public string? DisplayName { get; set; }
+    public string? DisplayName { get; init; }
 }
 
 internal sealed class OrderRecord
 {
-    public Guid Id { get; set; }
+    public Guid Id { get; init; }
 
-    public Guid UserId { get; set; }
+    public Guid UserId { get; init; }
 
-    public decimal Total { get; set; }
+    public decimal Total { get; init; }
 }

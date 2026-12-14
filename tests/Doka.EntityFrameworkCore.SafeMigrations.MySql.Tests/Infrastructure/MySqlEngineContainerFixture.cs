@@ -22,6 +22,7 @@ public sealed class MySqlEngineContainerFixture : IAsyncDisposable, IDisposable
     private bool _disposed;
 
     /// <summary>Creates the configured engine without overriding its native table-name mode.</summary>
+    [UsedImplicitly]
     public MySqlEngineContainerFixture() : this(lowerCaseTableNames: null) { }
 
     /// <summary>Creates a dedicated engine with an optional initialization-only table-name mode.</summary>

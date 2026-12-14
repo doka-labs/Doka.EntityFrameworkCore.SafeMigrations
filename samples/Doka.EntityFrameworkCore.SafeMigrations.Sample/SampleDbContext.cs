@@ -9,8 +9,10 @@ internal sealed class SampleDbContext : DbContext
         DbContextOptions<SampleDbContext> options
     ) : base(options) { }
 
+    [UsedImplicitly]
     public DbSet<UserRecord> Users => Set<UserRecord>();
 
+    [UsedImplicitly]
     public DbSet<OrderRecord> Orders => Set<OrderRecord>();
 
     protected override void OnConfiguring(

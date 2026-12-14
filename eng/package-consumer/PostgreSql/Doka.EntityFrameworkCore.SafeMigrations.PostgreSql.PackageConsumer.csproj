@@ -7,6 +7,7 @@
 
   <ItemGroup Label="Linked sources">
     <Compile Include="../GeneratedExpressionConsumerContract.cs" Link="GeneratedExpressionConsumerContract.cs" />
+    <Compile Include="../BuildOnlyAnnotationMetadata.cs" Link="BuildOnlyAnnotationMetadata.cs" />
   </ItemGroup>
 
   <ItemGroup Label="Source"

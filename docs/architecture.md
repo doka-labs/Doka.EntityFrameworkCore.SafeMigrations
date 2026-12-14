@@ -105,6 +105,19 @@ sequenceDiagram
 5. EF Core's C# generator writes the migration with the safe
    `MigrationBuilder` calls.
 
+### Typed object groups
+
+The [extension contract](migration-authoring.md#typed-extension-groups) separates
+consumer-owned definitions and evidence from core decisions. The scaffolder binds
+a revision to each typed operation. The runner retains the original stream positions
+and treats applied group effects as opaque to subsequent built-in assessments.
+The core checks the live catalog on the migration connection and runs a single
+ordered group with the provider's command builder. PostgreSQL, SQLite and SQL
+Server preserve EF's transaction. SQLite invalidates cached catalog evidence
+at the group boundary. SQL Server checks session quarantine even for commands
+generated earlier. MySQL and MariaDB suppress the transaction for implicitly
+committing DDL. Each adapter retains its native handling of adjacent operations.
+
 ## Migration flow
 
 ```mermaid
@@ -241,6 +254,7 @@ flowchart LR
   area_Operations --> area_Analysis
   area_Operations --> area_Diagnostics
   area_Operations --> area_Features
+  area_Operations --> area_Internal
   area_Operations --> area_Scaffolding
   area_Planning --> area_Abstractions
   area_Scaffolding --> area_Abstractions
@@ -262,7 +276,7 @@ flowchart LR
 | `Features` | `Abstractions`, `Analysis`, `Expressions`, `Extensions`, `Internal`, `Operations` |
 | `Infrastructure` | `Diagnostics` |
 | `Internal` | `Analysis`, `Expressions`, `Features`, `Operations` |
-| `Operations` | `Abstractions`, `Analysis`, `Diagnostics`, `Features`, `Scaffolding` |
+| `Operations` | `Abstractions`, `Analysis`, `Diagnostics`, `Features`, `Internal`, `Scaffolding` |
 | `Planning` | `Abstractions` |
 | `Properties` | - |
 | `Scaffolding` | `Abstractions`, `Diagnostics`, `Expressions`, `Features`, `Internal`, `Operations` |
@@ -278,7 +292,7 @@ flowchart LR
 | `Features` | [D-002](decisions/D-002-explicit-convergence-contract.md), [D-008](decisions/D-008-automatic-safe-migration-scaffolding.md), [D-011](decisions/D-011-lossless-column-repair-and-actionable-diagnostics.md), [D-019](decisions/D-019-explicit-table-storage-contracts.md) |
 | `Infrastructure` | [D-002](decisions/D-002-explicit-convergence-contract.md) |
 | `Internal` | - |
-| `Operations` | - |
+| `Operations` | [D-022](decisions/D-022-typed-extension-groups.md) |
 | `Planning` | [D-002](decisions/D-002-explicit-convergence-contract.md) |
 | `Properties` | - |
 | `Scaffolding` | [D-008](decisions/D-008-automatic-safe-migration-scaffolding.md), [D-009](decisions/D-009-model-managed-data-convergence.md), [D-010](decisions/D-010-excluded-table-model-managed-data-ownership.md) |

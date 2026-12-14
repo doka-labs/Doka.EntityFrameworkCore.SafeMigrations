@@ -13,10 +13,8 @@ public sealed partial class PackageConsumerTests
             "migrationBuilder.UpdateData(",
             "migrationBuilder.DeleteData(",
             "new[] {",
-        ])
-    {
-        FileScopedNamespace = true,
-    };
+        ],
+        FileScopedNamespace: true);
 
     private static readonly ScaffoldedSourceExpectation s_convergingTables = new(
         [

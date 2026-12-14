@@ -33,6 +33,8 @@ internal sealed class PostgreSqlSafeMigrationsOptionsExtension
         }
     }
 
+    public string ExtensionProviderName => "Npgsql.EntityFrameworkCore.PostgreSQL";
+
     /// <summary>Gets the mode consumed by the SafeMigrations design-time scaffolder.</summary>
     public SafeMigrationScaffoldingMode ScaffoldingMode { get; private init; }
 

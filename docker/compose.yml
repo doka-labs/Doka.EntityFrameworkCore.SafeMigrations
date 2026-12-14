@@ -14,7 +14,7 @@ name: doka-safemigrations
 
 services:
   mysql84:
-    image: mysql:8.4.13@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
+    image: mysql:8.4.13@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
     environment:
       MYSQL_DATABASE: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
@@ -33,7 +33,7 @@ services:
       start_period: 40s
 
   mysql97:
-    image: mysql:9.7.4@sha256:c9a3824e69ce61f18b2573ec26639904bd83e772e922439523729983d0d12330
+    image: mysql:9.7.4@sha256:b0007ee20ed1ad58819dda860ec0c5959bb649f2bcfaf5f772ba568a7b950afb
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
     environment:
       MYSQL_DATABASE: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
@@ -135,23 +135,6 @@ services:
       retries: 20
       start_period: 40s
 
-  postgres14:
-    image: postgres:14.25@sha256:c0e9c0e9bac7e4c1834b698217a03ee5c708de30d313c84a506972de0e24b059
-    environment:
-      POSTGRES_DB: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
-      POSTGRES_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
-      POSTGRES_PASSWORD: "${SAFE_MIGRATIONS_DEV_PASSWORD:-safemigrations-local}"
-    ports:
-      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_POSTGRES14_PORT:-56414}:5432"
-    volumes:
-      - postgres14-data:/var/lib/postgresql/data
-    healthcheck:
-      test: [CMD-SHELL, 'pg_isready --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"']
-      interval: 5s
-      timeout: 5s
-      retries: 20
-      start_period: 10s
-
   postgres15:
     image: postgres:15.20@sha256:868b5ee219026c0f34c99d696d4494ccb3705cf1a18bed1e0b9de64d9c011ccd
     environment:
@@ -222,8 +205,25 @@ services:
       retries: 20
       start_period: 10s
 
+  postgres19:
+    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    environment:
+      POSTGRES_DB: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
+      POSTGRES_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
+      POSTGRES_PASSWORD: "${SAFE_MIGRATIONS_DEV_PASSWORD:-safemigrations-local}"
+    ports:
+      - "127.0.0.1:${SAFE_MIGRATIONS_DEV_POSTGRES19_PORT:-56419}:5432"
+    volumes:
+      - postgres19-data:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready --username="$${POSTGRES_USER}" --dbname="$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
   sqlserver2019:
-    image: mcr.microsoft.com/mssql/server:2019-latest@sha256:debdc21628cddd1a4433371c601c8dee9bad3533ae8b18fe9dc8c5596368b10d
+    image: mcr.microsoft.com/mssql/server:2019-latest@sha256:e3c2c8911e8f28802fc739927755be889bb28576442a639275f2cf6c4a3dce5e
     platform: linux/amd64
     environment:
       ACCEPT_EULA: "Y"
@@ -234,7 +234,7 @@ services:
       - sqlserver2019-data:/var/opt/mssql
 
   sqlserver2022:
-    image: mcr.microsoft.com/mssql/server:2022-latest@sha256:11927f5edc5122658e90b3a80ee36e8aef779310bf771415c1d89271859c73fd
+    image: mcr.microsoft.com/mssql/server:2022-latest@sha256:aa8b3d8c1fcfbc2613c30c9f47df4cdb83cca7d1af3793809be23d9268dc8aff
     platform: linux/amd64
     environment:
       ACCEPT_EULA: "Y"
@@ -245,7 +245,7 @@ services:
       - sqlserver2022-data:/var/opt/mssql
 
   sqlserver2025:
-    image: mcr.microsoft.com/mssql/server:2025-latest@sha256:05644dad1266ca3d445d1e8f6d2ebb9a6a03df9a39376e0f7b48917356dca9d9
+    image: mcr.microsoft.com/mssql/server:2025-latest@sha256:8b39805405ae65bd6342cc9e848ee8fe33f7af819b85899654610c368ebfb901
     platform: linux/amd64
     environment:
       ACCEPT_EULA: "Y"
@@ -262,11 +262,11 @@ volumes:
   mariadb114-data:
   mariadb118-data:
   mariadb123-data:
-  postgres14-data:
   postgres15-data:
   postgres16-data:
   postgres17-data:
   postgres18-data:
+  postgres19-data:
   sqlserver2019-data:
   sqlserver2022-data:
   sqlserver2025-data:

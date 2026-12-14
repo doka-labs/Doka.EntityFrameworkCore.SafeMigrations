@@ -1,6 +1,7 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests;
 
 /// <summary>Runs the EF Core tools once against the PostgreSQL tooling contexts and keeps what they produced.</summary>
+[UsedImplicitly]
 public sealed class PostgreSqlEfToolingArtifacts : IAsyncDisposable
 {
     private const string ProjectName = "Doka.EntityFrameworkCore.SafeMigrations.PostgreSql.Tests";

@@ -9,6 +9,8 @@
     <!-- WHY: Reuse the real native workload and its observer without referencing a test assembly or xUnit. -->
     <Compile Include="..\..\tests\Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests\Infrastructure\MySqlLiveBenchmarkWorkload.cs"
              Link="Infrastructure\MySqlLiveBenchmarkWorkload.cs" />
+    <Compile Include="..\..\tests\Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests\Infrastructure\MySqlLiveBenchmarkShape.cs"
+             Link="Infrastructure\MySqlLiveBenchmarkShape.cs" />
 
     <Compile Include="..\..\tests\Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests\Infrastructure\MySqlRuntimePerformanceDbContext.cs"
              Link="Infrastructure\MySqlRuntimePerformanceDbContext.cs" />

@@ -1,6 +1,7 @@
 namespace Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests;
 
 /// <summary>Runs the EF Core tools once against the MySQL tooling contexts and keeps what they produced.</summary>
+[UsedImplicitly]
 public sealed class MySqlEfToolingArtifacts : IAsyncDisposable
 {
     private const string ProjectName = "Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests";
