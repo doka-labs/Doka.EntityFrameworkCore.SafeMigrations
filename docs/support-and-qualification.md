@@ -11,18 +11,18 @@
 | `Doka.EntityFrameworkCore.SafeMigrations.SqlServer` | `net10.0` | the core package of the same version, `Microsoft.EntityFrameworkCore.SqlServer` `[10.0.15, 10.1.0)`, `Microsoft.Data.SqlClient` `6.1.8`, `System.Security.Cryptography.Pkcs` `10.0.15`, `Microsoft.Extensions.DependencyInjection.Abstractions` `[10.0.15, 10.1.0)` |
 
 The versions are set in `Directory.Packages.props`. A version without a range
-is a minimum. The SQLite package references no native SQLite bundle; the
-application selects one.
+is a minimum. The table shows line 10; line 11 lists its own on `main`. The
+SQLite package references no native SQLite bundle; the application selects
+one.
 
 ## Framework release lines
 
 | Line | Branch | Framework | Versions | Status |
 | --- | --- | --- | --- | --- |
-| 10 | `main` | .NET 10, EF Core 10 | `10.x` | active |
+| 11 | `main` | .NET 11, EF Core 11 | `11.x` | active |
+| 10 | `maintenance/10.x` | .NET 10, EF Core 10 | `10.x` | active |
 
-`.github/release-policy.json` on `main` is the source of the lines. It also
-declares the branch `maintenance/10.x`, which is inactive while `main`
-carries line 10.
+`.github/release-policy.json` on `main` is the source of the lines.
 
 ## Platform matrix
 

@@ -73,9 +73,11 @@ what stays with the application.
 
 | SafeMigrations line | .NET / EF Core | Branch | Maintenance scope |
 | --- | --- | --- | --- |
-| 10.x | .NET 10 / EF Core 10 | [`main`](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/tree/main) | Development and release line: features, correctness fixes, security fixes and compatible dependency updates. |
+| 11.x | .NET 11 / EF Core 11 | [`main`](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/tree/main) | Development and release line: features, correctness fixes, security fixes and compatible dependency updates. |
+| 10.x | .NET 10 / EF Core 10 | [`maintenance/10.x`](https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/tree/maintenance/10.x) | Correctness fixes, security fixes and compatible dependency updates. |
 
-Servicing of the line ends with the support of .NET 10 on 2028-11-14; see
+Servicing of a line ends with the support of its .NET major, 2028-11-14 for
+both .NET 10 and .NET 11; see
 [Maintenance](docs/support-and-qualification.md#maintenance).
 
 ## Packages
