@@ -34,6 +34,7 @@ public sealed class PackedPackages : IAsyncDisposable
         "global.json",
         "eng/Directory.Build.props",
         ConsumerRoot + "/Directory.Build.props",
+        ConsumerRoot + "/BuildOnlyAnnotationMetadata.cs",
         ConsumerRoot + "/GeneratedExpressionConsumerContract.cs",
     ];
 

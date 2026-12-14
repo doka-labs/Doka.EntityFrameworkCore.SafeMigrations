@@ -249,6 +249,7 @@ flowchart LR
   area_Operations --> area_Analysis
   area_Operations --> area_Diagnostics
   area_Operations --> area_Features
+  area_Operations --> area_Internal
   area_Operations --> area_Scaffolding
   area_Planning --> area_Abstractions
   area_Scaffolding --> area_Abstractions
@@ -270,7 +271,7 @@ flowchart LR
 | `Features` | `Abstractions`, `Analysis`, `Expressions`, `Extensions`, `Internal`, `Operations` |
 | `Infrastructure` | `Diagnostics` |
 | `Internal` | `Analysis`, `Expressions`, `Features`, `Operations` |
-| `Operations` | `Abstractions`, `Analysis`, `Diagnostics`, `Features`, `Scaffolding` |
+| `Operations` | `Abstractions`, `Analysis`, `Diagnostics`, `Features`, `Internal`, `Scaffolding` |
 | `Planning` | `Abstractions` |
 | `Properties` | - |
 | `Scaffolding` | `Abstractions`, `Diagnostics`, `Expressions`, `Features`, `Internal`, `Operations` |
@@ -286,7 +287,7 @@ flowchart LR
 | `Features` | [D-002](decisions/D-002-explicit-convergence-contract.md), [D-008](decisions/D-008-automatic-safe-migration-scaffolding.md), [D-011](decisions/D-011-lossless-column-repair-and-actionable-diagnostics.md), [D-019](decisions/D-019-explicit-table-storage-contracts.md) |
 | `Infrastructure` | [D-002](decisions/D-002-explicit-convergence-contract.md) |
 | `Internal` | - |
-| `Operations` | - |
+| `Operations` | [D-022](decisions/D-022-typed-extension-groups.md) |
 | `Planning` | [D-002](decisions/D-002-explicit-convergence-contract.md) |
 | `Properties` | - |
 | `Scaffolding` | [D-008](decisions/D-008-automatic-safe-migration-scaffolding.md), [D-009](decisions/D-009-model-managed-data-convergence.md), [D-010](decisions/D-010-excluded-table-model-managed-data-ownership.md) |
