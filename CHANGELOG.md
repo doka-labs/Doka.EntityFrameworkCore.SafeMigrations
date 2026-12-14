@@ -6,8 +6,8 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [10.8.0] - 2026-12-14
 
-Version 10.8.0 adds typed extension groups to all five packages and takes the
-December 2026 servicing release. Existing public APIs, report schemas and
+Version 10.8.0 adds typed extension groups to all five packages, qualifies
+PostgreSQL 19 instead of 14 and takes the December 2026 servicing release. Existing public APIs, report schemas and
 fingerprints are unchanged; review the
 [upgrade notes](docs/guides/upgrading.md#upgrade-to-1080).
 
@@ -23,6 +23,8 @@ fingerprints are unchanged; review the
 - `Doka.EntityFrameworkCore.SafeMigrations.SqlServer` requires
   `System.Security.Cryptography.Pkcs` from 10.0.16 instead of 10.0.15, the
   December 2026 servicing release.
+- The support matrix adds PostgreSQL 19 and removes PostgreSQL 14, which
+  reached its upstream end of life on 2026-11-12.
 
 ## [10.7.4] - 2026-12-07
 

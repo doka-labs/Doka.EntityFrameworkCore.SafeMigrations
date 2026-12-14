@@ -81,6 +81,11 @@ public sealed class PostgreSqlGeneratedCaseIntegrationTests : PostgreSqlIntegrat
     )
     {
         // Arrange
+        if (!standardStrings && Fixture.ServerVersion.Major >= 19)
+        {
+            Assert.Skip("PostgreSQL 19 always uses standard strings.");
+        }
+
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
         var encoder = typeof(PostgreSqlSafeMigrationsSqlGenerator).GetMethod(
                 "RenderEscapedAnonymousBlock",

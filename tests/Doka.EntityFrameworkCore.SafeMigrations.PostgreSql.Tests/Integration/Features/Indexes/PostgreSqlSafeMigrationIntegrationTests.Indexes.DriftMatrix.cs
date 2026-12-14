@@ -572,11 +572,7 @@ public sealed class PostgreSqlIndexesDriftMatrixIntegrationTests : PostgreSqlSaf
 
         drift.EnsureIndex(variant, SafeMigrationPolicy.ThrowIfDifferent);
 
-        var expectedState = caseId == "null-semantics"
-            ? Fixture.ServerVersion.Major < 15
-                ? SafeMigrationObservedState.Unsupported
-                : SafeMigrationObservedState.Different
-            : SafeMigrationObservedState.Different;
+        var expectedState = SafeMigrationObservedState.Different;
 
         // Act
         await ExecuteOperationsAsync(context, create.Operations, CancellationToken.None);

@@ -14,11 +14,11 @@ for x64 only.
 | `mariadb114` | `mariadb:11.4.14` | MySQL adapter tests and benchmarks |
 | `mariadb118` | `mariadb:11.8.10` | MySQL adapter tests and benchmarks |
 | `mariadb123` | `mariadb:12.3.4` | MySQL adapter tests and benchmarks |
-| `postgres14` | `postgres:14.25` | PostgreSQL adapter tests and benchmarks |
 | `postgres15` | `postgres:15.20` | PostgreSQL adapter tests and benchmarks |
 | `postgres16` | `postgres:16.16` | PostgreSQL adapter tests and benchmarks |
 | `postgres17` | `postgres:17.12` | PostgreSQL adapter tests and benchmarks |
 | `postgres18` | `postgres:18.7` | PostgreSQL adapter tests and benchmarks |
+| `postgres19` | `postgres:19.0` | PostgreSQL adapter tests and benchmarks |
 | `sqlserver2019` | `mcr.microsoft.com/mssql/server:2019-latest` | SQL Server adapter tests and benchmarks |
 | `sqlserver2022` | `mcr.microsoft.com/mssql/server:2022-latest` | SQL Server adapter tests and benchmarks |
 | `sqlserver2025` | `mcr.microsoft.com/mssql/server:2025-latest` | SQL Server adapter tests and benchmarks |
@@ -65,11 +65,11 @@ returns for them when the container runs.
 | `mariadb114` | `127.0.0.1:36114` | `safemigrations` | `safemigrations` | `safemigrations-local` |
 | `mariadb118` | `127.0.0.1:36118` | `safemigrations` | `safemigrations` | `safemigrations-local` |
 | `mariadb123` | `127.0.0.1:36123` | `safemigrations` | `safemigrations` | `safemigrations-local` |
-| `postgres14` | `127.0.0.1:56414` | `safemigrations` | `safemigrations` | `safemigrations-local` |
 | `postgres15` | `127.0.0.1:56415` | `safemigrations` | `safemigrations` | `safemigrations-local` |
 | `postgres16` | `127.0.0.1:56416` | `safemigrations` | `safemigrations` | `safemigrations-local` |
 | `postgres17` | `127.0.0.1:56417` | `safemigrations` | `safemigrations` | `safemigrations-local` |
 | `postgres18` | `127.0.0.1:56418` | `safemigrations` | `safemigrations` | `safemigrations-local` |
+| `postgres19` | `127.0.0.1:56419` | `safemigrations` | `safemigrations` | `safemigrations-local` |
 | `sqlserver2019` | `127.0.0.1:51419` | `master` | `sa` | `SafeMigrations-local-1` |
 | `sqlserver2022` | `127.0.0.1:51422` | `master` | `sa` | `SafeMigrations-local-1` |
 | `sqlserver2025` | `127.0.0.1:51425` | `master` | `sa` | `SafeMigrations-local-1` |

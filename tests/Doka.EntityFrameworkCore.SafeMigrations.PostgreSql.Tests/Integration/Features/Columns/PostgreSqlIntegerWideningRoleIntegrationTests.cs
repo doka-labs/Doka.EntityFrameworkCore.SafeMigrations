@@ -570,15 +570,12 @@ public sealed class PostgreSqlIntegerWideningRoleIntegrationTests : PostgreSqlIn
     {
         // Arrange
         var connectionString = await CreateDatabaseAsync(CancellationToken.None);
-        var filtered = Fixture.ServerVersion.Major >= 15;
         await ExecuteSqlAsync(
             connectionString,
-            $"""
+            """
             CREATE TABLE published_integer_rows(value integer NOT NULL); INSERT INTO
             published_integer_rows VALUES(7); CREATE PUBLICATION integer_values FOR
-            TABLE published_integer_rows{(filtered
-                ? " WHERE (value > 0)"
-                : string.Empty)};
+            TABLE published_integer_rows WHERE (value > 0);
             """,
             cancellationToken: CancellationToken.None);
 
@@ -611,23 +608,14 @@ public sealed class PostgreSqlIntegerWideningRoleIntegrationTests : PostgreSqlIn
 
         // Assert
         Assert.Equal(
-            filtered
-                ? SafeMigrationAction.RejectDifferent
-                : SafeMigrationAction.Repair,
+            SafeMigrationAction.RejectDifferent,
             Assert.Single(report.Assessments)
                 .Action);
 
-        if (filtered)
-        {
-            Assert.Equal(
-                "P1001",
-                Assert.IsType<PostgresException>(failure)
-                    .SqlState);
-        }
-        else
-        {
-            Assert.Null(failure);
-        }
+        Assert.Equal(
+            "P1001",
+            Assert.IsType<PostgresException>(failure)
+                .SqlState);
 
         Assert.Equal(7, storedValue);
     }
