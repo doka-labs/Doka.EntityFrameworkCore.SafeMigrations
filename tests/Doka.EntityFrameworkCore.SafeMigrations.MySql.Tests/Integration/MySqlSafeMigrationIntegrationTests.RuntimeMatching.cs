@@ -700,6 +700,8 @@ public sealed partial class MySqlRuntimeMatchingIntegrationTests
 public abstract partial class MySqlSafeMigrationIntegrationTests
 {
     /// <summary>Contains only branch counts, without retaining SQL, identifiers, or user data.</summary>
+    /// <remarks>The tests compare whole values, so record equality reads every count.</remarks>
+    [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)]
     protected sealed record RuntimeMatchingVisits(
         int Matching,
         int Transition,

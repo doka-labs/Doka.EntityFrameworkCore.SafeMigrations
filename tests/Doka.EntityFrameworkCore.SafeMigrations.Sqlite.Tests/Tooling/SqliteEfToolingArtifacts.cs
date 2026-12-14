@@ -5,6 +5,7 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests;
 /// WHY: Scaffolding, three builds and two bundles take minutes, and every check looks at their products. One
 /// run serves all tests of the group; no test depends on another test, only on these products.
 /// </remarks>
+[UsedImplicitly]
 public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
 {
     private const string Project = "tests/Doka.EntityFrameworkCore.SafeMigrations.Sqlite.Tests/"
@@ -25,10 +26,11 @@ public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
-        await _startup.SettleAsync(CancellationToken.None);
+        var started = await _startup.SettleAsync(CancellationToken.None);
         _startup.Dispose();
 
-        if (_workspace is { } workspace)
+        // WHY: Only a requested startup can have created the workspace copy.
+        if (started && _workspace is { } workspace)
         {
             await workspace.DisposeAsync();
         }
@@ -37,7 +39,7 @@ public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
     /// <summary>Returns the context type of a scaffolding mode.</summary>
     /// <param name="mode">The mode, <c>Strict</c> or <c>Legacy</c>.</param>
     /// <returns>The name of the tooling context.</returns>
-    internal static string ContextOf(
+    private static string ContextOf(
         string mode
     ) => mode == "Strict"
         ? nameof(SqliteToolingDbContext)
@@ -78,11 +80,11 @@ public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
         var run = new SqliteEfToolingRun
         {
             SourceTreeBefore = await EfToolingWorkspace.ReadSourceTreeStateAsync(
-                EfToolingWorkspace.FindRepositoryRoot(),
+                EfToolingCommand.FindRepositoryRoot(),
                 cancellationToken),
         };
 
-        var workspace = await EfToolingWorkspace.CreateAsync(cancellationToken);
+        var workspace = await EfToolingWorkspace.CreateAsync(EfToolingCommand.FindRepositoryRoot(), cancellationToken);
         _workspace = workspace;
         run.WorkspaceRoot = workspace.Root;
         var databases = Directory.CreateDirectory(Path.Combine(workspace.Root, "databases"))
@@ -158,7 +160,7 @@ public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
         }
 
         run.SourceTreeAfter = await EfToolingWorkspace.ReadSourceTreeStateAsync(
-            EfToolingWorkspace.FindRepositoryRoot(),
+            EfToolingCommand.FindRepositoryRoot(),
             cancellationToken);
 
         _run = run;
@@ -174,7 +176,7 @@ public sealed class SqliteEfToolingArtifacts : IAsyncDisposable
         string name,
         string? state,
         CancellationToken cancellationToken
-    ) => EfToolingWorkspace.RequireSuccess(
+    ) => EfToolingCommand.RequireSuccess(
         await workspace.RunEfAsync(
             [
                 "migrations",

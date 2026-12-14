@@ -63,8 +63,6 @@ return 0;
 
 internal sealed class PackageScaffoldingDbContext : DbContext
 {
-    public DbSet<PackageScaffoldingEntity> Entities => Set<PackageScaffoldingEntity>();
-
     protected override void OnConfiguring(
         DbContextOptionsBuilder optionsBuilder
     )
@@ -94,7 +92,7 @@ internal sealed class PackageScaffoldingDbContext : DbContext
 
 internal sealed class PackageScaffoldingEntity
 {
-    public int Id { get; set; }
+    public int Id { get; init; }
 
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
 }

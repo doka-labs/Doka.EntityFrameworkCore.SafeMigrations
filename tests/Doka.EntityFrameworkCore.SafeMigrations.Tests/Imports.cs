@@ -41,7 +41,6 @@ global using BenchmarkDotNet.Toolchains.CsProj;
 global using BenchmarkDotNet.Toolchains.NetCoreApp;
 global using BenchmarkDotNet.Toolchains.Results;
 global using BenchmarkDotNet.Validators;
-global using Doka.EntityFrameworkCore.SafeMigrations;
 global using Doka.EntityFrameworkCore.SafeMigrations.Benchmarks;
 global using Doka.EntityFrameworkCore.SafeMigrations.Testing;
 global using FsCheck.Xunit;

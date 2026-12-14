@@ -45,7 +45,7 @@ internal sealed class SqlServerEfToolingRun
     };
 
     /// <summary>Gets the state of the checked-out tree before the first tools call.</summary>
-    public string SourceTreeBefore { get; set; } = string.Empty;
+    public string SourceTreeBefore { get; init; } = string.Empty;
 
     /// <summary>Returns a connection string with the limits the tools and a bundle need.</summary>
     /// <remarks>

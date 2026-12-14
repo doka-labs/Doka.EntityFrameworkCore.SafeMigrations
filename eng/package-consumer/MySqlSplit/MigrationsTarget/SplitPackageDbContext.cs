@@ -12,9 +12,6 @@ public sealed class SplitPackageDbContext : DbContext
         DbContextOptions<SplitPackageDbContext> options
     ) : base(options) { }
 
-    /// <summary>Gets the entities owned by this migration lineage.</summary>
-    public DbSet<SplitPackageEntity> Entities => Set<SplitPackageEntity>();
-
     /// <inheritdoc />
     protected override void OnModelCreating(
         ModelBuilder modelBuilder
@@ -37,8 +34,8 @@ public sealed class SplitPackageDbContext : DbContext
 public sealed class SplitPackageEntity
 {
     /// <summary>Gets or sets the row identifier.</summary>
-    public int Id { get; set; }
+    public int Id { get; init; }
 
     /// <summary>Gets or sets the required display name.</summary>
-    public string Name { get; set; } = string.Empty;
+    public string Name { get; init; } = string.Empty;
 }

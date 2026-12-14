@@ -542,7 +542,7 @@ public sealed class SqlServerRuntimeDiagnosticTests
     /// <param name="sql">The decoded operation-private T-SQL guard body.</param>
     /// <param name="code">The unchanged SafeMigrations guard token.</param>
     /// <param name="number">The existing error number associated with that guard token.</param>
-    internal static string ReadMessage(
+    private static string ReadMessage(
         string sql,
         string code,
         int number

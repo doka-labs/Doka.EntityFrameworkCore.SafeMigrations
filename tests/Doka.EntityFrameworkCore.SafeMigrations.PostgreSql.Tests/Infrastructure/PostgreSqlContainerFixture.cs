@@ -22,6 +22,7 @@ public sealed class PostgreSqlContainerFixture : IAsyncDisposable, IDisposable
     private bool _disposed;
 
     /// <summary>Configures the native container from the existing PostgreSQL image and version inputs.</summary>
+    [UsedImplicitly]
     public PostgreSqlContainerFixture() : this(createContainer: null) { }
 
     /// <summary>Builds the container with a supplied factory, so a test can observe whether one is ever built.</summary>

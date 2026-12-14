@@ -2,21 +2,10 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.PackageConsumer.Tests;
 
 /// <summary>Holds what happened when one consumer was restored, built, run and scaffolded.</summary>
 /// <remarks>A step that did not run, because an earlier step failed or it does not apply, is null.</remarks>
-/// <param name="provider">The database adapter of the consumer.</param>
-/// <param name="profile">The design-time profile of the consumer.</param>
-internal sealed class ConsumerCell(
-    string provider,
-    string profile
-)
+internal sealed class ConsumerCell
 {
-    /// <summary>Gets the database adapter of the consumer.</summary>
-    public string Provider { get; } = provider;
-
-    /// <summary>Gets the design-time profile of the consumer.</summary>
-    public string Profile { get; } = profile;
-
     /// <summary>Gets the result of the first restore, which writes the lock file of the consumer.</summary>
-    public TestProcessResult? Restore { get; set; }
+    public TestProcessResult? Restore { get; init; }
 
     /// <summary>Gets the assets file of the restored consumer.</summary>
     public string? AssetsFile { get; set; }

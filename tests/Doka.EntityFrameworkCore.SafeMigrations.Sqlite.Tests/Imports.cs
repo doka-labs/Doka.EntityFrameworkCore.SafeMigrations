@@ -14,6 +14,7 @@ global using System.Text.Json;
 global using System.Text.RegularExpressions;
 global using System.Threading;
 global using System.Threading.Tasks;
+global using Doka.EntityFrameworkCore.SafeMigrations.Sample.Migrations;
 global using Doka.EntityFrameworkCore.SafeMigrations.Testing;
 global using JetBrains.Annotations;
 global using Microsoft.Data.Sqlite;

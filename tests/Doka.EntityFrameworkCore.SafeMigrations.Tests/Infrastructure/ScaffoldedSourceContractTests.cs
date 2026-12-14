@@ -10,12 +10,11 @@ public sealed class ScaffoldedSourceContractTests
         + "    void Up() => migrationBuilder.CreateTableIfNotExists(\n"
         + "}\n";
 
-    private static readonly ScaffoldedSourceExpectation s_expectation =
-        new(["migrationBuilder.CreateTableIfNotExists("], ["migrationBuilder.CreateTable("])
-        {
-            OnExactlyOneLine = ["using Doka.EntityFrameworkCore.SafeMigrations;"],
-            FileScopedNamespace = true,
-        };
+    private static readonly ScaffoldedSourceExpectation s_expectation = new(
+        ["migrationBuilder.CreateTableIfNotExists("],
+        ["migrationBuilder.CreateTable("],
+        OnExactlyOneLine: ["using Doka.EntityFrameworkCore.SafeMigrations;"],
+        FileScopedNamespace: true);
 
     /// <summary>A source that meets every part of the expectation has no violation.</summary>
     [Fact]

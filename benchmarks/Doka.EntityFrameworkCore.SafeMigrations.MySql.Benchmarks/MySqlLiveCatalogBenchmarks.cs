@@ -16,7 +16,7 @@ public class MySqlLiveCatalogBenchmarks : IAsyncDisposable
     private ISafeMigrationRunner? _runner;
 
     /// <summary>Gets or sets the exact unrelated-table population, never a connection or credential.</summary>
-    [Params(0, MySqlLiveBenchmarkWorkload.ForeignTableCount)]
+    [Params(0, MySqlLiveBenchmarkShape.ForeignTableCount)]
     public int ForeignTableCount { get; set; }
 
     /// <summary>Completes noncancellable cleanup without changing the ownership of an inherited server.</summary>
@@ -38,7 +38,7 @@ public class MySqlLiveCatalogBenchmarks : IAsyncDisposable
     [GlobalSetup]
     public async Task Setup()
     {
-        if (ForeignTableCount is not (0 or MySqlLiveBenchmarkWorkload.ForeignTableCount))
+        if (ForeignTableCount is not (0 or MySqlLiveBenchmarkShape.ForeignTableCount))
         {
             throw new InvalidOperationException("The live catalog workload size is not supported.");
         }

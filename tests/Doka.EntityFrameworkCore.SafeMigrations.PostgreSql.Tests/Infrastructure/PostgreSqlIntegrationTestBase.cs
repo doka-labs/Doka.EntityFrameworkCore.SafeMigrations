@@ -65,21 +65,13 @@ public abstract class PostgreSqlIntegrationTestBase : IAsyncLifetime, IDisposabl
     /// <summary>Disposes only test-local synchronization after asynchronous database cleanup.</summary>
     public void Dispose()
     {
-        Dispose(disposing: true);
-        GC.SuppressFinalize(this);
-    }
-
-    /// <summary>Releases this test's managed synchronization resource without transferring fixture ownership.</summary>
-    /// <param name="disposing">Whether managed resources are being released.</param>
-    protected virtual void Dispose(
-        bool disposing
-    )
-    {
         // WHY: xUnit runs asynchronous teardown first; the shared container is never this test's disposable resource.
-        if (disposing && Interlocked.Exchange(ref _synchronizationDisposed, 1) == 0)
+        if (Interlocked.Exchange(ref _synchronizationDisposed, 1) == 0)
         {
             _ownedDatabaseLock.Dispose();
         }
+
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>Creates an isolated database owned by this test instance.</summary>

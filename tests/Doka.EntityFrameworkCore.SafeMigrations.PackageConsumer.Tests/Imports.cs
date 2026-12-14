@@ -13,5 +13,5 @@ global using System.Threading;
 global using System.Threading.Tasks;
 global using System.Xml.Linq;
 global using Doka.EntityFrameworkCore.SafeMigrations.Testing;
+global using JetBrains.Annotations;
 global using Xunit;
-global using Xunit.Sdk;

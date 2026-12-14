@@ -68,10 +68,8 @@ internal static class ScaffoldedSourceExpectations
             "migrationBuilder.DropColumnIfExists(",
             "migrationBuilder.RenameColumnIfExists(",
         ],
-        s_plainDataCalls)
-    {
-        OnExactlyOneLine = [SafeMigrationsImport],
-    };
+        s_plainDataCalls,
+        OnExactlyOneLine: [SafeMigrationsImport]);
 
     /// <summary>Gets the rule for the rollback of the legacy data transition.</summary>
     internal static ScaffoldedSourceExpectation LegacyRollbackRejection { get; } = new(
@@ -89,14 +87,6 @@ internal static class ScaffoldedSourceExpectations
 
         // WHY: The prefix also covers DropTableIfExists; a legacy rollback must not drop a table in any form.
         ["migrationBuilder.DropTable"]);
-
-    /// <summary>Gets the rule for the current-database schema and the index prefixes of the MySQL adapter.</summary>
-    internal static ScaffoldedSourceExpectation MySqlSchemaAndIndexPrefixes { get; } = new(
-        ["migrationBuilder.EnsureSchemaExists(", "prefixLengths: [0, 64]"],
-
-        // WHY: The index prefix annotation is consumed by the scaffolder; left on the operation it would be
-        // applied a second time.
-        ["migrationBuilder.EnsureSchema(", "Doka:MySql:IndexPrefixLength"]);
 
     /// <summary>Returns the rule for the model content of an initial migration.</summary>
     /// <param name="mySql">Whether the adapter is the MySQL adapter; otherwise PostgreSQL.</param>

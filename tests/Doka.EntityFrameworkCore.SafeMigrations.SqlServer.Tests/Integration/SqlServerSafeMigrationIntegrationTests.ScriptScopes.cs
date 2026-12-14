@@ -46,7 +46,7 @@ public sealed class SqlServerSafeMigrationScriptScopesIntegrationTests : SqlServ
     /// <param name="connectionString">The initially empty disposable database.</param>
     /// <param name="cancellationToken">The caller's cancellation for this helper operation.</param>
     /// <returns>The independent physical table, column and index witness count.</returns>
-    internal static async Task<int> ObserveContinuationRenamesAsync(
+    private static async Task<int> ObserveContinuationRenamesAsync(
         string connectionString,
         CancellationToken cancellationToken
     )
@@ -125,7 +125,7 @@ public sealed class SqlServerSafeMigrationScriptScopesIntegrationTests : SqlServ
     /// <param name="connectionString">The explicit connection to a disposable, initially empty database.</param>
     /// <param name="cancellationToken">The caller's cancellation for this helper operation.</param>
     /// <returns>Fresh classification and independent parameterized physical metadata observations.</returns>
-    internal static async Task<(bool Matching, SafeMigrationObservedState? Drift, int Columns, int Stamps)>
+    private static async Task<(bool Matching, SafeMigrationObservedState? Drift, int Columns, int Stamps)>
         ObserveContinuationContractsAsync(
             string connectionString,
             CancellationToken cancellationToken

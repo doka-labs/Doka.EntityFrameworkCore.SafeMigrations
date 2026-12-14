@@ -3,8 +3,8 @@ namespace Doka.EntityFrameworkCore.SafeMigrations.MySql.Tests;
 /// <summary>Exercises the Performance migration contracts in an independent class collection.</summary>
 public sealed partial class MySqlPerformanceIntegrationTests : MySqlSafeMigrationIntegrationTests
 {
-    private const int ExpectedPerformanceTableCount = MySqlLiveBenchmarkWorkload.ManagedTableCount;
-    private const int ForeignPerformanceTableCount = MySqlLiveBenchmarkWorkload.ForeignTableCount;
+    private const int ExpectedPerformanceTableCount = MySqlLiveBenchmarkShape.ManagedTableCount;
+    private const int ForeignPerformanceTableCount = MySqlLiveBenchmarkShape.ForeignTableCount;
 
     /// <summary>Uses the assembly-owned engine while retaining per-test database ownership.</summary>
     /// <param name="fixture">The initialized shared native engine.</param>
