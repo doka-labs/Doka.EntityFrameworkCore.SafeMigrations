@@ -97,6 +97,112 @@ updates:
       include: scope
     ignore:
       - dependency-name: "Microsoft.EntityFrameworkCore"
+        versions: [">=12.0.0-0", ">=12.0.0--"]
+      - dependency-name: "Microsoft.EntityFrameworkCore.*"
+        versions: [">=12.0.0-0", ">=12.0.0--"]
+      - dependency-name: "Microsoft.Extensions.*"
+        versions: [">=12.0.0-0", ">=12.0.0--"]
+      - dependency-name: "Doka.EntityFrameworkCore.MySql"
+        versions: [">=12.0.0-0", ">=12.0.0--"]
+      - dependency-name: "Npgsql.EntityFrameworkCore.PostgreSQL"
+        versions: [">=12.0.0-0", ">=12.0.0--"]
+      - dependency-name: "dotnet-ef"
+        versions: [">=12.0.0-0", ">=12.0.0--"]
+  - package-ecosystem: docker-compose
+    target-branch: maintenance/10.x
+    # WHY: The database images in docker/compose.yml are digest-pinned, so a fixed image reaches the
+    # tests only through a proposed new digest. Each engine line is a deliberate support target;
+    # only patches within a line are proposed. Accepting an image is not a file edit alone, so
+    # proposals arrive monthly and not for every rebuild of an image.
+    directory: /docker
+    schedule:
+      interval: monthly
+      time: "06:00"
+      timezone: Europe/Berlin
+    groups:
+      database-images:
+        patterns:
+          - "*"
+    ignore:
+      - dependency-name: mysql
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+      - dependency-name: mariadb
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+      - dependency-name: postgres
+        update-types:
+          - version-update:semver-major
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: chore
+      include: scope
+  - package-ecosystem: github-actions
+    target-branch: maintenance/10.x
+    # WHY: Workflow actions are SHA-pinned. Dependabot proposes the new immutable revision while the pull
+    # request keeps the reviewable release tag comment and passes the same gates as a source change.
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    # WHY: Three days leave time for early release feedback without waiting a full week. Security
+    # updates are not delayed.
+    cooldown:
+      default-days: 3
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: chore
+      include: scope
+  - package-ecosystem: dotnet-sdk
+    target-branch: maintenance/10.x
+    # WHY: global.json is the build and publication toolchain contract, so an SDK change arrives as a
+    # reviewable pull request.
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+  - package-ecosystem: nuget
+    target-branch: maintenance/10.x
+    # WHY: Central Package Management defines the dependency ranges, and every project keeps a reviewed
+    # lock file. One grouped pull request exercises the complete test matrix.
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: Europe/Berlin
+    cooldown:
+      default-days: 3
+    groups:
+      nuget-dependencies:
+        patterns:
+          - "*"
+    open-pull-requests-limit: 1
+    commit-message:
+      prefix: chore
+      include: scope
+    ignore:
+      - dependency-name: "Microsoft.EntityFrameworkCore"
         versions: [">=11.0.0-0", ">=11.0.0--"]
       - dependency-name: "Microsoft.EntityFrameworkCore.*"
         versions: [">=11.0.0-0", ">=11.0.0--"]

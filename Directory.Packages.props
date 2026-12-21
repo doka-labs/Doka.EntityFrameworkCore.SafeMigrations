@@ -53,13 +53,13 @@
     <!-- The maintained package identifies dotnet/roslyn, not the retired
          analyzer repository. Keep its assets private in every project so
          updating diagnostics never adds a published runtime dependency. -->
-    <GlobalPackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" PrivateAssets="all" />
+    <GlobalPackageReference Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup Label="Test tooling">
     <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
     <PackageVersion Include="FsCheck.Xunit.v3" Version="3.6.0" />
-    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
   </ItemGroup>

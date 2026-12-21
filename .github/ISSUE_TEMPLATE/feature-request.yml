@@ -66,15 +66,6 @@ body:
       required: true
 
   - type: textarea
-    id: alternatives
-    attributes:
-      label: Alternatives and ownership
-      description: >-
-        Describe existing APIs or approaches and why they do not solve the problem.
-        Explain whether the change belongs in SafeMigrations, EF Core, Doka,
-        Npgsql, or the database engine; unknown ownership is acceptable.
-
-  - type: textarea
     id: compatibility
     attributes:
       label: Compatibility, safety, and runtime cost
@@ -82,6 +73,15 @@ body:
         Identify known effects on public API, generated SQL, existing migrations,
         data integrity, retries, provider parity, catalog roundtrips, allocations,
         or cancellation. State unknowns rather than assuming compatibility.
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and ownership
+      description: >-
+        Describe existing APIs or approaches and why they do not solve the problem.
+        Explain whether the change belongs in SafeMigrations, EF Core, Doka,
+        Npgsql, or the database engine; unknown ownership is acceptable.
 
   - type: textarea
     id: evidence
