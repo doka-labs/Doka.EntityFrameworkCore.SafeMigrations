@@ -14,7 +14,7 @@ name: doka-safemigrations
 
 services:
   mysql84:
-    image: mysql:8.4.13@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+    image: mysql:8.4.13@sha256:2eefa37102820b382a2655dd5f0d3c237dc9e7101881cf8606f0552b134676ac
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
     environment:
       MYSQL_DATABASE: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
@@ -33,7 +33,7 @@ services:
       start_period: 40s
 
   mysql97:
-    image: mysql:9.7.4@sha256:b0007ee20ed1ad58819dda860ec0c5959bb649f2bcfaf5f772ba568a7b950afb
+    image: mysql:9.7.4@sha256:2649e23cc0ddb47550b1d4159662390e43a2326a190ae40365479ef94bded9c0
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
     environment:
       MYSQL_DATABASE: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
@@ -52,7 +52,7 @@ services:
       start_period: 40s
 
   mariadb1011:
-    image: mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    image: mariadb:10.11.20@sha256:c337adf7a93246ddfda55015e45c8c7a0c7cb04674e4fcde7f8c471dd4f1cf71
     # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
     # fault in the code.
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
@@ -73,7 +73,7 @@ services:
       start_period: 40s
 
   mariadb114:
-    image: mariadb:11.4.14@sha256:221c31c85c2243416cd7067326bc803694243bcf1d1edd3e655bee3e3124a476
+    image: mariadb:11.4.14@sha256:a106fece95d9c406df814614fb6c7922df0687a04b38810c794223e12758eca0
     # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
     # fault in the code.
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
@@ -94,7 +94,7 @@ services:
       start_period: 40s
 
   mariadb118:
-    image: mariadb:11.8.10@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
+    image: mariadb:11.8.10@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
     # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
     # fault in the code.
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
@@ -115,7 +115,7 @@ services:
       start_period: 40s
 
   mariadb123:
-    image: mariadb:12.3.4@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
+    image: mariadb:12.3.4@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
     # WHY: Unicode up to emoji must pass through EF Core; another server default would fail checks without a
     # fault in the code.
     command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci]
@@ -136,7 +136,7 @@ services:
       start_period: 40s
 
   postgres15:
-    image: postgres:15.20@sha256:868b5ee219026c0f34c99d696d4494ccb3705cf1a18bed1e0b9de64d9c011ccd
+    image: postgres:15.20@sha256:dc4093953f104054d485ef4829eb20b7e72d7aec8851de75408333d4002f9dcd
     environment:
       POSTGRES_DB: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
       POSTGRES_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
@@ -153,7 +153,7 @@ services:
       start_period: 10s
 
   postgres16:
-    image: postgres:16.16@sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+    image: postgres:16.16@sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea
     environment:
       POSTGRES_DB: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
       POSTGRES_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
@@ -170,7 +170,7 @@ services:
       start_period: 10s
 
   postgres17:
-    image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+    image: postgres:17.12@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a
     environment:
       POSTGRES_DB: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
       POSTGRES_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
@@ -187,7 +187,7 @@ services:
       start_period: 10s
 
   postgres18:
-    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    image: postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
     environment:
       POSTGRES_DB: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
       POSTGRES_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
@@ -206,7 +206,7 @@ services:
       start_period: 10s
 
   postgres19:
-    image: postgres:19.0@sha256:4ea94de574c17f0372722806c949757050fbb1cd7648410fe45d6bba275cc00e
+    image: postgres:19.0@sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6
     environment:
       POSTGRES_DB: "${SAFE_MIGRATIONS_DEV_DATABASE:-safemigrations}"
       POSTGRES_USER: "${SAFE_MIGRATIONS_DEV_USER:-safemigrations}"
