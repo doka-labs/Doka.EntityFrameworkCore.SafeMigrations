@@ -10,9 +10,9 @@
       },
       "Microsoft.CodeAnalysis.Analyzers": {
         "type": "Direct",
-        "requested": "[5.12.0, )",
-        "resolved": "5.12.0",
-        "contentHash": "9tqr42A8A0CdhIJylAW9/Ca6Bd+kZPXQbWVBxl5CaklvUIdjdN1jYKsmCNvW1GsvnJalug4kfvFPsW17wjhCGA=="
+        "requested": "[5.13.0, )",
+        "resolved": "5.13.0",
+        "contentHash": "FlGLBJKKn0KkzWjlsN2hRYk5E3i5LLMCmsPetUNbjgK1oQrN/3V1qOjF+lIgvon6qRV23uYEyw3mKYX7D8aF8A=="
       },
       "Microsoft.EntityFrameworkCore.Sqlite": {
         "type": "Direct",
@@ -242,28 +242,28 @@
         "type": "Project",
         "dependencies": {
           "Doka.EntityFrameworkCore.MySql": "[11.0.1, 11.1.0)",
-          "Doka.EntityFrameworkCore.SafeMigrations": "[11.0.0-dev, )",
+          "Doka.EntityFrameworkCore.SafeMigrations": "[11.1.0-dev, )",
           "MySqlConnector": "[2.6.2, )"
         }
       },
       "doka.entityframeworkcore.safemigrations.postgresql": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.SafeMigrations": "[11.0.0-dev, )",
+          "Doka.EntityFrameworkCore.SafeMigrations": "[11.1.0-dev, )",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "[11.0.0, 12.0.0)"
         }
       },
       "doka.entityframeworkcore.safemigrations.sqlite": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.SafeMigrations": "[11.0.0-dev, )",
+          "Doka.EntityFrameworkCore.SafeMigrations": "[11.1.0-dev, )",
           "Microsoft.EntityFrameworkCore.Sqlite.Core": "[11.0.0, 11.1.0)"
         }
       },
       "doka.entityframeworkcore.safemigrations.sqlserver": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.SafeMigrations": "[11.0.0-dev, )",
+          "Doka.EntityFrameworkCore.SafeMigrations": "[11.1.0-dev, )",
           "Microsoft.Data.SqlClient": "[7.1.2, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[11.0.0, 11.1.0)",
           "System.Security.Cryptography.Pkcs": "[11.0.1, )"
