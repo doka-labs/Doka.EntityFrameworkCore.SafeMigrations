@@ -212,8 +212,8 @@
       },
       "System.IO.Hashing": {
         "type": "Transitive",
-        "resolved": "11.0.0",
-        "contentHash": "U+Bv2qCYt6eONi+arSP0QIp4uTO6os6uceBsqiAwruZ+Wo2HrRhO/0tj38M9URJtS+4DhAtT3ka2TGNFYsnhyQ=="
+        "resolved": "11.0.1",
+        "contentHash": "ES2UAKbqf2VlwjGDGDj3kosrDEJ9BtEQ45MBmNKZ72wXgGsyyuv+FDORkunOYfWgf14PVbSFzLwaOeBgyXZwTg=="
       },
       "doka.entityframeworkcore.safemigrations": {
         "type": "Project",
@@ -224,26 +224,26 @@
       "doka.entityframeworkcore.safemigrations.mysql": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.MySql": "[11.0.1, 11.1.0)",
-          "Doka.EntityFrameworkCore.SafeMigrations": "[11.1.0-dev, )",
+          "Doka.EntityFrameworkCore.MySql": "[11.0.3, 11.1.0)",
+          "Doka.EntityFrameworkCore.SafeMigrations": "[11.1.1-dev, )",
           "MySqlConnector": "[2.6.2, )"
         }
       },
       "doka.entityframeworkcore.safemigrations.mysql.splittarget": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.SafeMigrations.MySql": "[11.1.0-dev, )"
+          "Doka.EntityFrameworkCore.SafeMigrations.MySql": "[11.1.1-dev, )"
         }
       },
       "Doka.EntityFrameworkCore.MySql": {
         "type": "CentralTransitive",
-        "requested": "[11.0.1, 11.1.0)",
-        "resolved": "11.0.1",
-        "contentHash": "YDUFFaRUUdpCDtqsUyYEODF+uoIrhv9nRPSTpIKmNsD8BS3mgyf/VQDNCBF4bl00BPEMBBxFWHYP6DLVGSY63w==",
+        "requested": "[11.0.3, 11.1.0)",
+        "resolved": "11.0.3",
+        "contentHash": "gcI8AxN4uc8h9S2af4SSHnULpHh5/T5NB7s2sFQrMaRW5DOAGbW8AF38/3STod1xR7rJiABjK0UPRxEmpwi8Jg==",
         "dependencies": {
           "Microsoft.EntityFrameworkCore.Relational": "[11.0.0, 11.1.0)",
           "MySqlConnector": "[2.6.1, 4.0.0)",
-          "System.IO.Hashing": "11.0.0"
+          "System.IO.Hashing": "11.0.1"
         }
       },
       "Microsoft.EntityFrameworkCore.Relational": {

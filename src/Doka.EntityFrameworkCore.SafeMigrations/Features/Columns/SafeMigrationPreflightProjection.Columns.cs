@@ -62,6 +62,23 @@ internal sealed partial class SafeMigrationPreflightProjection
             return StructureStateUnknown();
         }
 
+        if (_projectedColumnRenameTables?.Contains(key) == true
+            && liveAnalysis.ObservedState is SafeMigrationObservedState.Missing
+                or SafeMigrationObservedState.PrerequisiteMissing)
+        {
+            // WHY: Renaming other columns adds none and changes no rows. The observed absence stays
+            // valid, and the provider alone decides whether a renamed source satisfies the new column.
+            return ValidateProjectedMissingColumnAdd(
+                intent,
+                liveAnalysis,
+                InvalidateStaleLiveDataProof(
+                    intent.Table,
+                    intent.Schema,
+                    SafeMigrationColumnRepairHelper.CanSafelyAddMissingColumn(intent.Definition)
+                        ? liveAnalysis
+                        : InvalidateDataDependentMissing(intent.Table, intent.Schema, liveAnalysis)));
+        }
+
         if (IsProjectedTableStructureUnknown(intent.Table, intent.Schema))
         {
             // WHY: A drop or provider-certified rename can change dependent
@@ -198,6 +215,11 @@ internal sealed partial class SafeMigrationPreflightProjection
             || CanReuseColumnProofAfterColumnPreservingChanges(intent, liveAnalysis, key))
         {
             return liveAnalysis;
+        }
+
+        if (AnalyzeAlterAfterColumnRename(intent, liveAnalysis, key) is { } afterRename)
+        {
+            return afterRename;
         }
 
         if (TryGetProjectedColumnDefinition(
@@ -389,7 +411,11 @@ internal sealed partial class SafeMigrationPreflightProjection
             return Analysis(SafeMigrationObservedState.Missing);
         }
 
-        if (IsProjectedColumnUnknown(intent.Table, intent.Schema, intent.Name)
+        var isRenamedPresent = _projectedColumnRenameTables?.Contains(new TableKey(intent.Table, intent.Schema)) == true
+            && TryGetProjectedColumnState(intent.Table, intent.Schema, intent.Name, out var state)
+            && state.IsRenamedPresent;
+
+        if ((!isRenamedPresent && IsProjectedColumnUnknown(intent.Table, intent.Schema, intent.Name))
             || IsProjectedColumnUnknown(intent.Table, intent.Schema, intent.NewName))
         {
             return StructureStateUnknown();
@@ -405,7 +431,8 @@ internal sealed partial class SafeMigrationPreflightProjection
                         : SafeMigrationObservedState.Matching);
         }
 
-        var sourceExists = TryGetProjectedColumnDefinition(intent.Table, intent.Schema, intent.Name, out _)
+        var sourceExists = isRenamedPresent
+            || TryGetProjectedColumnDefinition(intent.Table, intent.Schema, intent.Name, out _)
             ? true
             : (bool?)null;
 
@@ -621,6 +648,7 @@ internal sealed partial class SafeMigrationPreflightProjection
 
     private void Observe(
         RenameColumnIntent intent,
+        SafeMigrationProviderAnalysis liveAnalysis,
         SafeMigrationDecision decision
     )
     {
@@ -652,7 +680,8 @@ internal sealed partial class SafeMigrationPreflightProjection
             foreach (var column in table.Columns.Values)
             {
                 if (column.ComputedColumnSql is not null
-                    || column.ComputedExpression is not null)
+                    || column.ComputedExpression is not null
+                    || column.DefaultValue.StructuredExpression is not null)
                 {
                     SetProjectedColumnDefinition(intent.Table, intent.Schema, column);
                 }
@@ -673,6 +702,7 @@ internal sealed partial class SafeMigrationPreflightProjection
         if (_providerOperationProjection?.PreservesUnrelatedColumnAbsence(intent) == true)
         {
             var knownColumns = CaptureAcceptedColumnRename(intent);
+            var survivingColumns = CaptureColumnsAfterRename(intent, liveAnalysis, key);
 
             InvalidateModelManagedDataProjection();
             SetProjectedTableStructureUnknown(
@@ -717,10 +747,163 @@ internal sealed partial class SafeMigrationPreflightProjection
                 RenameProjectedColumnDefinition(intent.Table, intent.Schema, intent.Name, intent.NewName);
             }
 
+            foreach (var column in survivingColumns)
+            {
+                SetProjectedColumnDefinition(intent.Table, intent.Schema, column);
+            }
+
             return;
         }
 
         SetOpaqueProviderPostcondition(mayMutateData: false);
+    }
+
+    /// <summary>Continues the column evidence of an existing table across one accepted rename.</summary>
+    /// <remarks>
+    /// A rename changes no other column. Only columns reading the renamed one get a new definition,
+    /// and the provider certifies those separately.
+    /// </remarks>
+    private List<ExpectedColumnDefinition> CaptureColumnsAfterRename(
+        RenameColumnIntent intent,
+        SafeMigrationProviderAnalysis liveAnalysis,
+        TableKey key
+    )
+    {
+        var continuesLineage = _projectedColumnRenameTables?.Contains(key) == true
+            || _projectedColumnChangeOnlyTables?.Contains(key) == true
+            || HasColumnPreservingHistory(key)
+            || _projectedIndexDropOnlyTables?.Contains(key) == true
+            || (!_projectedStructurallyModifiedTables.Contains(key)
+                && !IsProjectedTableStructureUnknown(intent.Table, intent.Schema));
+
+        if (_projectedColumnAnalyzer is null
+            || !continuesLineage
+            || HasOpaqueSqlPostcondition
+            || _hasOpaqueProviderPostcondition)
+        {
+            _projectedColumnRenameTables?.Remove(key);
+
+            return [];
+        }
+
+        _projectedColumnRenameTables ??= new HashSet<TableKey>(_projectedStructurallyModifiedTables.Comparer);
+        _projectedColumnRenameTables.Add(key);
+
+        var comparer = _objectIdentityNormalizer?.ColumnIdentifierComparer ?? StringComparer.Ordinal;
+        var columns = new List<ExpectedColumnDefinition>(liveAnalysis.RenameRestatedColumns);
+        if (!_projectedColumnStates.TryGetValue(key, out var states))
+        {
+            return columns;
+        }
+
+        foreach (var state in states.Values)
+        {
+            if (state.Definition is { } definition
+                && !columns.Exists(column => comparer.Equals(column.Name, definition.Name))
+                && SafeMigrationColumnRenameRewriter.TryRestate(
+                    definition,
+                    intent.Name,
+                    intent.NewName,
+                    comparer,
+                    _objectIdentityNormalizer?.CapturedSqlIdentifierDelimiter,
+                    _objectIdentityNormalizer?.FoldUnquotedCapturedSqlIdentifiers == true,
+                    out var restated))
+            {
+                columns.Add(comparer.Equals(restated.Name, intent.Name)
+                    ? CopyProjectedColumn(restated, intent.NewName)
+                    : restated);
+            }
+        }
+
+        return columns;
+    }
+
+    /// <summary>Keeps a column's own evidence usable after only a sibling was renamed.</summary>
+    /// <returns>The analysis, or null when the general projection has to decide.</returns>
+    private SafeMigrationProviderAnalysis? AnalyzeAlterAfterColumnRename(
+        AlterColumnIntent intent,
+        SafeMigrationProviderAnalysis liveAnalysis,
+        TableKey key
+    )
+    {
+        if (_projectedColumnRenameTables?.Contains(key) != true
+            || IsProjectedColumnMissing(intent.Table, intent.Schema, intent.Definition.Name)
+            || IsProjectedColumnUnknown(intent.Table, intent.Schema, intent.Definition.Name))
+        {
+            return null;
+        }
+
+        if (TryGetProjectedColumnDefinition(
+                intent.Table,
+                intent.Schema,
+                intent.Definition.Name,
+                out var projected)
+            && AreProjectedColumnTargetsEquivalent(projected, intent.Definition))
+        {
+            return Analysis(SafeMigrationObservedState.Matching);
+        }
+
+        // WHY: Type, size and collation changes also depend on keys and row size, which
+        // a rename leaves unproven here. The remaining facets belong to this column alone.
+        var source = projected;
+        if (source is null
+            && !(_projectedChangedColumns.TryGetValue(key, out var changed)
+                && changed.Contains(intent.Definition.Name)))
+        {
+            source = intent.OldDefinition;
+        }
+
+        if (projected is null
+            && SafeMigrationPrerequisiteColumns.Local(intent)
+                .Any(column => IsProjectedColumnMissing(intent.Table, intent.Schema, column)
+                    || IsProjectedColumnUnknown(intent.Table, intent.Schema, column)))
+        {
+            // WHY: The live expression still shows the name from before the rename, so the
+            // observation does not describe the column this operation will find.
+            return null;
+        }
+
+        var hasLiveRepair = liveAnalysis is
+        {
+            ObservedState: SafeMigrationObservedState.Different,
+            RepairCapability: SafeMigrationRepairCapability.Safe,
+        };
+
+        if (source is null
+            || !SafeMigrationColumnRepairHelper.CanSafelyAlterColumn(
+                source,
+                intent.Definition,
+                _objectIdentityNormalizer?.ColumnIdentifierComparer))
+        {
+            return null;
+        }
+
+        var changesNullability = source.IsNullable != intent.Definition.IsNullable;
+        if (projected is null || changesNullability)
+        {
+            // WHY: Without an accepted definition, or when rows and keys decide the result,
+            // only the provider's own observation of the unchanged column is sufficient.
+            if (!hasLiveRepair
+                && (projected is not null || liveAnalysis.ObservedState != SafeMigrationObservedState.Matching))
+            {
+                return null;
+            }
+        }
+        else if (liveAnalysis.ObservedState is SafeMigrationObservedState.Unsupported
+            or SafeMigrationObservedState.DataBlocked)
+        {
+            return null;
+        }
+
+        if (HasUnanalyzedDataChanges(intent.Table, intent.Schema)
+            && (liveAnalysis.RequiresLiveDataProof || changesNullability))
+        {
+            return DataStateUnknown();
+        }
+
+        return hasLiveRepair || projected is null
+            ? liveAnalysis
+            : Analysis(SafeMigrationObservedState.Different, SafeMigrationRepairCapability.Safe);
     }
 
     /// <summary>Transforms only explicitly accepted member facts, never a target model or live-table guess.</summary>
@@ -1002,7 +1185,13 @@ internal sealed partial class SafeMigrationPreflightProjection
                 _columnOrder[ordinal] = target;
             }
 
-            ReplaceValues(Columns, value => RenameComputedDefinition(value, source, target));
+            ReplaceValues(
+                Columns,
+                value => SafeMigrationColumnRenameRewriter.RenameDefault(
+                    RenameComputedDefinition(value, source, target),
+                    source,
+                    target,
+                    Columns.Comparer));
 
             PrimaryKey = PrimaryKey is null
                 ? null

@@ -29,6 +29,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
     private readonly IMigrationsSqlGenerator _sqlGenerator;
     private readonly IRelationalTypeMappingSource _typeMappingSource;
     private string? _currentDatabase;
+    private Dictionary<SafeMigrationOperation, MySqlColumnRenameContract>? _columnRenameContracts;
     private MySqlGeneratedColumnDependencyContractCatalog? _generatedColumnDependencyContracts;
     private bool _generatedColumnDependencyIsMariaDb;
     private bool _requiresGeneratedDependencyQualification;
@@ -185,6 +186,12 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
         return operation is AlterDatabaseOperation;
     }
 
+    // WHY: Neither engine has DDL triggers. RENAME COLUMN rewrites or rejects dependents of its own
+    // table, but it cannot add, drop or redefine an unrelated column.
+    bool ISafeMigrationProviderOperationProjection.PreservesUnrelatedColumnAbsence(
+        RenameColumnIntent operation
+    ) => true;
+
     /// <summary>Canonicalizes an owner only after the server proves case-insensitive physical identity.</summary>
     private string NormalizeTableIdentifier(
         string identifier
@@ -288,7 +295,8 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
             includeTransitionEvidence,
             backfillConstraints,
             _generatedColumnDependencyContracts,
-            primaryKeyReplacements);
+            primaryKeyReplacements,
+            _columnRenameContracts);
 
         _ = _sqlGenerator.Generate(operations, model);
 

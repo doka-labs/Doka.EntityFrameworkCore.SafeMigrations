@@ -16,6 +16,28 @@ internal interface ISafeMigrationProjectedTableSource
         IEqualityComparer<string> columnComparer
     ) => null;
 
+    /// <summary>Gets accepted definitions whose default or generated expression reads one column.</summary>
+    /// <param name="table">The physical owner name.</param>
+    /// <param name="schema">The provider-qualified owner schema.</param>
+    /// <param name="column">The column whose readers are requested.</param>
+    /// <param name="columnComparer">The provider's column-member equality.</param>
+    /// <returns>The known readers; an empty list does not prove that the live table has none.</returns>
+    IReadOnlyList<ExpectedColumnDefinition> GetProjectedColumnDependents(
+        string table,
+        string? schema,
+        string column,
+        IEqualityComparer<string> columnComparer
+    ) => [];
+
+    /// <summary>Checks whether only accepted renames made an existing table's structure unknown.</summary>
+    /// <param name="table">The physical owner name.</param>
+    /// <param name="schema">The provider-qualified owner schema.</param>
+    /// <returns>True when dependencies captured for columns that keep their name remain valid.</returns>
+    bool RetainsColumnsAfterRename(
+        string table,
+        string? schema
+    ) => false;
+
     /// <summary>Attempts to read the ordered proof associated with a known table.</summary>
     /// <param name="table">The table name.</param>
     /// <param name="schema">The optional provider schema.</param>

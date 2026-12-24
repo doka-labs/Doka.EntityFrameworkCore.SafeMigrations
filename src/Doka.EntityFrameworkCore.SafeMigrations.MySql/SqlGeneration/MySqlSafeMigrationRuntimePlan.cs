@@ -24,6 +24,9 @@ internal sealed record MySqlSafeMigrationRuntimePlan(
     /// <summary>Gets the captured parameter values in placeholder order.</summary>
     public MySqlCatalogParameterValue[] ParameterValues { get; init; } = [];
 
+    /// <summary>Gets the dependent columns a rename restates once the catalog has matched them.</summary>
+    public IReadOnlyList<ExpectedColumnDefinition> RenameRestatedColumns { get; init; } = [];
+
     /// <summary>Gets exact native binary-default proofs owned only by this operation.</summary>
     public IReadOnlyList<MySqlSafeMigrationBinaryDefaultProof> BinaryDefaultProofs { get; init; } = [];
 

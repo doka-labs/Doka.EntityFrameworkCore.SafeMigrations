@@ -4,7 +4,7 @@ title: Doka.EntityFrameworkCore.SafeMigrations
 authors:
   - given-names: Dominic
     family-names: Kalkbrenner
-version: 11.1.0
-date-released: 2026-12-14
+version: 11.1.1
+date-released: 2026-12-24
 license: MIT
 repository-code: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations

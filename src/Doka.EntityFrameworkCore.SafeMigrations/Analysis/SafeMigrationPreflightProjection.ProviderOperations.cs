@@ -59,6 +59,8 @@ internal sealed partial class SafeMigrationPreflightProjection
         _projectedUnknownPhysicalKeys.Remove(key);
         _projectedStructurallyModifiedTables.Remove(key);
         _projectedColumnDropOnlyTables?.Remove(key);
+        _projectedColumnRenameTables?.Remove(key);
+        _projectedColumnChangeOnlyTables?.Remove(key);
         _projectedForeignKeyDropOnlyTables?.Remove(key);
         _projectedIntrinsicColumnSourceTables?.Remove(key);
         _projectedIndexDropOnlyTables?.Remove(key);
@@ -271,6 +273,8 @@ internal sealed partial class SafeMigrationPreflightProjection
         _projectedUnknownTableStructures.Remove(key);
         _projectedStructurallyModifiedTables.Remove(key);
         _projectedColumnDropOnlyTables?.Remove(key);
+        _projectedColumnRenameTables?.Remove(key);
+        _projectedColumnChangeOnlyTables?.Remove(key);
         _projectedForeignKeyDropOnlyTables?.Remove(key);
         _projectedIntrinsicColumnSourceTables?.Remove(key);
         _projectedIndexDropOnlyTables?.Remove(key);
@@ -498,6 +502,8 @@ internal sealed partial class SafeMigrationPreflightProjection
         _projectedUnknownPhysicalKeys.Clear();
         _projectedStructurallyModifiedTables.Clear();
         _projectedColumnDropOnlyTables?.Clear();
+        _projectedColumnRenameTables?.Clear();
+        _projectedColumnChangeOnlyTables?.Clear();
         _projectedForeignKeyDropOnlyTables?.Clear();
         _projectedIntrinsicColumnSourceTables?.Clear();
         _projectedIndexDropOnlyTables?.Clear();

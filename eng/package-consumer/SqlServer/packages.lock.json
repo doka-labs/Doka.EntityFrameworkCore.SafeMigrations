@@ -326,7 +326,7 @@
       "doka.entityframeworkcore.safemigrations.sqlserver": {
         "type": "Project",
         "dependencies": {
-          "Doka.EntityFrameworkCore.SafeMigrations": "[11.1.0-dev, )",
+          "Doka.EntityFrameworkCore.SafeMigrations": "[11.1.1-dev, )",
           "Microsoft.Data.SqlClient": "[7.1.2, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[11.0.0, 11.1.0)",
           "System.Security.Cryptography.Pkcs": "[11.0.1, )"

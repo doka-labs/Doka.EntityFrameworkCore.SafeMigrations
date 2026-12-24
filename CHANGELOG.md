@@ -4,6 +4,31 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [11.1.1] - 2026-12-24
+
+Version 11.1.1 makes column renames work on MySQL when default expressions or
+generated columns read the column. Existing public APIs, report schemas and
+fingerprints are unchanged; review the
+[upgrade notes](docs/guides/upgrading.md#upgrade-to-1111).
+
+### Changed
+
+- `Doka.EntityFrameworkCore.SafeMigrations.MySql` requires
+  `Doka.EntityFrameworkCore.MySql` from 11.0.3 instead of 11.0.1.
+
+### Fixed
+
+- On MySQL, renaming a column failed when a default expression or generated
+  column read it, although the migration contained the new expression. The
+  rename and the dependent definitions now run in one `ALTER TABLE`.
+- The MySQL and MariaDB preflight no longer reports a rename or removal as
+  ready when a default expression, CHECK constraint or functional index still
+  reads the column. The report names the dependency and the next step.
+- After a column rename on an existing table, the MySQL and MariaDB preflight
+  blocked every later operation on that table. It now continues for supported
+  column changes and further renames. PostgreSQL and SQLite also keep more
+  evidence about the other columns after a rename.
+
 ## [11.1.0] - 2026-12-14
 
 Version 11.1.0 adds typed extension groups to all five packages, qualifies
@@ -2738,7 +2763,8 @@ in [Support and qualification](docs/support-and-qualification.md).
   dedicated legacy safe constraint operation subclasses.
 - Any promise that preflight can be recorded as an applied EF migration.
 
-[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v11.1.0...HEAD
+[Unreleased]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v11.1.1...HEAD
+[11.1.1]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v11.1.0...v11.1.1
 [11.1.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v11.0.0...v11.1.0
 [11.0.0]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.4...v11.0.0
 [10.7.4]: https://github.com/doka-labs/Doka.EntityFrameworkCore.SafeMigrations/compare/v10.7.3...v10.7.4

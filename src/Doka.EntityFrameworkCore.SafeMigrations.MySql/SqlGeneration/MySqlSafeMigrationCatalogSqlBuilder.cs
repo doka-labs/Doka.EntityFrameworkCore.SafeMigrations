@@ -66,7 +66,8 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
         bool bindFoldedGeneratedColumnDependency = false,
         MySqlGeneratedColumnDependencyContract? generatedColumnModelCandidate = null,
         MySqlGeneratedColumnDependencyContract? foldedGeneratedColumnModelCandidate = null,
-        bool requiresPrimaryKeyReplacementRows = false
+        bool requiresPrimaryKeyReplacementRows = false,
+        MySqlColumnRenameContract? columnRename = null
     )
     {
         ArgumentNullException.ThrowIfNull(operation);
@@ -117,6 +118,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                     DropColumnIntent value => BuildDropColumn(
                         value,
                         context.ServerVersion.IsMariaDb,
+                        columnRename,
                         generatedColumnDependency,
                         foldedGeneratedColumnDependency,
                         bindFoldedGeneratedColumnDependency,
@@ -125,6 +127,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
                     RenameColumnIntent value => BuildRenameColumn(
                         value,
                         context.ServerVersion.IsMariaDb,
+                        columnRename,
                         generatedColumnDependency,
                         foldedGeneratedColumnDependency,
                         bindFoldedGeneratedColumnDependency,
