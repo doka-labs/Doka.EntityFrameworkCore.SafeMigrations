@@ -9,6 +9,35 @@ internal sealed partial class SafeMigrationPreflightProjection
         [NotNullWhen(true)] out ExpectedColumnDefinition? definition
     ) => TryGetProjectedColumnDefinition(table, schema, column, out definition);
 
+    bool ISafeMigrationProjectedTableSource.RetainsColumnsAfterRename(
+        string table,
+        string? schema
+    ) => _projectedColumnRenameTables?.Contains(new TableKey(table, schema)) == true;
+
+    IReadOnlyList<ExpectedColumnDefinition> ISafeMigrationProjectedTableSource.GetProjectedColumnDependents(
+        string table,
+        string? schema,
+        string column,
+        IEqualityComparer<string> columnComparer
+    )
+    {
+        var key = new TableKey(table, schema);
+        var columns = _tables.TryGetValue(key, out var owner)
+            ? owner.Columns.Values.AsEnumerable()
+            : _projectedColumnStates.TryGetValue(key, out var states)
+                ? states
+                    .Values
+                    .Where(static state => state.Definition is not null)
+                    .Select(static state => state.Definition!)
+                : [];
+
+        return
+        [
+            .. columns.Where(definition
+                => SafeMigrationColumnRenameRewriter.References(definition, column, columnComparer)),
+        ];
+    }
+
     bool? ISafeMigrationProjectedTableSource.HasProjectedGeneratedColumnDependency(
         string table,
         string? schema,
@@ -297,6 +326,7 @@ internal sealed partial class SafeMigrationPreflightProjection
     /// <param name="preservesIndexDropColumnSources">
     /// Whether a provider-qualified index-only lineage remains current.
     /// </param>
+    /// <param name="preservesColumnRenameLineage">Whether unchanged columns keep their proof after a rename.</param>
     private void MarkProjectedTableStructureChanged(
         string table,
         string? schema,
@@ -306,10 +336,23 @@ internal sealed partial class SafeMigrationPreflightProjection
         bool preservesIntrinsicColumnSources = false,
         bool preservesRenamedCheckDefinitions = false,
         bool preservesNativeGeneratedSnapshot = false,
-        bool preservesIndexDropColumnSources = false
+        bool preservesIndexDropColumnSources = false,
+        bool preservesColumnRenameLineage = false
     )
     {
         var key = new TableKey(table, schema);
+        if (!preservesColumnRenameLineage)
+        {
+            _projectedColumnRenameTables?.Remove(key);
+            _projectedColumnChangeOnlyTables?.Remove(key);
+        }
+        else if (!_projectedStructurallyModifiedTables.Contains(key)
+            && !_projectedUnknownTableStructures.Contains(key))
+        {
+            _projectedColumnChangeOnlyTables ??= new HashSet<TableKey>(_projectedStructurallyModifiedTables.Comparer);
+            _projectedColumnChangeOnlyTables.Add(key);
+        }
+
         if (!preservesRenamedCheckDefinitions
             && _prerequisites.TryGetValue(key, out var prerequisites))
         {
@@ -468,7 +511,8 @@ internal sealed partial class SafeMigrationPreflightProjection
                     value.Table,
                     value.Schema,
                     preservesForeignKeyColumnProofs: preservesForeignKeyColumnProofs,
-                    preservesIntrinsicColumnSources: preservesForeignKeyColumnProofs);
+                    preservesIntrinsicColumnSources: preservesForeignKeyColumnProofs,
+                    preservesColumnRenameLineage: true);
 
                 break;
             case AlterColumnIntent value:
@@ -477,7 +521,8 @@ internal sealed partial class SafeMigrationPreflightProjection
                     value.Schema,
                     preservesForeignKeyColumnProofs: preservesForeignKeyColumnProofs,
                     preservesIntrinsicColumnSources: preservesForeignKeyColumnProofs,
-                    preservesIndexDropColumnSources: preservesIndexDropColumnProofs);
+                    preservesIndexDropColumnSources: preservesIndexDropColumnProofs,
+                    preservesColumnRenameLineage: true);
 
                 break;
             case DropColumnIntent value:
@@ -489,7 +534,12 @@ internal sealed partial class SafeMigrationPreflightProjection
 
                 break;
             case RenameColumnIntent value:
-                MarkProjectedTableStructureChanged(value.Table, value.Schema, preservesRenamedCheckDefinitions: true);
+                MarkProjectedTableStructureChanged(
+                    value.Table,
+                    value.Schema,
+                    preservesRenamedCheckDefinitions: true,
+                    preservesColumnRenameLineage: true);
+
                 break;
             case EnsureIndexIntent value:
                 MarkProjectedTableStructureChanged(
@@ -507,7 +557,11 @@ internal sealed partial class SafeMigrationPreflightProjection
 
                 break;
             case RenameIndexIntent value:
-                MarkProjectedTableStructureChanged(value.Table, value.Schema);
+                MarkProjectedTableStructureChanged(
+                    value.Table,
+                    value.Schema,
+                    preservesColumnRenameLineage: true);
+
                 break;
             case EnsurePrimaryKeyIntent value:
                 MarkProjectedTableStructureChanged(value.Definition.Table, value.Definition.Schema);
@@ -631,7 +685,9 @@ internal sealed partial class SafeMigrationPreflightProjection
         }
         else
         {
-            SetProjectedColumnUnknown(table, schema, target);
+            // WHY: An accepted rename proves that its target exists, although nothing states its definition.
+            GetOrCreateProjectedColumnStates(table, schema)[target] =
+                new ProjectedColumnState(Definition: null, IsMissing: false, IsRenamedPresent: true);
         }
 
         SetProjectedColumnMissing(table, schema, source);

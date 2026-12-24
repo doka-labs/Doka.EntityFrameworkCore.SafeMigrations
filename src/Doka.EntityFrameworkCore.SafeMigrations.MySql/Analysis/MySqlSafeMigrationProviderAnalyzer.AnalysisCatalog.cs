@@ -95,6 +95,12 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
 
         if (captureRenameSources)
         {
+            _columnRenameContracts = MySqlColumnRenameContractCatalog.Create(
+                dependencyOperations,
+                _analysisTargetModels,
+                _currentDatabase,
+                TableIdentifierComparer);
+
             // WHY: Normalize only after this invocation has read its native
             // owner profile. Rebound rename probes share the analyzer but
             // must not replace the root stream's index lifetime facts.

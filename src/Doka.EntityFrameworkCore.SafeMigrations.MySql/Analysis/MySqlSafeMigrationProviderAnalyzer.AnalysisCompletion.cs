@@ -19,6 +19,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
         ClearLivePrerequisites();
         _tableNamesIgnoreCase = false;
         _expiredGeneratedDependencyOwners = null;
+        _columnRenameContracts = null;
         _requiresGeneratedDependencyQualification = operations.Any(static operation
             => operation.Intent is RenameColumnIntent or DropColumnIntent);
     }
@@ -74,6 +75,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             }
         }
 
+        AttachRestatedColumns(operations, results);
         AttachProjectedAlterPhysicalSnapshots(operations, results, alterPhysicalSnapshots);
         AttachProjectedColumnSessionEnvironment(operations, results, columnSessionEnvironment);
         if (captureRenameSources)

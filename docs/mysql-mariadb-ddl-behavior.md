@@ -1106,9 +1106,37 @@ MySQL additionally forbids generated references to an `AUTO_INCREMENT` source;
 `generated_column_identity_dependency` retains that restriction for both live
 and accepted projected operands. Nullable generated results do not waive it.
 
-A single MySQL source-column rename cannot redefine generated expressions
-that depend on that source. `generated_column_rename_dependency` rejects that
-case; `generated_column_rename_unproven` retains an unresolved complete
+MySQL rejects a column rename while a generated column or a default expression
+of the same table still reads the old name. EF Core scaffolds the rename first
+and the changed expression afterward, so the plain statement order cannot run.
+When the same migration also alters the dependent column, SafeMigrations
+renames the column and restates the dependent with the new name in one
+`ALTER TABLE`:
+
+```sql
+ALTER TABLE `orders`
+    RENAME COLUMN `amount` TO `net_amount`,
+    MODIFY COLUMN `total` int NULL DEFAULT (`net_amount` + 1);
+```
+
+The restated column keeps its old definition apart from the renamed reference.
+The later alter operation then applies any further change under its own policy.
+The actual dependent must match the old definition that the migration states;
+otherwise `column_rename_dependent_mismatch` rejects the rename. A `STORED`
+dependent makes MySQL rebuild the table.
+
+Without a definition in the same migration, the rename is rejected before any
+change: `generated_column_rename_dependency` for a generated column and
+`default_expression_column_dependency` for a default expression. CHECK
+constraints and functional indexes cannot be restated;
+`check_constraint_column_dependency` and `functional_index_column_dependency`
+ask for dropping them first and adding them again. The same three codes reject
+dropping a column that a default, a multi-column CHECK or a functional index
+reads. An earlier operation that removes the dependency lifts the refusal.
+MariaDB rewrites dependents during a rename itself and needs no combined
+statement; dropping such a column is checked there as well.
+
+`generated_column_rename_unproven` retains an unresolved complete
 dependency set. An unrelated rename needs either native absence of generated
 members or an exact current complete-set certificate for parsed definitions.
 `PREPARE` success alone does not certify ALTER dependencies. MariaDB's separate

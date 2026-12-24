@@ -40,6 +40,8 @@ internal sealed partial class SafeMigrationPreflightProjection : ISafeMigrationP
     private Dictionary<TableKey, HashSet<string>>? _projectedForeignKeyColumns;
     private HashSet<TableKey>? _projectedForeignKeyDropOnlyTables;
     private HashSet<TableKey>? _projectedIndexDropOnlyTables;
+    private HashSet<TableKey>? _projectedColumnChangeOnlyTables;
+    private HashSet<TableKey>? _projectedColumnRenameTables;
     private HashSet<TableKey>? _projectedIntrinsicColumnSourceTables;
 
     /// <summary>Creates invocation-local ordered evidence without seeding facts from the target model.</summary>
@@ -416,7 +418,7 @@ internal sealed partial class SafeMigrationPreflightProjection : ISafeMigrationP
                 Observe(value, liveAnalysis, decision);
                 break;
             case RenameColumnIntent value:
-                Observe(value, decision);
+                Observe(value, liveAnalysis, decision);
                 break;
             case EnsureIndexIntent value:
                 Observe(value, liveAnalysis, decision);

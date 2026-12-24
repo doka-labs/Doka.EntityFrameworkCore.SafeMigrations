@@ -17,7 +17,7 @@ This package runs the safe, idempotent migration operations of [Doka.EntityFrame
 
 | Package | .NET | EF Core | Doka.EntityFrameworkCore.MySql | Databases |
 | --- | --- | --- | --- | --- |
-| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.0 | `[11.0.1,11.1.0)` | MySQL 8.4 and 9.7; MariaDB 10.11, 11.4, 11.8 and 12.3 |
+| `11.x` | 11 (`net11.0`) | 11.0, from 11.0.0 | `[11.0.3,11.1.0)` | MySQL 8.4 and 9.7; MariaDB 10.11, 11.4, 11.8 and 12.3 |
 | `10.x` | 10 (`net10.0`) | 10.0, from 10.0.15 | `[10.7.1,10.8.0)` | MySQL 8.4 and 9.7; MariaDB 10.11, 11.4, 11.8 and 12.3 |
 
 `MySqlConnector` is required from 2.6.2; an application may select `MySqlConnector` 3.0.0 explicitly.

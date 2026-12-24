@@ -4,6 +4,24 @@ Each section states what an application must review when it moves to that
 version. Read every section between the installed and the new version; the
 [changelog](../../CHANGELOG.md) lists all changes.
 
+## Upgrade to 11.1.1
+
+Keep every installed SafeMigrations package on version 11.1.1; each adapter
+requires its exact matching core package, `[11.1.1]`.
+
+The MySQL adapter requires `Doka.EntityFrameworkCore.MySql` from 11.0.3, which
+renders default expressions and generated columns that read other columns
+correctly. A column rename now migrates the default expressions and generated
+columns that read the column when the same migration alters them. Migrations
+that EF Core scaffolds already have this form and need no edit.
+
+A MySQL or MariaDB preflight now also rejects a rename or removal that the
+server would refuse because of a default expression, CHECK constraint or
+functional index. See
+[generated columns](../mysql-mariadb-ddl-behavior.md#generated-columns).
+Updating the packages needs no database migration, no regenerated migration
+source and no renewed approval of a fingerprint.
+
 ## Upgrade to 11.1.0
 
 Keep every installed SafeMigrations package on version 11.1.0; each adapter

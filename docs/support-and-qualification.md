@@ -5,7 +5,7 @@
 | Package | Target framework | Direct dependencies |
 | --- | --- | --- |
 | `Doka.EntityFrameworkCore.SafeMigrations` | `net11.0` | `Microsoft.EntityFrameworkCore.Relational` `[11.0.0, 11.1.0)` |
-| `Doka.EntityFrameworkCore.SafeMigrations.MySql` | `net11.0` | the core package of the same version, `Doka.EntityFrameworkCore.MySql` `[11.0.1, 11.1.0)`, `MySqlConnector` `2.6.2` |
+| `Doka.EntityFrameworkCore.SafeMigrations.MySql` | `net11.0` | the core package of the same version, `Doka.EntityFrameworkCore.MySql` `[11.0.3, 11.1.0)`, `MySqlConnector` `2.6.2` |
 | `Doka.EntityFrameworkCore.SafeMigrations.PostgreSql` | `net11.0` | the core package of the same version, `Npgsql.EntityFrameworkCore.PostgreSQL` `[11.0.0, 12.0.0)` |
 | `Doka.EntityFrameworkCore.SafeMigrations.Sqlite` | `net11.0` | the core package of the same version, `Microsoft.EntityFrameworkCore.Sqlite.Core` `[11.0.0, 11.1.0)` |
 | `Doka.EntityFrameworkCore.SafeMigrations.SqlServer` | `net11.0` | the core package of the same version, `Microsoft.EntityFrameworkCore.SqlServer` `[11.0.0, 11.1.0)`, `Microsoft.Data.SqlClient` `7.1.2`, `System.Security.Cryptography.Pkcs` `11.0.0` |
