@@ -115,8 +115,9 @@ internal sealed partial class MySqlSafeMigrationOperationHandler : IMySqlMigrati
         var hasGeneratedDependencyContract = operation.Intent is RenameColumnIntent or DropColumnIntent
             && (_planCapture.IsActive || _planCapture.HasGenerationContract);
 
+        var effectiveOperation = _planCapture.BindRestatedSource(operation);
         var runtimePlan = _catalogSqlBuilder.Build(
-            operation,
+            effectiveOperation,
             context,
             expectedUniqueIndexes,
             expectedTableConstraints,
@@ -144,7 +145,10 @@ internal sealed partial class MySqlSafeMigrationOperationHandler : IMySqlMigrati
             foldedGeneratedColumnModelCandidate: hasGeneratedDependencyContract
                 ? _planCapture.GetGenerationFoldedGeneratedColumnModelCandidate(operation)
                 : null,
-            requiresPrimaryKeyReplacementRows: _planCapture.RequiresPrimaryKeyReplacementRows(operation));
+            requiresPrimaryKeyReplacementRows: _planCapture.RequiresPrimaryKeyReplacementRows(operation),
+            columnRename: operation.Intent is RenameColumnIntent or DropColumnIntent
+                ? _planCapture.GetColumnRenameContract(operation)
+                : null);
 
         if (_planCapture.IsActive)
         {
@@ -182,9 +186,10 @@ internal sealed partial class MySqlSafeMigrationOperationHandler : IMySqlMigrati
         }
 
         var requiredColumnAdd = RenderRequiredColumnAddBaseline(operation, runtimePlan, context);
-        var baseline = requiredColumnAdd?.Baseline ?? GetBaselineBatch(RenderBaseline(operation, runtimePlan, context));
+        var baseline = requiredColumnAdd?.Baseline ?? GetBaselineBatch(
+                RenderBaseline(effectiveOperation, runtimePlan, context));
         var repair = requiredColumnAdd is null
-            ? RenderRepairBaseline(operation, runtimePlan, context, baseline)
+            ? RenderRepairBaseline(effectiveOperation, runtimePlan, context, baseline)
             : null;
 
         var hasNativeSqlModeCleanup = HasCertifiedNativeSqlModeCleanup(baseline);

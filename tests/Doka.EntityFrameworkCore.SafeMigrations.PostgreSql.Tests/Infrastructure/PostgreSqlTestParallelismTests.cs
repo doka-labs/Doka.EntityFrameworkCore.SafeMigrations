@@ -129,9 +129,9 @@ public sealed class PostgreSqlTestParallelismTests
         Assert.Equal(53, featureClasses.Length);
 
         // WHY: The independent pre-cancellation and complete literal-contract cases add two unique methods.
-        Assert.Equal(330, declaredCases.Length);
+        Assert.Equal(331, declaredCases.Length);
         Assert.Equal(
-            330,
+            331,
             declaredCases
                 .Select(static method => method.Name)
                 .Distinct(StringComparer.Ordinal)

@@ -352,4 +352,99 @@ public sealed class SqliteSafeMigrationRenameOccupancyIntegrationTests : SqliteS
 
         return builder;
     }
+
+    /// <summary>Operations after a column rename keep a truthful preflight on an existing table.</summary>
+    /// <remarks>Altering a column rebuilds the table, which SQLite cannot certify after an unapplied rename.</remarks>
+    /// <param name="scenario">The operation after the rename.</param>
+    /// <param name="ready">Whether the whole migration is ready and runs.</param>
+    [Theory]
+    [InlineData("add", true)]
+    [InlineData("alter", false)]
+    [InlineData("rename-again", true)]
+    [InlineData("occupied", false)]
+    [InlineData("require-null-data", false)]
+    public async Task OperationsAfterColumnRenameMatchExecution(
+        string scenario,
+        bool ready
+    )
+    {
+        // Arrange
+        await using var connection = await OpenConnectionAsync(cancellationToken: CancellationToken.None);
+        await ExecuteSqlAsync(
+            connection,
+            $"""
+            CREATE TABLE renamed_rows (id INTEGER NOT NULL PRIMARY KEY, old_source INTEGER NULL,
+            note INTEGER {(scenario == "require-null-data"
+                ? "NULL"
+                : "NOT NULL")});
+            INSERT INTO renamed_rows (id, old_source, note) VALUES (1, 7, {(scenario == "require-null-data"
+                ? "NULL"
+                : "3")});
+            """,
+            cancellationToken: CancellationToken.None);
+
+        await using var context = CreateContext(connection);
+        var builder = new MigrationBuilder(context.Database.ProviderName!);
+        builder.RenameColumnIfExists("old_source", "renamed_rows", "source");
+        switch (scenario)
+        {
+            case "add":
+                builder.EnsureColumn(
+                    "renamed_rows",
+                    new ExpectedColumnDefinition("extra", typeof(int), true, "INTEGER"),
+                    policy: SafeMigrationPolicy.ThrowIfDifferent);
+
+                break;
+            case "alter":
+                AlterNote(builder, oldNullable: false, nullable: true);
+                break;
+            case "require-null-data":
+                AlterNote(builder, oldNullable: true, nullable: false);
+                break;
+            default:
+                builder.RenameColumnIfExists(
+                    "source",
+                    "renamed_rows",
+                    scenario == "occupied"
+                        ? "note"
+                        : "origin");
+
+                break;
+        }
+
+        // Act
+        var report = await context
+            .GetService<ISafeMigrationRunner>()
+            .AnalyzeAsync(
+                context,
+                builder.Operations,
+                new SafeMigrationRunOptions("operations-after-rename"),
+                CancellationToken.None);
+
+        var failure = await Record.ExceptionAsync(() => ExecuteOperationsAsync(
+            context,
+            builder.Operations,
+            CancellationToken.None));
+
+        // Assert
+        Assert.True(ready == (failure is null), failure?.ToString() ?? "The server accepted the migration.");
+        Assert.True(
+            ready == (report.Status == SafeMigrationReportStatus.Ready),
+            string.Join(
+                ", ",
+                report.Assessments.Select(static value => $"{value.ObservedState}/{value.AnalysisCode}")));
+    }
+
+    private static void AlterNote(
+        MigrationBuilder builder,
+        bool oldNullable,
+        bool nullable
+    ) => builder.AlterColumnIfDifferentFromModel(model => model.AlterColumn<int>(
+        "note",
+        "renamed_rows",
+        "INTEGER",
+        nullable: nullable,
+        oldClrType: typeof(int),
+        oldType: "INTEGER",
+        oldNullable: oldNullable));
 }

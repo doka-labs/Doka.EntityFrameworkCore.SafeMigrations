@@ -6,7 +6,7 @@
 
   <PropertyGroup Label="Shared compatibility and qualification versions">
     <EfCorePackageVersion Condition="'$(EfCorePackageVersion)' == ''">[10.0.15,10.1.0)</EfCorePackageVersion>
-    <DokaMySqlPackageVersion Condition="'$(DokaMySqlPackageVersion)' == ''">[10.7.1,10.8.0)</DokaMySqlPackageVersion>
+    <DokaMySqlPackageVersion Condition="'$(DokaMySqlPackageVersion)' == ''">[10.7.3,10.8.0)</DokaMySqlPackageVersion>
     <NpgsqlPackageVersion Condition="'$(NpgsqlPackageVersion)' == ''">[10.0.4,11.0.0)</NpgsqlPackageVersion>
     <DependencyInjectionPackageVersion Condition="'$(DependencyInjectionPackageVersion)' == ''">[10.0.15,10.1.0)</DependencyInjectionPackageVersion>
     <TestcontainersPackageVersion Condition="'$(TestcontainersPackageVersion)' == ''">[4.17.0]</TestcontainersPackageVersion>

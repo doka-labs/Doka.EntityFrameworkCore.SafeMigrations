@@ -257,6 +257,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
     private MySqlSafeMigrationRuntimePlan BuildDropColumn(
         DropColumnIntent intent,
         bool isMariaDb,
+        MySqlColumnRenameContract? contract,
         MySqlGeneratedColumnDependencyContract? generatedContract,
         MySqlGeneratedColumnDependencyContract? foldedGeneratedContract,
         bool bindFoldedGeneratedContract,
@@ -288,7 +289,7 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             """,
             $"NOT {columnExists}");
 
-        return QualifyGeneratedColumnDependency(
+        plan = QualifyGeneratedColumnDependency(
             intent.Table,
             intent.Name,
             plan,
@@ -300,11 +301,22 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             isDrop: true,
             modelCandidate,
             foldedModelCandidate);
+
+        return QualifyExpressionDependencies(
+            intent.Table,
+            intent.Name,
+            plan,
+            columnExists,
+            isMariaDb,
+            isDrop: true,
+            contract?.SettledColumns ?? [],
+            contract?.SettledObjects ?? []);
     }
 
     private MySqlSafeMigrationRuntimePlan BuildRenameColumn(
         RenameColumnIntent intent,
         bool isMariaDb,
+        MySqlColumnRenameContract? columnRename,
         MySqlGeneratedColumnDependencyContract? generatedContract,
         MySqlGeneratedColumnDependencyContract? foldedGeneratedContract,
         bool bindFoldedGeneratedContract,
@@ -327,20 +339,44 @@ internal sealed partial class MySqlSafeMigrationCatalogSqlBuilder
             """,
             $"NOT {sourceExists}");
 
-        return isMariaDb
-            ? plan
-            : QualifyGeneratedColumnDependency(
-                intent.Table,
-                intent.Name,
+        if (columnRename is { Dependents.Count: > 0 })
+        {
+            return QualifyRestatedColumns(
+                intent,
                 plan,
                 sourceExists,
                 isMariaDb,
-                generatedContract,
-                foldedGeneratedContract,
-                bindFoldedGeneratedContract,
-                isDrop: false,
-                modelCandidate,
-                foldedModelCandidate);
+                columnRename,
+                modelCandidate ?? foldedModelCandidate);
+        }
+
+        if (isMariaDb)
+        {
+            return plan;
+        }
+
+        plan = QualifyGeneratedColumnDependency(
+            intent.Table,
+            intent.Name,
+            plan,
+            sourceExists,
+            isMariaDb,
+            generatedContract,
+            foldedGeneratedContract,
+            bindFoldedGeneratedContract,
+            isDrop: false,
+            modelCandidate,
+            foldedModelCandidate);
+
+        return QualifyExpressionDependencies(
+            intent.Table,
+            intent.Name,
+            plan,
+            sourceExists,
+            isMariaDb,
+            isDrop: false,
+            columnRename?.SettledColumns ?? [],
+            columnRename?.SettledObjects ?? []);
     }
 
     private string ColumnExists(

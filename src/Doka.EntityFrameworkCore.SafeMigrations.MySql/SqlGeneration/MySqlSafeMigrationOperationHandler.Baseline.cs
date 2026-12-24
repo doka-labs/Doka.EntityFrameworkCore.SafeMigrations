@@ -402,6 +402,13 @@ internal sealed partial class MySqlSafeMigrationOperationHandler
                 return [Command(BuildCustomCreateIndexSql(index.Definition), transactionSuppressed: true)];
         }
 
+        if (operation.Intent is RenameColumnIntent rename
+            && !context.ServerVersion.IsMariaDb
+            && runtimePlan.RenameRestatedColumns.Count > 0)
+        {
+            return RenderCombinedRename(rename, runtimePlan.RenameRestatedColumns, context);
+        }
+
         var standardOperation = SafeMigrationStandardOperationFactory.Create(
             operation.Intent,
             RenderStructuredExpression,

@@ -119,6 +119,7 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
         _generatedColumnSourceProofs = null;
         _changedGeneratedColumnSources = null;
         _changedGeneratedColumnOwners = null;
+        _renamedGeneratedColumnSources = null;
         _generatedColumnSourcesUnknown = false;
         ClearGeneratedIndexIdentityFacts();
     }
@@ -502,10 +503,23 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer : ISafeMigratio
                 // already live. Capture those source columns independently in
                 // the existing bounded batch; a rejected whole-operation result
                 // is neither a source certificate nor proof of source absence.
+                var sources = MySqlGeneratedColumnDependencies.Collect(generated.Definition);
+
+                AddRequestedColumns(generated.Table, generated.Schema, sources);
                 AddRequestedColumns(
                     generated.Table,
                     generated.Schema,
-                    MySqlGeneratedColumnDependencies.Collect(generated.Definition));
+                    GetSourcesBeforeRenames(operations, ordinal, generated, sources));
+            }
+
+            if (GetRenamedDefaultSources(operations, ordinal, analyses[ordinal]) is { } defaultSources
+                && intent is EnsureColumnIntent defaulted)
+            {
+                AddRequestedColumns(defaulted.Table, defaulted.Schema, [defaulted.Definition.Name, .. defaultSources]);
+                AddRequestedColumns(
+                    defaulted.Table,
+                    defaulted.Schema,
+                    GetSourcesBeforeRenames(operations, ordinal, defaulted, defaultSources));
             }
 
             var namespaceRequest = intent is EnsureForeignKeyIntent namespaceForeignKey

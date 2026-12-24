@@ -221,6 +221,9 @@ public sealed class SafeMigrationProviderAnalysis
         init => _renameApplyUnsupportedCode = value;
     }
 
+    /// <summary>Gets the dependent columns an accepted rename restates, after live verification.</summary>
+    internal IReadOnlyList<ExpectedColumnDefinition> RenameRestatedColumns { get; private set; } = [];
+
     /// <summary>Gets captured physical limits and column shapes for projected key validation.</summary>
     internal SafeMigrationIndexPhysicalEnvironment? IndexPhysicalEnvironment
     {
@@ -319,6 +322,20 @@ public sealed class SafeMigrationProviderAnalysis
         copy._renameTargetExists = exists;
         copy._renameIntermediateTargetExists = intermediateExists;
         copy._renameApplyUnsupportedCode = applyUnsupportedCode;
+
+        return copy;
+    }
+
+    /// <summary>Attaches the verified dependent definitions that hold after this rename.</summary>
+    /// <param name="columns">The complete restated definitions.</param>
+    /// <returns>A copy retaining every other provider observation.</returns>
+    internal SafeMigrationProviderAnalysis WithRenameRestatedColumns(
+        IReadOnlyList<ExpectedColumnDefinition> columns
+    )
+    {
+        var copy = (SafeMigrationProviderAnalysis)MemberwiseClone();
+
+        copy.RenameRestatedColumns = columns;
 
         return copy;
     }
