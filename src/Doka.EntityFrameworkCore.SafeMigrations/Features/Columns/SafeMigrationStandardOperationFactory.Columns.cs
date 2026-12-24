@@ -104,6 +104,27 @@ internal static partial class SafeMigrationStandardOperationFactory
             renderCollation);
     }
 
+    /// <summary>Creates a column change that only restates an already verified definition.</summary>
+    /// <param name="table">The table owning the column.</param>
+    /// <param name="schema">The optional schema.</param>
+    /// <param name="definition">The definition to restate.</param>
+    /// <param name="renderExpression">The provider's structured-expression renderer.</param>
+    /// <param name="renderCollation">The provider's collation renderer.</param>
+    /// <returns>An operation without any facet difference, so no backfill or recreation is rendered.</returns>
+    internal static AlterColumnOperation CreateRestatement(
+        string table,
+        string? schema,
+        ExpectedColumnDefinition definition,
+        Func<SafeMigrationSqlExpression, string>? renderExpression,
+        Func<SafeMigrationCollationIdentifier, string?>? renderCollation
+    ) => CreateAlterColumn(
+        table,
+        schema,
+        definition,
+        CreateColumn(table, schema, definition, renderExpression, renderCollation),
+        renderExpression,
+        renderCollation);
+
     private static AlterColumnOperation CreateAlterColumn(
         string table,
         string? schema,

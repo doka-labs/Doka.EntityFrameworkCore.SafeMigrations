@@ -6,7 +6,8 @@ internal sealed partial class SafeMigrationPreflightProjection
         ExpectedColumnDefinition? Definition,
         bool IsMissing,
         bool PreservesLiveValueDomain = false,
-        int ValueMutationOriginOrdinal = -1
+        int ValueMutationOriginOrdinal = -1,
+        bool IsRenamedPresent = false
     );
 
     private sealed class ProjectedPrerequisites

@@ -5,7 +5,7 @@
 | Package | Target framework | Direct dependencies |
 | --- | --- | --- |
 | `Doka.EntityFrameworkCore.SafeMigrations` | `net10.0` | `Microsoft.EntityFrameworkCore.Relational` `[10.0.15, 10.1.0)` |
-| `Doka.EntityFrameworkCore.SafeMigrations.MySql` | `net10.0` | the core package of the same version, `Doka.EntityFrameworkCore.MySql` `[10.7.1, 10.8.0)`, `MySqlConnector` `2.6.2`, `Microsoft.Extensions.DependencyInjection.Abstractions` `[10.0.15, 10.1.0)` |
+| `Doka.EntityFrameworkCore.SafeMigrations.MySql` | `net10.0` | the core package of the same version, `Doka.EntityFrameworkCore.MySql` `[10.7.3, 10.8.0)`, `MySqlConnector` `2.6.2`, `Microsoft.Extensions.DependencyInjection.Abstractions` `[10.0.15, 10.1.0)` |
 | `Doka.EntityFrameworkCore.SafeMigrations.PostgreSql` | `net10.0` | the core package of the same version, `Npgsql.EntityFrameworkCore.PostgreSQL` `[10.0.4, 11.0.0)`, `Microsoft.Extensions.DependencyInjection.Abstractions` `[10.0.15, 10.1.0)` |
 | `Doka.EntityFrameworkCore.SafeMigrations.Sqlite` | `net10.0` | the core package of the same version, `Microsoft.EntityFrameworkCore.Sqlite.Core` `[10.0.15, 10.1.0)`, `Microsoft.Extensions.DependencyInjection.Abstractions` `[10.0.15, 10.1.0)` |
 | `Doka.EntityFrameworkCore.SafeMigrations.SqlServer` | `net10.0` | the core package of the same version, `Microsoft.EntityFrameworkCore.SqlServer` `[10.0.15, 10.1.0)`, `Microsoft.Data.SqlClient` `6.1.8`, `System.Security.Cryptography.Pkcs` `10.0.15`, `Microsoft.Extensions.DependencyInjection.Abstractions` `[10.0.15, 10.1.0)` |

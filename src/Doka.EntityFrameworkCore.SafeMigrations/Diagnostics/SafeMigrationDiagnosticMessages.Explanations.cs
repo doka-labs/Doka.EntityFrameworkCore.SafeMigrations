@@ -246,7 +246,26 @@ public static partial class SafeMigrationDiagnosticMessages
         "generated_column_rename_dependency" => Explain(
             code,
             "The source-column rename has a generated-expression dependency that this native ALTER cannot preserve.",
-            "Review and explicitly migrate the dependent generated definition; a single rename cannot redefine it."),
+            "Alter the dependent generated column in the same migration, after the rename, to the expression with "
+            + "the new column name; the rename then restates both in one statement."),
+        "column_rename_dependent_mismatch" => Explain(
+            code,
+            "A dependent column differs from the old definition that the later column change of this migration states.",
+            "Compare the actual dependent column with the old definition of its column change and correct the drift "
+            + "or the migration; nothing was changed."),
+        "default_expression_column_dependency" => Explain(
+            code,
+            "A default expression of the same table reads the column that this operation renames or drops.",
+            "For a rename, alter the dependent column in the same migration, after the rename, to the default with "
+            + "the new column name. For a removal, change or remove that default first."),
+        "check_constraint_column_dependency" => Explain(
+            code,
+            "A CHECK constraint of the same table reads the column that this operation renames or drops.",
+            "Drop the CHECK constraint before this operation and add it again afterward with the intended columns."),
+        "functional_index_column_dependency" => Explain(
+            code,
+            "A functional index of the same table reads the column that this operation renames or drops.",
+            "Drop the functional index before this operation and create it again afterward with the intended columns."),
         "generated_column_rename_unproven" => Explain(
             code,
             "The complete current generated-expression dependency set is not certified for this source rename.",

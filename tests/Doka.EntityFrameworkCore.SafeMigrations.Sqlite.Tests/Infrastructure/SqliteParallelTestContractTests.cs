@@ -83,7 +83,7 @@ public sealed class SqliteParallelTestContractTests : SqliteIntegrationTestBase
 
         // WHY: Four additional methods expose the original three aggregate
         // contracts independently without adding runnable feature classes.
-        Assert.Equal(199, featureTests.Length);
+        Assert.Equal(200, featureTests.Length);
         Assert.All(featureTests, test => Assert.Equal(test.Feature, test.Method.DeclaringType));
         Assert.All(
             featureTests.GroupBy(test => test.Method.Name, StringComparer.Ordinal),

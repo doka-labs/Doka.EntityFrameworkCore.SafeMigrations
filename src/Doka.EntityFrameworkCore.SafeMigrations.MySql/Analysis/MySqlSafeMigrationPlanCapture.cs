@@ -21,6 +21,7 @@ internal sealed class MySqlSafeMigrationPlanCapture
 
     private SafeMigrationOperation[]? _expected;
     private MySqlBackfillConstraintCatalog? _expectedBackfillConstraints;
+    private IReadOnlyDictionary<SafeMigrationOperation, MySqlColumnRenameContract>? _expectedColumnRenames;
     private MySqlGeneratedColumnDependencyContractCatalog? _expectedGeneratedColumnDependencies;
     private IReadOnlySet<SafeMigrationOperation>? _expectedPrimaryKeyReplacements;
 
@@ -32,6 +33,8 @@ internal sealed class MySqlSafeMigrationPlanCapture
 
     private IReadOnlyList<string>? _generationDatabaseQualifiers;
     private MySqlBackfillConstraintCatalog? _generationFoldedBackfillConstraints;
+    private Dictionary<SafeMigrationOperation, MySqlColumnRenameContract>? _generationColumnRenames;
+    private Dictionary<SafeMigrationOperation, ExpectedColumnDefinition>? _generationRestatedSources;
     private MySqlGeneratedColumnDependencyContractCatalog? _generationFoldedGeneratedColumnDependencies;
 
     private IReadOnlyDictionary<(string? Schema, string Table), SafeMigrationExpectedTableConstraints>?
@@ -170,6 +173,7 @@ internal sealed class MySqlSafeMigrationPlanCapture
     /// <param name="backfillConstraints">Complete-stream constraint hazards retained across bounded windows.</param>
     /// <param name="generatedColumnDependencies">Untrusted candidates for exact rename/drop instances.</param>
     /// <param name="primaryKeyReplacements">Full-stream replacement targets retained across bounded windows.</param>
+    /// <param name="columnRenames">Full-stream rename contracts retained across bounded windows.</param>
     /// <returns>A lease that owns capture completion and cleanup.</returns>
     public Lease Begin(
         IReadOnlyList<SafeMigrationOperation> operations,
@@ -180,7 +184,8 @@ internal sealed class MySqlSafeMigrationPlanCapture
         bool includeTransitionEvidence = false,
         MySqlBackfillConstraintCatalog? backfillConstraints = null,
         MySqlGeneratedColumnDependencyContractCatalog? generatedColumnDependencies = null,
-        IReadOnlySet<SafeMigrationOperation>? primaryKeyReplacements = null
+        IReadOnlySet<SafeMigrationOperation>? primaryKeyReplacements = null,
+        IReadOnlyDictionary<SafeMigrationOperation, MySqlColumnRenameContract>? columnRenames = null
     )
     {
         ArgumentNullException.ThrowIfNull(operations);
@@ -223,6 +228,13 @@ internal sealed class MySqlSafeMigrationPlanCapture
         _expectedGeneratedColumnDependencies = generatedColumnDependencies
             ?? MySqlGeneratedColumnDependencyContractCatalog.Create(
                 operations,
+                expectedUniqueIndexes.CurrentDatabase,
+                expectedUniqueIndexes.TableComparer);
+
+        _expectedColumnRenames = columnRenames
+            ?? MySqlColumnRenameContractCatalog.Create(
+                operations,
+                targetModels: null,
                 expectedUniqueIndexes.CurrentDatabase,
                 expectedUniqueIndexes.TableComparer);
 
@@ -328,6 +340,35 @@ internal sealed class MySqlSafeMigrationPlanCapture
             operations,
             guardedDatabase,
             targetModelCandidates: targetModelCandidates);
+
+        _generationRestatedSources =
+            new Dictionary<SafeMigrationOperation, ExpectedColumnDefinition>(ReferenceEqualityComparer.Instance);
+
+        _generationColumnRenames = MySqlColumnRenameContractCatalog.Create(
+            operations,
+            targetModels: null,
+            guardedDatabase,
+            StringComparer.Ordinal,
+            _generationRestatedSources);
+
+        if (HasCaseAmbiguousOwners(safeOperations, guardedDatabase))
+        {
+            // WHY: Generation cannot read the server's table-name policy. A contract found only
+            // by folding owners is still safe, because the live catalog must match its definitions.
+            foreach (var (operation, contract) in MySqlColumnRenameContractCatalog.Create(
+                operations,
+                targetModels: null,
+                guardedDatabase,
+                StringComparer.OrdinalIgnoreCase,
+                _generationRestatedSources))
+            {
+                if (!_generationColumnRenames.TryGetValue(operation, out var exact)
+                    || exact.Dependents.Count == 0)
+                {
+                    _generationColumnRenames[operation] = contract;
+                }
+            }
+        }
 
         _generationFoldedGeneratedColumnDependencies =
             safeOperations.Any(static operation => operation.Intent is RenameColumnIntent or DropColumnIntent)
@@ -469,6 +510,44 @@ internal sealed class MySqlSafeMigrationPlanCapture
 
         return catalog?.Get(operation);
     }
+
+    /// <summary>Gets the columns one rename has to restate, still subject to live verification.</summary>
+    /// <param name="operation">The exact authored rename instance.</param>
+    /// <returns>The contract, or null outside a capture or generation scope.</returns>
+    internal MySqlColumnRenameContract? GetColumnRenameContract(
+        SafeMigrationOperation operation
+    )
+    {
+        if (IsActive)
+        {
+            return _expectedColumnRenames?.GetValueOrDefault(operation);
+        }
+
+        // WHY: Generated commands run in order, so earlier changes are already visible to their live checks.
+        return _generationColumnRenames?.GetValueOrDefault(operation) is { } contract
+            ? contract with
+            {
+                Dependents = [.. contract.Dependents.Select(static column => column with { ChangedEarlier = false })],
+            }
+            : null;
+    }
+
+    /// <summary>Gives an alteration the old definition that is current after earlier renames.</summary>
+    /// <remarks>
+    /// EF Core records the names from before the migration. The guard compares the old definition with the
+    /// live column when the alteration runs, and by then the renames of the same migration are done.
+    /// </remarks>
+    /// <param name="operation">The exact authored operation instance.</param>
+    /// <returns>The same instance unless an earlier rename changed its old definition.</returns>
+    internal SafeMigrationOperation BindRestatedSource(
+        SafeMigrationOperation operation
+    ) => !IsActive
+        && operation.Intent is AlterColumnIntent intent
+        && _generationRestatedSources?.TryGetValue(operation, out var source) == true
+            ? new SafeMigrationOperation(
+                new AlterColumnIntent(intent.Table, intent.Definition, source, intent.Schema),
+                operation.Policy)
+            : operation;
 
     /// <summary>Gets the runtime folded-owner alternative without assuming the executing server profile.</summary>
     /// <param name="operation">The exact authored rename/drop instance.</param>
@@ -801,6 +880,7 @@ internal sealed class MySqlSafeMigrationPlanCapture
         _expectedPrimaryKeyReplacements = null;
         _expectedBackfillConstraints = null;
         _expectedGeneratedColumnDependencies = null;
+        _expectedColumnRenames = null;
         if (_expected is not null)
         {
             Array.Clear(_expected);
@@ -827,6 +907,8 @@ internal sealed class MySqlSafeMigrationPlanCapture
         _generationBackfillConstraints = null;
         _generationFoldedBackfillConstraints = null;
         _generationGeneratedColumnDependencies = null;
+        _generationColumnRenames = null;
+        _generationRestatedSources = null;
         _generationFoldedGeneratedColumnDependencies = null;
         _generationDatabaseQualifiers = null;
         _generationTableConstraints = null;

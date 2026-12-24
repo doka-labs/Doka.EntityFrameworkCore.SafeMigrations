@@ -24,9 +24,10 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
         }
 
         var certifiedSurvivingSource = columns is ISafeMigrationProjectedTableSource dropTables
-            && dropTables.TryGetProjectedTableState(table, schema, out var dropState)
-            && dropState is { IsNewlyCreated: false, HasDataMutation: false, ColumnDropOriginOrdinal: >= 0 }
-            && columns.PreservesLiveColumnValues(table, schema, column.Name);
+            && (dropTables.RetainsColumnsAfterRename(table, schema)
+                || (dropTables.TryGetProjectedTableState(table, schema, out var dropState)
+                    && dropState is { IsNewlyCreated: false, HasDataMutation: false, ColumnDropOriginOrdinal: >= 0 }
+                    && columns.PreservesLiveColumnValues(table, schema, column.Name)));
 
         if (column.IsNullable)
         {

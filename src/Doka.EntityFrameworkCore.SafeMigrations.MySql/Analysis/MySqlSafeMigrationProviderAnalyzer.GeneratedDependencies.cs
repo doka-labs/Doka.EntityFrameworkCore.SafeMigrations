@@ -39,6 +39,42 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
             source,
             StringComparer.OrdinalIgnoreCase);
 
+        if (projected.ObservedState != SafeMigrationObservedState.Missing)
+        {
+            var dependents = (columns as ISafeMigrationProjectedTableSource)?.GetProjectedColumnDependents(
+                table,
+                schema,
+                source,
+                StringComparer.OrdinalIgnoreCase) ?? [];
+
+            var contract = _columnRenameContracts?.GetValueOrDefault(operation);
+            var uncovered = dependents
+                .Where(dependent => !StringComparer.OrdinalIgnoreCase.Equals(dependent.Name, source)
+                    && contract?.Dependents.Any(restated
+                    => StringComparer.OrdinalIgnoreCase.Equals(restated.Current.Name, dependent.Name)) != true)
+
+                // WHY: Retain fluent materialization and its existing snapshot
+                // ownership rather than replacing this boundary with a spread.
+                // ReSharper disable once UseCollectionExpression
+                .ToArray();
+
+            if (uncovered.Any(dependent => SafeMigrationColumnRenameRewriter.ReferencesDefault(
+                dependent,
+                source,
+                StringComparer.OrdinalIgnoreCase)))
+            {
+                return Refused(MySqlSafeMigrationCatalogSqlBuilder.DefaultDependencyCode);
+            }
+
+            if (!isDrop
+                && dependents.Count > 0
+                && uncovered.Length == 0)
+            {
+                // WHY: The rename restates every accepted reader in the same statement.
+                return projected;
+            }
+        }
+
         // WHY: Proven dependence, proven absence and unknown metadata carry different projection authority.
         // ReSharper disable once ConvertIfStatementToSwitchStatement
         if (dependency == true)
@@ -96,6 +132,27 @@ internal sealed partial class MySqlSafeMigrationProviderAnalyzer
         static SafeMigrationProviderAnalysis Refused(
             string code
         ) => new(SafeMigrationObservedState.Unsupported, SafeMigrationRepairCapability.None, false, code);
+    }
+
+    /// <summary>Publishes the dependent definitions only for renames the live catalog verified.</summary>
+    /// <param name="operations">The original complete safe stream.</param>
+    /// <param name="results">The complete live classifications.</param>
+    private void AttachRestatedColumns(
+        IReadOnlyList<SafeMigrationOperation> operations,
+        SafeMigrationProviderAnalysis[] results
+    )
+    {
+        for (var ordinal = 0; ordinal < results.Length; ordinal++)
+        {
+            if (StringComparer.Ordinal.Equals(
+                    results[ordinal].Code,
+                    MySqlSafeMigrationCatalogSqlBuilder.RestatedColumnsVerifiedCode)
+                && _columnRenameContracts?.GetValueOrDefault(operations[ordinal]) is { } contract)
+            {
+                results[ordinal] = results[ordinal]
+                    .WithRenameRestatedColumns([.. contract.Dependents.Select(static column => column.Restated)]);
+            }
+        }
     }
 
     /// <summary>Identifies only dynamic native generated-set refusals that an accepted prefix may supersede.</summary>

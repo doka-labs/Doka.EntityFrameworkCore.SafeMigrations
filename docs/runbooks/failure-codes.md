@@ -102,10 +102,19 @@ Generated-column capability refusals are not data-violation reports:
   reason to disable comparison.
 - `generated_column_identity_dependency` rejects a MySQL generated reference
   to an `AUTO_INCREMENT` source. It is not a NULL-data report.
-- `generated_column_rename_dependency` rejects a MySQL source rename whose
-  generated dependents need a different explicit DDL transition.
+- `generated_column_rename_dependency` rejects a MySQL source rename while a
+  generated column reads the old name and the migration does not alter that
+  column. Alter it after the rename, in the same migration; the rename then
+  restates both in one statement.
   `generated_column_rename_unproven` means the complete current dependency set
   is unproved, not that a particular offending dependent has been found.
+- `default_expression_column_dependency`, `check_constraint_column_dependency`
+  and `functional_index_column_dependency` reject a rename or removal of a
+  column that a default expression, CHECK constraint or functional index of the
+  same table reads. Alter the default after the rename in the same migration;
+  drop the CHECK constraint or index first and add it again.
+- `column_rename_dependent_mismatch` means that a dependent column differs from
+  the old definition in the migration. Correct the drift or the migration.
 - `generated_column_drop_dependency` identifies a surviving generated reference
   to a column requested for removal. Explicitly remove or replace the dependent
   definition first; SafeMigrations does not cascade it away.

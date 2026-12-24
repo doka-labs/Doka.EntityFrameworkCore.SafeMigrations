@@ -60,14 +60,14 @@ public sealed class MySqlParallelTestStructureTests
         Assert.Empty(inheritedTests);
 
         // WHY: Exact feature-family coverage includes custom Fact subclasses; approximate counts can hide omissions.
-        Assert.Equal(84, featureClasses.Length);
+        Assert.Equal(85, featureClasses.Length);
 
         // WHY: The native timeout's unrelated-error negative control adds one selectable method;
         // theory case splits retain the original method identities rather than multiplying this count.
         // Generated tooling facts are not integration-helper subclasses and do not belong to this count.
-        Assert.Equal(659, declaredTests.Length);
+        Assert.Equal(665, declaredTests.Length);
         Assert.Equal(
-            659,
+            665,
             declaredTests
                 .Select(method => method.Name)
                 .Distinct(StringComparer.Ordinal)
